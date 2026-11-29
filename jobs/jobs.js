@@ -5,7 +5,7 @@ let jobs=[];
 function activeDeadline(j,today){
  const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
  if(date(j.closes))return j.closes>=today;
- return j.closes==null&&['open-until-filled','until-applicant-identified'].includes(j.deadlineType)&&typeof j.deadlineSource==='string'&&j.deadlineSource.startsWith('https://')&&date(j.verifiedOn)&&j.verifiedOn<=today&&Date.parse(today)-Date.parse(j.verifiedOn)<=7*86400000;
+ return j.closes==null&&['open-until-filled','until-applicant-identified','not-published'].includes(j.deadlineType)&&typeof j.deadlineSource==='string'&&j.deadlineSource.startsWith('https://')&&date(j.verifiedOn)&&j.verifiedOn<=today&&Date.parse(today)-Date.parse(j.verifiedOn)<=(j.deadlineType==='not-published'?3:7)*86400000;
 }
 function render(){
  const q=el('keyword').value.trim().toLowerCase(),s=el('state').value.trim().toLowerCase(),c=el('category').value;
@@ -15,7 +15,7 @@ function render(){
  el('status').textContent=visible.length?visible.length+' matching jobs':'No verified active listings match your search. Check the career portals below.';
  for(const j of visible){
  const card=document.createElement('article');
- for(const [tag,value] of [['h3',j.title],['p',[j.employer,j.city,j.state].filter(Boolean).join(' · ')],['p',j.salary||'Salary not published'],['p',j.closes?'Closes: '+j.closes:(j.deadlineType==='open-until-filled'?'Open until filled':'Open until applicant identified')+' · Verified '+j.verifiedOn]]){
+ for(const [tag,value] of [['h3',j.title],['p',[j.employer,j.city,j.state].filter(Boolean).join(' · ')],['p',j.salary||'Salary not published'],['p',j.closes?'Closes: '+j.closes:(j.deadlineType==='open-until-filled'?'Open until filled':j.deadlineType==='not-published'?'Deadline not published':'Open until applicant identified')+' · Verified '+j.verifiedOn]]){
  const node=document.createElement(tag);node.textContent=value;card.append(node);}
  const link=document.createElement('a');link.href=j.applyUrl;link.textContent='Apply on employer website';card.append(link);el('results').append(card);
  }
