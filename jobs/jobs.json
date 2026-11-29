@@ -104,5 +104,47 @@
     "deadlineType": "until-applicant-identified",
     "deadlineSource": "https://careers.uchealth.org/jobs/18482905-emergency-services-technician-emt-i",
     "verifiedOn": "2026-11-27"
+  },
+  {
+    "title": "EMT - Emergency Medical Technician (Full-Time Only)",
+    "city": "Denver",
+    "category": "EMT",
+    "salary": "$20.25–$24.16/hour",
+    "applyUrl": "https://jobs.lever.co/apex-paramedics/d92256a4-e006-48f5-827e-1aff8257dd60",
+    "employer": "Apex Paramedics",
+    "state": "Colorado",
+    "approved": true,
+    "closes": null,
+    "deadlineType": "not-published",
+    "deadlineSource": "https://jobs.lever.co/apex-paramedics/d92256a4-e006-48f5-827e-1aff8257dd60",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "title": "Dispatcher",
+    "city": "Denver",
+    "category": "Dispatch",
+    "salary": "$24–$30/hour",
+    "applyUrl": "https://jobs.lever.co/apex-paramedics/fa5da8d0-2b0f-47b5-8bbb-8a325821ffca",
+    "employer": "Apex Paramedics",
+    "state": "Colorado",
+    "approved": true,
+    "closes": null,
+    "deadlineType": "not-published",
+    "deadlineSource": "https://jobs.lever.co/apex-paramedics/fa5da8d0-2b0f-47b5-8bbb-8a325821ffca",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "title": "Behavioral Health Transport Technician (Full-Time Only)",
+    "city": "Denver",
+    "category": "Transport",
+    "salary": "$20.25–$24.16/hour",
+    "applyUrl": "https://jobs.lever.co/apex-paramedics/e30dd810-9b13-4cd3-8d8f-353407aa198d",
+    "employer": "Apex Paramedics",
+    "state": "Colorado",
+    "approved": true,
+    "closes": null,
+    "deadlineType": "not-published",
+    "deadlineSource": "https://jobs.lever.co/apex-paramedics/e30dd810-9b13-4cd3-8d8f-353407aa198d",
+    "verifiedOn": "2026-11-29"
   }
 ]
