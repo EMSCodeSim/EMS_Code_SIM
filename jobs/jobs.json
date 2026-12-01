@@ -159,5 +159,31 @@
     "opensAt": "2026-11-16T00:00:00-07:00",
     "applyUrl": "https://cliftonfire.specialdistrict.org/current-openings",
     "salary": "Salary not confirmed; applications close at 5 p.m. Mountain Time. Apply for potential January 2027 staffing."
+  },
+  {
+    "title": "EMT — Full-time",
+    "city": "Denver metro",
+    "employer": "Action Care Ambulance",
+    "state": "Colorado",
+    "category": "EMT",
+    "approved": true,
+    "closes": null,
+    "deadlineType": "not-published",
+    "deadlineSource": "https://www.actioncare.com/careers.html",
+    "verifiedOn": "2026-11-30",
+    "applyUrl": "https://www.actioncare.com/careers.html"
+  },
+  {
+    "title": "Paramedic — Full-time",
+    "city": "Denver metro",
+    "employer": "Action Care Ambulance",
+    "state": "Colorado",
+    "category": "Paramedic",
+    "approved": true,
+    "closes": null,
+    "deadlineType": "not-published",
+    "deadlineSource": "https://www.actioncare.com/careers.html",
+    "verifiedOn": "2026-11-30",
+    "applyUrl": "https://www.actioncare.com/careers.html"
   }
 ]
