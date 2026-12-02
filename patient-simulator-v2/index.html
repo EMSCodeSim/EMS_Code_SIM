@@ -7,7 +7,7 @@
   <meta name="description" content="EMSCodeSim Patient Simulator V2 — realistic start-to-finish EMS call simulation.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/patient-simulator-v2/css/patient-simulator-v2.css?v=2.9.3">
+  <link rel="stylesheet" href="/patient-simulator-v2/css/patient-simulator-v2.css?v=2.9.4">
 </head>
 <body class="psv2-body">
 <div class="psv2-app" id="psv2App">
@@ -21,8 +21,21 @@
 </aside>
 <nav class="psv2-workflow psv2-engine-only" id="psv2Workflow" aria-label="Call workflow stages"></nav>
 <main class="psv2-main psv2-simple-main">
+  <section class="psv2-dispatch-intro" id="psv2DispatchIntro" aria-labelledby="psv2ArrivalTitle" hidden>
+    <div class="psv2-arrival-card">
+      <ol class="psv2-arrival-steps" aria-label="Response progress">
+        <li id="psv2DispatchStep" aria-current="step">Dispatch</li>
+        <li id="psv2EnrouteStep">En route</li>
+        <li id="psv2SceneStep">On scene</li>
+      </ol>
+      <h2 id="psv2ArrivalTitle">Dispatch</h2>
+      <p id="psv2ArrivalMessage"></p>
+      <blockquote id="psv2ArrivalBrief"></blockquote>
+      <button class="psv2-btn primary" type="button" id="psv2AdvanceArrival">Respond to call</button>
+    </div>
+  </section>
   <section id="psv2DispatcherConsole" hidden style="grid-column:1/-1;background:#123040;color:#eef5fa;padding:18px;border-radius:14px"><h2>911 Communications · CAD Console</h2><p id="psv2CadCaller">Incoming 911 call: “My husband cannot breathe!”</p><div id="psv2CadActions"></div><h3>Incident details</h3><p id="psv2CadFacts">Location unverified</p><label>Resources <select id="psv2CadResources"><option value="both">Medic 4 + Engine 2</option><option value="medic">Medic 4</option><option value="engine">Engine 2</option></select></label> <label>Priority <select id="psv2CadPriority"><option value="emergency">Emergency</option><option value="routine">Routine</option></select></label><p><button class="psv2-btn primary" id="psv2CadDispatch">Dispatch units</button> <button class="psv2-btn" id="psv2CadUpdate">Radio status update</button> <button class="psv2-btn" id="psv2CadClose">Close incident</button></p><h3>CAD event log</h3><div id="psv2CadLog" aria-live="polite" style="white-space:pre-wrap;max-height:240px;overflow:auto"></div><div id="psv2CadScore"></div></section>
-  <section class="psv2-panel psv2-col-video psv2-primary-view" aria-label="Patient and scene">
+  <section class="psv2-panel psv2-col-video psv2-primary-view" data-field-workspace hidden aria-label="Patient and scene">
     <div class="psv2-panel-hd"><h2>Patient / Scene</h2><small>Visual observations</small></div>
     <div class="psv2-condition" id="psv2Condition" role="status" aria-atomic="true">
       <span id="psv2VideoEyebrow">Patient status</span>
@@ -33,10 +46,10 @@
     <div class="psv2-video-shell"><video id="psv2Video" muted loop playsinline autoplay preload="auto"></video><div class="psv2-video-empty" id="psv2VideoFallback" hidden><strong>Scene video unavailable</strong><span>Use the dispatch details and scene clues below to continue.</span></div></div>
     <div class="psv2-dispatch-card"><h3>Dispatch</h3><p id="psv2DispatchText">Loading scenario…</p></div>
   </section>
-  <section class="psv2-panel psv2-col-monitor psv2-compact-monitor" aria-label="Patient monitor">
+  <section class="psv2-panel psv2-col-monitor psv2-compact-monitor" data-field-workspace hidden aria-label="Patient monitor">
     <div class="psv2-panel-hd"><h2>Monitor</h2><small>Arrows compare with first readings</small></div><div class="psv2-panel-bd psv2-monitor-body"><div id="psv2MonitorActions" class="psv2-monitor-actions"></div><div class="psv2-wave" id="psv2Wave" hidden aria-hidden="true"><svg viewBox="0 0 400 54" preserveAspectRatio="none"><path id="psv2EcgPath" d="M0 27 H40 L48 27 L54 8 L62 46 L70 27 H120 L128 27 L134 10 L142 44 L150 27 H220 L228 27 L234 8 L242 46 L250 27 H320 L328 27 L334 12 L342 42 L350 27 H400"></path></svg></div><div class="psv2-monitor" id="psv2Monitor"></div></div>
   </section>
-  <section class="psv2-panel psv2-col-tools psv2-simple-tools" aria-label="Simulation actions">
+  <section class="psv2-panel psv2-col-tools psv2-simple-tools" data-field-workspace hidden aria-label="Simulation actions">
     <div class="psv2-panel-hd psv2-workspace-head"><h2 id="psv2WorkspaceTitle">Scene</h2><small id="psv2WorkspaceStep">Your workspace</small></div>
     <div class="psv2-tabs psv2-engine-tabs" id="psv2ToolTabs" hidden>
       <button data-tab="scene" aria-pressed="true">Scene</button><button data-tab="talk">Talk</button><button data-tab="crew">Crew tasks</button><button data-tab="assess">Assess</button><button data-tab="treat">Treat</button><button data-tab="transport">Transport</button><button data-tab="handoff">Handoff</button><button data-tab="pcr">PCR</button><button data-tab="timeline">Replay</button><button data-tab="grade">Performance</button><button data-tab="debrief">Debrief</button>
@@ -105,5 +118,5 @@
 <p class="psv2-disclaimer">Educational / training simulation only. Follow local protocols and medical direction.</p>
 </div>
 <div class="psv2-overlay" id="psv2StartOverlay"><div class="psv2-modal" role="dialog" aria-modal="true" aria-labelledby="psv2ScenarioTitle"><span class="psv2-next-step-kicker" id="psv2Mode"></span><h2 id="psv2ScenarioTitle">Adult Asthma / Respiratory Distress</h2><p>Choose your role. The same call changes based on what your position can see, do, and communicate.</p><div id="psv2Saved" class="psv2-finding" hidden><p id="psv2SavedDetails"></p><button class="psv2-btn primary" id="psv2ResumeSaved" type="button">Resume saved session</button></div><div class="psv2-role-select"><div id="psv2RoleCards" class="psv2-role-cards"></div><div id="psv2RoleBrief" class="psv2-finding" hidden></div></div><button class="psv2-btn primary" id="psv2StartBtn">Start as Lead EMT</button></div></div>
-<script src="/patient-simulator-v2/js/engines/event-timeline.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/patient-state-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/video-state-controller.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/assessment-engine.js?v=2.9.3"></script><script src="/patient-simulator-v2/js/engines/treatment-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/conversation-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/grading-engine.js?v=2.7.0"></script><script src="/patient-simulator-v2/js/engines/pcr-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/debrief-engine.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/session.js?v=2.7.0"></script><script src="/patient-simulator-v2/scenarios/adult-asthma.js?v=2.9.1"></script><script src="/patient-simulator-v2/js/app.js?v=2.9.3"></script>
+<script src="/patient-simulator-v2/js/engines/event-timeline.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/patient-state-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/video-state-controller.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/assessment-engine.js?v=2.9.3"></script><script src="/patient-simulator-v2/js/engines/treatment-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/conversation-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/grading-engine.js?v=2.7.0"></script><script src="/patient-simulator-v2/js/engines/pcr-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/debrief-engine.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/session.js?v=2.7.0"></script><script src="/patient-simulator-v2/scenarios/adult-asthma.js?v=2.9.1"></script><script src="/patient-simulator-v2/js/app.js?v=2.9.4"></script>
 </body></html>
