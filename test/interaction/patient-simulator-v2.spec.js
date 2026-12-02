@@ -169,3 +169,39 @@ test('patient changes stand out and monitor comparisons never reveal unmeasured 
   await expect(page.locator('#psv2ConditionTime')).toHaveText(changeTime);
   await expect(spo2.locator('.psv2-delta')).toHaveText(`↑ from ${first}`);
 });
+
+test('Talk sends to five contacts in one chronological and color-coded conversation', async ({ page }) => {
+  await page.route('**/api/**', route => route.fulfill({ status: 503, body: 'Offline' }));
+  await page.goto('/patient-simulator-v2/?training=learning&scenario=adult-asthma', { waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2StartBtn').click();
+  await page.locator('[data-action="talk"]').click();
+  const log = page.getByRole('log', { name: 'Shared conversation' });
+  await expect(log).toBeVisible();
+  const exchanges = [
+    ['patient', 'Patient', 'When did this start?', /20 minutes/i],
+    ['partner', 'EMT partner', 'What equipment is ready?', /airway bag/i],
+    ['fire', 'Fire crew', 'What did you find?', /seated upright/i],
+    ['dispatch', 'Dispatch', 'Confirm the address please', /Riverside Park.*south pavilion/i],
+    ['bystander', 'Bystander', 'What happened before?', /walking near the field/i]
+  ];
+  for (const [id, label, question, reply] of exchanges) {
+    const form = page.locator(`[data-talk-recipient="${id}"]`);
+    await form.getByLabel(label, { exact: true }).fill(question);
+    await form.getByRole('button', { name: 'Send to ' + label }).click();
+    const outgoing = log.locator(`[data-speaker="${id}"][data-direction="out"]`).last();
+    await expect(outgoing).toContainText(question);
+    const event = await outgoing.getAttribute('data-event');
+    await expect(log.locator(`[data-event="${event}"][data-speaker="${id}"][data-direction="in"]`)).toContainText(reply);
+  }
+  const order = await log.locator('[data-direction="out"]').evaluateAll(nodes => nodes.map(node => node.dataset.speaker));
+  expect(order).toEqual(exchanges.map(([id]) => id));
+  const colors = await log.locator('[data-direction="out"] .who').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).color));
+  expect(new Set(colors).size).toBe(5);
+  await expect(log.locator('[data-direction="out"]').last().locator('time')).toHaveText(/^\d\d:\d\d$/);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2ResumeSaved').click();
+  await page.locator('[data-action="talk"]').click();
+  await expect(log.locator('[data-direction="out"]')).toHaveCount(5);
+  await expect(log.locator('[data-speaker="dispatch"][data-direction="in"]').last()).toContainText('Riverside Park');
+});
