@@ -247,3 +247,21 @@ test('unprompted clues and distractions notify Talk, survive resume, and respect
   await expect(thread.getByText(/used her inhaler a few times/)).toHaveCount(1);
   await expect(badge).toBeHidden();
 });
+
+test('the main bar has no Team button and crew skills are reachable from Talk', async ({ page }) => {
+  await page.route('**/api/**', route => route.fulfill({ status: 503, body: 'Offline' }));
+  await page.goto('/patient-simulator-v2/?training=learning&scenario=adult-asthma', { waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2StartBtn').click();
+  const bar = page.getByRole('toolbar', { name: 'Primary simulation actions' });
+  await expect(bar.getByRole('button')).toHaveCount(5);
+  await expect(bar.getByRole('button', { name: 'Team', exact: true })).toHaveCount(0);
+  await page.locator('#psv2TalkAction').click();
+  await page.locator('#psv2ChatInput').fill('When did this start?');
+  await page.getByRole('button', { name: 'Send to Patient' }).click();
+  await page.getByRole('button', { name: 'Crew tasks', exact: true }).click();
+  await expect(page.locator('#psv2WorkspaceTitle')).toHaveText('Crew tasks');
+  await expect(page.locator('#psv2AssignTask')).toBeVisible();
+  await expect(page.locator('#psv2CrewTask')).not.toBeEmpty();
+  await page.getByRole('button', { name: 'Back to Talk' }).click();
+  await expect(page.locator('#psv2ChatLog')).toContainText('When did this start?');
+});

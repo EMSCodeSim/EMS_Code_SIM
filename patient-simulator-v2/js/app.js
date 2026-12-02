@@ -11,7 +11,7 @@
 
   const CALL_GUIDE = {
     Dispatch: { title:'Start with the caller', text:'Confirm where help is needed, what is happening, and whether the patient is conscious and breathing normally. Then dispatch and update responding units.', tab:null, action:'Dispatch console' },
-    Enroute: { title:'Prepare before arrival', text:'Review the dispatch details, consider what equipment may be needed, and decide what information your team still needs.', tab:'crew', action:'Open team' },
+    Enroute: { title:'Prepare before arrival', text:'Review the dispatch details, consider what equipment may be needed, and decide what information your team still needs.', tab:'crew', action:'Open crew tasks' },
     Scene: { title:'Check the scene first', text:'Look for hazards, access problems, and useful bystanders. Then approach the patient and form an initial impression.', tab:'scene', action:'Open scene' },
     'Patient Contact': { title:'Make patient contact', text:'Observe the patient, introduce yourself, identify the immediate concern, and address any obvious life threat before moving into a focused assessment.', tab:'scene', action:'Open scene' },
     Assessment: { title:'Build your assessment', text:'Choose relevant assessment findings, obtain the vital signs you need, and ask focused questions. Connect each finding to the whole patient.', tab:'assess', action:'Open assessment' },
@@ -34,7 +34,7 @@
   ];
 
   const WORKSPACE_TITLES = {
-    scene: 'Scene', talk: 'Field communications', crew: 'Team', assess: 'Assessment', treat: 'Treatment',
+    scene: 'Scene', talk: 'Field communications', crew: 'Crew tasks', assess: 'Assessment', treat: 'Treatment',
     transport: 'Transport decision', handoff: 'Hospital handoff', pcr: 'Patient care report',
     timeline: 'Call timeline', grade: 'Performance', debrief: 'Debrief'
   };
@@ -118,8 +118,9 @@
     document.querySelectorAll('.psv2-tab-panel').forEach(panel => {
       panel.hidden = panel.dataset.panel !== name;
     });
+    const mainAction = name === 'crew' ? 'talk' : name;
     document.querySelectorAll('#psv2ActionBar button').forEach(btn => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.action === name || (name === 'talk' && btn.dataset.action === 'talk')));
+      btn.setAttribute('aria-pressed', String(btn.dataset.action === mainAction));
     });
     if (reveal) document.querySelector('.psv2-simple-tools')?.scrollIntoView({ block: 'start' });
     if (name === 'talk') {
@@ -1454,6 +1455,14 @@ function beginCallFlow() {
   }
 
   function wireEvents() {
+    $('psv2OpenCrewTasks').addEventListener('click', () => {
+      openTab('crew', { reveal: true });
+      $('psv2BackToTalk').focus({ preventScroll: true });
+    });
+    $('psv2BackToTalk').addEventListener('click', () => {
+      openTab('talk', { reveal: true });
+      $('psv2ChatLog').focus({ preventScroll: true });
+    });
     $('psv2TalkJump').addEventListener('click', () => {
       renderChat(true);
       saveProgress();
