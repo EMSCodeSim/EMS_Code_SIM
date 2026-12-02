@@ -34,10 +34,13 @@
   ];
 
   const WORKSPACE_TITLES = {
-    scene: 'Scene', talk: 'Patient interview', crew: 'Team', assess: 'Assessment', treat: 'Treatment',
+    scene: 'Scene', talk: 'Field communications', crew: 'Team', assess: 'Assessment', treat: 'Treatment',
     transport: 'Transport decision', handoff: 'Hospital handoff', pcr: 'Patient care report',
     timeline: 'Call timeline', grade: 'Performance', debrief: 'Debrief'
   };
+  const TALK_NAMES = { patient: 'Patient', partner: 'EMT partner', fire: 'Fire crew', dispatch: 'Dispatch', bystander: 'Bystander' };
+  const CREW_TALK_CONTACT = { lead_emt: 'partner', emt_partner: 'partner', firefighter: 'fire', dispatcher: 'dispatch' };
+
   const TREND_KEYS = { hr: 'heartRate', spo2: 'spo2', rr: 'respiratoryRate' };
 
   const ASSESS_GROUPS = [
@@ -73,6 +76,10 @@
   let videoFailed = false;
   let observedChange = null;
   let monitorBaseline = {};
+  let talkSeenCount = 0;
+  let talkKnownCount = 0;
+  let ambientTalkAt = -Infinity;
+  const playedTalkCues = new Set();
   let careComplete = false;
   let transportStarted = false;
   let pcrRequest = 0;
@@ -115,6 +122,11 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.action === name || (name === 'talk' && btn.dataset.action === 'talk')));
     });
     if (reveal) document.querySelector('.psv2-simple-tools')?.scrollIntoView({ block: 'start' });
+    if (name === 'talk') {
+      const previousSeen = talkSeenCount;
+      renderChat(true);
+      if (talkSeenCount !== previousSeen) saveProgress();
+    }
   }
 
   function renderCallControls() {
@@ -313,17 +325,150 @@
     `).join('') || '<p style="color:var(--psv2-muted)">No events yet.</p>';
   }
 
-  function renderChat() {
+  function talkName(recipient) {
+    return recipient === 'partner' && selectedRole === 'emt_partner' ? 'Lead EMT' : TALK_NAMES[recipient];
+  }
+
+  function readTalkMessages() {
+    const messages = [];
+    const push = (event, recipient, direction, text) => {
+      if (Object.hasOwn(TALK_NAMES, recipient) && typeof text === 'string' && text.trim()) {
+        messages.push({ id: event.id, at: event.timestamp, recipient, direction, text });
+      }
+    };
+    session.timeline.list().forEach(event => {
+      const meta = event.metadata;
+      if (event.eventType === 'conversation') {
+        push(event, 'patient', 'out', meta.learnerQuestion);
+        push(event, 'patient', 'in', event.result);
+      } else if (event.eventType === 'field_communication' || event.eventType === 'field_talk_cue' || (event.eventType === 'scene' && meta.talkRecipient)) {
+        const recipient = meta.talkRecipient;
+        push(event, recipient, 'out', meta.learnerQuestion);
+        push(event, recipient, 'in', event.result);
+      } else if (event.eventType === 'crew' && meta.crew) {
+        push(event, CREW_TALK_CONTACT[meta.crew.to], 'out', meta.crew.message);
+      } else if (event.eventType === 'crew' && ['escalation', 'anticipation', 'clarification', 'communication_reply'].includes(meta.type)) {
+        push(event, CREW_TALK_CONTACT[meta.roleId], 'in', event.result);
+      }
+    });
+    return messages;
+  }
+
+  function renderChat(forceLatest = false) {
     if (!session) return;
     const log = $('psv2ChatLog');
-    const history = session.conversation.getHistory();
-    log.innerHTML = history.map(h => `
-      <div class="psv2-msg ${h.role === 'learner' ? 'learner' : 'patient'}">
-        <span class="who">${h.role === 'learner' ? 'You' : 'Patient'}</span>
-        ${escapeHtml(h.text)}
+    const messages = readTalkMessages();
+    const alreadyShown = log.querySelectorAll('.psv2-msg').length;
+    const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight <= 36;
+    $('psv2TalkEmpty').hidden = Boolean(messages.length);
+    log.insertAdjacentHTML('beforeend', messages.slice(alreadyShown).map(message => `
+      <div class="psv2-msg ${message.direction === 'out' ? 'learner' : message.recipient}" data-speaker="${message.recipient}" data-direction="${message.direction}" data-event="${escapeHtml(message.id)}">
+        <span class="who"><strong>${message.direction === 'out' ? 'You → ' : ''}${escapeHtml(talkName(message.recipient))}</strong><time>${formatClock(message.at)}</time></span>
+        <span class="psv2-message-text">${escapeHtml(message.text)}</span>
       </div>
-    `).join('');
-    log.scrollTop = log.scrollHeight;
+    `).join(''));
+    if (forceLatest || nearBottom) log.scrollTop = log.scrollHeight;
+    const incoming = messages.filter(message => message.direction === 'in');
+    const panelOpen = !document.querySelector('.psv2-talk-panel').hidden && $('psv2StartOverlay').hidden;
+    const lookingAtLatest = panelOpen && document.visibilityState === 'visible' && (forceLatest || nearBottom);
+    if (lookingAtLatest) talkSeenCount = incoming.length;
+    const unread = Math.max(0, incoming.length - talkSeenCount);
+    const badge = $('psv2TalkBadge');
+    const jump = $('psv2TalkJump');
+    badge.hidden = jump.hidden = unread === 0;
+    $('psv2TalkOrder').hidden = unread > 0;
+    badge.textContent = unread > 99 ? '99+' : String(unread);
+    $('psv2TalkAction').setAttribute('aria-label', unread ? `Talk, ${unread} unread ${unread === 1 ? 'message' : 'messages'}` : 'Talk');
+    jump.textContent = `${unread} new ${unread === 1 ? 'message' : 'messages'} ↓`;
+    const notice = $('psv2TalkAnnouncement');
+    if (!unread) notice.textContent = '';
+    else if (!panelOpen && incoming.length > talkKnownCount && document.visibilityState === 'visible') {
+      const sender = talkName(incoming.at(-1).recipient);
+      notice.textContent = `New message from ${sender}. ${unread} unread in Talk.`;
+    }
+    talkKnownCount = incoming.length;
+  }
+
+  function playAmbientTalk(elapsed) {
+    if (!session || careComplete || scenarioEnded || selectedRole === 'dispatcher' || elapsed - ambientTalkAt < 24) return;
+    // Use elapsed simulation time, and log each cue once so it survives resume.
+    const cues = session.scenario.fieldTalkCues || [];
+    for (const cue of cues) {
+      if (playedTalkCues.has(cue.id) || elapsed < cue.at || elapsed > cue.until) continue;
+      if (cue.onScene && transportStarted) continue;
+      const clinical = session.patient.snapshotClinical();
+      if (cue.requiresSpeech && /drowsy|unresponsive/i.test(clinical.mentalStatus)) continue;
+      if (cue.requiresSpeech && /unable|single_words/i.test(clinical.speech)) continue;
+      if (cue.skipIfDiscussed && readTalkMessages().some(message => {
+        return (message.recipient === 'patient' || message.recipient === 'bystander') && message.direction === 'in' && cue.skipIfDiscussed.test(message.text);
+      })) {
+        playedTalkCues.add(cue.id);
+        continue;
+      }
+      session.timeline.push({
+        timestamp: elapsed,
+        eventType: 'field_talk_cue',
+        action: 'Unprompted message from ' + talkName(cue.from),
+        result: cue.text,
+        clinicalStateBefore: clinical,
+        clinicalStateAfter: clinical,
+        metadata: { talkRecipient: cue.from, cueId: cue.id, cueKind: cue.kind }
+      });
+      playedTalkCues.add(cue.id);
+      ambientTalkAt = elapsed;
+      renderTimeline();
+      renderChat();
+      saveProgress();
+      return;
+    }
+  }
+
+  function contactAnswer(contact, question) {
+    const normalized = question.toLowerCase().replace(/₂/g, '2').replace(/[^a-z0-9]+/g, ' ').trim();
+    const words = ' ' + normalized + ' ';
+    const match = contact.facts.find(row => row.keys.some(key =>
+      words.includes(' ' + key + ' ') || words.includes(' ' + key + 's ')
+    ));
+    return {
+      reply: (match?.answer || contact.fallback).replace(/^(?:Fire crew|Friend|Partner):\s*/i, ''),
+      matched: Boolean(match)
+    };
+  }
+
+  function fieldAnswer(recipient, message) {
+    if (recipient === 'dispatch') {
+      const dispatch = session.scenario.dispatch;
+      const radio = message.toLowerCase();
+      if (/\b(location|address|where|pavilion)\b/.test(radio)) return { reply: 'Confirmed: ' + dispatch.location + '.', matched: true };
+      if (/\b(scene|hazards?|safe)\b/.test(radio)) return { reply: dispatch.notes.join('. ') + '. That is the information reported to dispatch.', matched: true };
+      if (/\b(eta|arrival|backup|resources?|units?|status)\b/.test(radio)) return { reply: 'Copy. No additional unit or arrival time is confirmed. Use Transport to record a resource request.', matched: true };
+      if (/\b(complaint|call|details|report|nature|happened)\b/.test(radio)) return { reply: roleDispatchBrief() || dispatch.text, matched: true };
+      return { reply: 'Copy your traffic. I can repeat the location, call details, or reported scene information.', matched: false };
+    }
+    if (recipient === 'partner' && selectedRole === 'emt_partner') {
+      // This input addresses the teammate, not the role currently being played.
+      return { reply: 'Copy. I am with the patient. Report any findings you have or tell me what you need.', matched: false };
+    }
+    const contact = session.scenario.sceneExperience.contacts[recipient];
+    return contact ? contactAnswer(contact, message) : { reply: 'I do not have any information on that yet.', matched: false };
+  }
+
+  function recordTalkExchange(recipient, message, { scene = false } = {}) {
+    const answer = fieldAnswer(recipient, message);
+    const clinical = session.patient.snapshotClinical();
+    session.timeline.push({
+      timestamp: session.patient.getFullState().elapsedTime,
+      eventType: scene ? 'scene' : 'field_communication',
+      action: (scene ? 'Questioned ' : 'Talked to ') + talkName(recipient),
+      result: answer.reply,
+      clinicalStateBefore: clinical,
+      clinicalStateAfter: clinical,
+      metadata: { talkRecipient: recipient, learnerQuestion: message, matched: answer.matched, ...(scene ? { target: recipient } : {}) }
+    });
+    renderTimeline();
+    renderChat(true);
+    saveProgress();
+    return answer.reply;
   }
 
   function renderAssessments() {
@@ -519,6 +664,7 @@
     const clinical = session.patient.snapshotClinical();
     session.timeline.push({timestamp:session.patient.getFullState().elapsedTime,eventType:'crew',action,result,clinicalStateBefore:clinical,clinicalStateAfter:clinical,metadata:{roleId,...metadata}});
     renderTimeline();
+    renderChat();
   }
 
   function evaluateCrewAwareness() {
@@ -828,13 +974,18 @@
       const pending=[...closedLoopTasks].reverse().find(t=>t.to===selectedRole && t.status==='reported');
       if (pending) updateClosedLoop(pending.id,'closed_loop_complete');
     }
-    const needsClarification = maybeClarifyCrewMessage(targetId, message);
     const clinical = session.patient.snapshotClinical();
     session.timeline.push({ timestamp:event.timestamp,eventType:'crew',action:roles[selectedRole].label + ' → ' + roles[targetId].label,result:message,clinicalStateBefore:clinical,clinicalStateAfter:clinical,metadata:{crew:event} });
     $('psv2CrewLog').insertAdjacentHTML('beforeend','<div class="psv2-msg learner"><span class="who">' + escapeHtml(roles[selectedRole].label + ' → ' + roles[targetId].label) + '</span>' + escapeHtml(message) + '</div>');
     $('psv2CrewMessage').value='';
-    if (!needsClarification && type === 'specific_assignment') appendCrewMessage(targetId, 'Copy. I have that assignment.');
+    const needsClarification = maybeClarifyCrewMessage(targetId, message);
+    if (!needsClarification && type === 'specific_assignment') {
+      const reply = 'Copy. I have that assignment.';
+      appendCrewMessage(targetId, reply);
+      pushCrewEvent(targetId, 'Crew acknowledged message', reply, { type: 'communication_reply' });
+    }
     renderTimeline();
+    renderChat();
   }
 
   function renderScene(targetId = 'environment') {
@@ -946,6 +1097,7 @@
         closedLoopTasks: closedLoopTasks.filter(task => ['reported', 'closed_loop_complete'].includes(task.status)),
         dispatch: dispatchState,
         observedChange,
+        talkSeenCount,
         handoffDraft: $('psv2HandoffReport').value,
         crewMessages: [...$('psv2CrewLog').querySelectorAll('.psv2-msg')].map(el => el.textContent)
       }));
@@ -1129,6 +1281,10 @@ function beginCallFlow() {
     videoFailed = false;
     observedChange = saved?.observedChange || null;
     monitorBaseline = {};
+    talkSeenCount = 0;
+    talkKnownCount = 0;
+    playedTalkCues.clear();
+    ambientTalkAt = -Infinity;
     delete $('psv2Condition').dataset.state;
     scenarioEnded = false;
     careComplete = false;
@@ -1149,6 +1305,14 @@ function beginCallFlow() {
     resetRoleKnowledge();
     if (saved && !session.restoreProgress(saved.progress)) return startSimulation();
     if (saved) {
+      const incomingCount = readTalkMessages().filter(message => message.direction === 'in').length;
+      talkSeenCount = Number.isSafeInteger(saved.talkSeenCount)
+        ? Math.min(incomingCount, Math.max(0, saved.talkSeenCount)) : incomingCount;
+      talkKnownCount = incomingCount;
+      session.timeline.list().filter(event => event.eventType === 'field_talk_cue').forEach(event => {
+        playedTalkCues.add(event.metadata.cueId);
+        ambientTalkAt = Math.max(ambientTalkAt, event.timestamp);
+      });
       transportStarted = saved.progress.transportDecision?.action === 'transport';
       careComplete = Boolean(transportStarted && saved.progress.handoffReport?.trim());
       if (careComplete) session.pause();
@@ -1178,6 +1342,10 @@ function beginCallFlow() {
     renderTreatments();
     renderTransportDestinations();
     renderPcrFields();
+    $('psv2ChatLog').querySelectorAll('.psv2-msg').forEach(message => message.remove());
+    document.querySelectorAll('[data-talk-recipient]').forEach(form => form.reset());
+    $('psv2PartnerTalkLabel').textContent = talkName('partner');
+    $('psv2PartnerForm').querySelector('button').setAttribute('aria-label', 'Send to ' + talkName('partner'));
     renderChat();
     buildScene();
     renderCrewWorkspace();
@@ -1196,6 +1364,7 @@ function beginCallFlow() {
         renderMonitorValues();
         updateVideo();
         evaluateCrewAwareness();
+        if (evt.type === 'tick') playAmbientTalk(evt.session.elapsed);
       }
       if (evt.type === 'stage') {
         renderWorkflow(evt.session.stage);
@@ -1285,6 +1454,18 @@ function beginCallFlow() {
   }
 
   function wireEvents() {
+    $('psv2TalkJump').addEventListener('click', () => {
+      renderChat(true);
+      saveProgress();
+      $('psv2ChatLog').focus({ preventScroll: true });
+    });
+    $('psv2ChatLog').addEventListener('scroll', () => {
+      if ($('psv2TalkJump').hidden) return;
+      const previousSeen = talkSeenCount;
+      renderChat();
+      if (previousSeen !== talkSeenCount) saveProgress();
+    }, { passive: true });
+
     $('psv2RoleCards').addEventListener('click', (e) => {
       const btn=e.target.closest('[data-role]'); if(btn) selectRole(btn.dataset.role);
     });
@@ -1367,7 +1548,7 @@ function beginCallFlow() {
       $('psv2VideoFallback').hidden = false;
     });
 
-    async function maybeAiPatientPhrasing(text, local) {
+    async function maybeAiPatientPhrasing(responseSession, text, local) {
       if (!local?.matchedFact || local.factValue == null || (local.matchedFacts?.length || 0) > 1) return null;
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = controller ? setTimeout(() => controller.abort(), 1800) : null;
@@ -1381,14 +1562,15 @@ function beginCallFlow() {
             factKey: local.matchedFact,
             factValue: local.factValue,
             allowedReplyFallback: local.reply,
-            clinicalSpeech: session.patient.snapshotClinical().speech
+            clinicalSpeech: responseSession.patient.snapshotClinical().speech
           }),
           signal: controller?.signal
         });
         if (!res.ok) return null;
         const data = await res.json();
         if (data?.reply && data.source === 'ai') {
-          const safe = session.conversation.sanitizeAiReply(data.reply, [local.matchedFact]);
+          if (session !== responseSession) return null;
+          const safe = responseSession.conversation.sanitizeAiReply(data.reply, [local.matchedFact]);
           if (safe) return { factKey: local.matchedFact, reply: safe };
         }
       } catch (_) {
@@ -1416,49 +1598,47 @@ function beginCallFlow() {
 
     $('psv2ContactForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!session) return;
+      if (!session || careComplete || scenarioEnded) return;
       const input = $('psv2ContactInput');
-      const question = input.value.trim();
-      if (!question) return;
-      const contact = session.scenario.sceneExperience.contacts[activeSceneTarget];
-      if (!contact) return;
-      const lower = question.toLowerCase();
-      const fact = contact.facts.find(row => row.keys.some(key => lower.includes(key)));
-      const answer = fact ? fact.answer : contact.fallback;
+      const question = input.value.trim().slice(0, 500);
+      const recipient = activeSceneTarget;
+      if (!question || !session.scenario.sceneExperience.contacts[recipient]) return;
+      const answer = recordTalkExchange(recipient, question, { scene: true });
       const log = $('psv2ContactLog');
-      log.insertAdjacentHTML('beforeend', '<div class="psv2-msg learner"><span class="who">You</span>' + escapeHtml(question) + '</div><div class="psv2-msg patient"><span class="who">' + escapeHtml(session.scenario.sceneExperience.targets[activeSceneTarget].label) + '</span>' + escapeHtml(answer) + '</div>');
+      log.insertAdjacentHTML('beforeend', '<div class="psv2-msg learner"><span class="who">You</span>' + escapeHtml(question) + '</div><div class="psv2-msg patient"><span class="who">' + escapeHtml(talkName(recipient)) + '</span>' + escapeHtml(answer) + '</div>');
       input.value = '';
-      recordSceneEvent('Questioned ' + session.scenario.sceneExperience.targets[activeSceneTarget].label, answer, { target: activeSceneTarget, matched: Boolean(fact) });
     });
 
-    $('psv2ChatForm').addEventListener('submit', (e) => {
+    document.querySelectorAll('[data-talk-recipient]').forEach(form => form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!session) return;
-      const input = $('psv2ChatInput');
-      const text = input.value.trim();
-      if (!text) return;
+      if (!session || careComplete || scenarioEnded) return;
+      const input = form.elements.message;
+      const text = input.value.trim().slice(0, 500);
+      const recipient = form.dataset.talkRecipient;
+      if (!text || !Object.hasOwn(TALK_NAMES, recipient)) return;
       input.value = '';
+      if (recipient !== 'patient') {
+        recordTalkExchange(recipient, text);
+        return;
+      }
 
-      // Local fact engine answers immediately (never blocked by AI availability).
+      // Keep the authoritative history and any scoring in the existing patient engine.
       const responseSession = session;
-      responseSession.talkToPatient(text);
-      renderChat();
+      const local = responseSession.talkToPatient(text);
+      const event = responseSession.timeline.list().at(-1);
+      renderChat(true);
       renderTimeline();
       refreshAll();
+      saveProgress();
 
-      // Optional single-fact AI phrasing cannot replace a newer answer or a multi-fact reply.
-      const responseHistoryLength = responseSession.conversation.getHistory().length;
-      const local = responseSession.conversation.answerFromFacts(text);
-      maybeAiPatientPhrasing(text, local).then((aiPhrasing) => {
-        if (!aiPhrasing || session !== responseSession || responseSession.conversation.getHistory().length !== responseHistoryLength) return;
-        // Surface phrasing hint only in UI chat bubble without inventing new facts.
-        const log = $('psv2ChatLog');
-        const last = log?.querySelector('.psv2-msg.patient:last-child');
-        if (last && aiPhrasing.reply) {
-          last.innerHTML = `<span class="who">Patient</span>${escapeHtml(aiPhrasing.reply)}`;
-        }
+      // Optional phrasing may only update the specific patient bubble it belongs to.
+      maybeAiPatientPhrasing(responseSession, text, local).then(phrased => {
+        if (!phrased || session !== responseSession || !event?.id) return;
+        const bubble = [...$('psv2ChatLog').querySelectorAll('[data-speaker="patient"][data-direction="in"]')]
+          .find(el => el.dataset.event === event.id);
+        if (bubble) bubble.querySelector('.psv2-message-text').textContent = phrased.reply;
       });
-    });
+    }));
 
     $('psv2AssessGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-assess]');

@@ -163,3 +163,55 @@
   .psv2-compact-monitor {max-height:clamp(140px,36dvh,278px)}
   .psv2-monitor-body .psv2-monitor-actions {margin-bottom:6px}
 }
+
+/* One field conversation with clearly labeled, recipient-specific composers. */
+.psv2-talk-panel [data-speaker=patient] {--talk-accent:#67deeb;--talk-tint:#112f3a}
+.psv2-talk-panel [data-speaker=partner] {--talk-accent:#a4caff;--talk-tint:#182d49}
+.psv2-talk-panel [data-speaker=fire] {--talk-accent:#ffb284;--talk-tint:#3e2c2a}
+.psv2-talk-panel [data-speaker=dispatch] {--talk-accent:#d0b8ff;--talk-tint:#332c4c}
+.psv2-talk-panel [data-speaker=bystander] {--talk-accent:#b9e4a4;--talk-tint:#263830}
+.psv2-talk-thread-head {display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 1px 7px}
+.psv2-talk-thread-head strong {font-size:.86rem}
+.psv2-talk-thread-head span,.psv2-talk-note,.psv2-talk-empty {color:#a9c0d1;font-size:.76rem;line-height:1.35}
+.psv2-talk-thread {
+  height:clamp(215px,33dvh,440px);min-height:0;max-height:none;overflow-y:auto;
+  overscroll-behavior:contain;gap:8px;padding:11px;border-radius:11px;
+  border:1px solid var(--psv2-line-strong);background:#081623;
+}
+.psv2-talk-empty {align-self:center;margin:auto;text-align:center;color:#b8cede}
+.psv2-talk-thread .psv2-msg {
+  flex:none;align-self:flex-start;max-width:88%;min-width:min(44%,145px);padding:7px 10px 8px;
+  color:var(--psv2-text);border:1px solid var(--talk-accent);border-left-width:3px;
+  border-radius:4px 13px 13px;background:var(--talk-tint);overflow-wrap:anywhere;
+}
+.psv2-talk-thread .psv2-msg.learner {
+  align-self:flex-end;border-left-width:1px;border-right-width:3px;
+  border-radius:13px 4px 13px 13px;background:#102943;
+}
+.psv2-talk-thread .who {display:flex;justify-content:space-between;gap:12px;margin:0 0 4px;color:var(--talk-accent);font-size:.71rem}
+.psv2-talk-thread time {color:#a7bed0;font:500 .64rem var(--psv2-mono)}
+.psv2-composers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.psv2-composer:first-child {grid-column:1/-1}
+.psv2-composer {min-width:0;border:1px solid var(--psv2-line);border-radius:8px;padding:6px 7px;background:#0c1e30}
+.psv2-composer label {display:block;margin:0 0 4px;color:var(--talk-accent);font-size:.78rem;font-weight:800}
+.psv2-composer .psv2-chat-form {gap:6px}
+.psv2-composer .psv2-chat-form input {padding:7px 8px;min-width:0;min-height:40px}
+.psv2-composer button {padding:6px 9px;border-color:var(--talk-accent);color:var(--talk-accent);background:var(--talk-tint)}
+.psv2-talk-note {margin:7px 1px 0}
+@media(max-width:720px) {
+  .psv2-composers {grid-template-columns:minmax(0,1fr)}
+  .psv2-talk-thread {height:clamp(215px,30dvh,300px)}
+}
+
+#psv2TalkAction {display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.psv2-talk-badge {
+  display:inline-grid;place-items:center;min-width:1.45em;height:1.45em;padding:0 3px;flex:none;
+  border-radius:1em;background:#ffd087;color:#251803;font:800 .75rem var(--psv2-mono);
+}
+#psv2TalkAction:has(.psv2-talk-badge:not([hidden])) {border-color:#ffd087;background:#322a26}
+#psv2TalkJump {min-height:32px;padding:4px 8px;color:#ffdaa0;border-color:#ffd087;background:#322a26;font-size:.75rem}
+.psv2-sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:720px) {
+  #psv2TalkAction {gap:3px}
+  .psv2-talk-badge {font-size:.68rem}
+}

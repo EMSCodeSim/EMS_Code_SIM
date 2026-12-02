@@ -169,3 +169,81 @@ test('patient changes stand out and monitor comparisons never reveal unmeasured 
   await expect(page.locator('#psv2ConditionTime')).toHaveText(changeTime);
   await expect(spo2.locator('.psv2-delta')).toHaveText(`↑ from ${first}`);
 });
+
+test('Talk sends to five contacts in one chronological and color-coded conversation', async ({ page }) => {
+  await page.route('**/api/**', route => route.fulfill({ status: 503, body: 'Offline' }));
+  await page.goto('/patient-simulator-v2/?training=learning&scenario=adult-asthma', { waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2StartBtn').click();
+  await page.locator('[data-action="talk"]').click();
+  const log = page.getByRole('log', { name: 'Shared conversation' });
+  await expect(log).toBeVisible();
+  const exchanges = [
+    ['patient', 'Patient', 'When did this start?', /20 minutes/i],
+    ['partner', 'EMT partner', 'What equipment is ready?', /airway bag/i],
+    ['fire', 'Fire crew', 'What did you find?', /seated upright/i],
+    ['dispatch', 'Dispatch', 'Confirm the address please', /Riverside Park.*south pavilion/i],
+    ['bystander', 'Bystander', 'What happened before?', /walking near the field/i]
+  ];
+  for (const [id, label, question, reply] of exchanges) {
+    const form = page.locator(`[data-talk-recipient="${id}"]`);
+    await form.getByLabel(label, { exact: true }).fill(question);
+    await form.getByRole('button', { name: 'Send to ' + label }).click();
+    const outgoing = log.locator(`[data-speaker="${id}"][data-direction="out"]`).last();
+    await expect(outgoing).toContainText(question);
+    const event = await outgoing.getAttribute('data-event');
+    await expect(log.locator(`[data-event="${event}"][data-speaker="${id}"][data-direction="in"]`)).toContainText(reply);
+  }
+  const order = await log.locator('[data-direction="out"]').evaluateAll(nodes => nodes.map(node => node.dataset.speaker));
+  expect(order).toEqual(exchanges.map(([id]) => id));
+  const colors = await log.locator('[data-direction="out"] .who').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).color));
+  expect(new Set(colors).size).toBe(5);
+  await expect(log.locator('[data-direction="out"]').last().locator('time')).toHaveText(/^\d\d:\d\d$/);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2ResumeSaved').click();
+  await page.locator('[data-action="talk"]').click();
+  await expect(log.locator('[data-direction="out"]')).toHaveCount(5);
+  await expect(log.locator('[data-speaker="dispatch"][data-direction="in"]').last()).toContainText('Riverside Park');
+});
+
+test('unprompted clues and distractions notify Talk, survive resume, and respect Pause', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-02T20:00:00Z') });
+  await page.route('**/vitals/assets/asthma-*.mp4', route => route.abort());
+  await page.goto('/patient-simulator-v2/?training=learning&scenario=adult-asthma', { waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2StartBtn').click();
+  await page.locator('#psv2TalkAction').click();
+  await page.locator('[data-action="assess"]').click();
+  const badge = page.locator('#psv2TalkBadge');
+  const talk = page.locator('#psv2TalkAction');
+  const thread = page.locator('#psv2ChatLog');
+
+  await page.locator('#psv2PauseBtn').click();
+  const clock = await page.locator('#psv2Clock').innerText();
+  await page.clock.fastForward(37_000);
+  await expect(page.locator('#psv2Clock')).toHaveText(clock);
+  await expect(badge).toBeHidden();
+  await page.locator('#psv2PauseBtn').click();
+  await page.clock.fastForward(37_000);
+  await expect(badge).toBeVisible();
+  await expect(talk).toHaveAccessibleName(/Talk, \d+ unread/);
+  await expect(page.locator('#psv2WorkspaceTitle')).toHaveText('Assessment');
+  await expect(thread).toBeHidden();
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2ResumeSaved').click();
+  await expect(badge).toBeVisible();
+  await talk.click();
+  await expect(badge).toBeHidden();
+  await expect(thread.getByText(/used her inhaler a few times/)).toHaveCount(1);
+  await expect(thread.locator('[data-direction="out"]')).toHaveCount(0);
+
+  await page.locator('[data-action="scene"]').click();
+  await page.clock.fastForward(42_000);
+  await expect(badge).toBeVisible();
+  await talk.click();
+  await expect(thread.getByText(/caller reported no hazards/)).toBeVisible();
+  await page.clock.fastForward(42_000);
+  await expect(thread.getByText(/phone on the bench/)).toBeVisible();
+  await expect(thread.getByText(/used her inhaler a few times/)).toHaveCount(1);
+  await expect(badge).toBeHidden();
+});
