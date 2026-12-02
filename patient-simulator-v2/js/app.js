@@ -43,6 +43,11 @@
 
   const TREND_KEYS = { hr: 'heartRate', spo2: 'spo2', rr: 'respiratoryRate' };
 
+  const COMPARED_CHECKS = [
+    'breathing', 'work_of_breathing', 'lung_sounds', 'respiratory_rate',
+    'spo2', 'pulse', 'blood_pressure', 'etco2', 'temperature', 'gcs'
+  ];
+
   const ASSESS_GROUPS = [
     ['Primary assessment', ['scene', 'primary']],
     ['Focused exam', ['exam']],
@@ -72,6 +77,7 @@
   let dispatchState = null;
   let session = null;
   let scenarioEnded = false;
+  let patientContact = false;
   let currentVideoUrl = '';
   let videoFailed = false;
   let observedChange = null;
@@ -85,6 +91,8 @@
   let pcrRequest = 0;
   let reassessMode = false;
   let activeDebrief = null;
+  let decisionReplay = [];
+  let decisionIndex = 0;
   let activeSceneTarget = 'environment';
   let selectedRole = 'lead_emt';
   const crewEvents = [];
@@ -107,6 +115,7 @@
   }
 
   function openTab(name, { reveal = false } = {}) {
+    if (!patientContact) return;
     const tool = document.querySelector(`#psv2ToolTabs [data-tab="${name}"]`);
     if (!tool || tool.disabled) return;
     $('psv2ToolBody').scrollTop = 0;
@@ -130,11 +139,56 @@
     }
   }
 
+  function renderDispatchIntro() {
+    const fieldRole = Boolean(session) && selectedRole !== 'dispatcher';
+    const beforeContact = fieldRole && !patientContact;
+    $('psv2DispatchIntro').hidden = !beforeContact;
+    document.querySelectorAll('[data-field-workspace]').forEach(panel => { panel.hidden = !fieldRole || !patientContact; });
+    if (!beforeContact) return;
+
+    const phases = {
+      Dispatch: { step: 'psv2DispatchStep', title: 'Dispatch', message: 'Review the call details before responding.', button: 'Respond to call' },
+      Enroute: { step: 'psv2EnrouteStep', title: 'En route', message: 'Review the location and the reason for the call while responding.', button: 'Arrive on scene' },
+      Scene: { step: 'psv2SceneStep', title: 'On scene', message: 'Check the surroundings before approaching the patient.', button: 'Make patient contact' }
+    };
+    const phase = phases[session.stage] || phases.Dispatch;
+    document.querySelectorAll('.psv2-arrival-steps li').forEach(step => {
+      if (step.id === phase.step) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+    });
+    $('psv2ArrivalTitle').textContent = phase.title;
+    $('psv2ArrivalMessage').textContent = phase.message;
+    $('psv2ArrivalBrief').textContent = roleDispatchBrief() || session.scenario.dispatch.text;
+    $('psv2AdvanceArrival').textContent = phase.button;
+  }
+
+  function advanceArrival() {
+    if (!session || selectedRole === 'dispatcher' || patientContact) return;
+    if (session.stage === 'Dispatch') {
+      session.markEnroute();
+    } else if (session.stage === 'Enroute') {
+      session.advanceTime(selectedRole === 'firefighter' ? 25 : 40);
+      session.markArrived();
+    } else if (session.stage === 'Scene') {
+      if (selectedRole !== 'emt_partner') session.advanceTime(15);
+      patientContact = true;
+      session.markPatientContact();
+      session.startClock(1000, 1);
+    }
+    refreshAll();
+    if (patientContact) {
+      openTab('scene');
+      document.querySelector('[data-action="scene"]').focus({ preventScroll: true });
+    }
+    saveProgress();
+  }
+
   function renderCallControls() {
     $('psv2App').classList.toggle('psv2-care-complete', careComplete);
     $('psv2App').classList.toggle('psv2-scenario-ended', scenarioEnded);
     $('psv2ToolTabs').hidden = !(transportStarted || careComplete || scenarioEnded);
-    $('psv2ActionBar').hidden = selectedRole === 'dispatcher' || careComplete || scenarioEnded;
+    renderDispatchIntro();
+    $('psv2ActionBar').hidden = !patientContact || selectedRole === 'dispatcher' || careComplete || scenarioEnded;
     const allowed = {
       handoff: transportStarted, pcr: careComplete,
       timeline: transportStarted || scenarioEnded, grade: scenarioEnded, debrief: scenarioEnded
@@ -145,8 +199,8 @@
       btn.disabled = btn.hidden ? careComplete || scenarioEnded : !allowed[name];
     });
     document.querySelectorAll('#psv2ActionBar button').forEach(btn => { btn.disabled = careComplete || scenarioEnded; });
-    $('psv2PauseBtn').disabled = careComplete || scenarioEnded;
-    $('psv2EndBtn').disabled = scenarioEnded || selectedRole === 'dispatcher';
+    $('psv2PauseBtn').disabled = (!patientContact && selectedRole !== 'dispatcher') || careComplete || scenarioEnded;
+    $('psv2EndBtn').disabled = !patientContact || scenarioEnded || selectedRole === 'dispatcher';
     $('psv2HandoffSubmit').disabled = careComplete || scenarioEnded;
     $('psv2PcrSubmit').disabled = scenarioEnded;
     $('psv2OcrIngest').disabled = $('psv2OcrConfirm').disabled = scenarioEnded;
@@ -166,6 +220,7 @@
     session.endScenario();
     clearProgress();
     renderGrade(session.gradeResult);
+    initializeDecisionReplay();
     refreshAll();
     openTab('grade', { reveal: true });
   }
@@ -187,7 +242,7 @@
     else if (transportStarted) stage = 'Handoff';
     const guidePanel = $('psv2NextStep');
     if (guidePanel) {
-      guidePanel.hidden = practiceMode === 'assessment' && stage !== 'Debrief';
+      guidePanel.hidden = (!patientContact && selectedRole !== 'dispatcher') || (practiceMode === 'assessment' && stage !== 'Debrief');
       guidePanel.style.display = guidePanel.hidden ? 'none' : '';
     }
     const guide = CALL_GUIDE[stage] || CALL_GUIDE.Scene;
@@ -286,7 +341,7 @@
   }
 
   function updateVideo() {
-    if (!session) return;
+    if (!session || !patientContact) return;
     const videoCfg = session.getVideo();
     if (observedChange?.key !== videoCfg.key || !$('psv2Condition').dataset.state) {
       const sameState = observedChange?.key === videoCfg.key;
@@ -493,6 +548,29 @@
     $('psv2AssessGrid').innerHTML = groups.join('');
   }
 
+  function observationCell(reading, missing) {
+    return reading
+      ? `<time datetime="PT${Math.max(0, Math.floor(reading.at))}S" class="psv2-observation-time">${formatClock(reading.at)}</time><span>${escapeHtml(reading.finding)}</span>`
+      : `<span class="psv2-observation-missing">${missing}</span>`;
+  }
+
+  function renderAssessmentComparison() {
+    if (!session) return;
+    const available = new Map(session.assessment.listAvailable().map(item => [item.id, item.label]));
+    const ids = COMPARED_CHECKS.filter(id => available.has(id));
+    const rows = window.PSV2.Assessment.summarizeAssessmentHistory(session.timeline.list(), ids);
+    $('psv2ComparisonRows').innerHTML = ids.map(id => {
+      const { first, latest, count } = rows.get(id);
+      const changed = first && latest && first.finding !== latest.finding;
+      return `<tr data-comparison="${id}" data-check-count="${count}">
+        <th scope="row">${escapeHtml(available.get(id))}</th>
+        <td data-comparison-first>${observationCell(first, 'Not checked')}</td>
+        <td data-comparison-latest ${changed ? 'class="psv2-observation-changed"' : ''}>${observationCell(latest, 'Not reassessed')}</td>
+      </tr>`;
+    }).join('');
+    return rows;
+  }
+
   function renderTreatments() {
     if (!session) return;
     const cats = session.treatment.listCategories();
@@ -536,6 +614,7 @@
       <div style="margin-bottom:12px">
         <div style="font-family:var(--psv2-display);font-size:2rem;color:var(--psv2-cyan)">${grade.percent}%</div>
         <div style="color:var(--psv2-muted)">Deterministic domain score · ${grade.totalScore}/${grade.totalMax}</div>
+        <button class="psv2-btn psv2-followup" type="button" id="psv2OpenDecisionReplay">Review decisions</button>
       </div>
       <div class="psv2-grade-domains">
         ${Object.values(grade.domains).map(d => `
@@ -560,6 +639,37 @@
     `;
   }
 
+  function initializeDecisionReplay() {
+    decisionReplay = window.PSV2.Debrief.buildDecisionReplay(session.timeline.list(), session.scenario);
+    decisionIndex = 0;
+    $('psv2ReplaySelect').innerHTML = decisionReplay.map((item, index) =>
+      `<option value="${index}">${formatClock(item.at)} · ${escapeHtml(item.label)}</option>`
+    ).join('');
+    $('psv2ReplayControls').hidden = !decisionReplay.length;
+    renderDecisionReplay();
+  }
+
+  function renderDecisionReplay() {
+    const item = decisionReplay[decisionIndex];
+    const card = $('psv2ReplayCard');
+    if (!item) {
+      card.textContent = 'No patient-care decisions were recorded for this call.';
+      return;
+    }
+    const rows = (events, empty) => events.length ? '<ul>' + events.map(event => `
+      <li><strong><time>${formatClock(event.at)}</time> ${escapeHtml(event.label)}</strong>${event.detail ? '<span>' + escapeHtml(event.detail) + '</span>' : ''}</li>
+    `).join('') + '</ul>' : `<p>${escapeHtml(empty)}</p>`;
+    $('psv2ReplaySelect').value = String(decisionIndex);
+    $('psv2ReplayPrev').disabled = decisionIndex === 0;
+    $('psv2ReplayNext').disabled = decisionIndex >= decisionReplay.length - 1;
+    $('psv2ReplayCounter').textContent = `${decisionIndex + 1} of ${decisionReplay.length} · ${item.label}`;
+    card.innerHTML = `
+      <section id="psv2ReplayBefore"><h4>Available before</h4>${rows(item.context, 'No earlier information was recorded.')}</section>
+      <section id="psv2ReplayDecision"><h4>Your decision</h4><p><strong><time>${formatClock(item.at)}</time> ${escapeHtml(item.label)}</strong>${item.detail ? '<span>' + escapeHtml(item.detail) + '</span>' : ''}</p></section>
+      <section id="psv2ReplayAfter"><h4>Recorded afterward</h4>${rows(item.response, item.noResponse)}</section>
+    `;
+  }
+
   function refreshAll() {
     if (!session) return;
     const snap = session.getSnapshot();
@@ -567,8 +677,10 @@
     renderCallControls();
     renderWorkflow(snap.stage);
     renderNextStep(snap.stage);
-    renderMonitor();
-    updateVideo();
+    if (patientContact) {
+      renderMonitor();
+      updateVideo();
+    }
     renderTimeline();
   }
 
@@ -1098,6 +1210,7 @@
         closedLoopTasks: closedLoopTasks.filter(task => ['reported', 'closed_loop_complete'].includes(task.status)),
         dispatch: dispatchState,
         observedChange,
+        patientContact,
         talkSeenCount,
         handoffDraft: $('psv2HandoffReport').value,
         crewMessages: [...$('psv2CrewLog').querySelectorAll('.psv2-msg')].map(el => el.textContent)
@@ -1248,23 +1361,12 @@
     if (!saved) record('911 call received: caller reports severe difficulty breathing');
     render();
   }
-function beginCallFlow() {
+  function beginCallFlow() {
     if (!selectedRole) return;
     startSimulation();
-    // Learner arrives through a natural call timeline without a rigid wizard.
-    if (selectedRole === 'dispatcher') {
-      session.setStage('Dispatch');
-      startDispatcherConsole();
-    } else {
-      session.markEnroute();
-      session.advanceTime(selectedRole === 'firefighter' ? 25 : 40);
-      session.markArrived();
-      if (selectedRole !== 'emt_partner') {
-        session.advanceTime(15);
-        session.markPatientContact();
-      }
-    }
+    if (selectedRole === 'dispatcher') startDispatcherConsole();
     refreshAll();
+    if (selectedRole !== 'dispatcher') $('psv2AdvanceArrival').focus({ preventScroll: true });
   }
 
   function startSimulation(saved = null) {
@@ -1276,8 +1378,12 @@ function beginCallFlow() {
     }
     dispatchState = null;
     $('psv2DispatcherConsole').hidden = true;
-    document.querySelectorAll('.psv2-main > .psv2-panel').forEach(el => el.hidden = false);
-    $('psv2ActionBar').hidden = false;
+    patientContact = false;
+    const video = $('psv2Video');
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    $('psv2VideoFallback').hidden = true;
     currentVideoUrl = '';
     videoFailed = false;
     observedChange = saved?.observedChange || null;
@@ -1306,6 +1412,16 @@ function beginCallFlow() {
     resetRoleKnowledge();
     if (saved && !session.restoreProgress(saved.progress)) return startSimulation();
     if (saved) {
+      // Preserve prior releases' saved patient-facing progress without revealing
+      // a pre-contact save early in this release.
+      const scenarioEvents = session.timeline.list();
+      patientContact = selectedRole !== 'dispatcher' && (typeof saved.patientContact === 'boolean'
+        ? saved.patientContact
+        : scenarioEvents.some(event => event.action === 'Patient contact' ||
+          ['assessment', 'monitoring', 'conversation', 'treatment', 'transport', 'handoff', 'documentation'].includes(event.eventType)));
+      if (!patientContact && selectedRole !== 'dispatcher' && !['Dispatch', 'Enroute', 'Scene'].includes(session.stage)) {
+        session.setStage('Scene');
+      }
       const incomingCount = readTalkMessages().filter(message => message.direction === 'in').length;
       talkSeenCount = Number.isSafeInteger(saved.talkSeenCount)
         ? Math.min(incomingCount, Math.max(0, saved.talkSeenCount)) : incomingCount;
@@ -1340,6 +1456,8 @@ function beginCallFlow() {
     $('psv2StartOverlay').hidden = true;
 
     renderAssessments();
+    renderAssessmentComparison();
+    $('psv2AssessmentComparison').open = false;
     renderTreatments();
     renderTransportDestinations();
     renderPcrFields();
@@ -1354,18 +1472,21 @@ function beginCallFlow() {
     renderRoleKnowledge();
     refreshAll();
 
-    // Natural call flow helpers on start
-    session.startClock(1000, 1);
+    // Dispatch review isn't a timed patient-care decision. Travel steps
+    // advance simulated time explicitly, then the live clock starts at contact.
+    if (patientContact || selectedRole === 'dispatcher') session.startClock(1000, 1);
     openTab(careComplete ? 'pcr' : transportStarted ? 'handoff' : 'scene');
     if (session.pcr.getSubmitted()) renderPcrFeedback(session.pcr.getSubmitted());
 
     session.subscribe((evt) => {
       if (evt.type === 'tick' || evt.type === 'physiology') {
         $('psv2Clock').textContent = formatClock(evt.session.elapsed);
-        renderMonitorValues();
-        updateVideo();
-        evaluateCrewAwareness();
-        if (evt.type === 'tick') playAmbientTalk(evt.session.elapsed);
+        if (patientContact) {
+          renderMonitorValues();
+          updateVideo();
+          evaluateCrewAwareness();
+          if (evt.type === 'tick') playAmbientTalk(evt.session.elapsed);
+        }
       }
       if (evt.type === 'stage') {
         renderWorkflow(evt.session.stage);
@@ -1505,6 +1626,7 @@ function beginCallFlow() {
       beginCallFlow();
     });
 
+    $('psv2AdvanceArrival').addEventListener('click', advanceArrival);
     $('psv2PauseBtn').addEventListener('click', () => {
       if (!session) return;
       if (session.paused) {
@@ -1662,9 +1784,16 @@ function beginCallFlow() {
         options.location = 'bilateral posterior';
       }
       const result = session.performAssessment(id, options);
+      const comparison = renderAssessmentComparison().get(id);
+      if (session.stage === 'Reassessment') $('psv2AssessmentComparison').open = true;
       const box = $('psv2AssessFinding');
       box.hidden = false;
-      box.innerHTML = `<strong>${escapeHtml(btn.textContent)}</strong><br>${escapeHtml(result.finding)}`;
+      box.innerHTML = comparison?.latest
+        ? `<strong>${escapeHtml(btn.textContent)}</strong><div class="psv2-observation-pair">
+          <div><b>First check</b>${observationCell(comparison.first, 'Not checked')}</div>
+          <div><b>Latest recheck</b>${observationCell(comparison.latest, 'Not reassessed')}</div>
+        </div>`
+        : `<strong>${escapeHtml(btn.textContent)}</strong><br>${escapeHtml(result.finding)}`;
       if (result.audio) {
         try {
           const audio = new Audio(result.audio);
@@ -1682,6 +1811,7 @@ function beginCallFlow() {
       reassessMode = active;
       $('psv2ReassessBtn').setAttribute('aria-pressed', String(active));
       $('psv2WorkspaceTitle').textContent = active ? 'Reassessment' : 'Assessment';
+      if (active) $('psv2AssessmentComparison').open = true;
       $('psv2AssessFinding').hidden = false;
       $('psv2AssessFinding').textContent = active
         ? 'Reassessment on. Select a finding to check it again.'
@@ -1843,6 +1973,22 @@ function beginCallFlow() {
       const comparison = submitted.comparison;
       const coaching = await fetchAiLanguageCoach('documentation', comparison.matches || [], comparison.discrepancies);
       if (session === submitSession && pcrRequest === request && coaching) renderPcrFeedback(submitted, coaching);
+    });
+
+    $('psv2GradePanel').addEventListener('click', (e) => {
+      if (e.target.closest('#psv2OpenDecisionReplay')) openTab('debrief', { reveal: true });
+    });
+    $('psv2ReplaySelect').addEventListener('change', (e) => {
+      decisionIndex = Number(e.target.value);
+      renderDecisionReplay();
+    });
+    $('psv2ReplayPrev').addEventListener('click', () => {
+      if (decisionIndex > 0) decisionIndex--;
+      renderDecisionReplay();
+    });
+    $('psv2ReplayNext').addEventListener('click', () => {
+      if (decisionIndex + 1 < decisionReplay.length) decisionIndex++;
+      renderDecisionReplay();
     });
 
     $('psv2DebriefStart').addEventListener('click', () => {

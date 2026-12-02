@@ -465,6 +465,39 @@ test('V2 route files exist (desktop/mobile shell)', () => {
   assert.ok(css.includes('--psv2-bg'));
 });
 
+test('Assessment comparison preserves first and latest real checks and ignores markers', () => {
+  const session = Session.createSession(scenario, deps);
+  session.markArrived();
+  session.markPatientContact();
+  session.enableMonitor('spo2');
+  const first = session.performAssessment('lung_sounds', { location: 'bilateral posterior' });
+  session.advanceTime(60);
+  const repeat = session.performAssessment('lung_sounds', { location: 'bilateral posterior', reassessment: true });
+  const rows = Assessment.summarizeAssessmentHistory(session.timeline.list(), ['lung_sounds', 'spo2']);
+  assert.strictEqual(rows.get('lung_sounds').count, 2);
+  assert.deepStrictEqual(rows.get('lung_sounds').first, { finding: first.finding, at: first.event.timestamp });
+  assert.deepStrictEqual(rows.get('lung_sounds').latest, { finding: repeat.finding, at: repeat.event.timestamp });
+  assert.deepStrictEqual(rows.get('spo2'), { first: null, latest: null, count: 0 });
+  session.destroy();
+});
+
+test('Decision replay keeps observed context and later checks separate', () => {
+  const session = Session.createSession(scenario, deps);
+  session.markPatientContact();
+  session.performAssessment('lung_sounds');
+  session.administerTreatment({ id: 'albuterol' });
+  session.advanceTime(180);
+  const recheck = session.performAssessment('lung_sounds', { reassessment: true });
+  session.decideTransport({ action: 'transport', priority: 'emergent', destination: 'Training ED' });
+  const replay = Debrief.buildDecisionReplay(session.timeline.list(), scenario);
+  const treatment = replay.find(item => item.kind === 'treatment');
+  assert.ok(treatment.context.some(item => item.label === 'Lung sounds'));
+  assert.deepStrictEqual(treatment.response.map(item => item.detail), [recheck.finding]);
+  assert.ok(replay.some(item => item.kind === 'transport' && !item.response.length));
+  assert.ok(!JSON.stringify(replay).includes('Reassessment marker:'));
+  session.destroy();
+});
+
 if (process.exitCode) {
   console.error('\nPatient Simulator V2 tests FAILED.');
   process.exit(1);

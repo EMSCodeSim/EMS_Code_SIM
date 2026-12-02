@@ -218,3 +218,39 @@
 
 .psv2-talk-tools {display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
 .psv2-talk-tools .psv2-talk-note {margin:0}
+
+.psv2-compare p {margin:0 0 8px;color:#aec6d7;font-size:.78rem;line-height:1.35}
+.psv2-compare table {width:100%;table-layout:fixed;border-collapse:collapse;font-size:.8rem;line-height:1.35}
+.psv2-compare th,.psv2-compare td {text-align:left;vertical-align:top;padding:7px 5px;border-top:1px solid var(--psv2-line);overflow-wrap:anywhere}
+.psv2-compare th:first-child {width:25%}
+.psv2-compare thead th,.psv2-compare tbody th {color:#bbd8e8}
+.psv2-observation-time {display:block;color:#a1d8ea;font:600 .69rem var(--psv2-mono);margin-bottom:3px}
+.psv2-observation-changed {background:var(--psv2-cyan-dim);border-left:2px solid var(--psv2-cyan)}
+.psv2-observation-missing {color:#9eb7c9}
+.psv2-observation-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.psv2-observation-pair>div {border:1px solid var(--psv2-line);border-radius:5px;padding:6px;overflow-wrap:anywhere}
+.psv2-observation-pair b {display:block;color:#bbd8e8;font-size:.7rem;margin-bottom:3px}
+
+.psv2-dispatch-intro {grid-column:1/-1;grid-row:1/-1;min-height:0;overflow:auto;padding:clamp(12px,4vw,42px) 8px}
+.psv2-arrival-card {width:min(680px,100%);margin:0 auto;padding:clamp(16px,3vw,29px);background:#102638;border:1px solid var(--psv2-line-strong);border-radius:12px}
+.psv2-arrival-steps {display:flex;gap:8px;list-style:none;margin:0 0 18px;padding:0}
+.psv2-arrival-steps li {font-size:.8rem;color:#a6c1d2;border:1px solid var(--psv2-line);border-radius:999px;padding:5px 9px}
+.psv2-arrival-steps [aria-current] {color:#baf5fc;border-color:var(--psv2-cyan);background:var(--psv2-cyan-dim)}
+.psv2-arrival-card h2 {margin:0;font-size:clamp(1.4rem,3vw,2rem)}
+.psv2-arrival-card p {color:#bbd2e1;margin:7px 0 12px}
+.psv2-arrival-card blockquote {margin:0 0 16px;padding:12px 14px;border-left:3px solid var(--psv2-cyan);background:#0a1b29;line-height:1.5}
+
+.psv2-replay {border:1px solid var(--psv2-line-strong);border-radius:9px;padding:11px;margin:0 0 13px;background:#0b2030}
+.psv2-replay h3,.psv2-replay h4 {margin:0 0 6px}
+.psv2-replay-note {font-size:.8rem;color:#b8ccda;margin:0 0 10px}
+#psv2ReplayControls label {display:block;color:#bdd5e2;font-size:.75rem;font-weight:700;margin-bottom:4px}
+#psv2ReplaySelect {width:100%;padding:6px 8px;min-height:40px;background:#081622;border:1px solid var(--psv2-line-strong);border-radius:6px;color:var(--psv2-text);font:inherit}
+.psv2-replay-nav {display:flex;justify-content:space-between;align-items:center;gap:6px;margin:8px 0}
+#psv2ReplayCounter {text-align:center;color:#b8ccda;font-size:.77rem}
+#psv2ReplayCard section {padding:8px;margin-top:7px;border-radius:6px;border:1px solid var(--psv2-line);background:#0b1725}
+#psv2ReplayCard h4 {color:#bbd8e8;font-size:.82rem}
+#psv2ReplayCard li,#psv2ReplayCard p {font-size:.82rem;line-height:1.35;margin:4px 0;overflow-wrap:anywhere}
+#psv2ReplayCard ul {list-style:none;padding:0;margin:0}
+#psv2ReplayCard strong span,#psv2ReplayCard li span,#psv2ReplayCard p span {display:block;color:#cbdbe5}
+#psv2ReplayCard time {color:var(--psv2-cyan);font:600 .72rem var(--psv2-mono)}
+#psv2ReplayDecision {border-color:var(--psv2-cyan)!important}
