@@ -239,3 +239,18 @@
 .psv2-arrival-card h2 {margin:0;font-size:clamp(1.4rem,3vw,2rem)}
 .psv2-arrival-card p {color:#bbd2e1;margin:7px 0 12px}
 .psv2-arrival-card blockquote {margin:0 0 16px;padding:12px 14px;border-left:3px solid var(--psv2-cyan);background:#0a1b29;line-height:1.5}
+
+.psv2-replay {border:1px solid var(--psv2-line-strong);border-radius:9px;padding:11px;margin:0 0 13px;background:#0b2030}
+.psv2-replay h3,.psv2-replay h4 {margin:0 0 6px}
+.psv2-replay-note {font-size:.8rem;color:#b8ccda;margin:0 0 10px}
+#psv2ReplayControls label {display:block;color:#bdd5e2;font-size:.75rem;font-weight:700;margin-bottom:4px}
+#psv2ReplaySelect {width:100%;padding:6px 8px;min-height:40px;background:#081622;border:1px solid var(--psv2-line-strong);border-radius:6px;color:var(--psv2-text);font:inherit}
+.psv2-replay-nav {display:flex;justify-content:space-between;align-items:center;gap:6px;margin:8px 0}
+#psv2ReplayCounter {text-align:center;color:#b8ccda;font-size:.77rem}
+#psv2ReplayCard section {padding:8px;margin-top:7px;border-radius:6px;border:1px solid var(--psv2-line);background:#0b1725}
+#psv2ReplayCard h4 {color:#bbd8e8;font-size:.82rem}
+#psv2ReplayCard li,#psv2ReplayCard p {font-size:.82rem;line-height:1.35;margin:4px 0;overflow-wrap:anywhere}
+#psv2ReplayCard ul {list-style:none;padding:0;margin:0}
+#psv2ReplayCard strong span,#psv2ReplayCard li span,#psv2ReplayCard p span {display:block;color:#cbdbe5}
+#psv2ReplayCard time {color:var(--psv2-cyan);font:600 .72rem var(--psv2-mono)}
+#psv2ReplayDecision {border-color:var(--psv2-cyan)!important}

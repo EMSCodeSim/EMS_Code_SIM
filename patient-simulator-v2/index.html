@@ -7,7 +7,7 @@
   <meta name="description" content="EMSCodeSim Patient Simulator V2 — realistic start-to-finish EMS call simulation.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/patient-simulator-v2/css/patient-simulator-v2.css?v=2.9.4">
+  <link rel="stylesheet" href="/patient-simulator-v2/css/patient-simulator-v2.css?v=2.9.5">
 </head>
 <body class="psv2-body">
 <div class="psv2-app" id="psv2App">
@@ -52,7 +52,7 @@
   <section class="psv2-panel psv2-col-tools psv2-simple-tools" data-field-workspace hidden aria-label="Simulation actions">
     <div class="psv2-panel-hd psv2-workspace-head"><h2 id="psv2WorkspaceTitle">Scene</h2><small id="psv2WorkspaceStep">Your workspace</small></div>
     <div class="psv2-tabs psv2-engine-tabs" id="psv2ToolTabs" hidden>
-      <button data-tab="scene" aria-pressed="true">Scene</button><button data-tab="talk">Talk</button><button data-tab="crew">Crew tasks</button><button data-tab="assess">Assess</button><button data-tab="treat">Treat</button><button data-tab="transport">Transport</button><button data-tab="handoff">Handoff</button><button data-tab="pcr">PCR</button><button data-tab="timeline">Replay</button><button data-tab="grade">Performance</button><button data-tab="debrief">Debrief</button>
+      <button data-tab="scene" aria-pressed="true">Scene</button><button data-tab="talk">Talk</button><button data-tab="crew">Crew tasks</button><button data-tab="assess">Assess</button><button data-tab="treat">Treat</button><button data-tab="transport">Transport</button><button data-tab="handoff">Handoff</button><button data-tab="pcr">PCR</button><button data-tab="timeline">Timeline</button><button data-tab="grade">Performance</button><button data-tab="debrief">Debrief</button>
     </div>
     <div class="psv2-panel-bd" id="psv2ToolBody">
       <div class="psv2-tab-panel" data-panel="scene"><div class="psv2-scene-targets" id="psv2SceneTargets"></div><div class="psv2-scene-workspace"><div class="psv2-scene-media" id="psv2SceneMedia"></div><div class="psv2-scene-info"><h3 id="psv2SceneTitle">Scene</h3><div class="psv2-assess-grid" id="psv2SceneClues"></div><div class="psv2-finding" id="psv2SceneFinding">Choose what you want to inspect.</div><form class="psv2-chat-form" id="psv2ContactForm" hidden><input id="psv2ContactInput" type="text" placeholder="Ask a question…"><button class="psv2-btn primary">Ask</button></form><div class="psv2-chat-log psv2-scene-chat" id="psv2ContactLog"></div></div></div></div>
@@ -109,7 +109,18 @@
       <div class="psv2-tab-panel psv2-postcall" data-panel="pcr" hidden><div id="psv2PcrFields" class="psv2-pcr-grid"></div><details class="psv2-optional"><summary>Import narrative (optional)</summary><div class="psv2-field"><label for="psv2OcrInput">OCR / imported PCR text</label><textarea id="psv2OcrInput" rows="3"></textarea><div><button class="psv2-btn" id="psv2OcrIngest">Load OCR draft</button> <button class="psv2-btn" id="psv2OcrConfirm">Confirm OCR text</button></div></div></details><button class="psv2-btn primary" id="psv2PcrSubmit">Submit PCR</button><div class="psv2-finding" id="psv2PcrResult" role="status" hidden></div><button class="psv2-btn primary psv2-followup" id="psv2FinishCall" type="button" hidden>Finish and see performance</button></div>
       <div class="psv2-tab-panel psv2-postcall" data-panel="timeline" hidden><div class="psv2-timeline" id="psv2Timeline"></div></div>
       <div class="psv2-tab-panel psv2-postcall" data-panel="grade" hidden><div id="psv2GradePanel"><p>Finish the call to see performance.</p></div></div>
-      <div class="psv2-tab-panel psv2-postcall" data-panel="debrief" hidden><div><button class="psv2-btn primary" id="psv2DebriefStart">Start debrief questions</button><div id="psv2AiCoach" class="psv2-finding" hidden></div><div id="psv2DebriefActive" hidden><div class="psv2-finding" id="psv2DebriefPrompt"></div><form id="psv2DebriefForm"><div class="psv2-field"><label>Your reasoning</label><textarea id="psv2DebriefAnswer" rows="4"></textarea></div><button class="psv2-btn primary">Submit answer</button></form><div class="psv2-finding" id="psv2DebriefReply" hidden></div></div></div></div>
+      <div class="psv2-tab-panel psv2-postcall" data-panel="debrief" hidden>
+        <section class="psv2-replay" aria-labelledby="psv2ReplayTitle">
+          <h3 id="psv2ReplayTitle">Decision replay</h3>
+          <p class="psv2-replay-note">Step through the call using recorded information only. What happened afterward is not proof that a treatment caused it.</p>
+          <div id="psv2ReplayControls" hidden>
+            <label for="psv2ReplaySelect">Jump to a decision</label>
+            <select id="psv2ReplaySelect"></select>
+            <div class="psv2-replay-nav"><button type="button" class="psv2-btn" id="psv2ReplayPrev">Previous</button><span id="psv2ReplayCounter" role="status" aria-atomic="true"></span><button type="button" class="psv2-btn" id="psv2ReplayNext">Next</button></div>
+          </div>
+          <div id="psv2ReplayCard"></div>
+        </section>
+        <div><button class="psv2-btn primary" id="psv2DebriefStart">Start debrief questions</button><div id="psv2AiCoach" class="psv2-finding" hidden></div><div id="psv2DebriefActive" hidden><div class="psv2-finding" id="psv2DebriefPrompt"></div><form id="psv2DebriefForm"><div class="psv2-field"><label>Your reasoning</label><textarea id="psv2DebriefAnswer" rows="4"></textarea></div><button class="psv2-btn primary">Submit answer</button></form><div class="psv2-finding" id="psv2DebriefReply" hidden></div></div></div></div>
     </div>
   </section>
 </main>
@@ -118,5 +129,5 @@
 <p class="psv2-disclaimer">Educational / training simulation only. Follow local protocols and medical direction.</p>
 </div>
 <div class="psv2-overlay" id="psv2StartOverlay"><div class="psv2-modal" role="dialog" aria-modal="true" aria-labelledby="psv2ScenarioTitle"><span class="psv2-next-step-kicker" id="psv2Mode"></span><h2 id="psv2ScenarioTitle">Adult Asthma / Respiratory Distress</h2><p>Choose your role. The same call changes based on what your position can see, do, and communicate.</p><div id="psv2Saved" class="psv2-finding" hidden><p id="psv2SavedDetails"></p><button class="psv2-btn primary" id="psv2ResumeSaved" type="button">Resume saved session</button></div><div class="psv2-role-select"><div id="psv2RoleCards" class="psv2-role-cards"></div><div id="psv2RoleBrief" class="psv2-finding" hidden></div></div><button class="psv2-btn primary" id="psv2StartBtn">Start as Lead EMT</button></div></div>
-<script src="/patient-simulator-v2/js/engines/event-timeline.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/patient-state-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/video-state-controller.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/assessment-engine.js?v=2.9.3"></script><script src="/patient-simulator-v2/js/engines/treatment-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/conversation-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/grading-engine.js?v=2.7.0"></script><script src="/patient-simulator-v2/js/engines/pcr-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/debrief-engine.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/session.js?v=2.7.0"></script><script src="/patient-simulator-v2/scenarios/adult-asthma.js?v=2.9.1"></script><script src="/patient-simulator-v2/js/app.js?v=2.9.4"></script>
+<script src="/patient-simulator-v2/js/engines/event-timeline.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/patient-state-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/video-state-controller.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/assessment-engine.js?v=2.9.3"></script><script src="/patient-simulator-v2/js/engines/treatment-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/conversation-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/grading-engine.js?v=2.7.0"></script><script src="/patient-simulator-v2/js/engines/pcr-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/debrief-engine.js?v=2.9.5"></script><script src="/patient-simulator-v2/js/engines/session.js?v=2.7.0"></script><script src="/patient-simulator-v2/scenarios/adult-asthma.js?v=2.9.1"></script><script src="/patient-simulator-v2/js/app.js?v=2.9.5"></script>
 </body></html>

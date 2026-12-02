@@ -346,3 +346,35 @@ test('dispatch stays patient-free through arrival and resume until explicit cont
   await expect(page.locator('#psv2ActionBar')).toBeVisible();
   await expect.poll(() => mediaRequests.length).toBeGreaterThan(0);
 });
+
+test('debrief replays information, decisions and later observations without AI', async ({ page }) => {
+  await page.route('**/api/**', route => route.fulfill({ status: 503, body: 'Offline' }));
+  await page.route('**/vitals/assets/asthma-*.mp4', route => route.abort());
+  await page.clock.install({ time: new Date('2026-12-02T20:00:00Z') });
+  await page.goto('/patient-simulator-v2/?training=assessment&scenario=adult-asthma', { waitUntil: 'domcontentloaded' });
+  await startFieldCall(page);
+  await expect(page.getByRole('heading', { name: 'Decision replay' })).toBeHidden();
+  await page.locator('[data-action="assess"]').click();
+  await page.locator('[data-assess="lung_sounds"]').click();
+  await page.locator('[data-action="treat"]').click();
+  await page.locator('[data-treat="albuterol"]').click();
+  await page.clock.fastForward(4 * 60 * 1000);
+  await page.locator('[data-action="assess"]').click();
+  await page.locator('[data-assess="lung_sounds"]').click();
+  await page.locator('[data-action="transport"]').click();
+  await page.locator('#psv2TransportSubmit').click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#psv2EndBtn').click();
+  await page.getByRole('button', { name: 'Review decisions' }).click();
+  await expect(page.locator('#psv2ReplayDecision')).toContainText('Patient contact');
+  await expect(page.locator('#psv2ReplayPrev')).toBeDisabled();
+  await page.locator('#psv2ReplayNext').click();
+  await expect(page.locator('#psv2ReplayDecision')).toContainText(/albuterol administered/i);
+  await expect(page.locator('#psv2ReplayBefore')).toContainText('Lung sounds');
+  await expect(page.locator('#psv2ReplayAfter li')).toHaveCount(1);
+  await expect(page.locator('#psv2ReplayAfter')).toContainText('Lung sounds');
+  await expect(page.locator('#psv2ReplayAfter')).not.toContainText(/transport initiated/i);
+  await page.locator('#psv2ReplaySelect').selectOption('3');
+  await expect(page.locator('#psv2ReplayDecision')).toContainText('Transport initiated');
+  await expect(page.locator('#psv2ReplayAfter')).toContainText('No follow-up observation');
+});

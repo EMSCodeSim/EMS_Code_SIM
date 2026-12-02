@@ -481,6 +481,23 @@ test('Assessment comparison preserves first and latest real checks and ignores m
   session.destroy();
 });
 
+test('Decision replay keeps observed context and later checks separate', () => {
+  const session = Session.createSession(scenario, deps);
+  session.markPatientContact();
+  session.performAssessment('lung_sounds');
+  session.administerTreatment({ id: 'albuterol' });
+  session.advanceTime(180);
+  const recheck = session.performAssessment('lung_sounds', { reassessment: true });
+  session.decideTransport({ action: 'transport', priority: 'emergent', destination: 'Training ED' });
+  const replay = Debrief.buildDecisionReplay(session.timeline.list(), scenario);
+  const treatment = replay.find(item => item.kind === 'treatment');
+  assert.ok(treatment.context.some(item => item.label === 'Lung sounds'));
+  assert.deepStrictEqual(treatment.response.map(item => item.detail), [recheck.finding]);
+  assert.ok(replay.some(item => item.kind === 'transport' && !item.response.length));
+  assert.ok(!JSON.stringify(replay).includes('Reassessment marker:'));
+  session.destroy();
+});
+
 if (process.exitCode) {
   console.error('\nPatient Simulator V2 tests FAILED.');
   process.exit(1);

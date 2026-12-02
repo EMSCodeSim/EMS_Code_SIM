@@ -91,6 +91,8 @@
   let pcrRequest = 0;
   let reassessMode = false;
   let activeDebrief = null;
+  let decisionReplay = [];
+  let decisionIndex = 0;
   let activeSceneTarget = 'environment';
   let selectedRole = 'lead_emt';
   const crewEvents = [];
@@ -218,6 +220,7 @@
     session.endScenario();
     clearProgress();
     renderGrade(session.gradeResult);
+    initializeDecisionReplay();
     refreshAll();
     openTab('grade', { reveal: true });
   }
@@ -611,6 +614,7 @@
       <div style="margin-bottom:12px">
         <div style="font-family:var(--psv2-display);font-size:2rem;color:var(--psv2-cyan)">${grade.percent}%</div>
         <div style="color:var(--psv2-muted)">Deterministic domain score · ${grade.totalScore}/${grade.totalMax}</div>
+        <button class="psv2-btn psv2-followup" type="button" id="psv2OpenDecisionReplay">Review decisions</button>
       </div>
       <div class="psv2-grade-domains">
         ${Object.values(grade.domains).map(d => `
@@ -632,6 +636,37 @@
         ${(grade.opportunities || []).map(s => `<article><div class="tag opp">Opportunity</div><p style="margin:6px 0 0">${escapeHtml(s)}</p></article>`).join('')}
         ${(grade.missedCritical || []).map(m => `<article><div class="tag opp">Missed critical</div><p style="margin:6px 0 0">${escapeHtml(m.label)}${m.why ? ` — ${escapeHtml(m.why)}` : ''}</p></article>`).join('')}
       </div>
+    `;
+  }
+
+  function initializeDecisionReplay() {
+    decisionReplay = window.PSV2.Debrief.buildDecisionReplay(session.timeline.list(), session.scenario);
+    decisionIndex = 0;
+    $('psv2ReplaySelect').innerHTML = decisionReplay.map((item, index) =>
+      `<option value="${index}">${formatClock(item.at)} · ${escapeHtml(item.label)}</option>`
+    ).join('');
+    $('psv2ReplayControls').hidden = !decisionReplay.length;
+    renderDecisionReplay();
+  }
+
+  function renderDecisionReplay() {
+    const item = decisionReplay[decisionIndex];
+    const card = $('psv2ReplayCard');
+    if (!item) {
+      card.textContent = 'No patient-care decisions were recorded for this call.';
+      return;
+    }
+    const rows = (events, empty) => events.length ? '<ul>' + events.map(event => `
+      <li><strong><time>${formatClock(event.at)}</time> ${escapeHtml(event.label)}</strong>${event.detail ? '<span>' + escapeHtml(event.detail) + '</span>' : ''}</li>
+    `).join('') + '</ul>' : `<p>${escapeHtml(empty)}</p>`;
+    $('psv2ReplaySelect').value = String(decisionIndex);
+    $('psv2ReplayPrev').disabled = decisionIndex === 0;
+    $('psv2ReplayNext').disabled = decisionIndex >= decisionReplay.length - 1;
+    $('psv2ReplayCounter').textContent = `${decisionIndex + 1} of ${decisionReplay.length} · ${item.label}`;
+    card.innerHTML = `
+      <section id="psv2ReplayBefore"><h4>Available before</h4>${rows(item.context, 'No earlier information was recorded.')}</section>
+      <section id="psv2ReplayDecision"><h4>Your decision</h4><p><strong><time>${formatClock(item.at)}</time> ${escapeHtml(item.label)}</strong>${item.detail ? '<span>' + escapeHtml(item.detail) + '</span>' : ''}</p></section>
+      <section id="psv2ReplayAfter"><h4>Recorded afterward</h4>${rows(item.response, item.noResponse)}</section>
     `;
   }
 
@@ -1938,6 +1973,22 @@
       const comparison = submitted.comparison;
       const coaching = await fetchAiLanguageCoach('documentation', comparison.matches || [], comparison.discrepancies);
       if (session === submitSession && pcrRequest === request && coaching) renderPcrFeedback(submitted, coaching);
+    });
+
+    $('psv2GradePanel').addEventListener('click', (e) => {
+      if (e.target.closest('#psv2OpenDecisionReplay')) openTab('debrief', { reveal: true });
+    });
+    $('psv2ReplaySelect').addEventListener('change', (e) => {
+      decisionIndex = Number(e.target.value);
+      renderDecisionReplay();
+    });
+    $('psv2ReplayPrev').addEventListener('click', () => {
+      if (decisionIndex > 0) decisionIndex--;
+      renderDecisionReplay();
+    });
+    $('psv2ReplayNext').addEventListener('click', () => {
+      if (decisionIndex + 1 < decisionReplay.length) decisionIndex++;
+      renderDecisionReplay();
     });
 
     $('psv2DebriefStart').addEventListener('click', () => {
