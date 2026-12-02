@@ -465,6 +465,22 @@ test('V2 route files exist (desktop/mobile shell)', () => {
   assert.ok(css.includes('--psv2-bg'));
 });
 
+test('Assessment comparison preserves first and latest real checks and ignores markers', () => {
+  const session = Session.createSession(scenario, deps);
+  session.markArrived();
+  session.markPatientContact();
+  session.enableMonitor('spo2');
+  const first = session.performAssessment('lung_sounds', { location: 'bilateral posterior' });
+  session.advanceTime(60);
+  const repeat = session.performAssessment('lung_sounds', { location: 'bilateral posterior', reassessment: true });
+  const rows = Assessment.summarizeAssessmentHistory(session.timeline.list(), ['lung_sounds', 'spo2']);
+  assert.strictEqual(rows.get('lung_sounds').count, 2);
+  assert.deepStrictEqual(rows.get('lung_sounds').first, { finding: first.finding, at: first.event.timestamp });
+  assert.deepStrictEqual(rows.get('lung_sounds').latest, { finding: repeat.finding, at: repeat.event.timestamp });
+  assert.deepStrictEqual(rows.get('spo2'), { first: null, latest: null, count: 0 });
+  session.destroy();
+});
+
 if (process.exitCode) {
   console.error('\nPatient Simulator V2 tests FAILED.');
   process.exit(1);

@@ -7,7 +7,7 @@
   <meta name="description" content="EMSCodeSim Patient Simulator V2 — realistic start-to-finish EMS call simulation.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/patient-simulator-v2/css/patient-simulator-v2.css?v=2.9.2">
+  <link rel="stylesheet" href="/patient-simulator-v2/css/patient-simulator-v2.css?v=2.9.3">
 </head>
 <body class="psv2-body">
 <div class="psv2-app" id="psv2App">
@@ -77,6 +77,14 @@
         <div class="psv2-inline-tools"><button class="psv2-btn" type="button" id="psv2ReassessBtn" aria-pressed="false">Reassess</button><button class="psv2-btn" type="button" id="psv2ShowMonitor">View monitor</button></div>
         <div class="psv2-finding" id="psv2AssessFinding" role="status" hidden></div>
         <div id="psv2AssessGrid"></div>
+        <details class="psv2-optional psv2-compare" id="psv2AssessmentComparison">
+          <summary>Compare first and latest findings</summary>
+          <p>Use Manual vital signs to record a vital. Live monitor changes don’t count as repeat checks.</p>
+          <table aria-label="Assessment comparison">
+            <thead><tr><th scope="col">Check</th><th scope="col">First check</th><th scope="col">Latest recheck</th></tr></thead>
+            <tbody id="psv2ComparisonRows"></tbody>
+          </table>
+        </details>
       </div>
       <div class="psv2-tab-panel" data-panel="treat" hidden>
         <div class="psv2-finding" id="psv2TreatNote" role="status" hidden></div>
@@ -97,5 +105,5 @@
 <p class="psv2-disclaimer">Educational / training simulation only. Follow local protocols and medical direction.</p>
 </div>
 <div class="psv2-overlay" id="psv2StartOverlay"><div class="psv2-modal" role="dialog" aria-modal="true" aria-labelledby="psv2ScenarioTitle"><span class="psv2-next-step-kicker" id="psv2Mode"></span><h2 id="psv2ScenarioTitle">Adult Asthma / Respiratory Distress</h2><p>Choose your role. The same call changes based on what your position can see, do, and communicate.</p><div id="psv2Saved" class="psv2-finding" hidden><p id="psv2SavedDetails"></p><button class="psv2-btn primary" id="psv2ResumeSaved" type="button">Resume saved session</button></div><div class="psv2-role-select"><div id="psv2RoleCards" class="psv2-role-cards"></div><div id="psv2RoleBrief" class="psv2-finding" hidden></div></div><button class="psv2-btn primary" id="psv2StartBtn">Start as Lead EMT</button></div></div>
-<script src="/patient-simulator-v2/js/engines/event-timeline.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/patient-state-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/video-state-controller.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/assessment-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/treatment-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/conversation-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/grading-engine.js?v=2.7.0"></script><script src="/patient-simulator-v2/js/engines/pcr-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/debrief-engine.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/session.js?v=2.7.0"></script><script src="/patient-simulator-v2/scenarios/adult-asthma.js?v=2.9.1"></script><script src="/patient-simulator-v2/js/app.js?v=2.9.2"></script>
+<script src="/patient-simulator-v2/js/engines/event-timeline.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/patient-state-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/video-state-controller.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/assessment-engine.js?v=2.9.3"></script><script src="/patient-simulator-v2/js/engines/treatment-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/conversation-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/grading-engine.js?v=2.7.0"></script><script src="/patient-simulator-v2/js/engines/pcr-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/debrief-engine.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/session.js?v=2.7.0"></script><script src="/patient-simulator-v2/scenarios/adult-asthma.js?v=2.9.1"></script><script src="/patient-simulator-v2/js/app.js?v=2.9.3"></script>
 </body></html>

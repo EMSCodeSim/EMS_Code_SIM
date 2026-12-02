@@ -265,3 +265,41 @@ test('the main bar has no Team button and crew skills are reachable from Talk', 
   await page.getByRole('button', { name: 'Back to Talk' }).click();
   await expect(page.locator('#psv2ChatLog')).toContainText('When did this start?');
 });
+
+test('reassessment compares recorded findings without counting monitor updates or scoring markers', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-02T20:00:00Z') });
+  await page.route('**/vitals/assets/asthma-*.mp4', route => route.abort());
+  await page.goto('/patient-simulator-v2/?training=learning&scenario=adult-asthma', { waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2StartBtn').click();
+  await page.locator('[data-monitor="standard"]').click();
+  await page.locator('[data-action="assess"]').click();
+  await page.locator('[data-assess="lung_sounds"]').click();
+  await page.locator('#psv2AssessmentComparison summary').click();
+  const lungs = page.locator('[data-comparison="lung_sounds"]');
+  const spo2 = page.locator('[data-comparison="spo2"]');
+  const first = lungs.locator('[data-comparison-first]');
+  const latest = lungs.locator('[data-comparison-latest]');
+  const firstTime = await first.locator('time').innerText();
+  await expect(first).toContainText(/wheez/i);
+  await expect(latest).toHaveText('Not reassessed');
+  await expect(spo2.locator('[data-comparison-first]')).toHaveText('Not checked');
+  await expect(spo2.locator('[data-comparison-latest]')).toHaveText('Not reassessed');
+
+  await page.clock.fastForward(7 * 60 * 1000);
+  await page.locator('#psv2ReassessBtn').click();
+  await page.locator('[data-assess="lung_sounds"]').click();
+  await expect(lungs).toHaveAttribute('data-check-count', '2');
+  await expect(first.locator('time')).toHaveText(firstTime);
+  await expect(latest.locator('time')).not.toHaveText(firstTime);
+  await expect(latest).toHaveClass('psv2-observation-changed');
+  await expect(page.locator('#psv2AssessFinding')).toContainText('First check');
+  await expect(page.locator('#psv2AssessFinding')).toContainText('Latest recheck');
+  await expect(spo2.locator('[data-comparison-latest]')).toHaveText('Not reassessed');
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2ResumeSaved').click();
+  await page.locator('[data-action="assess"]').click();
+  await page.locator('#psv2AssessmentComparison summary').click();
+  await expect(first.locator('time')).toHaveText(firstTime);
+  await expect(lungs).toHaveAttribute('data-check-count', '2');
+});
