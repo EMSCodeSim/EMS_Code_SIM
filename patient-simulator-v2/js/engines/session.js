@@ -82,8 +82,10 @@
       metadata: { stage: 'Dispatch' }
     });
 
+    function careClosed() { return ended || Boolean(handoffReport); }
+
     function tick(dtSeconds) {
-      if (paused || ended) return null;
+      if (paused || careClosed()) return null;
       const result = patient.applyProgression(dtSeconds);
       if (result.changed) {
         emit('physiology', result);
@@ -123,6 +125,7 @@
     }
 
     function resume() {
+      if (careClosed()) return null;
       paused = false;
       lastTickAt = Date.now();
       emit('pause', { paused: false });
@@ -133,6 +136,7 @@
     }
 
     function markEnroute() {
+      if (careClosed()) return null;
       timeline.push({
         timestamp: currentElapsed(),
         eventType: 'workflow',
@@ -146,6 +150,7 @@
     }
 
     function markArrived() {
+      if (careClosed()) return null;
       timeline.push({
         timestamp: currentElapsed(),
         eventType: 'workflow',
@@ -159,6 +164,7 @@
     }
 
     function markPatientContact() {
+      if (careClosed()) return null;
       timeline.push({
         timestamp: currentElapsed(),
         eventType: 'workflow',
@@ -172,6 +178,7 @@
     }
 
     function performAssessment(id, options = {}) {
+      if (careClosed()) return null;
       if (stage === 'Dispatch' || stage === 'Enroute') setStage('Assessment');
       else if (['Scene', 'Patient Contact'].includes(stage)) setStage('Assessment');
       else if (['Treatment', 'Reassessment'].includes(stage) || options.reassessment) {
@@ -204,6 +211,7 @@
     }
 
     function enableMonitor(channel) {
+      if (careClosed()) return null;
       if (!(channel in monitorChannels)) return null;
       monitorChannels[channel] = true;
       // Pair related channels
@@ -239,6 +247,7 @@
     }
 
     function administerTreatment(selection) {
+      if (careClosed()) return null;
       setStage('Treatment');
       const result = treatment.administer(selection);
       emit('treatment', result);
@@ -246,6 +255,7 @@
     }
 
     function talkToPatient(text, options) {
+      if (careClosed()) return null;
       if (['Dispatch', 'Enroute'].includes(stage)) markPatientContact();
       if (stage === 'Scene') setStage('Patient Contact');
       const result = conversation.ask(text, options);
@@ -254,6 +264,7 @@
     }
 
     function decideTransport(decision) {
+      if (careClosed()) return null;
       const isTransport = decision.action === 'transport';
       const recorded = {
         ...decision,
@@ -288,7 +299,10 @@
     }
 
     function submitHandoff(reportText) {
-      handoffReport = String(reportText || '');
+      if (careClosed() || transportDecision?.action !== 'transport' || !String(reportText || '').trim()) return null;
+      handoffReport = String(reportText).trim();
+      paused = true;
+      stopClock();
       timeline.push({
         timestamp: currentElapsed(),
         eventType: 'handoff',
@@ -304,6 +318,7 @@
     }
 
     function submitPcr(fields) {
+      if (ended || !handoffReport) return null;
       if (fields) pcr.update(fields);
       const submitted = pcr.submit(pcr.getDraft());
       setStage('Documentation');
@@ -420,6 +435,7 @@
       monitorChannels = { ...monitorChannels, ...saved.monitorChannels };
       transportDecision = saved.transportDecision || null;
       handoffReport = saved.handoffReport || null;
+      if (handoffReport) paused = true;
       gradeResult = saved.grade || null;
       return true;
     }
