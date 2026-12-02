@@ -145,9 +145,6 @@ body.home-page{
   outline-offset:3px;
 }
 
-/* Third hero CTA is kept in the DOM for stage JS, but hidden so the hero
-   only shows one primary and one secondary action. */
-.home-page #heroPractice{display:none !important}
 .home-page .skills-session-home-card{
   display:grid;
   gap:4px;
@@ -947,7 +944,7 @@ body.home-page{
 
 .home-page .path-and-practice{
   display:grid;
-  grid-template-columns:minmax(0,2fr) minmax(280px,.9fr);
+  grid-template-columns:minmax(0,1fr);
   gap:20px;
 }
 .home-page .path-box,
@@ -1670,3 +1667,10 @@ body.home-page{
   }
   .home-page .hero-bg-image{transform:none}
 }
+
+.home-page .daily-practice-weekly{margin:16px 0 0;color:#d5e0ea}
+.home-page .daily-practice-weekly a{color:#c5e7ff;font-weight:700;text-decoration:underline;text-underline-offset:.15em}
+.home-page .daily-practice-weekly a:hover,.home-page .daily-practice-weekly a:focus-visible{color:#fff}
+.home-page #moreTrainingHeading + p{margin-bottom:0}
+.home-page [aria-labelledby="moreTrainingHeading"] ul{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0;list-style:none}
+.home-page [aria-labelledby="moreTrainingHeading"] li a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.15em}
