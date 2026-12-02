@@ -83,3 +83,83 @@
   .psv2-video-shell{min-height:165px;max-height:32dvh}
   .psv2-scene-media img,.psv2-scene-media video{height:auto}
 }
+
+/* Desktop workspace: keep observation, monitor, and the selected tool in view. */
+.psv2-condition {
+  --condition-color: var(--psv2-cyan);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;
+  flex:none;padding:10px 12px;border-left:4px solid var(--condition-color);
+  background:#102739;border-bottom:1px solid var(--psv2-line);
+}
+.psv2-condition[data-state=worsening] {--condition-color:#ffc095;background:#372426}
+.psv2-condition[data-state=improving] {--condition-color:#83e9b5;background:#122e2d}
+#psv2VideoEyebrow {grid-column:1/-1;color:var(--condition-color);font-size:.69rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+#psv2VideoStateLabel {font-size:1.2rem;line-height:1.1}
+#psv2ConditionTime {align-self:center;color:var(--condition-color);font:600 .75rem var(--psv2-mono)}
+#psv2VideoCopy {grid-column:1/-1;margin:2px 0 0;font-size:.82rem;line-height:1.25;color:#c9dbe8}
+.psv2-monitor-body .psv2-monitor-actions {margin-top:0;margin-bottom:8px}
+.psv2-monitor .psv2-vital {position:relative}
+.psv2-vital-changed {border-color:var(--psv2-cyan);background:#102c40}
+.psv2-delta {display:block;font:600 .69rem var(--psv2-mono);color:#bcefff;margin-top:3px}
+.psv2-scenario-ended #psv2MonitorMore,.psv2-care-complete #psv2MonitorMore {display:none}
+.psv2-workspace-head {flex:none}
+.psv2-inline-tools {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+#psv2ReassessBtn[aria-pressed=true] {border-color:var(--psv2-cyan);background:var(--psv2-cyan-dim)}
+.psv2-choice-section {margin:0 0 8px}
+.psv2-choice-section h3 {margin:9px 0 5px;font-size:.75rem;color:#bbd8e8;font-weight:800}
+.psv2-optional {border:1px solid var(--psv2-line);border-radius:8px;margin:8px 0;padding:0 8px}
+.psv2-optional summary {padding:9px 2px;color:#c9dbe8;cursor:pointer;font-size:.82rem;font-weight:700}
+.psv2-optional[open]>:not(summary) {margin-bottom:8px}
+#psv2AssessFinding,#psv2TreatNote {margin:0 0 8px}
+#psv2TreatReassess {margin:0 0 4px}
+
+@media (min-width:721px) {
+  .psv2-main.psv2-simple-main {
+    grid-template-columns:minmax(230px,.9fr) minmax(355px,1.25fr);
+    grid-template-rows:minmax(0,1fr) auto;
+    grid-template-areas:"patient tools" "monitor tools";
+    gap:9px;
+  }
+  .psv2-primary-view {grid-area:patient}
+  .psv2-compact-monitor {grid-area:monitor;max-height:clamp(150px,38dvh,305px)}
+  .psv2-simple-tools {grid-area:tools}
+  .psv2-video-shell {min-height:0}
+  .psv2-video-shell video {position:absolute;inset:0;object-fit:contain}
+  .psv2-dispatch-card {padding:8px 10px;max-height:31%;overflow:auto}
+  .psv2-list-btn {min-height:40px;padding:7px 9px;font-size:.83rem;overflow-wrap:anywhere}
+  .psv2-optional .psv2-assess-grid,#psv2AssessGrid .psv2-assess-grid,#psv2TreatPanel .psv2-assess-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .psv2-video-empty {padding:9px}
+  .psv2-scene-media:not([hidden]),.psv2-scene-placeholder,.psv2-scene-media img,.psv2-scene-media video {min-height:92px;max-height:160px}
+  .psv2-scene-placeholder {padding:8px;gap:3px}
+  .psv2-scene-placeholder-icon {display:none}
+  .psv2-scene-placeholder-kicker {margin-top:0}
+  .psv2-pcr-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+  .psv2-pcr-narrative {grid-column:1/-1}
+  #psv2DispatcherConsole {grid-area:1/1/-1/-1}
+}
+@media (min-width:721px) and (max-width:1180px) {
+  .psv2-monitor {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .psv2-vital {min-height:51px;padding:6px}
+  .psv2-vital .value {font-size:1rem}
+  .psv2-delta {font-size:.63rem}
+  .psv2-wave {height:24px}
+}
+@media (min-width:1181px) {
+  .psv2-main.psv2-simple-main {
+    grid-template-columns:minmax(280px,1.2fr) minmax(225px,.67fr) minmax(420px,1.35fr);
+    grid-template-rows:minmax(0,1fr);
+    grid-template-areas:"patient monitor tools";
+  }
+  .psv2-compact-monitor {max-height:none}
+}
+@media(max-width:720px) {
+  #psv2VideoStateLabel {font-size:1.05rem}
+  .psv2-monitor .psv2-delta {font-size:.62rem}
+}
+
+.psv2-video-empty {overflow:auto;align-content:safe center}
+@media (min-width:721px) and (max-width:1180px) {
+  .psv2-monitor .psv2-vital-optional-off {display:none}
+  .psv2-compact-monitor {max-height:clamp(140px,36dvh,278px)}
+  .psv2-monitor-body .psv2-monitor-actions {margin-bottom:6px}
+}

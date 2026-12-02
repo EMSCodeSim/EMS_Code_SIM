@@ -33,6 +33,19 @@
     { id: 'gcs', label: 'GCS', unit: '' }
   ];
 
+  const WORKSPACE_TITLES = {
+    scene: 'Scene', talk: 'Patient interview', crew: 'Team', assess: 'Assessment', treat: 'Treatment',
+    transport: 'Transport decision', handoff: 'Hospital handoff', pcr: 'Patient care report',
+    timeline: 'Call timeline', grade: 'Performance', debrief: 'Debrief'
+  };
+  const TREND_KEYS = { hr: 'heartRate', spo2: 'spo2', rr: 'respiratoryRate' };
+
+  const ASSESS_GROUPS = [
+    ['Primary assessment', ['scene', 'primary']],
+    ['Focused exam', ['exam']],
+    ['Manual vital signs', ['vitals']]
+  ];
+
   const PCR_FIELDS = [
     ['patientAge', 'Age'],
     ['patientSex', 'Sex'],
@@ -58,6 +71,8 @@
   let scenarioEnded = false;
   let currentVideoUrl = '';
   let videoFailed = false;
+  let observedChange = null;
+  let monitorBaseline = {};
   let careComplete = false;
   let transportStarted = false;
   let pcrRequest = 0;
@@ -88,6 +103,8 @@
     const tool = document.querySelector(`#psv2ToolTabs [data-tab="${name}"]`);
     if (!tool || tool.disabled) return;
     $('psv2ToolBody').scrollTop = 0;
+    $('psv2WorkspaceTitle').textContent = name === 'assess' && reassessMode ? 'Reassessment' : WORKSPACE_TITLES[name];
+    $('psv2WorkspaceStep').textContent = ['pcr', 'timeline', 'grade', 'debrief'].includes(name) ? 'Review and closeout' : 'Field workspace';
     document.querySelectorAll('#psv2ToolTabs button').forEach(btn => {
       btn.setAttribute('aria-pressed', String(btn.dataset.tab === name));
     });
@@ -187,22 +204,37 @@
     };
 
     const root = $('psv2Monitor');
-    const needsRebuild = !root.querySelector('[data-vital]');
-    if (needsRebuild) {
+    if (!root.querySelector('[data-vital]')) {
       root.innerHTML = MONITOR_CHANNELS.map(ch => `
         <div class="psv2-vital" data-vital="${ch.id}">
           <div class="label"><span>${ch.label}</span><span>${ch.unit}</span></div>
-          <div class="value ${channels[ch.id] ? '' : 'off'}">${values[ch.id]}</div>
+          <div class="value"></div><small class="psv2-delta" hidden></small>
         </div>
       `).join('');
-      return;
     }
 
     MONITOR_CHANNELS.forEach(ch => {
-      const card = root.querySelector(`[data-vital="${ch.id}"] .value`);
-      if (!card) return;
-      card.textContent = values[ch.id];
-      card.classList.toggle('off', !channels[ch.id]);
+      const card = root.querySelector(`[data-vital="${ch.id}"]`);
+      const value = card.querySelector('.value');
+      if (value.textContent !== values[ch.id]) value.textContent = values[ch.id];
+      value.classList.toggle('off', !channels[ch.id]);
+      card.classList.toggle('psv2-vital-optional-off', !channels[ch.id] && !['hr', 'spo2', 'rr', 'bp'].includes(ch.id));
+
+      const key = TREND_KEYS[ch.id];
+      if (key && channels[ch.id] && monitorBaseline[ch.id] == null) {
+        // Use the recorded first monitoring event so refreshing does not move the comparison point.
+        const first = session.timeline.list().find(event => event.metadata?.monitorChannel === ch.id);
+        monitorBaseline[ch.id] = first?.clinicalStateAfter?.[key] ?? vitals[key];
+      }
+      const baseline = monitorBaseline[ch.id];
+      const diff = key && channels[ch.id] && Number.isFinite(baseline) ? vitals[key] - baseline : 0;
+      const marker = card.querySelector('.psv2-delta');
+      const label = diff ? `${diff > 0 ? '↑' : '↓'} from ${baseline}` : '';
+      if (marker.textContent !== label) marker.textContent = label;
+      if (diff) marker.setAttribute('aria-label', `${diff > 0 ? 'Increased' : 'Decreased'} from ${baseline}`);
+      else marker.removeAttribute('aria-label');
+      marker.hidden = !diff;
+      card.classList.toggle('psv2-vital-changed', Boolean(diff));
     });
   }
 
@@ -213,7 +245,9 @@
     const host = $('psv2MonitorActions');
     if (host.dataset.signature === signature) return;
     host.dataset.signature = signature;
-    const wasExpanded = host.querySelector('details')?.open;
+    const previous = $('psv2MonitorMore');
+    const wasExpanded = previous?.open;
+    previous?.remove();
     const standardChannels = ['hr', 'spo2', 'rr', 'bp'];
     const standardConnected = standardChannels.every(id => channels[id]);
     host.innerHTML = [
@@ -226,7 +260,11 @@
       `<button type="button" class="psv2-chip ${channels.capno ? 'on' : ''}" data-monitor="capno">${channels.capno ? '✓ ' : ''}Capno</button>`,
       `</div></details>`
     ].join('');
-    host.querySelector('details').open = Boolean(wasExpanded);
+    const more = host.querySelector('details');
+    more.open = Boolean(wasExpanded);
+    // Keep setup above the numbers, but expanded optional channels below them.
+    $('psv2Monitor').insertAdjacentElement('afterend', more);
+    more.id = 'psv2MonitorMore';
   }
 
   function renderMonitor() {
@@ -237,9 +275,18 @@
   function updateVideo() {
     if (!session) return;
     const videoCfg = session.getVideo();
-    $('psv2VideoStateLabel').textContent = videoCfg.key;
-    $('psv2VideoEyebrow').textContent = videoCfg.eyebrow || 'SCENE VIEW — LIVE PATIENT';
-    $('psv2VideoCopy').textContent = videoCfg.copy || videoCfg.label || '';
+    if (observedChange?.key !== videoCfg.key || !$('psv2Condition').dataset.state) {
+      const sameState = observedChange?.key === videoCfg.key;
+      const time = $('psv2ConditionTime');
+      const elapsed = session.patient.getFullState().elapsedTime;
+      observedChange = sameState ? observedChange : { key: videoCfg.key, at: observedChange ? elapsed : null };
+      $('psv2Condition').dataset.state = videoCfg.key;
+      $('psv2VideoStateLabel').textContent = videoCfg.label;
+      $('psv2VideoEyebrow').textContent = observedChange.at == null ? 'Patient status' : 'Patient change';
+      $('psv2VideoCopy').textContent = (videoCfg.copy || '').split(' — ')[0];
+      time.hidden = observedChange.at == null;
+      time.textContent = observedChange.at == null ? '' : formatClock(observedChange.at);
+    }
     const el = $('psv2Video');
     const fallback = $('psv2VideoFallback');
     if (videoCfg.url && videoCfg.url !== currentVideoUrl) {
@@ -282,17 +329,30 @@
   function renderAssessments() {
     if (!session) return;
     const items = session.assessment.listAvailable();
-    $('psv2AssessGrid').innerHTML = items.map(item =>
-      `<button type="button" class="psv2-list-btn" data-assess="${item.id}">${escapeHtml(item.label)}</button>`
+    const buttons = (list) => list.map(item =>
+      `<button type="button" class="psv2-list-btn" data-assess="${escapeHtml(item.id)}">${escapeHtml(item.label)}</button>`
     ).join('');
+    const grid = (list) => `<div class="psv2-assess-grid">${buttons(list)}</div>`;
+    const touched = new Set();
+    const groups = ASSESS_GROUPS.map(([label, categories]) => {
+      const list = items.filter(item => categories.includes(item.category));
+      list.forEach(item => touched.add(item.id));
+      if (!list.length) return '';
+      return categories.includes('vitals')
+        ? `<details class="psv2-optional"><summary>${label}</summary>${grid(list)}</details>`
+        : `<section class="psv2-choice-section"><h3>${label}</h3>${grid(list)}</section>`;
+    });
+    const other = items.filter(item => !touched.has(item.id));
+    if (other.length) groups.push(`<section class="psv2-choice-section"><h3>Other assessments</h3>${grid(other)}</section>`);
+    $('psv2AssessGrid').innerHTML = groups.join('');
   }
 
   function renderTreatments() {
     if (!session) return;
     const cats = session.treatment.listCategories();
     $('psv2TreatPanel').innerHTML = cats.map(cat => `
-      <section style="margin-bottom:14px">
-        <h3 style="margin:0 0 8px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--psv2-cyan)">${escapeHtml(cat.label)}</h3>
+      <section class="psv2-choice-section">
+        <h3>${escapeHtml(cat.label)}</h3>
         <div class="psv2-assess-grid">
           ${cat.items.map(item => `
             <button type="button" class="psv2-list-btn" data-treat="${item.id}" data-category="${cat.id}">
@@ -317,7 +377,7 @@
     $('psv2PcrFields').innerHTML = PCR_FIELDS.map(([key, label]) => {
       const isLong = key === 'narrative' || key === 'assessmentFindings' || key === 'treatments' || key === 'reassessments';
       if (isLong) {
-        return `<div class="psv2-field"><label for="pcr_${key}">${label}</label><textarea id="pcr_${key}" data-pcr="${key}" rows="3">${escapeHtml(draft[key] || '')}</textarea></div>`;
+        return `<div class="psv2-field${key === 'narrative' ? ' psv2-pcr-narrative' : ''}"><label for="pcr_${key}">${label}</label><textarea id="pcr_${key}" data-pcr="${key}" rows="3">${escapeHtml(draft[key] || '')}</textarea></div>`;
       }
       return `<div class="psv2-field"><label for="pcr_${key}">${label}</label><input id="pcr_${key}" data-pcr="${key}" value="${escapeHtml(draft[key] || '')}"></div>`;
     }).join('');
@@ -885,6 +945,7 @@
         roleKnowledge: Object.fromEntries(Object.entries(roleKnowledge).map(([role, facts]) => [role, [...facts]])),
         closedLoopTasks: closedLoopTasks.filter(task => ['reported', 'closed_loop_complete'].includes(task.status)),
         dispatch: dispatchState,
+        observedChange,
         handoffDraft: $('psv2HandoffReport').value,
         crewMessages: [...$('psv2CrewLog').querySelectorAll('.psv2-msg')].map(el => el.textContent)
       }));
@@ -1066,13 +1127,17 @@ function beginCallFlow() {
     $('psv2ActionBar').hidden = false;
     currentVideoUrl = '';
     videoFailed = false;
+    observedChange = saved?.observedChange || null;
+    monitorBaseline = {};
+    delete $('psv2Condition').dataset.state;
     scenarioEnded = false;
     careComplete = false;
     transportStarted = false;
     crewAwareness.lastEscalationAt = -999; crewAwareness.anticipated.clear();
     activeDebrief = null;
     reassessMode = false;
-    $('psv2ReassessToggle').checked = false;
+    $('psv2ReassessBtn').setAttribute('aria-pressed', 'false');
+    $('psv2TreatReassess').hidden = true;
     if ($('psv2AiCoach')) {
       $('psv2AiCoach').hidden = true;
       $('psv2AiCoach').innerHTML = '';
@@ -1400,7 +1465,7 @@ function beginCallFlow() {
       if (!btn || !session) return;
       const id = btn.dataset.assess;
       const options = {};
-      if (reassessMode || $('psv2ReassessToggle').checked) {
+      if (reassessMode) {
         options.reassessment = true;
         options.isReassessment = true;
       }
@@ -1424,15 +1489,22 @@ function beginCallFlow() {
     });
 
     $('psv2ShowMonitor').addEventListener('click', () => document.querySelector('.psv2-compact-monitor').scrollIntoView({ block: 'start' }));
-    $('psv2ReassessToggle').addEventListener('change', (e) => { reassessMode = e.target.checked; });
-    $('psv2ReassessBtn').addEventListener('click', () => {
-      reassessMode = true;
-      $('psv2ReassessToggle').checked = true;
+    const setReassessment = (active) => {
+      reassessMode = active;
+      $('psv2ReassessBtn').setAttribute('aria-pressed', String(active));
+      $('psv2WorkspaceTitle').textContent = active ? 'Reassessment' : 'Assessment';
       $('psv2AssessFinding').hidden = false;
-      $('psv2AssessFinding').textContent = 'Reassessment mode on — next assessments are tagged as reassessments.';
+      $('psv2AssessFinding').textContent = active
+        ? 'Reassessment on. Select a finding to check it again.'
+        : 'Reassessment selection off.';
+    };
+    $('psv2ReassessBtn').addEventListener('click', () => setReassessment(!reassessMode));
+    $('psv2TreatReassess').addEventListener('click', () => {
+      openTab('assess', { reveal: true });
+      setReassessment(true);
     });
 
-    $('psv2MonitorActions').addEventListener('click', (e) => {
+    document.querySelector('.psv2-monitor-body').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-monitor]');
       if (!btn || !session) return;
       if (btn.dataset.monitor === 'standard') {
@@ -1461,7 +1533,9 @@ function beginCallFlow() {
       });
       const note = $('psv2TreatNote');
       note.hidden = false;
-      note.textContent = `${result.record.name || result.record.medication} recorded (${[result.record.dose, result.record.route, result.record.device].filter(Boolean).join(', ')}). Continue the call — no instant score shown.`;
+      const details = [result.record.dose, result.record.route, result.record.device].filter(Boolean).join(' · ');
+      note.textContent = `${result.record.name || result.record.medication} recorded${details ? ' · ' + details : ''}`;
+      $('psv2TreatReassess').hidden = practiceMode === 'assessment';
       renderTimeline();
       updateVideo();
       refreshAll();
