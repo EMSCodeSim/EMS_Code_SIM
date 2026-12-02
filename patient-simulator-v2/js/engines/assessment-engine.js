@@ -124,7 +124,23 @@
     };
   }
 
-  const api = { createAssessmentEngine };
+  // Use the learner's recorded observations only. Session-generated markers
+  // are scoring metadata, not a second observation.
+  function summarizeAssessmentHistory(events, requestedIds) {
+    const result = new Map(requestedIds.map(id => [id, { first: null, latest: null, count: 0 }]));
+    for (const event of events) {
+      const row = result.get(event.metadata?.assessmentId);
+      if (!row || event.eventType !== 'assessment' || event.action.startsWith('Reassessment marker:')) continue;
+      if (typeof event.result !== 'string' || !event.result.trim()) continue;
+      const observation = { finding: event.result, at: event.timestamp };
+      if (!row.first) row.first = observation;
+      else row.latest = observation;
+      row.count++;
+    }
+    return result;
+  }
+
+  const api = { createAssessmentEngine, summarizeAssessmentHistory };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.PSV2 = global.PSV2 || {};
   global.PSV2.Assessment = api;

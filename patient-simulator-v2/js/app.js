@@ -43,6 +43,11 @@
 
   const TREND_KEYS = { hr: 'heartRate', spo2: 'spo2', rr: 'respiratoryRate' };
 
+  const COMPARED_CHECKS = [
+    'breathing', 'work_of_breathing', 'lung_sounds', 'respiratory_rate',
+    'spo2', 'pulse', 'blood_pressure', 'etco2', 'temperature', 'gcs'
+  ];
+
   const ASSESS_GROUPS = [
     ['Primary assessment', ['scene', 'primary']],
     ['Focused exam', ['exam']],
@@ -491,6 +496,29 @@
     const other = items.filter(item => !touched.has(item.id));
     if (other.length) groups.push(`<section class="psv2-choice-section"><h3>Other assessments</h3>${grid(other)}</section>`);
     $('psv2AssessGrid').innerHTML = groups.join('');
+  }
+
+  function observationCell(reading, missing) {
+    return reading
+      ? `<time datetime="PT${Math.max(0, Math.floor(reading.at))}S" class="psv2-observation-time">${formatClock(reading.at)}</time><span>${escapeHtml(reading.finding)}</span>`
+      : `<span class="psv2-observation-missing">${missing}</span>`;
+  }
+
+  function renderAssessmentComparison() {
+    if (!session) return;
+    const available = new Map(session.assessment.listAvailable().map(item => [item.id, item.label]));
+    const ids = COMPARED_CHECKS.filter(id => available.has(id));
+    const rows = window.PSV2.Assessment.summarizeAssessmentHistory(session.timeline.list(), ids);
+    $('psv2ComparisonRows').innerHTML = ids.map(id => {
+      const { first, latest, count } = rows.get(id);
+      const changed = first && latest && first.finding !== latest.finding;
+      return `<tr data-comparison="${id}" data-check-count="${count}">
+        <th scope="row">${escapeHtml(available.get(id))}</th>
+        <td data-comparison-first>${observationCell(first, 'Not checked')}</td>
+        <td data-comparison-latest ${changed ? 'class="psv2-observation-changed"' : ''}>${observationCell(latest, 'Not reassessed')}</td>
+      </tr>`;
+    }).join('');
+    return rows;
   }
 
   function renderTreatments() {
@@ -1340,6 +1368,8 @@ function beginCallFlow() {
     $('psv2StartOverlay').hidden = true;
 
     renderAssessments();
+    renderAssessmentComparison();
+    $('psv2AssessmentComparison').open = false;
     renderTreatments();
     renderTransportDestinations();
     renderPcrFields();
@@ -1662,9 +1692,16 @@ function beginCallFlow() {
         options.location = 'bilateral posterior';
       }
       const result = session.performAssessment(id, options);
+      const comparison = renderAssessmentComparison().get(id);
+      if (session.stage === 'Reassessment') $('psv2AssessmentComparison').open = true;
       const box = $('psv2AssessFinding');
       box.hidden = false;
-      box.innerHTML = `<strong>${escapeHtml(btn.textContent)}</strong><br>${escapeHtml(result.finding)}`;
+      box.innerHTML = comparison?.latest
+        ? `<strong>${escapeHtml(btn.textContent)}</strong><div class="psv2-observation-pair">
+          <div><b>First check</b>${observationCell(comparison.first, 'Not checked')}</div>
+          <div><b>Latest recheck</b>${observationCell(comparison.latest, 'Not reassessed')}</div>
+        </div>`
+        : `<strong>${escapeHtml(btn.textContent)}</strong><br>${escapeHtml(result.finding)}`;
       if (result.audio) {
         try {
           const audio = new Audio(result.audio);
@@ -1682,6 +1719,7 @@ function beginCallFlow() {
       reassessMode = active;
       $('psv2ReassessBtn').setAttribute('aria-pressed', String(active));
       $('psv2WorkspaceTitle').textContent = active ? 'Reassessment' : 'Assessment';
+      if (active) $('psv2AssessmentComparison').open = true;
       $('psv2AssessFinding').hidden = false;
       $('psv2AssessFinding').textContent = active
         ? 'Reassessment on. Select a finding to check it again.'

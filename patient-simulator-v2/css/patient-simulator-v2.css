@@ -218,3 +218,15 @@
 
 .psv2-talk-tools {display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
 .psv2-talk-tools .psv2-talk-note {margin:0}
+
+.psv2-compare p {margin:0 0 8px;color:#aec6d7;font-size:.78rem;line-height:1.35}
+.psv2-compare table {width:100%;table-layout:fixed;border-collapse:collapse;font-size:.8rem;line-height:1.35}
+.psv2-compare th,.psv2-compare td {text-align:left;vertical-align:top;padding:7px 5px;border-top:1px solid var(--psv2-line);overflow-wrap:anywhere}
+.psv2-compare th:first-child {width:25%}
+.psv2-compare thead th,.psv2-compare tbody th {color:#bbd8e8}
+.psv2-observation-time {display:block;color:#a1d8ea;font:600 .69rem var(--psv2-mono);margin-bottom:3px}
+.psv2-observation-changed {background:var(--psv2-cyan-dim);border-left:2px solid var(--psv2-cyan)}
+.psv2-observation-missing {color:#9eb7c9}
+.psv2-observation-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.psv2-observation-pair>div {border:1px solid var(--psv2-line);border-radius:5px;padding:6px;overflow-wrap:anywhere}
+.psv2-observation-pair b {display:block;color:#bbd8e8;font-size:.7rem;margin-bottom:3px}
