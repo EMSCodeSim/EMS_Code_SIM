@@ -57,3 +57,29 @@
   .psv2-vital{min-height:54px;padding:6px}
   .psv2-vital .value{font-size:1rem}
 }
+
+/* Named rows don't shift when assessment mode hides the guide. */
+.psv2-app{grid-template:"top" auto "guide" auto "main" minmax(0,1fr) "actions" auto "foot" auto / minmax(0,1fr)}
+.psv2-topbar{grid-area:top}.psv2-next-step{grid-area:guide}.psv2-main{grid-area:main}.psv2-actionbar{grid-area:actions;grid-template-columns:repeat(6,minmax(0,1fr))}.psv2-disclaimer{grid-area:foot}
+.psv2-app [hidden]{display:none!important}
+.psv2-tabs.psv2-engine-tabs:not([hidden]){display:flex!important;overflow:auto;flex:none;gap:5px;padding:7px;border-bottom:1px solid var(--psv2-line)}
+.psv2-tabs button{background:var(--psv2-panel-2);color:var(--psv2-text);border:1px solid var(--psv2-line-strong);border-radius:6px;padding:6px 9px;min-height:40px;white-space:nowrap;cursor:pointer}
+.psv2-tabs button[aria-pressed=true]{border-color:var(--psv2-cyan);background:var(--psv2-cyan-dim)}
+.psv2-tabs button:disabled{opacity:.45;cursor:not-allowed}
+.psv2-followup{margin-top:12px}.psv2-chat-form{grid-template-columns:minmax(0,1fr) auto}
+#psv2DispatcherConsole{min-height:0;overflow:auto;align-self:stretch}
+.psv2-modal{max-height:min(86vh, calc(100dvh - 32px))}
+.psv2-scenario-ended .psv2-monitor-actions,.psv2-care-complete .psv2-monitor-actions{display:none}
+@media (min-width:721px) and (max-width:1100px){.psv2-main.psv2-simple-main{grid-template-rows:minmax(150px,38%) minmax(0,1fr)}.psv2-video-shell{min-height:0}.psv2-col-video video{position:absolute;inset:0}}
+@media(max-width:720px){
+  .psv2-main.psv2-simple-main>.psv2-panel{flex:none}
+  .psv2-simple-tools .psv2-panel-bd{overflow:visible}
+  .psv2-monitor-more{display:block}
+  .psv2-actionbar button{min-height:48px}
+  .psv2-topbar{flex-wrap:wrap}
+  .psv2-top-meta #psv2RestartBtn{display:block}
+  .psv2-role-badge{max-width:90px;font-size:.68rem;padding:5px}
+  .psv2-chat-form input,.psv2-field input,.psv2-field select,.psv2-field textarea{font-size:16px}
+  .psv2-video-shell{min-height:165px;max-height:32dvh}
+  .psv2-scene-media img,.psv2-scene-media video{height:auto}
+}

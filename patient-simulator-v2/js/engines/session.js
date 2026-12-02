@@ -254,27 +254,37 @@
     }
 
     function decideTransport(decision) {
-      transportDecision = {
+      const isTransport = decision.action === 'transport';
+      const recorded = {
         ...decision,
+        destination: isTransport ? decision.destination : null,
+        priority: isTransport ? decision.priority : null,
         at: currentElapsed(),
         sceneTime: currentElapsed()
       };
+      if (isTransport || transportDecision?.action !== 'transport') transportDecision = recorded;
+      const labels = {
+        transport: 'Transport initiated',
+        continue_scene: 'Continue treatment on scene',
+        als_intercept: 'Requested ALS intercept',
+        additional_resources: 'Requested additional resources'
+      };
       timeline.push({
-        timestamp: currentElapsed(),
+        timestamp: recorded.at,
         eventType: 'transport',
-        action: decision.action === 'continue_scene' ? 'Continue treatment on scene' : 'Transport initiated',
+        action: labels[decision.action] || 'Transport decision recorded',
         result: [
-          decision.destination && `Destination: ${decision.destination}`,
-          decision.priority && `Priority: ${decision.priority}`,
-          decision.resources && `Resources: ${decision.resources}`
+          recorded.destination && `Destination: ${recorded.destination}`,
+          recorded.priority && `Priority: ${recorded.priority}`,
+          recorded.resources && `Resources: ${recorded.resources}`
         ].filter(Boolean).join(' · '),
         clinicalStateBefore: patient.snapshotClinical(),
         clinicalStateAfter: patient.snapshotClinical(),
-        metadata: { ...transportDecision }
+        metadata: { ...recorded }
       });
-      if (decision.action !== 'continue_scene') setStage('Transport');
-      emit('transport', transportDecision);
-      return transportDecision;
+      if (isTransport) setStage('Transport');
+      emit('transport', recorded);
+      return recorded;
     }
 
     function submitHandoff(reportText) {
@@ -338,9 +348,10 @@
     }
 
     function endScenario() {
+      if (ended) return gradeResult;
       ended = true;
       stopClock();
-      if (!gradeResult) runGrading();
+      runGrading();
       timeline.push({
         timestamp: currentElapsed(),
         eventType: 'workflow',
