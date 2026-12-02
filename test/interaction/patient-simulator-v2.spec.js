@@ -112,3 +112,60 @@ test('dispatcher closes and restarts its own incident without patient controls',
   await expect(page.locator('#psv2CadDispatch')).toBeEnabled();
   await expect(page.locator('#psv2CadScore')).toBeEmpty();
 });
+
+test('desktop workspace keeps commonly used actions visible at 1024×768', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.includes('mobile'), 'Desktop geometry only');
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/patient-simulator-v2/?training=learning&scenario=adult-asthma', { waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2StartBtn').click();
+  await expect(page.locator('[data-monitor="standard"]')).toBeInViewport();
+  await page.locator('[data-action="assess"]').click();
+  await expect(page.locator('#psv2WorkspaceTitle')).toHaveText('Assessment');
+  await expect(page.locator('#psv2ReassessBtn')).toBeInViewport();
+  await expect(page.locator('[data-assess="lung_sounds"]')).toBeInViewport();
+  await expect(page.getByText('Manual vital signs', { exact: true })).toBeInViewport();
+  await page.locator('[data-action="treat"]').click();
+  await expect(page.locator('#psv2WorkspaceTitle')).toHaveText('Treatment');
+  await expect(page.locator('[data-treat="coach_breathing"]')).toBeInViewport();
+  await page.locator('[data-treat="albuterol"]').click();
+  await expect(page.locator('#psv2TreatNote')).toBeInViewport();
+  await page.locator('#psv2TreatReassess').click();
+  await expect(page.locator('#psv2WorkspaceTitle')).toHaveText('Reassessment');
+  await expect(page.locator('#psv2ReassessBtn')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#psv2Condition')).toBeInViewport();
+});
+
+test('patient changes stand out and monitor comparisons never reveal unmeasured values', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-02T20:00:00Z') });
+  await page.route('**/vitals/assets/asthma-*.mp4', route => route.abort());
+  await page.goto('/patient-simulator-v2/?training=learning&scenario=adult-asthma', { waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2StartBtn').click();
+  const banner = page.locator('#psv2Condition');
+  const spo2 = page.locator('[data-vital="spo2"]');
+  await expect(banner).toHaveAttribute('data-state', 'arrival');
+  await expect(spo2.locator('.value')).toHaveText('—');
+  await expect(spo2.locator('.psv2-delta')).toBeHidden();
+  await page.locator('[data-monitor="standard"]').click();
+  await expect(spo2.locator('.value')).toHaveText(/^\d+$/);
+  const first = await spo2.locator('.value').innerText();
+
+  await page.clock.fastForward(7 * 60 * 1000);
+  await expect(banner).toHaveAttribute('data-state', 'worsening');
+  await expect(banner).toContainText('Patient change');
+  await expect(page.locator('#psv2ConditionTime')).toHaveText(/^\d\d:\d\d$/);
+  await expect(spo2.locator('.psv2-delta')).toHaveText(`↓ from ${first}`);
+  await expect(page.locator('[data-vital="temp"] .value')).toHaveText('—');
+
+  await page.locator('[data-action="treat"]').click();
+  await page.locator('[data-treat="albuterol"]').click();
+  await page.locator('[data-treat="nrb"]').click();
+  await page.clock.fastForward(8 * 60 * 1000);
+  await expect(banner).toHaveAttribute('data-state', 'improving');
+  await expect(spo2.locator('.psv2-delta')).toHaveText(`↑ from ${first}`);
+  const changeTime = await page.locator('#psv2ConditionTime').innerText();
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2ResumeSaved').click();
+  await expect(page.locator('#psv2ConditionTime')).toHaveText(changeTime);
+  await expect(spo2.locator('.psv2-delta')).toHaveText(`↑ from ${first}`);
+});
