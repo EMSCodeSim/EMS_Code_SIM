@@ -230,3 +230,12 @@
 .psv2-observation-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 .psv2-observation-pair>div {border:1px solid var(--psv2-line);border-radius:5px;padding:6px;overflow-wrap:anywhere}
 .psv2-observation-pair b {display:block;color:#bbd8e8;font-size:.7rem;margin-bottom:3px}
+
+.psv2-dispatch-intro {grid-column:1/-1;grid-row:1/-1;min-height:0;overflow:auto;padding:clamp(12px,4vw,42px) 8px}
+.psv2-arrival-card {width:min(680px,100%);margin:0 auto;padding:clamp(16px,3vw,29px);background:#102638;border:1px solid var(--psv2-line-strong);border-radius:12px}
+.psv2-arrival-steps {display:flex;gap:8px;list-style:none;margin:0 0 18px;padding:0}
+.psv2-arrival-steps li {font-size:.8rem;color:#a6c1d2;border:1px solid var(--psv2-line);border-radius:999px;padding:5px 9px}
+.psv2-arrival-steps [aria-current] {color:#baf5fc;border-color:var(--psv2-cyan);background:var(--psv2-cyan-dim)}
+.psv2-arrival-card h2 {margin:0;font-size:clamp(1.4rem,3vw,2rem)}
+.psv2-arrival-card p {color:#bbd2e1;margin:7px 0 12px}
+.psv2-arrival-card blockquote {margin:0 0 16px;padding:12px 14px;border-left:3px solid var(--psv2-cyan);background:#0a1b29;line-height:1.5}

@@ -77,6 +77,7 @@
   let dispatchState = null;
   let session = null;
   let scenarioEnded = false;
+  let patientContact = false;
   let currentVideoUrl = '';
   let videoFailed = false;
   let observedChange = null;
@@ -112,6 +113,7 @@
   }
 
   function openTab(name, { reveal = false } = {}) {
+    if (!patientContact) return;
     const tool = document.querySelector(`#psv2ToolTabs [data-tab="${name}"]`);
     if (!tool || tool.disabled) return;
     $('psv2ToolBody').scrollTop = 0;
@@ -135,11 +137,56 @@
     }
   }
 
+  function renderDispatchIntro() {
+    const fieldRole = Boolean(session) && selectedRole !== 'dispatcher';
+    const beforeContact = fieldRole && !patientContact;
+    $('psv2DispatchIntro').hidden = !beforeContact;
+    document.querySelectorAll('[data-field-workspace]').forEach(panel => { panel.hidden = !fieldRole || !patientContact; });
+    if (!beforeContact) return;
+
+    const phases = {
+      Dispatch: { step: 'psv2DispatchStep', title: 'Dispatch', message: 'Review the call details before responding.', button: 'Respond to call' },
+      Enroute: { step: 'psv2EnrouteStep', title: 'En route', message: 'Review the location and the reason for the call while responding.', button: 'Arrive on scene' },
+      Scene: { step: 'psv2SceneStep', title: 'On scene', message: 'Check the surroundings before approaching the patient.', button: 'Make patient contact' }
+    };
+    const phase = phases[session.stage] || phases.Dispatch;
+    document.querySelectorAll('.psv2-arrival-steps li').forEach(step => {
+      if (step.id === phase.step) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+    });
+    $('psv2ArrivalTitle').textContent = phase.title;
+    $('psv2ArrivalMessage').textContent = phase.message;
+    $('psv2ArrivalBrief').textContent = roleDispatchBrief() || session.scenario.dispatch.text;
+    $('psv2AdvanceArrival').textContent = phase.button;
+  }
+
+  function advanceArrival() {
+    if (!session || selectedRole === 'dispatcher' || patientContact) return;
+    if (session.stage === 'Dispatch') {
+      session.markEnroute();
+    } else if (session.stage === 'Enroute') {
+      session.advanceTime(selectedRole === 'firefighter' ? 25 : 40);
+      session.markArrived();
+    } else if (session.stage === 'Scene') {
+      if (selectedRole !== 'emt_partner') session.advanceTime(15);
+      patientContact = true;
+      session.markPatientContact();
+      session.startClock(1000, 1);
+    }
+    refreshAll();
+    if (patientContact) {
+      openTab('scene');
+      document.querySelector('[data-action="scene"]').focus({ preventScroll: true });
+    }
+    saveProgress();
+  }
+
   function renderCallControls() {
     $('psv2App').classList.toggle('psv2-care-complete', careComplete);
     $('psv2App').classList.toggle('psv2-scenario-ended', scenarioEnded);
     $('psv2ToolTabs').hidden = !(transportStarted || careComplete || scenarioEnded);
-    $('psv2ActionBar').hidden = selectedRole === 'dispatcher' || careComplete || scenarioEnded;
+    renderDispatchIntro();
+    $('psv2ActionBar').hidden = !patientContact || selectedRole === 'dispatcher' || careComplete || scenarioEnded;
     const allowed = {
       handoff: transportStarted, pcr: careComplete,
       timeline: transportStarted || scenarioEnded, grade: scenarioEnded, debrief: scenarioEnded
@@ -150,8 +197,8 @@
       btn.disabled = btn.hidden ? careComplete || scenarioEnded : !allowed[name];
     });
     document.querySelectorAll('#psv2ActionBar button').forEach(btn => { btn.disabled = careComplete || scenarioEnded; });
-    $('psv2PauseBtn').disabled = careComplete || scenarioEnded;
-    $('psv2EndBtn').disabled = scenarioEnded || selectedRole === 'dispatcher';
+    $('psv2PauseBtn').disabled = (!patientContact && selectedRole !== 'dispatcher') || careComplete || scenarioEnded;
+    $('psv2EndBtn').disabled = !patientContact || scenarioEnded || selectedRole === 'dispatcher';
     $('psv2HandoffSubmit').disabled = careComplete || scenarioEnded;
     $('psv2PcrSubmit').disabled = scenarioEnded;
     $('psv2OcrIngest').disabled = $('psv2OcrConfirm').disabled = scenarioEnded;
@@ -192,7 +239,7 @@
     else if (transportStarted) stage = 'Handoff';
     const guidePanel = $('psv2NextStep');
     if (guidePanel) {
-      guidePanel.hidden = practiceMode === 'assessment' && stage !== 'Debrief';
+      guidePanel.hidden = (!patientContact && selectedRole !== 'dispatcher') || (practiceMode === 'assessment' && stage !== 'Debrief');
       guidePanel.style.display = guidePanel.hidden ? 'none' : '';
     }
     const guide = CALL_GUIDE[stage] || CALL_GUIDE.Scene;
@@ -291,7 +338,7 @@
   }
 
   function updateVideo() {
-    if (!session) return;
+    if (!session || !patientContact) return;
     const videoCfg = session.getVideo();
     if (observedChange?.key !== videoCfg.key || !$('psv2Condition').dataset.state) {
       const sameState = observedChange?.key === videoCfg.key;
@@ -595,8 +642,10 @@
     renderCallControls();
     renderWorkflow(snap.stage);
     renderNextStep(snap.stage);
-    renderMonitor();
-    updateVideo();
+    if (patientContact) {
+      renderMonitor();
+      updateVideo();
+    }
     renderTimeline();
   }
 
@@ -1126,6 +1175,7 @@
         closedLoopTasks: closedLoopTasks.filter(task => ['reported', 'closed_loop_complete'].includes(task.status)),
         dispatch: dispatchState,
         observedChange,
+        patientContact,
         talkSeenCount,
         handoffDraft: $('psv2HandoffReport').value,
         crewMessages: [...$('psv2CrewLog').querySelectorAll('.psv2-msg')].map(el => el.textContent)
@@ -1276,23 +1326,12 @@
     if (!saved) record('911 call received: caller reports severe difficulty breathing');
     render();
   }
-function beginCallFlow() {
+  function beginCallFlow() {
     if (!selectedRole) return;
     startSimulation();
-    // Learner arrives through a natural call timeline without a rigid wizard.
-    if (selectedRole === 'dispatcher') {
-      session.setStage('Dispatch');
-      startDispatcherConsole();
-    } else {
-      session.markEnroute();
-      session.advanceTime(selectedRole === 'firefighter' ? 25 : 40);
-      session.markArrived();
-      if (selectedRole !== 'emt_partner') {
-        session.advanceTime(15);
-        session.markPatientContact();
-      }
-    }
+    if (selectedRole === 'dispatcher') startDispatcherConsole();
     refreshAll();
+    if (selectedRole !== 'dispatcher') $('psv2AdvanceArrival').focus({ preventScroll: true });
   }
 
   function startSimulation(saved = null) {
@@ -1304,8 +1343,12 @@ function beginCallFlow() {
     }
     dispatchState = null;
     $('psv2DispatcherConsole').hidden = true;
-    document.querySelectorAll('.psv2-main > .psv2-panel').forEach(el => el.hidden = false);
-    $('psv2ActionBar').hidden = false;
+    patientContact = false;
+    const video = $('psv2Video');
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    $('psv2VideoFallback').hidden = true;
     currentVideoUrl = '';
     videoFailed = false;
     observedChange = saved?.observedChange || null;
@@ -1334,6 +1377,16 @@ function beginCallFlow() {
     resetRoleKnowledge();
     if (saved && !session.restoreProgress(saved.progress)) return startSimulation();
     if (saved) {
+      // Preserve prior releases' saved patient-facing progress without revealing
+      // a pre-contact save early in this release.
+      const scenarioEvents = session.timeline.list();
+      patientContact = selectedRole !== 'dispatcher' && (typeof saved.patientContact === 'boolean'
+        ? saved.patientContact
+        : scenarioEvents.some(event => event.action === 'Patient contact' ||
+          ['assessment', 'monitoring', 'conversation', 'treatment', 'transport', 'handoff', 'documentation'].includes(event.eventType)));
+      if (!patientContact && selectedRole !== 'dispatcher' && !['Dispatch', 'Enroute', 'Scene'].includes(session.stage)) {
+        session.setStage('Scene');
+      }
       const incomingCount = readTalkMessages().filter(message => message.direction === 'in').length;
       talkSeenCount = Number.isSafeInteger(saved.talkSeenCount)
         ? Math.min(incomingCount, Math.max(0, saved.talkSeenCount)) : incomingCount;
@@ -1384,18 +1437,21 @@ function beginCallFlow() {
     renderRoleKnowledge();
     refreshAll();
 
-    // Natural call flow helpers on start
-    session.startClock(1000, 1);
+    // Dispatch review isn't a timed patient-care decision. Travel steps
+    // advance simulated time explicitly, then the live clock starts at contact.
+    if (patientContact || selectedRole === 'dispatcher') session.startClock(1000, 1);
     openTab(careComplete ? 'pcr' : transportStarted ? 'handoff' : 'scene');
     if (session.pcr.getSubmitted()) renderPcrFeedback(session.pcr.getSubmitted());
 
     session.subscribe((evt) => {
       if (evt.type === 'tick' || evt.type === 'physiology') {
         $('psv2Clock').textContent = formatClock(evt.session.elapsed);
-        renderMonitorValues();
-        updateVideo();
-        evaluateCrewAwareness();
-        if (evt.type === 'tick') playAmbientTalk(evt.session.elapsed);
+        if (patientContact) {
+          renderMonitorValues();
+          updateVideo();
+          evaluateCrewAwareness();
+          if (evt.type === 'tick') playAmbientTalk(evt.session.elapsed);
+        }
       }
       if (evt.type === 'stage') {
         renderWorkflow(evt.session.stage);
@@ -1535,6 +1591,7 @@ function beginCallFlow() {
       beginCallFlow();
     });
 
+    $('psv2AdvanceArrival').addEventListener('click', advanceArrival);
     $('psv2PauseBtn').addEventListener('click', () => {
       if (!session) return;
       if (session.paused) {
