@@ -9,7 +9,7 @@
     ],
     "answer": "Assess breathing adequacy and initiate appropriate respiratory support while obtaining further findings",
     "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Anatomy & Terminology",
+    "subtopic": "Respiratory Assessment",
     "reason": "Marked work of breathing requires immediate assessment of ventilation and oxygenation. Oxygen may be indicated, but a device choice alone cannot replace evaluation of breathing adequacy.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -22,8 +22,8 @@
       "Give oral glucose slowly while the partner prepares transport"
     ],
     "answer": "Withhold oral glucose, protect the airway, and request appropriate additional care",
-    "topic": "EMS Operations",
-    "subtopic": "EMS Systems",
+    "topic": "Medical Emergencies",
+    "subtopic": "Endocrine",
     "reason": "Standing orders do not override contraindications. Impaired swallowing increases aspiration risk; manage airway concerns and seek treatment within local scope.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -65,7 +65,7 @@
     ],
     "answer": "Assess and document decision-making capacity, explain risks, involve medical direction as indicated, and honor an informed refusal",
     "topic": "EMS Operations",
-    "subtopic": "EMS Systems",
+    "subtopic": "Legal & Ethics",
     "reason": "A capable adult may refuse care. An informed refusal requires assessment, risk discussion, appropriate consultation, documentation, and following local policy.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -92,7 +92,7 @@
       "A police officer's permission regardless of patient capacity"
     ],
     "answer": "Implied consent when the patient cannot decide and delaying care threatens life",
-    "topic": "Trauma",
+    "topic": "EMS Operations",
     "subtopic": "Legal & Ethics",
     "reason": "Emergency implied consent can apply when an incapacitated patient needs urgent care and no authorized decision-maker is available.",
     "difficulty": "clinical-judgment-draft"
@@ -162,8 +162,8 @@
       "Urinary system involving renal filtration"
     ],
     "answer": "Central nervous system involving the brain and spinal cord",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Anatomy & Terminology",
+    "topic": "Trauma",
+    "subtopic": "Head Injury",
     "reason": "Focal neurologic deficits and altered mentation suggest central nervous system involvement.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -190,8 +190,8 @@
       "The number of dental fillings completed this year"
     ],
     "answer": "Recent meals, bowel changes and blood in vomit or stool",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Anatomy & Terminology",
+    "topic": "Medical Emergencies",
+    "subtopic": "Gastrointestinal",
     "reason": "Focused GI history helps characterize abdominal complaints, while life threats and vital signs remain priorities.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -218,8 +218,8 @@
       "Storage of blood in the spleen"
     ],
     "answer": "Alveolar gas exchange between air and pulmonary capillary blood",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "Airway, Respiration & Ventilation",
+    "subtopic": "Gas Exchange",
     "reason": "Inflamed or fluid-filled alveoli reduce effective gas exchange and can cause hypoxemia.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -288,8 +288,8 @@
       "A weak pulse despite a normal heart rate"
     ],
     "answer": "An abnormally rapid heart rate",
-    "topic": "Medical Emergencies",
-    "subtopic": "Anatomy & Terminology",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiology",
     "reason": "Tachycardia refers to an elevated heart rate; assess the underlying cause and perfusion rather than treating the number alone.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -316,8 +316,8 @@
       "Hypotension"
     ],
     "answer": "Hypoglycemia",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Respiratory",
+    "topic": "Medical Emergencies",
+    "subtopic": "Endocrine",
     "reason": "Hypoglycemia means low blood glucose. Determine whether the patient can safely swallow before choosing a treatment route.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -330,8 +330,8 @@
       "A complete absence of circulation"
     ],
     "answer": "An abnormally slow rate",
-    "topic": "Medical Emergencies",
-    "subtopic": "Anatomy & Terminology",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiology",
     "reason": "Brady- means slow; symptoms and perfusion determine the urgency of bradycardia.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -400,7 +400,7 @@
       "Resolution of peripheral vasoconstriction"
     ],
     "answer": "Worsening decompensated shock",
-    "topic": "Cardiology & Resuscitation",
+    "topic": "Trauma",
     "subtopic": "Bleeding & Shock",
     "reason": "Hypotension after progressive hypoperfusion is a late and concerning sign of shock.",
     "difficulty": "clinical-judgment-draft"
@@ -428,8 +428,8 @@
       "Ask the toddler to complete a written symptom questionnaire"
     ],
     "answer": "Allow the caregiver to remain close and begin with less invasive observation",
-    "topic": "Obstetrics & Gynecology",
-    "subtopic": "Patient Assessment",
+    "topic": "Medical Emergencies",
+    "subtopic": "Pediatric Assessment",
     "reason": "Toddlers commonly experience separation anxiety. Caregiver involvement and observation can reduce distress.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -456,8 +456,8 @@
       "Avoid repeat assessment because pain is subjective"
     ],
     "answer": "Assess objective findings and function rather than relying on the pain rating alone",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "Trauma",
+    "subtopic": "Trauma Care",
     "reason": "Pain reporting varies; objective findings and mechanism can indicate serious injury despite a low pain score.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -470,8 +470,8 @@
       "Cardiac arrest despite a palpable pulse"
     ],
     "answer": "Within the expected newborn range",
-    "topic": "Cardiology & Resuscitation",
-    "subtopic": "Cardiology",
+    "topic": "Obstetrics & Gynecology",
+    "subtopic": "Newborn Assessment",
     "reason": "A newborn heart rate around 145/min is generally expected; evaluate respirations, tone, color and overall condition.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -498,8 +498,8 @@
       "Replace all physician care with unsupervised EMS treatment"
     ],
     "answer": "Coordinate outreach, prevention and appropriate referral within program scope",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "EMS Operations",
+    "subtopic": "Public Health",
     "reason": "Public-health EMS activities may include prevention, outreach, referral and care coordination within authorized programs.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -512,8 +512,8 @@
       "Avoid communicating with the patient's care team"
     ],
     "answer": "Improve access, self-management and follow-up to reduce avoidable readmissions",
-    "topic": "Trauma",
-    "subtopic": "Trauma Care",
+    "topic": "EMS Operations",
+    "subtopic": "Public Health",
     "reason": "Community paramedicine can support care coordination and reduce avoidable utilization within local program scope.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -526,8 +526,8 @@
       "Avoid reporting trends until every individual patient consents to public release"
     ],
     "answer": "Analyze call patterns and share aggregate trends with public-health partners",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "EMS Operations",
+    "subtopic": "Public Health",
     "reason": "Aggregate surveillance data can inform prevention planning while protecting patient privacy.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -540,8 +540,8 @@
       "Withhold assessment until laboratory confirmation is available"
     ],
     "answer": "Use appropriate infection-control precautions, assess the patient, and coordinate public-health guidance",
-    "topic": "Trauma",
-    "subtopic": "Trauma Care",
+    "topic": "EMS Operations",
+    "subtopic": "Infection Control",
     "reason": "Infection prevention, appropriate clinical assessment and public-health coordination help limit transmission.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -554,8 +554,8 @@
       "Increase documentation length without examining incident patterns"
     ],
     "answer": "Partner on water-safety education and prevention outreach",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "EMS Operations",
+    "subtopic": "Public Health",
     "reason": "Public health emphasizes prevention and risk reduction in addition to emergency response.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -596,8 +596,8 @@
       "Epinephrine"
     ],
     "answer": "Nitroglycerin",
-    "topic": "Medical Emergencies",
-    "subtopic": "Endocrine",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Emergencies",
     "reason": "Nitroglycerin produces vasodilation and can relieve ischemic chest discomfort; assess blood pressure and contraindications first.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -611,7 +611,7 @@
     ],
     "answer": "Naloxone",
     "topic": "Medical Emergencies",
-    "subtopic": "Endocrine",
+    "subtopic": "Toxicology",
     "reason": "Naloxone reverses opioid effects, but effective ventilation and airway support remain immediate priorities.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -708,8 +708,8 @@
       "Peripheral"
     ],
     "answer": "Pain",
-    "topic": "Cardiology & Resuscitation",
-    "subtopic": "Neurologic",
+    "topic": "Trauma",
+    "subtopic": "Trauma Assessment",
     "reason": "AVPU uses P for a response to painful stimulus when the patient does not respond to voice.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -722,10 +722,11 @@
       "Begin CPR"
     ],
     "answer": "Form general impression",
-    "topic": "Cardiology & Resuscitation",
-    "subtopic": "Cardiac Emergencies",
+    "topic": "EMS Operations",
+    "subtopic": "Patient Assessment",
     "reason": "A general impression quickly identifies apparent illness severity and immediate threats before a detailed history.",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "A stable patient reports intermittent chest discomfort. Which mnemonic helps characterize onset, provocation, quality, radiation, severity, and time?",
@@ -736,10 +737,11 @@
       "AVPU"
     ],
     "answer": "OPQRST",
-    "topic": "Medical Emergencies",
-    "subtopic": "Neurologic",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Assessment",
     "reason": "OPQRST characterizes onset, provocation, quality, radiation, severity, and timing of a symptom.",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "A patient with abdominal pain is being interviewed before transport. Which SAMPLE component asks when they last ate or drank?",
@@ -750,10 +752,11 @@
       "Laceration"
     ],
     "answer": "Last oral intake",
-    "topic": "Trauma",
+    "topic": "Medical Emergencies",
     "subtopic": "Patient Assessment",
     "reason": "SAMPLE includes last oral intake, which can inform abdominal and metabolic assessment.",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "After managing immediate life threats, you examine the painful area and look for additional injuries. Which action is part of the secondary assessment?",
@@ -764,10 +767,11 @@
       "Calling for ALS backup"
     ],
     "answer": "Performing a focused physical exam",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Respiratory",
+    "topic": "Trauma",
+    "subtopic": "Patient Assessment",
     "reason": "A focused physical examination is part of secondary assessment after immediate life threats are addressed.",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "A teenager has episodic wheezing, prolonged exhalation, and known reactive airway disease. Which condition best fits this pattern?",
@@ -793,7 +797,7 @@
     ],
     "answer": "Myocardial infarction",
     "topic": "Cardiology & Resuscitation",
-    "subtopic": "Respiratory",
+    "subtopic": "Cardiac Emergencies",
     "reason": "Pressure-like chest discomfort with diaphoresis and nausea raises concern for myocardial infarction; obtain appropriate assessment and transport.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -835,7 +839,7 @@
     ],
     "answer": "Bronchospasm",
     "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Endocrine",
+    "subtopic": "Respiratory Pharmacology",
     "reason": "Albuterol is a beta-2 agonist used to treat bronchospasm, not every cause of dyspnea.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -862,8 +866,8 @@
       "1 inch"
     ],
     "answer": "At least 2 inches",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Resuscitation",
     "reason": "Adult compressions should be about 5–6 cm (2–2.4 inches) deep while avoiding excessive depth.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -876,8 +880,8 @@
       "After 2 minutes of CPR"
     ],
     "answer": "As soon as it is available",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Airway Management",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Resuscitation",
     "reason": "Apply an AED promptly once available while minimizing pauses in high-quality CPR.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -904,8 +908,8 @@
       "15:2"
     ],
     "answer": "30:2",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Cardiac Emergencies",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Resuscitation",
     "reason": "For adult CPR without an advanced airway, two rescuers use 30 compressions to 2 ventilations.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -960,7 +964,7 @@
       "Red skin"
     ],
     "answer": "Rigid, distended abdomen",
-    "topic": "Airway, Respiration & Ventilation",
+    "topic": "Trauma",
     "subtopic": "Bleeding & Shock",
     "reason": "A rigid or distended abdomen after trauma can suggest internal bleeding or peritoneal injury.",
     "difficulty": "clinical-judgment-draft"
@@ -1002,8 +1006,8 @@
       "Appearance, Pulse, Grimace, Activity, Respirations"
     ],
     "answer": "Appearance, Pulse, Grimace, Activity, Respirations",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Airway Management",
+    "topic": "Obstetrics & Gynecology",
+    "subtopic": "Newborn Assessment",
     "reason": "APGAR evaluates Appearance, Pulse, Grimace, Activity, and Respirations at standard newborn assessment intervals.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1058,8 +1062,8 @@
       "Treat all patients the same"
     ],
     "answer": "Sort patients by severity",
-    "topic": "Medical Emergencies",
-    "subtopic": "Anatomy & Terminology",
+    "topic": "EMS Operations",
+    "subtopic": "Mass-Casualty Triage",
     "reason": "START is a rapid adult mass-casualty triage method for sorting patients by immediate care priority.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1072,8 +1076,8 @@
       "Black"
     ],
     "answer": "Black",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "EMS Operations",
+    "subtopic": "Mass-Casualty Triage",
     "reason": "Black is the conventional START tag for deceased/expectant patients according to the applicable algorithm and local policy.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1115,7 +1119,7 @@
     ],
     "answer": "Create a common structure for command, communication, resources, and operational priorities",
     "topic": "EMS Operations",
-    "subtopic": "Patient Assessment",
+    "subtopic": "Incident Command",
     "reason": "Incident command establishes coordinated leadership, shared objectives, communication, and resource management across responding agencies.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1129,9 +1133,10 @@
     ],
     "answer": "Obtain a detailed SAMPLE history",
     "reason": "The patient is stable and has a normal oxygen saturation. The first step should be assessment and history gathering before administering medications.",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Respiratory",
-    "difficulty": "clinical-judgment-draft"
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Assessment",
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "An unresponsive 67-year-old has a carotid pulse but only eight ineffective breaths per minute. What immediate intervention addresses the life threat?",
@@ -1157,7 +1162,7 @@
     ],
     "answer": "Cool skin, restlessness, and tachycardia",
     "reason": "These are signs that the body is still compensating to maintain perfusion despite the onset of shock.",
-    "topic": "Cardiology & Resuscitation",
+    "topic": "Trauma",
     "subtopic": "Bleeding & Shock",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1240,8 +1245,8 @@
       "Stops chest pain immediately"
     ],
     "answer": "Prevents clot growth",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Respiratory",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Emergencies",
     "reason": "Aspirin reduces platelet-mediated clot growth during suspected ACS but does not dissolve an established clot.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1254,8 +1259,8 @@
       "The EMT carries nitroglycerin"
     ],
     "answer": "The patient has a prescription and systolic BP > 100 mmHg",
-    "topic": "Trauma",
-    "subtopic": "Trauma Care",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Emergencies",
     "reason": "Assistance with prescribed nitroglycerin requires protocol authorization, adequate blood pressure and screening for contraindications including PDE-5 inhibitors.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1268,8 +1273,8 @@
       "Intravenous"
     ],
     "answer": "Sublingual",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Emergencies",
     "reason": "Sublingual medication is placed beneath the tongue for absorption through oral mucosa.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1296,8 +1301,8 @@
       "It constricts coronary arteries"
     ],
     "answer": "It dilates blood vessels to improve blood flow",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Respiratory",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Emergencies",
     "reason": "Nitroglycerin is a vasodilator that lowers preload and myocardial oxygen demand; hypotension is an important risk.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1338,8 +1343,8 @@
       "Low blood sugar"
     ],
     "answer": "Shakiness and increased heart rate",
-    "topic": "Cardiology & Resuscitation",
-    "subtopic": "Cardiology",
+    "topic": "Airway, Respiration & Ventilation",
+    "subtopic": "Respiratory Pharmacology",
     "reason": "Tremor and tachycardia are common beta-agonist adverse effects after albuterol.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1366,8 +1371,8 @@
       "Slows the heart rate"
     ],
     "answer": "Relaxes smooth muscles and opens airways",
-    "topic": "Cardiology & Resuscitation",
-    "subtopic": "Cardiology",
+    "topic": "Medical Emergencies",
+    "subtopic": "Allergy",
     "reason": "Epinephrine provides bronchodilation and vasoconstriction in anaphylaxis; intramuscular epinephrine is first-line.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1381,7 +1386,7 @@
     ],
     "answer": "Wheezing with hypotension after allergen exposure",
     "topic": "Medical Emergencies",
-    "subtopic": "Respiratory",
+    "subtopic": "Allergy",
     "reason": "Anaphylaxis with respiratory or circulatory compromise warrants prompt intramuscular epinephrine per protocol.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1408,8 +1413,8 @@
       "Sedation"
     ],
     "answer": "Anxiety and rapid heartbeat",
-    "topic": "Cardiology & Resuscitation",
-    "subtopic": "Cardiology",
+    "topic": "Medical Emergencies",
+    "subtopic": "Allergy",
     "reason": "Epinephrine may produce anxiety, palpitations and tachycardia through adrenergic stimulation.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1745,7 +1750,7 @@
     ],
     "answer": "Tachycardia with cool, pale skin and anxiety",
     "reason": "Early shock often shows compensatory tachycardia and peripheral vasoconstriction before blood pressure collapses.",
-    "topic": "Cardiology & Resuscitation",
+    "topic": "Trauma",
     "subtopic": "Bleeding & Shock",
     "difficulty": "clinical-judgment-draft"
   },
@@ -2153,7 +2158,8 @@
     "reason": "SAMPLE organizes key history elements for medical and trauma patients.",
     "topic": "Medical Emergencies",
     "subtopic": "Patient Assessment",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "A patient describes severe abdominal pain. Which tool helps characterize onset, provoking factors, quality, radiation, severity, and timing?",
@@ -2167,7 +2173,8 @@
     "reason": "OPQRST explores onset, provocation, quality, radiation/region, severity, and time.",
     "topic": "Medical Emergencies",
     "subtopic": "Patient Assessment",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "After self-administering epinephrine for anaphylaxis, a patient feels better and requests no further care. What concern supports monitoring and transport?",
@@ -2207,7 +2214,7 @@
     ],
     "answer": "Fever, cough, and abnormal breath sounds",
     "reason": "Infectious respiratory illness commonly includes fever, cough, and auscultation changes.",
-    "topic": "Medical Emergencies",
+    "topic": "Airway, Respiration & Ventilation",
     "subtopic": "Respiratory",
     "difficulty": "clinical-judgment-draft"
   },
@@ -2249,7 +2256,7 @@
     ],
     "answer": "Aspirin",
     "reason": "Aspirin is a common EMT-scope medication for suspected ACS when not contraindicated.",
-    "topic": "Medical Emergencies",
+    "topic": "Cardiology & Resuscitation",
     "subtopic": "Cardiac Emergencies",
     "difficulty": "clinical-judgment-draft"
   },
@@ -2279,7 +2286,8 @@
     "reason": "AVPU is a rapid consciousness scale used in primary assessment.",
     "topic": "Medical Emergencies",
     "subtopic": "Patient Assessment",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "A patient with diabetes injected insulin but missed a meal and now feels shaky and confused. Which complication is most likely?",
@@ -2319,8 +2327,8 @@
     ],
     "answer": "Restlessness or anxiety",
     "reason": "Behavioral changes often appear before obvious cyanosis.",
-    "topic": "Medical Emergencies",
-    "subtopic": "Respiratory",
+    "topic": "Airway, Respiration & Ventilation",
+    "subtopic": "Oxygenation",
     "difficulty": "clinical-judgment-draft"
   },
   {

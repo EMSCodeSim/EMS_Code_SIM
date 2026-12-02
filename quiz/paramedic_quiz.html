@@ -81,8 +81,6 @@
 <link href="/styles/site-enhancements.css" rel="stylesheet"/>
 <script defer="" src="/privacy-controls.js"></script>
 <script defer="" src="/scripts/engagement-loop.js"></script>
-<link rel="stylesheet" href="/quiz/clinical-art.css"/>
-<script defer src="/quiz/clinical-art.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#quiz-container">Skip to quiz</a>
@@ -118,10 +116,10 @@
 </section>
 <section aria-label="Daily Paramedic quiz questions" class="quiz-container" id="quiz-container"><div class="loading">Loading today’s Paramedic quiz...</div></section>
 <section aria-label="Quiz actions" class="quiz-actions">
-<div class="result" id="result">Answer the questions, then submit.</div>
+<div class="result" id="result" role="status" aria-atomic="true">Loading quiz questions…</div>
 <div style="display:flex;gap:10px;flex-wrap:wrap">
 <a class="btn btn-ghost" href="/quiz/">Quiz Home</a>
-<button class="btn btn-primary" id="submitBtn" type="button">Submit Answers</button>
+<button class="btn btn-primary" id="submitBtn" type="button" disabled>Submit Answers</button>
 </div>
 </section>
 <section class="helper-section">
@@ -212,7 +210,9 @@
         todaysQuestions = balanceAnswerPositions(saved.questions.map(normalizeQuestion));
       } else {
         todaysQuestions = balanceAnswerPositions(pickUniqueQuestions(5).map(normalizeQuestion));
-        localStorage.setItem(storageKey, JSON.stringify({ date: today, questions: todaysQuestions }));
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({ date: today, questions: todaysQuestions }));
+        } catch (_) { /* Practice still works with storage disabled. */ }
       }
       displayQuiz();
     }
@@ -221,6 +221,7 @@
       quizContainer.innerHTML = "";
       if (!todaysQuestions.length) {
         quizContainer.innerHTML = '<div class="loading">No quiz questions are available right now.</div>';
+        resultEl.textContent = "Try another quiz from Quiz Home.";
         return;
       }
       todaysQuestions.forEach((q, idx) => {
@@ -229,7 +230,6 @@
         div.innerHTML = `
           <div class="question-kicker"><span>Question ${idx + 1}</span><span>Paramedic practice</span></div>
           <div class="question-text">${escapeHtml(q.question)}</div>
-          ${window.EMSCodeSimClinicalArt?.artwork(q.topic,q.question) || ""}
           <div class="choices">
             ${q.choices.map((choice, i) => `
               <label class="choice" id="q${idx}a${i}">
@@ -241,24 +241,40 @@
         `;
         quizContainer.appendChild(div);
       });
-      document.querySelectorAll('input[type="radio"]').forEach(input => input.addEventListener('change', updateProgress));
+      submitBtn.disabled = false;
+      quizContainer.querySelectorAll('input[type="radio"]').forEach(input => input.addEventListener('change', updateProgress));
       updateProgress();
     }
 
+    function selectedAnswers() {
+      return todaysQuestions.map((_, idx) => quizContainer.querySelector(`input[name="q${idx}"]:checked`));
+    }
+
     function updateProgress() {
-      const answered = todaysQuestions.filter((_, idx) => document.querySelector(`input[name="q${idx}"]:checked`)).length;
-      const total = todaysQuestions.length || 5;
+      const answered = selectedAnswers().filter(Boolean).length;
+      const total = todaysQuestions.length;
       answeredLabel.textContent = `${answered} of ${total} answered`;
       progressBar.style.width = `${Math.round((answered / total) * 100)}%`;
-      if (!submitted) scoreBig.textContent = answered ? `${answered}/${total}` : 'Ready';
+      if (!submitted) {
+        scoreBig.textContent = answered ? `${answered} of ${total}` : 'Ready';
+        const remaining = total - answered;
+        resultEl.textContent = remaining ? `${remaining} ${remaining === 1 ? 'question' : 'questions'} remaining before you can submit.` : 'All questions answered. Ready to submit.';
+      }
     }
 
     function submitQuiz() {
+      if (submitted || !todaysQuestions.length) return;
+      const selected = selectedAnswers();
+      const remaining = selected.filter(input => !input).length;
+      if (remaining) {
+        resultEl.textContent = `Answer ${remaining} more ${remaining === 1 ? 'question' : 'questions'} before submitting.`;
+        return;
+      }
       submitted = true;
+      quizContainer.querySelectorAll('input[type="radio"]').forEach(input => { input.disabled = true; });
       let score = 0;
       todaysQuestions.forEach((q, idx) => {
-        const selectedInput = document.querySelector(`input[name="q${idx}"]:checked`);
-        const selectedIndex = selectedInput ? Number(selectedInput.value) : -1;
+        const selectedIndex = Number(selected[idx].value);
         q.choices.forEach((choice, i) => {
           const label = document.getElementById(`q${idx}a${i}`);
           label.classList.remove("correct", "incorrect");
@@ -277,6 +293,7 @@
       resultEl.innerHTML = `Score: ${score}/${todaysQuestions.length}. Come back tomorrow for a new daily Paramedic quiz.`;
       progressBar.style.width = '100%';
       submitBtn.textContent = 'Submitted';
+      submitBtn.disabled = true;
     }
 
     submitBtn.addEventListener('click', submitQuiz);
@@ -287,6 +304,7 @@
       .catch(err => {
         console.error(err);
         quizContainer.innerHTML = '<div class="loading">Failed to load questions. Please refresh and try again.</div>';
+        resultEl.textContent = "Questions could not be loaded.";
       });
   </script>
 </body>
