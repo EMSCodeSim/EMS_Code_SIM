@@ -316,6 +316,25 @@ test('12. Grading identifies missed actions', () => {
   session.destroy();
 });
 
+test('12b. Staying on scene and requesting resources are not transport', () => {
+  const session = Session.createSession(scenario, deps);
+  session.markPatientContact();
+  session.decideTransport({ action: 'continue_scene', priority: 'emergent', destination: 'ED' });
+  session.decideTransport({ action: 'als_intercept', priority: 'emergent', destination: 'ED', resources: 'ALS intercept' });
+  assert.equal(session.stage, 'Patient Contact');
+  assert.equal(session.getSnapshot().transportDecision.priority, null);
+  assert.equal(session.runGrading().domains.transport.score, 0);
+  session.decideTransport({ action: 'transport', priority: 'non-emergent', destination: 'ED' });
+  session.decideTransport({ action: 'additional_resources' });
+  assert.equal(session.getSnapshot().transportDecision.action, 'transport');
+  assert.equal(session.stage, 'Transport');
+  assert.equal(session.endScenario().domains.transport.score, 6);
+  const events = session.timeline.list().length;
+  session.endScenario();
+  assert.equal(session.timeline.list().length, events);
+  session.destroy();
+});
+
 test('13. PCR comparison identifies documentation discrepancies', () => {
   const session = Session.createSession(scenario, deps);
   session.administerTreatment({ id: 'albuterol', medication: 'Albuterol', dose: '2.5 mg', route: 'nebulized', device: 'nebulizer' });

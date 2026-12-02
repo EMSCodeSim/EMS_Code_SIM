@@ -199,11 +199,11 @@
       }
 
       // Transport
-      const transport = findEvent(e => e.eventType === 'transport' || /transport/i.test(e.action));
+      const transport = timeline.slice().reverse().find(e => e.eventType === 'transport' && (e.metadata?.action === 'transport' || (!e.metadata?.action && e.action === 'Transport initiated')));
       if (transport) {
         domains.transport.score += 5;
         const priority = transport.metadata?.priority || transport.metadata?.transportPriority;
-        if (priority && /emergent|priority 1|lights/i.test(String(priority))) {
+        if (priority && /^(?:emergent|priority 1|lights)$/i.test(String(priority).trim())) {
           domains.transport.score += 3;
           strengths.push('Emergent transport priority selected for respiratory distress.');
         } else {
@@ -215,7 +215,7 @@
       }
 
       // Communication / handoff
-      const handoff = findEvent(e => e.eventType === 'handoff' || /hospital notification|radio report|handoff/i.test(e.action));
+      const handoff = findEvent(e => e.eventType === 'handoff' && String(e.metadata?.report || e.result || '').trim());
       if (handoff) {
         domains.communication.score += 3;
         const report = String(handoff.metadata?.report || handoff.result || '');

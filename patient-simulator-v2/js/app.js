@@ -57,6 +57,10 @@
   let session = null;
   let scenarioEnded = false;
   let currentVideoUrl = '';
+  let videoFailed = false;
+  let careComplete = false;
+  let transportStarted = false;
+  let pcrRequest = 0;
   let reassessMode = false;
   let activeDebrief = null;
   let activeSceneTarget = 'environment';
@@ -80,9 +84,12 @@
     return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   }
 
-  function openTab(name) {
+  function openTab(name, { reveal = false } = {}) {
+    const tool = document.querySelector(`#psv2ToolTabs [data-tab="${name}"]`);
+    if (!tool || tool.disabled) return;
+    $('psv2ToolBody').scrollTop = 0;
     document.querySelectorAll('#psv2ToolTabs button').forEach(btn => {
-      btn.setAttribute('aria-selected', String(btn.dataset.tab === name));
+      btn.setAttribute('aria-pressed', String(btn.dataset.tab === name));
     });
     document.querySelectorAll('.psv2-tab-panel').forEach(panel => {
       panel.hidden = panel.dataset.panel !== name;
@@ -90,6 +97,47 @@
     document.querySelectorAll('#psv2ActionBar button').forEach(btn => {
       btn.setAttribute('aria-pressed', String(btn.dataset.action === name || (name === 'talk' && btn.dataset.action === 'talk')));
     });
+    if (reveal) document.querySelector('.psv2-simple-tools')?.scrollIntoView({ block: 'start' });
+  }
+
+  function renderCallControls() {
+    $('psv2App').classList.toggle('psv2-care-complete', careComplete);
+    $('psv2App').classList.toggle('psv2-scenario-ended', scenarioEnded);
+    $('psv2ToolTabs').hidden = !(transportStarted || careComplete || scenarioEnded);
+    $('psv2ActionBar').hidden = selectedRole === 'dispatcher' || careComplete || scenarioEnded;
+    const allowed = {
+      handoff: transportStarted, pcr: careComplete,
+      timeline: transportStarted || scenarioEnded, grade: scenarioEnded, debrief: scenarioEnded
+    };
+    document.querySelectorAll('#psv2ToolTabs button').forEach(btn => {
+      const name = btn.dataset.tab;
+      btn.hidden = !Object.hasOwn(allowed, name);
+      btn.disabled = btn.hidden ? careComplete || scenarioEnded : !allowed[name];
+    });
+    document.querySelectorAll('#psv2ActionBar button').forEach(btn => { btn.disabled = careComplete || scenarioEnded; });
+    $('psv2PauseBtn').disabled = careComplete || scenarioEnded;
+    $('psv2EndBtn').disabled = scenarioEnded || selectedRole === 'dispatcher';
+    $('psv2HandoffSubmit').disabled = careComplete || scenarioEnded;
+    $('psv2PcrSubmit').disabled = scenarioEnded;
+    $('psv2OcrIngest').disabled = $('psv2OcrConfirm').disabled = scenarioEnded;
+    document.querySelectorAll('[data-pcr], #psv2OcrInput').forEach(input => { input.readOnly = scenarioEnded; });
+    $('psv2OpenPcr').hidden = !careComplete;
+    $('psv2FinishCall').hidden = scenarioEnded || !session?.pcr.getSubmitted();
+    $('psv2DebriefStart').disabled = !scenarioEnded;
+    $('psv2Mode').textContent = practiceMode === 'assessment' ? 'ASSESSMENT · NO LIVE HINTS' : 'LEARNING · GUIDED PRACTICE';
+  }
+
+  function finishCall() {
+    if (!session || scenarioEnded) return;
+    scenarioEnded = true;
+    crewTaskTimers.forEach(clearTimeout);
+    crewTaskTimers.clear();
+    closeSkillSimulator();
+    session.endScenario();
+    clearProgress();
+    renderGrade(session.gradeResult);
+    refreshAll();
+    openTab('grade', { reveal: true });
   }
 
   function renderWorkflow(stage) {
@@ -103,7 +151,10 @@
   }
 
   function renderNextStep(stage) {
-    if (scenarioEnded) stage = 'Debrief';
+    if (selectedRole === 'dispatcher') stage = 'Dispatch';
+    else if (scenarioEnded) stage = 'Debrief';
+    else if (careComplete) stage = 'Documentation';
+    else if (transportStarted) stage = 'Handoff';
     const guidePanel = $('psv2NextStep');
     if (guidePanel) {
       guidePanel.hidden = practiceMode === 'assessment' && stage !== 'Debrief';
@@ -116,7 +167,7 @@
     $('psv2NextStepText').textContent = guide.text;
     const action = $('psv2NextStepAction');
     action.textContent = guide.action;
-    action.dataset.panel = guide.tab || '';
+    action.dataset.guideTarget = guide.tab || '';
     action.hidden = !guide.tab;
   }
 
@@ -124,6 +175,7 @@
     if (!session) return;
     const channels = session.getMonitorChannels();
     const vitals = session.patient.getVitals();
+    $('psv2Wave').hidden = !channels.ecg;
     const values = {
       hr: channels.hr ? String(vitals.heartRate) : '—',
       spo2: channels.spo2 ? String(vitals.spo2) : '—',
@@ -161,6 +213,7 @@
     const host = $('psv2MonitorActions');
     if (host.dataset.signature === signature) return;
     host.dataset.signature = signature;
+    const wasExpanded = host.querySelector('details')?.open;
     const standardChannels = ['hr', 'spo2', 'rr', 'bp'];
     const standardConnected = standardChannels.every(id => channels[id]);
     host.innerHTML = [
@@ -173,6 +226,7 @@
       `<button type="button" class="psv2-chip ${channels.capno ? 'on' : ''}" data-monitor="capno">${channels.capno ? '✓ ' : ''}Capno</button>`,
       `</div></details>`
     ].join('');
+    host.querySelector('details').open = Boolean(wasExpanded);
   }
 
   function renderMonitor() {
@@ -188,9 +242,9 @@
     $('psv2VideoCopy').textContent = videoCfg.copy || videoCfg.label || '';
     const el = $('psv2Video');
     const fallback = $('psv2VideoFallback');
-    fallback.hidden = Boolean(videoCfg.url);
     if (videoCfg.url && videoCfg.url !== currentVideoUrl) {
       currentVideoUrl = videoCfg.url;
+      videoFailed = false;
       el.src = videoCfg.url;
       el.muted = true;
       el.loop = true;
@@ -198,6 +252,7 @@
       const play = el.play();
       if (play && typeof play.catch === 'function') play.catch(() => { /* autoplay blocked */ });
     }
+    fallback.hidden = Boolean(videoCfg.url) && !videoFailed;
   }
 
   function renderTimeline() {
@@ -296,19 +351,14 @@
         ${(grade.opportunities || []).map(s => `<article><div class="tag opp">Opportunity</div><p style="margin:6px 0 0">${escapeHtml(s)}</p></article>`).join('')}
         ${(grade.missedCritical || []).map(m => `<article><div class="tag opp">Missed critical</div><p style="margin:6px 0 0">${escapeHtml(m.label)}${m.why ? ` — ${escapeHtml(m.why)}` : ''}</p></article>`).join('')}
       </div>
-      <button class="psv2-btn primary" type="button" id="psv2GradeBtn" style="margin-top:12px">Refresh grade</button>
     `;
-    $('psv2GradeBtn')?.addEventListener('click', () => {
-      const g = session.runGrading();
-      renderGrade(g);
-      renderTimeline();
-    });
   }
 
   function refreshAll() {
     if (!session) return;
     const snap = session.getSnapshot();
     $('psv2Clock').textContent = formatClock(snap.elapsed);
+    renderCallControls();
     renderWorkflow(snap.stage);
     renderNextStep(snap.stage);
     renderMonitor();
@@ -917,12 +967,12 @@
     };
     const render = () => {
       $('psv2CadActions').innerHTML='';
-      qs.filter(q=>!s[q[0]]).forEach(q=>{
+      qs.filter(q=>!s.closed && !s[q[0]]).forEach(q=>{
         const b=document.createElement('button');b.className='psv2-btn';b.textContent=q[1];
         b.onclick=()=>{s[q[0]]=true;$('psv2CadCaller').textContent='Caller: '+q[2];record(q[1]+': '+q[2]);render()};
         $('psv2CadActions').appendChild(b);
       });
-      if(s.dispatched&&!s.callerUpdated){const b=document.createElement('button');b.className='psv2-btn';b.textContent='Request caller update';b.onclick=()=>{s.callerUpdated=true;record('Caller reports worsening fatigue and difficulty speaking');render()};$('psv2CadActions').append(b)}
+      if(s.dispatched&&!s.closed&&!s.callerUpdated){const b=document.createElement('button');b.className='psv2-btn';b.textContent='Request caller update';b.onclick=()=>{s.callerUpdated=true;record('Caller reports worsening fatigue and difficulty speaking');render()};$('psv2CadActions').append(b)}
       Object.entries(s.unitStatus).forEach(([unit,status])=>{if(status==='Available')return;const steps=['Dispatched','En route','On scene','Transporting','At hospital','Available'];const b=document.createElement('button');b.className='psv2-btn';b.textContent=unit+': '+status+' → '+steps[steps.indexOf(status)+1];b.onclick=()=>{const next=steps[steps.indexOf(status)+1];if(unit==='Engine 2'&&next==='Transporting'){s.unitStatus[unit]='Available';record(unit+' cleared scene and returned available');}else{s.unitStatus[unit]=next;record(unit+' reports '+next);}s.unitTimes[unit+'|'+s.unitStatus[unit]]=new Date().toLocaleTimeString();s.updated=true;render()};$('psv2CadActions').append(b)});
       $('psv2CadUpdate').textContent=s.radioCount?'Request next radio update':'Request first radio update';
       $('psv2CadFacts').textContent='Address: '+(s.address?'Riverside Park, south pavilion':'Unverified')+' · Callback: '+(s.callback?'Verified':'Pending')+' · Conscious: '+(s.conscious?'Yes':'Unknown')+' · Breathing: '+(s.breathing?'Abnormal':'Unknown');
@@ -965,6 +1015,10 @@
     $('psv2CadClose').onclick=()=>{
       if(Object.values(s.unitStatus).some(v=>v!=='Available')){record('Cannot close until all units are available');return}
       s.closed=true;
+      session.pause();
+      $('psv2PauseBtn').disabled = true;
+      $('psv2PauseBtn').textContent = 'Incident closed';
+      clearProgress();
       if(!s.updated)s.penalties.push('Missing responding-unit status update');
       const count=qs.filter(q=>s[q[0]]).length;
       if(!s.callerUpdated)s.penalties.push('No follow-up caller update');
@@ -1010,7 +1064,10 @@ function beginCallFlow() {
     document.querySelectorAll('.psv2-main > .psv2-panel').forEach(el => el.hidden = false);
     $('psv2ActionBar').hidden = false;
     currentVideoUrl = '';
+    videoFailed = false;
     scenarioEnded = false;
+    careComplete = false;
+    transportStarted = false;
     crewAwareness.lastEscalationAt = -999; crewAwareness.anticipated.clear();
     activeDebrief = null;
     reassessMode = false;
@@ -1026,11 +1083,28 @@ function beginCallFlow() {
     resetRoleKnowledge();
     if (saved && !session.restoreProgress(saved.progress)) return startSimulation();
     if (saved) {
+      transportStarted = saved.progress.transportDecision?.action === 'transport';
+      careComplete = Boolean(transportStarted && saved.progress.handoffReport?.trim());
+      if (careComplete) session.pause();
       Object.entries(saved.roleKnowledge || {}).forEach(([role, facts]) => { roleKnowledge[role] = new Map(facts); });
       closedLoopTasks.push(...(saved.closedLoopTasks || []));
     }
-    $('psv2PauseBtn').textContent = session.paused ? 'Resume' : 'Pause';
+    $('psv2PauseBtn').textContent = careComplete ? 'Care complete' : session.paused ? 'Resume' : 'Pause';
     $('psv2HandoffReport').value = saved?.handoffDraft || '';
+    $('psv2HandoffReport').readOnly = careComplete;
+    $('psv2TransportAction').value = 'transport';
+    $('psv2TransportPriority').value = 'emergent';
+    $('psv2TransportSubmit').textContent = 'Start transport';
+    $('psv2TransportPriority').disabled = $('psv2TransportDest').disabled = false;
+    ['psv2TransportStatus', 'psv2AssessFinding', 'psv2TreatNote', 'psv2PcrResult', 'psv2HandoffReply', 'psv2DebriefReply', 'psv2DebriefActive'].forEach(id => { $(id).hidden = true; });
+    $('psv2DebriefStart').hidden = false;
+    $('psv2GradePanel').innerHTML = '<p>Finish the call to see performance.</p>';
+    $('psv2DebriefAnswer').value = '';
+    $('psv2OcrInput').value = '';
+    if (careComplete) {
+      $('psv2HandoffReply').hidden = false;
+      $('psv2HandoffReply').textContent = 'Handoff was sent. Continue to the patient care report.';
+    }
     $('psv2DispatchText').textContent = selectedRole !== 'dispatcher' && roleDispatchBrief() ? roleDispatchBrief() : session.scenario.dispatch.text;
     $('psv2StartOverlay').hidden = true;
 
@@ -1047,7 +1121,8 @@ function beginCallFlow() {
 
     // Natural call flow helpers on start
     session.startClock(1000, 1);
-    openTab('scene');
+    openTab(careComplete ? 'pcr' : transportStarted ? 'handoff' : 'scene');
+    if (session.pcr.getSubmitted()) renderPcrFeedback(session.pcr.getSubmitted());
 
     session.subscribe((evt) => {
       if (evt.type === 'tick' || evt.type === 'physiology') {
@@ -1074,6 +1149,7 @@ function beginCallFlow() {
   async function fetchAiCoachSummary(grade) {
     const box = $('psv2AiCoach');
     if (!box || !grade) return;
+    const coachingSession = session;
     box.hidden = false;
     box.innerHTML = '<em>Requesting AI instructor summary…</em>';
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -1112,6 +1188,7 @@ function beginCallFlow() {
       });
       if (!res.ok) throw new Error('coach unavailable');
       const data = await res.json();
+      if (session !== coachingSession) return;
       const coaching = data?.coaching;
       if (!coaching) {
         box.innerHTML = '<strong>AI coach</strong><br>Local debrief questions are ready. Deterministic grade is unchanged.';
@@ -1124,10 +1201,21 @@ function beginCallFlow() {
         <p style="margin:6px 0 0;color:var(--psv2-muted)">Grade unchanged at ${grade.percent}%.</p>
       `;
     } catch (_) {
+      if (session !== coachingSession) return;
       box.innerHTML = '<strong>AI coach</strong><br>Continuing with local instructor questions. Deterministic grade is unchanged.';
     } finally {
       if (timer) clearTimeout(timer);
     }
+  }
+
+  function renderPcrFeedback(submitted, coaching) {
+    const box = $('psv2PcrResult');
+    const discrepancies = submitted.comparison.discrepancies;
+    box.hidden = false;
+    box.innerHTML = discrepancies.length
+      ? '<strong>PCR submitted. Check these items:</strong><ul>' + discrepancies.map(d => '<li>' + escapeHtml(d) + '</li>').join('') + '</ul>'
+      : '<strong>PCR submitted.</strong> No major discrepancies detected against the timeline.';
+    if (coaching) box.innerHTML += '<br><br><strong>Documentation feedback</strong><br>' + escapeHtml(coaching);
   }
 
   function wireEvents() {
@@ -1176,26 +1264,14 @@ function beginCallFlow() {
       if (!confirm('Restart scenario with a completely clean session?')) return;
       clearProgress();
       beginCallFlow();
-      $('psv2ChatLog').innerHTML = '';
-      $('psv2AssessFinding').hidden = true;
-      $('psv2TreatNote').hidden = true;
-      $('psv2PcrResult').hidden = true;
-      $('psv2HandoffReply').hidden = true;
-      $('psv2GradePanel').innerHTML = '<p style="color:var(--psv2-muted)">Complete the call, then generate grading.</p><button class="psv2-btn primary" type="button" id="psv2GradeBtn">Generate grade</button>';
-      $('psv2GradeBtn')?.addEventListener('click', () => renderGrade(session.runGrading()));
-      $('psv2DebriefActive').hidden = true;
-      $('psv2DebriefStart').hidden = false;
     });
 
     $('psv2EndBtn').addEventListener('click', () => {
-      if (!session) return;
-      session.endScenario();
-      clearProgress();
-      scenarioEnded = true;
-      renderGrade(session.gradeResult);
-      openTab('grade');
-      refreshAll();
+      if (!session || (!session.pcr.getSubmitted() && !confirm('End the call before completing the report? You can still review your performance.'))) return;
+      finishCall();
     });
+    $('psv2OpenPcr').addEventListener('click', () => openTab('pcr', { reveal: true }));
+    $('psv2FinishCall').addEventListener('click', finishCall);
 
     $('psv2Workflow').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-stage]');
@@ -1212,31 +1288,16 @@ function beginCallFlow() {
     $('psv2ActionBar').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-action]');
       if (!btn || !session) return;
-      const action = btn.dataset.action;
-      if (action === 'scene') openTab('scene');
-      if (action === 'crew') openTab('crew');
-      if (action === 'talk') openTab('talk');
-      if (action === 'assess') openTab('assess');
-      if (action === 'vitals') {
-        openTab('assess');
-        // Focus monitor by enabling common channels prompt
-        document.querySelector('.psv2-col-monitor')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-      if (action === 'treat' || action === 'procedures' || action === 'equipment') {
-        openTab('treat');
-      }
-      if (action === 'partner') partnerAssist();
-      if (action === 'transport') openTab('transport');
+      openTab(btn.dataset.action, { reveal: true });
     });
 
     $('psv2NextStepAction').addEventListener('click', (e) => {
-      const panel = e.currentTarget.dataset.panel;
-      if (!panel) return;
-      openTab(panel);
-      document.querySelector(`[data-panel="${panel}"]`)?.scrollIntoView({ behavior:'smooth', block:'nearest' });
+      const panel = e.currentTarget.dataset.guideTarget;
+      if (panel) openTab(panel, { reveal: true });
     });
 
     $('psv2Video').addEventListener('error', () => {
+      videoFailed = true;
       $('psv2VideoFallback').hidden = false;
     });
 
@@ -1348,7 +1409,7 @@ function beginCallFlow() {
       const result = session.performAssessment(id, options);
       const box = $('psv2AssessFinding');
       box.hidden = false;
-      box.innerHTML = `<strong>${escapeHtml(result.assessmentId)}</strong><br>${escapeHtml(result.finding)}`;
+      box.innerHTML = `<strong>${escapeHtml(btn.textContent)}</strong><br>${escapeHtml(result.finding)}`;
       if (result.audio) {
         try {
           const audio = new Audio(result.audio);
@@ -1358,8 +1419,11 @@ function beginCallFlow() {
       }
       renderTimeline();
       refreshAll();
+      box.scrollIntoView({ block: 'nearest' });
     });
 
+    $('psv2ShowMonitor').addEventListener('click', () => document.querySelector('.psv2-compact-monitor').scrollIntoView({ block: 'start' }));
+    $('psv2ReassessToggle').addEventListener('change', (e) => { reassessMode = e.target.checked; });
     $('psv2ReassessBtn').addEventListener('click', () => {
       reassessMode = true;
       $('psv2ReassessToggle').checked = true;
@@ -1400,56 +1464,76 @@ function beginCallFlow() {
       renderTimeline();
       updateVideo();
       refreshAll();
+      note.scrollIntoView({ block: 'nearest' });
+    });
+
+    $('psv2TransportAction').addEventListener('change', () => {
+      const isTransport = $('psv2TransportAction').value === 'transport';
+      $('psv2TransportSubmit').textContent = isTransport ? 'Start transport' : 'Record decision';
+      $('psv2TransportPriority').disabled = $('psv2TransportDest').disabled = !isTransport;
     });
 
     $('psv2TransportSubmit').addEventListener('click', () => {
-      if (!session) return;
-      session.decideTransport({
-        action: $('psv2TransportAction').value,
-        priority: $('psv2TransportPriority').value,
-        destination: $('psv2TransportDest').value,
-        resources: $('psv2TransportAction').value === 'als_intercept' ? 'ALS intercept' : null
-      });
-      renderTimeline();
+      if (!session || careComplete || scenarioEnded) return;
+      const action = $('psv2TransportAction').value;
+      if (transportStarted && action !== 'transport') {
+        $('psv2TransportStatus').hidden = false;
+        $('psv2TransportStatus').textContent = 'Transport is already in progress. Use Handoff when you are ready to report.';
+        return;
+      }
+      if (!transportStarted) {
+        session.decideTransport({
+          action,
+          priority: action === 'transport' ? $('psv2TransportPriority').value : null,
+          destination: action === 'transport' ? $('psv2TransportDest').value : null,
+          resources: action === 'als_intercept' ? 'ALS intercept' : action === 'additional_resources' ? 'Additional resources' : null
+        });
+      }
+      transportStarted = action === 'transport';
       refreshAll();
-      openTab('handoff');
+      saveProgress();
+      if (transportStarted) openTab('handoff', { reveal: true });
+      else {
+        $('psv2TransportStatus').hidden = false;
+        $('psv2TransportStatus').textContent = action === 'continue_scene'
+          ? 'Decision recorded. Continue care and reassess before choosing transport.'
+          : 'Request recorded. Continue care; this does not start transport.';
+      }
     });
 
     $('psv2HandoffSubmit').addEventListener('click', async () => {
-      if (!session) return;
+      if (!session || !transportStarted || careComplete || scenarioEnded) return;
       const report = $('psv2HandoffReport').value.trim();
-      session.submitHandoff(report);
       const reply = $('psv2HandoffReply');
       reply.hidden = false;
-      const localReceiving = 'Receiving: Copy, Medic. We\'ll be ready for you. Continue care and complete your PCR after arrival.';
-      reply.innerHTML = '<strong>Receiving</strong><br>' + escapeHtml(localReceiving) + '<br><br><strong>AI instructor</strong><br>Reviewing report…';
-      const audit = auditHandoff(report);
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => controller.abort(), 3200) : null;
-      let receiving = localReceiving;
-      let coaching = null;
-      try {
-        const [hospitalResult, coachResult] = await Promise.all([
-          fetch('/api/patient-simulator-v2-chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ scenarioId: 'adult-asthma', mode: 'hospital', report }),
-            signal: controller?.signal
-          }).then(async res => res.ok ? res.json() : null).catch(() => null),
-          fetchAiLanguageCoach('handoff', audit.strengths, audit.gaps)
-        ]);
-        if (hospitalResult?.reply) receiving = hospitalResult.reply;
-        coaching = coachResult;
-      } finally {
-        if (timer) clearTimeout(timer);
+      if (!report) {
+        reply.textContent = 'Enter a hospital report before sending.';
+        $('psv2HandoffReport').focus();
+        return;
       }
+      const reportSession = session;
+      session.submitHandoff(report);
+      careComplete = true;
+      session.pause();
+      crewTaskTimers.forEach(clearTimeout);
+      crewTaskTimers.clear();
+      closeSkillSimulator();
+      $('psv2PauseBtn').textContent = 'Care complete';
+      $('psv2HandoffReport').readOnly = true;
+      const audit = auditHandoff(report);
       const localCoach = audit.gaps.length
-        ? 'Good start. Add ' + audit.gaps.slice(0, 2).join(' and ') + ' on the next report.'
-        : 'Strong report. The expected handoff elements were present.';
-      reply.innerHTML = '<strong>Receiving</strong><br>' + escapeHtml(receiving) + '<br><br><strong>AI instructor</strong><br>' + escapeHtml(coaching || localCoach);
-      renderTimeline();
+        ? 'On the next report, add ' + audit.gaps.slice(0, 2).join(' and ') + '.'
+        : 'The expected handoff elements were present.';
+      const localReceiving = 'Report received. You can now complete your patient care report.';
+      const showReply = (receiving, coaching) => {
+        reply.innerHTML = '<strong>Receiving</strong><br>' + escapeHtml(receiving)
+          + '<br><br><strong>Report feedback</strong><br>' + escapeHtml(coaching);
+      };
+      showReply(localReceiving, localCoach);
       refreshAll();
-      openTab('pcr');
+      saveProgress();
+      const coaching = await fetchAiLanguageCoach('handoff', audit.strengths, audit.gaps);
+      if (session === reportSession && coaching) showReply(localReceiving, coaching);
     });
 
     $('psv2OcrIngest').addEventListener('click', () => {
@@ -1477,33 +1561,24 @@ function beginCallFlow() {
     });
 
     $('psv2PcrSubmit').addEventListener('click', async () => {
-      if (!session) return;
+      if (!session || !careComplete || scenarioEnded) return;
       const fields = collectPcrFromForm();
-      const submitted = session.submitPcr(fields);
       const box = $('psv2PcrResult');
       box.hidden = false;
-      const d = submitted.comparison.discrepancies;
-      const matches = submitted.comparison.matches || [];
-      box.innerHTML = d.length
-        ? `<strong>PCR submitted.</strong> Discrepancies:<br>${d.map(escapeHtml).join('<br>')}<br><br><em>AI instructor is reviewing the documentation…</em>`
-        : '<strong>PCR submitted.</strong> No major discrepancies detected vs timeline.<br><br><em>AI instructor is reviewing the documentation…</em>';
-      const coaching = await fetchAiLanguageCoach('documentation', matches, d);
-      const localCoach = d.length
-        ? 'Prioritize this correction: ' + d[0]
-        : 'The PCR captured the major timeline elements. Keep the narrative chronological and objective.';
-      box.innerHTML = (d.length
-        ? `<strong>PCR submitted.</strong> Discrepancies:<br>${d.map(escapeHtml).join('<br>')}`
-        : '<strong>PCR submitted.</strong> No major discrepancies detected vs timeline.') +
-        '<br><br><strong>AI instructor</strong><br>' + escapeHtml(coaching || localCoach);
-      renderTimeline();
+      if (!fields.narrative.trim()) {
+        box.textContent = 'Enter a narrative before submitting the patient care report.';
+        $('pcr_narrative').focus();
+        return;
+      }
+      const submitSession = session;
+      const request = ++pcrRequest;
+      const submitted = session.submitPcr(fields);
+      renderPcrFeedback(submitted);
       refreshAll();
-      openTab('grade');
-    });
-
-    $('psv2GradeBtn')?.addEventListener('click', () => {
-      if (!session) return;
-      renderGrade(session.runGrading());
-      renderTimeline();
+      saveProgress();
+      const comparison = submitted.comparison;
+      const coaching = await fetchAiLanguageCoach('documentation', comparison.matches || [], comparison.discrepancies);
+      if (session === submitSession && pcrRequest === request && coaching) renderPcrFeedback(submitted, coaching);
     });
 
     $('psv2DebriefStart').addEventListener('click', () => {
@@ -1525,7 +1600,7 @@ function beginCallFlow() {
 
     $('psv2DebriefForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!activeDebrief) return;
+      if (!activeDebrief || !$('psv2DebriefAnswer').value.trim()) return;
       const answer = $('psv2DebriefAnswer').value.trim();
       const result = activeDebrief.evaluateAnswer(answer);
       $('psv2DebriefAnswer').value = '';
@@ -1548,6 +1623,7 @@ function beginCallFlow() {
 
   document.addEventListener('DOMContentLoaded', () => {
     renderRoleSelector();
+    renderCallControls();
     wireEvents();
     renderWorkflow('Dispatch');
     // Prebuild empty monitor

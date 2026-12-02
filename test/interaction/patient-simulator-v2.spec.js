@@ -1,0 +1,114 @@
+'use strict';
+
+const { test, expect } = require('@playwright/test');
+
+test('adult asthma runs from field care through handoff, PCR, and debrief without AI', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  await page.route('**/api/**', route => route.fulfill({ status: 503, body: 'Offline' }));
+  await page.route('**/vitals/assets/asthma-*.mp4', route => route.abort());
+  await page.goto('/patient-simulator-v2/?training=learning&scenario=adult-asthma', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#psv2Mode')).toHaveText(/guided practice/i);
+  await page.locator('#psv2StartBtn').click();
+  await expect(page.locator('#psv2VideoFallback')).toBeVisible();
+  await page.locator('[data-action="talk"]').click();
+  await page.locator('#psv2ChatInput').fill('When did this start?');
+  await page.locator('#psv2ChatForm button').click();
+  await expect(page.locator('#psv2ChatLog .patient')).toContainText(/20 minutes/);
+
+  await page.locator('[data-action="assess"]').click();
+  await page.locator('#psv2ShowMonitor').click();
+  await expect(page.locator('[data-vital="spo2"] .value')).toHaveText('—');
+  await page.locator('[data-monitor="standard"]').click();
+  await expect(page.locator('[data-vital="spo2"] .value')).toHaveText(/^\d+$/);
+  await page.locator('[data-assess="lung_sounds"]').click();
+  await expect(page.locator('#psv2AssessFinding')).toContainText(/wheez/i);
+  await page.locator('[data-action="treat"]').click();
+  await page.locator('[data-treat="albuterol"]').click();
+  await expect(page.locator('#psv2TreatNote')).toContainText(/recorded/i);
+  await page.locator('[data-action="assess"]').click();
+  await page.locator('#psv2ReassessBtn').click();
+  await page.locator('[data-assess="lung_sounds"]').click();
+
+  await page.locator('[data-action="transport"]').click();
+  for (const [action, note] of [['continue_scene', /continue care and reassess/i], ['als_intercept', /does not start transport/i]]) {
+    await page.locator('#psv2TransportAction').selectOption(action);
+    await page.locator('#psv2TransportSubmit').click();
+    await expect(page.locator('#psv2TransportStatus')).toHaveText(note);
+    await expect(page.locator('[data-panel="handoff"]')).toBeHidden();
+  }
+  await page.locator('#psv2TransportAction').selectOption('transport');
+  await page.locator('#psv2TransportSubmit').click();
+  await expect(page.locator('[data-panel="handoff"]')).toBeVisible();
+  await page.locator('#psv2HandoffSubmit').click();
+  await expect(page.locator('#psv2HandoffReply')).toContainText(/enter a hospital report/i);
+  await page.locator('#psv2HandoffReport').fill('Adult with asthma and difficulty breathing. Treated and reassessed. ETA six minutes.');
+  await page.locator('#psv2HandoffSubmit').click();
+  await expect(page.locator('#psv2HandoffReply')).toContainText(/report received/i);
+  await expect(page.locator('#psv2PauseBtn')).toBeDisabled();
+  await expect(page.locator('[data-panel="pcr"]')).toBeHidden();
+  await page.locator('#psv2OpenPcr').click();
+  await page.locator('#psv2PcrSubmit').click();
+  await expect(page.locator('#psv2PcrResult')).toContainText(/enter a narrative/i);
+  await page.locator('#pcr_narrative').fill('Patient reported shortness of breath. Lung sounds were checked before and after treatment.');
+  await page.locator('#psv2PcrSubmit').click();
+  await expect(page.locator('#psv2PcrResult')).toContainText(/PCR submitted/i);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2ResumeSaved').click();
+  await expect(page.locator('#pcr_narrative')).toHaveValue(/shortness of breath/);
+  await expect(page.locator('#psv2PcrResult')).toContainText(/PCR submitted/i);
+  await page.locator('#psv2FinishCall').click();
+  await expect(page.locator('#psv2GradePanel')).toContainText(/domain score/i);
+  await page.locator('[data-tab="timeline"]').click();
+  await expect(page.locator('#psv2Timeline')).toContainText(/Requested ALS intercept/i);
+  await expect(page.locator('#psv2Timeline')).toContainText(/Reassessment marker/i);
+  await expect(page.locator('#psv2Timeline')).toContainText(/Scenario ended/i);
+  await page.locator('[data-tab="debrief"]').click();
+  await page.locator('#psv2DebriefStart').click();
+  await expect(page.locator('#psv2DebriefPrompt')).not.toBeEmpty();
+  await page.locator('#psv2DebriefAnswer').fill('I reassessed lung sounds to compare the response after treatment.');
+  await page.locator('#psv2DebriefForm button').click();
+  await expect(page.locator('#psv2DebriefReply')).toContainText(/grade unchanged/i);
+  expect(errors).toEqual([]);
+});
+
+test('assessment mode hides hints without displacing actions and supports an early end and restart', async ({ page }) => {
+  await page.goto('/patient-simulator-v2/?training=assessment&scenario=adult-asthma', { waitUntil: 'domcontentloaded' });
+  await page.locator('#psv2StartBtn').click();
+  await expect(page.locator('#psv2NextStep')).toBeHidden();
+  await expect(page.locator('[data-action="scene"]')).toBeInViewport();
+  await page.locator('[data-action="assess"]').click();
+  await expect(page.locator('[data-assess="airway"]')).toBeInViewport();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#psv2EndBtn').click();
+  await expect(page.locator('#psv2GradePanel')).toContainText(/domain score/i);
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#psv2RestartBtn').click();
+  await expect(page.locator('#psv2NextStep')).toBeHidden();
+  await expect(page.locator('[data-panel="scene"]')).toBeVisible();
+  await expect(page.locator('#psv2ToolTabs')).toBeHidden();
+});
+
+test('dispatcher closes and restarts its own incident without patient controls', async ({ page }) => {
+  await page.goto('/patient-simulator-v2/?scenario=adult-asthma', { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-role="dispatcher"]').click();
+  await page.locator('#psv2StartBtn').click();
+  await expect(page.locator('#psv2DispatcherConsole')).toBeVisible();
+  await expect(page.locator('#psv2ActionBar')).toBeHidden();
+  await expect(page.locator('#psv2EndBtn')).toBeDisabled();
+  await page.getByRole('button', { name: 'Verify exact incident address' }).click();
+  await page.getByRole('button', { name: 'Ask if breathing normally' }).click();
+  await page.locator('#psv2CadResources').selectOption('medic');
+  await page.locator('#psv2CadDispatch').click();
+  const stages = ['Dispatched', 'En route', 'On scene', 'Transporting', 'At hospital'];
+  await page.locator('#psv2CadUpdate').click();
+  for (const stage of stages) await page.getByRole('button', { name: new RegExp('Medic 4: ' + stage) }).click();
+  await page.locator('#psv2CadClose').click();
+  await expect(page.locator('#psv2CadScore')).toContainText(/Dispatch training score/);
+  await expect(page.locator('#psv2PauseBtn')).toHaveText('Incident closed');
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#psv2RestartBtn').click();
+  await expect(page.locator('#psv2CadDispatch')).toBeEnabled();
+  await expect(page.locator('#psv2CadScore')).toBeEmpty();
+});
