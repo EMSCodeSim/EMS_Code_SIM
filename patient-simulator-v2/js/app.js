@@ -76,6 +76,10 @@
   let videoFailed = false;
   let observedChange = null;
   let monitorBaseline = {};
+  let talkSeenCount = 0;
+  let talkKnownCount = 0;
+  let ambientTalkAt = -Infinity;
+  const playedTalkCues = new Set();
   let careComplete = false;
   let transportStarted = false;
   let pcrRequest = 0;
@@ -118,7 +122,11 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.action === name || (name === 'talk' && btn.dataset.action === 'talk')));
     });
     if (reveal) document.querySelector('.psv2-simple-tools')?.scrollIntoView({ block: 'start' });
-    if (name === 'talk') renderChat(true);
+    if (name === 'talk') {
+      const previousSeen = talkSeenCount;
+      renderChat(true);
+      if (talkSeenCount !== previousSeen) saveProgress();
+    }
   }
 
   function renderCallControls() {
@@ -333,7 +341,7 @@
       if (event.eventType === 'conversation') {
         push(event, 'patient', 'out', meta.learnerQuestion);
         push(event, 'patient', 'in', event.result);
-      } else if (event.eventType === 'field_communication' || (event.eventType === 'scene' && meta.talkRecipient)) {
+      } else if (event.eventType === 'field_communication' || event.eventType === 'field_talk_cue' || (event.eventType === 'scene' && meta.talkRecipient)) {
         const recipient = meta.talkRecipient;
         push(event, recipient, 'out', meta.learnerQuestion);
         push(event, recipient, 'in', event.result);
@@ -360,6 +368,59 @@
       </div>
     `).join(''));
     if (forceLatest || nearBottom) log.scrollTop = log.scrollHeight;
+    const incoming = messages.filter(message => message.direction === 'in');
+    const panelOpen = !document.querySelector('.psv2-talk-panel').hidden && $('psv2StartOverlay').hidden;
+    const lookingAtLatest = panelOpen && document.visibilityState === 'visible' && (forceLatest || nearBottom);
+    if (lookingAtLatest) talkSeenCount = incoming.length;
+    const unread = Math.max(0, incoming.length - talkSeenCount);
+    const badge = $('psv2TalkBadge');
+    const jump = $('psv2TalkJump');
+    badge.hidden = jump.hidden = unread === 0;
+    $('psv2TalkOrder').hidden = unread > 0;
+    badge.textContent = unread > 99 ? '99+' : String(unread);
+    $('psv2TalkAction').setAttribute('aria-label', unread ? `Talk, ${unread} unread ${unread === 1 ? 'message' : 'messages'}` : 'Talk');
+    jump.textContent = `${unread} new ${unread === 1 ? 'message' : 'messages'} ↓`;
+    const notice = $('psv2TalkAnnouncement');
+    if (!unread) notice.textContent = '';
+    else if (!panelOpen && incoming.length > talkKnownCount && document.visibilityState === 'visible') {
+      const sender = talkName(incoming.at(-1).recipient);
+      notice.textContent = `New message from ${sender}. ${unread} unread in Talk.`;
+    }
+    talkKnownCount = incoming.length;
+  }
+
+  function playAmbientTalk(elapsed) {
+    if (!session || careComplete || scenarioEnded || selectedRole === 'dispatcher' || elapsed - ambientTalkAt < 24) return;
+    // Use elapsed simulation time, and log each cue once so it survives resume.
+    const cues = session.scenario.fieldTalkCues || [];
+    for (const cue of cues) {
+      if (playedTalkCues.has(cue.id) || elapsed < cue.at || elapsed > cue.until) continue;
+      if (cue.onScene && transportStarted) continue;
+      const clinical = session.patient.snapshotClinical();
+      if (cue.requiresSpeech && /drowsy|unresponsive/i.test(clinical.mentalStatus)) continue;
+      if (cue.requiresSpeech && /unable|single_words/i.test(clinical.speech)) continue;
+      if (cue.skipIfDiscussed && readTalkMessages().some(message => {
+        return (message.recipient === 'patient' || message.recipient === 'bystander') && message.direction === 'in' && cue.skipIfDiscussed.test(message.text);
+      })) {
+        playedTalkCues.add(cue.id);
+        continue;
+      }
+      session.timeline.push({
+        timestamp: elapsed,
+        eventType: 'field_talk_cue',
+        action: 'Unprompted message from ' + talkName(cue.from),
+        result: cue.text,
+        clinicalStateBefore: clinical,
+        clinicalStateAfter: clinical,
+        metadata: { talkRecipient: cue.from, cueId: cue.id, cueKind: cue.kind }
+      });
+      playedTalkCues.add(cue.id);
+      ambientTalkAt = elapsed;
+      renderTimeline();
+      renderChat();
+      saveProgress();
+      return;
+    }
   }
 
   function contactAnswer(contact, question) {
@@ -1036,6 +1097,7 @@
         closedLoopTasks: closedLoopTasks.filter(task => ['reported', 'closed_loop_complete'].includes(task.status)),
         dispatch: dispatchState,
         observedChange,
+        talkSeenCount,
         handoffDraft: $('psv2HandoffReport').value,
         crewMessages: [...$('psv2CrewLog').querySelectorAll('.psv2-msg')].map(el => el.textContent)
       }));
@@ -1219,6 +1281,10 @@ function beginCallFlow() {
     videoFailed = false;
     observedChange = saved?.observedChange || null;
     monitorBaseline = {};
+    talkSeenCount = 0;
+    talkKnownCount = 0;
+    playedTalkCues.clear();
+    ambientTalkAt = -Infinity;
     delete $('psv2Condition').dataset.state;
     scenarioEnded = false;
     careComplete = false;
@@ -1239,6 +1305,14 @@ function beginCallFlow() {
     resetRoleKnowledge();
     if (saved && !session.restoreProgress(saved.progress)) return startSimulation();
     if (saved) {
+      const incomingCount = readTalkMessages().filter(message => message.direction === 'in').length;
+      talkSeenCount = Number.isSafeInteger(saved.talkSeenCount)
+        ? Math.min(incomingCount, Math.max(0, saved.talkSeenCount)) : incomingCount;
+      talkKnownCount = incomingCount;
+      session.timeline.list().filter(event => event.eventType === 'field_talk_cue').forEach(event => {
+        playedTalkCues.add(event.metadata.cueId);
+        ambientTalkAt = Math.max(ambientTalkAt, event.timestamp);
+      });
       transportStarted = saved.progress.transportDecision?.action === 'transport';
       careComplete = Boolean(transportStarted && saved.progress.handoffReport?.trim());
       if (careComplete) session.pause();
@@ -1290,6 +1364,7 @@ function beginCallFlow() {
         renderMonitorValues();
         updateVideo();
         evaluateCrewAwareness();
+        if (evt.type === 'tick') playAmbientTalk(evt.session.elapsed);
       }
       if (evt.type === 'stage') {
         renderWorkflow(evt.session.stage);
@@ -1379,6 +1454,18 @@ function beginCallFlow() {
   }
 
   function wireEvents() {
+    $('psv2TalkJump').addEventListener('click', () => {
+      renderChat(true);
+      saveProgress();
+      $('psv2ChatLog').focus({ preventScroll: true });
+    });
+    $('psv2ChatLog').addEventListener('scroll', () => {
+      if ($('psv2TalkJump').hidden) return;
+      const previousSeen = talkSeenCount;
+      renderChat();
+      if (previousSeen !== talkSeenCount) saveProgress();
+    }, { passive: true });
+
     $('psv2RoleCards').addEventListener('click', (e) => {
       const btn=e.target.closest('[data-role]'); if(btn) selectRole(btn.dataset.role);
     });

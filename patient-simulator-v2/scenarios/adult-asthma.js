@@ -258,6 +258,21 @@
       }
     },
 
+    fieldTalkCues: [
+      { id: 'friend-inhaler', at: 88, until: 180, from: 'bystander', onScene: true, kind: 'clue',
+        text: 'Before you got here, she used her inhaler a few times. It didn’t seem to help.',
+        skipIfDiscussed: /inhaler|medicine|medication/i },
+      { id: 'radio-check', at: 126, until: 260, from: 'dispatch', kind: 'update',
+        text: 'Dispatch checking in. The caller reported no hazards at the south pavilion.' },
+      { id: 'friend-phone', at: 170, until: 285, from: 'bystander', onScene: true, kind: 'distraction',
+        text: 'Is that a phone on the bench? I can’t find mine.' },
+      { id: 'patient-dust', at: 212, until: 320, from: 'patient', kind: 'clue', requiresSpeech: true,
+        text: 'So dusty… started while I was walking.',
+        skipIfDiscussed: /dust|wind|trigger|walking/i },
+      { id: 'fire-access', at: 256, until: 345, from: 'fire', onScene: true, kind: 'update',
+        text: 'Bystanders are gathering near the paved access path. We’re here if you need help clearing it.' }
+    ],
+
     initialState: {
       airway: 'patent',
       bronchospasmSeverity: 0.62,
