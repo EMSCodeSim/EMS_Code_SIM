@@ -737,15 +737,16 @@
     const clues = scene.clues.filter(clue => clue.target === targetId);
     const media = $('psv2SceneMedia');
     media.innerHTML = '';
-    if (target.kind === 'dynamic-video') {
-      const videoCfg = session.getVideo();
-      const video = document.createElement('video');
-      video.src = videoCfg.url; video.autoplay = true; video.muted = true; video.loop = true; video.playsInline = true;
-      media.appendChild(video);
+    const usesMainPatientView = targetId === 'patient' || target.kind === 'dynamic-video';
+    media.hidden = usesMainPatientView;
+    media.style.display = usesMainPatientView ? 'none' : '';
+    if (usesMainPatientView) {
+      // The main patient player already follows the current clinical state.
+      // Keep this workspace focused on learner-triggered observations.
     } else if (target.src) {
       if (target.kind === 'video') {
         const video = document.createElement('video');
-        video.src = target.src; video.autoplay = true; video.muted = true; video.loop = true; video.playsInline = true;
+        video.src = target.src; video.controls = true; video.preload = 'none'; video.muted = true; video.playsInline = true;
         media.appendChild(video);
       } else {
         const img = document.createElement('img'); img.src = target.src; img.alt = target.alt || target.label; media.appendChild(img);
@@ -762,7 +763,7 @@
     const contact = scene.contacts[targetId];
     $('psv2ContactForm').hidden = !contact;
     $('psv2ContactLog').innerHTML = '';
-    $('psv2SceneFinding').textContent = clues.length ? 'Inspect the visual scene for useful information.' : (contact ? 'Ask this person what they know.' : 'Observe the patient.');
+    $('psv2SceneFinding').textContent = clues.length ? (usesMainPatientView ? 'Observe the main patient view and select an assessment below to reveal findings.' : 'Inspect the visual scene for useful information.') : (contact ? 'Ask this person what they know.' : 'Observe the patient.');
   }
 
   function buildScene() {
