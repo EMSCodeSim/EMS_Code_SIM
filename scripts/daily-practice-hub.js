@@ -16,12 +16,12 @@
   ];
 
   const SCENARIOS = [
-    { id: 'horse_crush', label: 'Horse-Crush Trauma', href: '/vitals/visual-patient.html?case=horse_crush&training=assessment&reset=1', tag: 'Featured scenario' },
-    { id: 'asthma', label: 'Respiratory Distress', href: '/vitals/visual-patient.html?case=asthma&training=learning&reset=1', tag: 'Medical scenario' },
-    { id: 'stroke', label: 'Possible Stroke', href: '/vitals/visual-patient.html?case=stroke&training=learning&reset=1', tag: 'Medical scenario' },
-    { id: 'hypoglycemia', label: 'Altered Mental Status', href: '/vitals/visual-patient.html?case=hypoglycemia&training=learning&reset=1', tag: 'Medical scenario' },
-    { id: 'trauma', label: 'Blunt Trauma', href: '/vitals/visual-patient.html?case=trauma&training=learning&reset=1', tag: 'Trauma scenario' },
-    { id: 'pediatric', label: 'Sick Pediatric Patient', href: '/vitals/visual-patient.html?case=pediatric&training=learning&reset=1', tag: 'Pediatric scenario' }
+    { id: 'horse_crush', label: 'Horse-Crush Trauma', href: '/vitals/scenario-launcher.html?select=horse_crush&open=1', tag: 'Featured scenario' },
+    { id: 'asthma', label: 'Respiratory Distress', href: '/vitals/scenario-launcher.html?select=asthma&open=1', tag: 'Medical scenario' },
+    { id: 'stroke', label: 'Possible Stroke', href: '/vitals/visual-patient.html?case=stroke&training=learning', tag: 'Medical scenario' },
+    { id: 'hypoglycemia', label: 'Altered Mental Status', href: '/vitals/visual-patient.html?case=hypoglycemia&training=learning', tag: 'Medical scenario' },
+    { id: 'trauma', label: 'Blunt Trauma', href: '/vitals/visual-patient.html?case=trauma&training=learning', tag: 'Trauma scenario' },
+    { id: 'pediatric', label: 'Sick Pediatric Patient', href: '/vitals/visual-patient.html?case=pediatric&training=learning', tag: 'Pediatric scenario' }
   ];
 
   const NREMT_TOPICS = [
