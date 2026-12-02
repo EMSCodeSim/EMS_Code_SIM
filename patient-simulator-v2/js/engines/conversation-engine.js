@@ -363,6 +363,9 @@
       getHistory,
       getDiscoveries,
       reset,
+      restore(savedHistory, savedDiscoveries) {
+        reset(); history.push(...savedHistory); savedDiscoveries.forEach(fact => discovered.add(fact));
+      },
       FACT_RESPONSES
     };
   }

@@ -5,6 +5,8 @@
 (function (global) {
   'use strict';
 
+  const patientAge = 28;
+
   const adultAsthma = Object.freeze({
     scenarioMetadata: {
       id: 'adult-asthma',
@@ -13,14 +15,14 @@
       level: 'EMT',
       estimatedMinutes: 25,
       educationalDisclaimer: 'Educational simulation only. Does not replace local protocols, medical direction, clinical judgment, or certification requirements. Not affiliated with NREMT exam content.',
-      patientAge: 28,
+      patientAge,
       patientSex: 'female',
       setting: 'Public park'
     },
 
     dispatch: {
       nature: 'Respiratory distress',
-      text: 'Medic 2, respond to Riverside Park near the south pavilion for a 28-year-old female with difficulty breathing and wheezing. Bystanders report she is upright and speaking in short sentences. Time out 14:02.',
+      text: `Medic 2, respond to Riverside Park near the south pavilion for a ${patientAge}-year-old female with difficulty breathing and wheezing. Bystanders report she is upright and speaking in short sentences. Time out 14:02.`,
       priority: 'emergent',
       location: 'Riverside Park — south pavilion',
       notes: ['Scene reported safe', 'Bystanders on scene', 'No hazards reported']
@@ -28,7 +30,7 @@
 
     patientProfile: {
       name: 'Jordan Hale',
-      age: 28,
+      age: patientAge,
       sex: 'female',
       chiefComplaint: 'difficulty breathing',
       onset: 'approximately 20 minutes ago',

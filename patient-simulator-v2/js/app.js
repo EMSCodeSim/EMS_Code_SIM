@@ -50,6 +50,10 @@
     ['narrative', 'Narrative']
   ];
 
+  const progressKey = 'psv2.adult-asthma.progress.v1';
+  const entry = new URLSearchParams(location.search);
+  let practiceMode = entry.get('training') === 'assessment' ? 'assessment' : 'learning';
+  let dispatchState = null;
   let session = null;
   let scenarioEnded = false;
   let currentVideoUrl = '';
@@ -100,6 +104,11 @@
 
   function renderNextStep(stage) {
     if (scenarioEnded) stage = 'Debrief';
+    const guidePanel = $('psv2NextStep');
+    if (guidePanel) {
+      guidePanel.hidden = practiceMode === 'assessment' && stage !== 'Debrief';
+      guidePanel.style.display = guidePanel.hidden ? 'none' : '';
+    }
     const guide = CALL_GUIDE[stage] || CALL_GUIDE.Scene;
     const index = STAGES.indexOf(stage);
     $('psv2NextStepProgress').textContent = index >= 0 ? `CALL GUIDE · STEP ${index + 1} OF ${STAGES.length}` : 'CALL GUIDE';
@@ -384,7 +393,7 @@
     $('psv2RoleBrief').hidden = false;
     $('psv2RoleBrief').innerHTML = '<strong>' + escapeHtml(role.label) + '</strong><br>' + escapeHtml(role.summary) + '<br><small>Starting information: ' + escapeHtml(roleId !== 'dispatcher' && roleDispatchBrief() ? roleDispatchBrief() : role.startingInformation.join(' ')) + '</small>';
     $('psv2StartBtn').disabled = false;
-    $('psv2StartBtn').textContent = 'Start as ' + role.label;
+    $('psv2StartBtn').textContent = ($('psv2StartBtn').dataset.hasSavedRun === 'true' ? 'Start over as ' : 'Start as ') + role.label;
   }
 
 
@@ -802,6 +811,54 @@
     renderTimeline();
   }
 
+  function savedProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(progressKey) || 'null');
+      return saved?.version === 1 && saved.progress?.scenarioId === 'adult-asthma' &&
+        !saved.progress.ended && saved.progress.patientState && Array.isArray(saved.progress.timelineRaw) &&
+        window.PSV2.Scenarios.adultAsthma.crewRoles?.[saved.role] ? saved : null;
+    } catch (_) { return null; }
+  }
+
+  function clearProgress() {
+    try { localStorage.removeItem(progressKey); } catch (_) { /* storage unavailable */ }
+  }
+
+  function saveProgress() {
+    if (!session) return;
+    if (session.ended || dispatchState?.closed) { clearProgress(); return; }
+    try {
+      session.pcr.update(collectPcrFromForm());
+      localStorage.setItem(progressKey, JSON.stringify({
+        version: 1, role: selectedRole, mode: practiceMode, progress: session.exportProgress(),
+        roleKnowledge: Object.fromEntries(Object.entries(roleKnowledge).map(([role, facts]) => [role, [...facts]])),
+        closedLoopTasks: closedLoopTasks.filter(task => ['reported', 'closed_loop_complete'].includes(task.status)),
+        dispatch: dispatchState,
+        handoffDraft: $('psv2HandoffReport').value,
+        crewMessages: [...$('psv2CrewLog').querySelectorAll('.psv2-msg')].map(el => el.textContent)
+      }));
+    } catch (_) { /* Storage may be unavailable or full; keep the live run playable. */ }
+  }
+
+  function resumeProgress(saved) {
+    if (!saved) return false;
+    practiceMode = saved.mode === 'assessment' ? 'assessment' : 'learning';
+    selectRole(saved.role);
+    startSimulation(saved);
+    if (selectedRole === 'dispatcher') startDispatcherConsole(saved.dispatch);
+    refreshAll();
+    return true;
+  }
+
+  function showSavedChoice(saved) {
+    $('psv2Saved').hidden = !saved;
+    $('psv2StartBtn').dataset.hasSavedRun = String(Boolean(saved));
+    selectRole(selectedRole);
+    if (!saved) return;
+    const role = window.PSV2.Scenarios.adultAsthma.crewRoles[saved.role];
+    $('psv2SavedDetails').textContent = `Unfinished ${saved.mode === 'assessment' ? 'assessment' : 'learning'} session as ${role.label}. Progress is saved on this browser.`;
+  }
+
   function wantsAutostart() {
     const params = new URLSearchParams(location.search);
     return params.get('autostart') === '1' || params.get('start') === '1';
@@ -831,13 +888,19 @@
     // Previous dispatcher playthroughs must not leak into a fresh role session.
     return null;
   }
-  function startDispatcherConsole() {
+  function startDispatcherConsole(saved = null) {
     const cad = $('psv2DispatcherConsole');
     if (!cad) return;
     cad.hidden = false;
     document.querySelectorAll('.psv2-main > .psv2-panel').forEach(el => el.hidden = true);
     $('psv2ActionBar').hidden = true;
-    const s = {address:false,callback:false,conscious:false,breathing:false,history:false,dispatched:false,updated:false,closed:false,penalties:[],unitStatus:{},callerUpdated:false,unitTimes:{},radioCount:0,incidentStart:Date.now()};
+    const s = dispatchState = saved || {address:false,callback:false,conscious:false,breathing:false,history:false,dispatched:false,updated:false,closed:false,penalties:[],unitStatus:{},callerUpdated:false,unitTimes:{},radioCount:0,incidentStart:Date.now()};
+    if (saved) {
+      $('psv2CadLog').textContent = session.timeline.list().filter(e => e.eventType === 'dispatch').map(e => e.action).join('\n') + '\n';
+    } else {
+      $('psv2CadLog').textContent = '';
+      $('psv2CadScore').textContent = '';
+    }
     const qs = [
       ['address','Verify exact incident address','Riverside Park, south pavilion'],
       ['callback','Verify callback number','555-0104'],
@@ -913,7 +976,7 @@
       $('psv2CadScore').textContent+=' Unit timestamps: '+summary;
       render();
     };
-    record('911 call received: caller reports severe difficulty breathing');
+    if (!saved) record('911 call received: caller reports severe difficulty breathing');
     render();
   }
 function beginCallFlow() {
@@ -935,13 +998,17 @@ function beginCallFlow() {
     refreshAll();
   }
 
-  function startSimulation() {
+  function startSimulation(saved = null) {
     if (session) {
       crewTaskTimers.forEach(timer => clearTimeout(timer)); crewTaskTimers.clear();
       closeSkillSimulator();
       session.destroy();
       session = null;
     }
+    dispatchState = null;
+    $('psv2DispatcherConsole').hidden = true;
+    document.querySelectorAll('.psv2-main > .psv2-panel').forEach(el => el.hidden = false);
+    $('psv2ActionBar').hidden = false;
     currentVideoUrl = '';
     scenarioEnded = false;
     crewAwareness.lastEscalationAt = -999; crewAwareness.anticipated.clear();
@@ -957,6 +1024,13 @@ function beginCallFlow() {
     session = window.PSV2.Session.startNewSession('adult-asthma');
     closedLoopTasks.length=0;
     resetRoleKnowledge();
+    if (saved && !session.restoreProgress(saved.progress)) return startSimulation();
+    if (saved) {
+      Object.entries(saved.roleKnowledge || {}).forEach(([role, facts]) => { roleKnowledge[role] = new Map(facts); });
+      closedLoopTasks.push(...(saved.closedLoopTasks || []));
+    }
+    $('psv2PauseBtn').textContent = session.paused ? 'Resume' : 'Pause';
+    $('psv2HandoffReport').value = saved?.handoffDraft || '';
     $('psv2DispatchText').textContent = selectedRole !== 'dispatcher' && roleDispatchBrief() ? roleDispatchBrief() : session.scenario.dispatch.text;
     $('psv2StartOverlay').hidden = true;
 
@@ -967,6 +1041,7 @@ function beginCallFlow() {
     renderChat();
     buildScene();
     renderCrewWorkspace();
+    (saved?.crewMessages || []).forEach(text => { const li = document.createElement('div'); li.className = 'psv2-msg'; li.textContent = text; $('psv2CrewLog').appendChild(li); });
     renderRoleKnowledge();
     refreshAll();
 
@@ -1075,7 +1150,14 @@ function beginCallFlow() {
     $('psv2GenericSkillChoices').addEventListener('click', (e) => {
       const btn=e.target.closest('[data-generic-step]'); if(btn) doGenericSkillStep(Number(btn.dataset.genericStep));
     });
+    $('psv2ResumeSaved').addEventListener('click', () => {
+      const saved = savedProgress();
+      if (saved) resumeProgress(saved);
+      else showSavedChoice(null);
+    });
     $('psv2StartBtn').addEventListener('click', () => {
+      if (savedProgress() && !confirm('Start over? This replaces the saved scenario in this browser.')) return;
+      if (savedProgress()) clearProgress();
       beginCallFlow();
     });
 
@@ -1092,6 +1174,7 @@ function beginCallFlow() {
 
     $('psv2RestartBtn').addEventListener('click', () => {
       if (!confirm('Restart scenario with a completely clean session?')) return;
+      clearProgress();
       beginCallFlow();
       $('psv2ChatLog').innerHTML = '';
       $('psv2AssessFinding').hidden = true;
@@ -1107,6 +1190,7 @@ function beginCallFlow() {
     $('psv2EndBtn').addEventListener('click', () => {
       if (!session) return;
       session.endScenario();
+      clearProgress();
       scenarioEnded = true;
       renderGrade(session.gradeResult);
       openTab('grade');
@@ -1457,6 +1541,11 @@ function beginCallFlow() {
     });
   }
 
+  window.addEventListener('pagehide', saveProgress);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveProgress();
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     renderRoleSelector();
     wireEvents();
@@ -1469,7 +1558,18 @@ function beginCallFlow() {
       </div>
     `).join('');
 
-    if (wantsAutostart()) {
+    const saved = savedProgress();
+    if (entry.get('resume') === '1' && saved) {
+      if (!resumeProgress(saved)) return;
+      try {
+        const url = new URL(location.href);
+        url.searchParams.delete('resume');
+        history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      } catch (_) { /* ignore */ }
+      return;
+    }
+    showSavedChoice(saved);
+    if (wantsAutostart() && !saved) {
       beginCallFlow();
       // Clean the autostart flag so refresh/restart does not loop unexpectedly.
       try {

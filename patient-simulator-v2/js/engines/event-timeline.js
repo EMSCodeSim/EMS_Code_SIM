@@ -87,6 +87,11 @@
       toDisplayRows,
       reset,
       snapshot,
+      restore(saved) {
+        reset();
+        saved.forEach(event => events.push(Object.freeze({ ...event, metadata: Object.freeze({ ...event.metadata }) })));
+        sequence = saved.length;
+      },
       get length() { return events.length; }
     };
   }

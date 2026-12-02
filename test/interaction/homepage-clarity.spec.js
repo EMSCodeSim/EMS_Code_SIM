@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await clearSiteStorage(page);
 });
 
-test('homepage header and hero stay readable and keep one primary action', async ({ page }, testInfo) => {
+test('homepage keeps three distinct training starts at desktop and phone sizes', async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   const assertNoPageErrors = watchPageErrors(page);
   const sizes = testInfo.project.name === 'mobile-chromium'
@@ -19,13 +19,13 @@ test('homepage header and hero stay readable and keep one primary action', async
 
   await page.goto('/');
   await expect(page.locator('.site-header .brand')).toContainText('EMSCodeSim');
-  // Header CTA is desktop/tablet only; phone widths hide it in favor of the hero primary.
+  // Search is a desktop shortcut; phones keep Search in the mobile menu.
   if (testInfo.project.name === 'desktop-chromium') {
     await expect(page.locator('.header-cta')).toBeVisible();
-    await expect(page.locator('.header-cta')).toHaveAttribute('href', /visual-patient\.html/);
+    await expect(page.locator('.header-cta')).toHaveAttribute('href', '/search.html');
   } else {
     await expect(page.locator('.header-cta')).toBeAttached();
-    await expect(page.locator('.header-cta')).toHaveAttribute('href', /visual-patient\.html/);
+    await expect(page.locator('.header-cta')).toHaveAttribute('href', '/search.html');
     await expect(page.locator('.header-cta')).toBeHidden();
   }
 
@@ -38,11 +38,19 @@ test('homepage header and hero stay readable and keep one primary action', async
     const brandRgb = brandColor.match(/\d+/g).map(Number);
     expect(brandRgb[0] + brandRgb[1] + brandRgb[2]).toBeLessThan(120);
 
-    // Header CTA is desktop/tablet; on phone widths the hero primary CTA is the main action.
+    // The same three starts remain available at every viewport.
     if (size.width >= 981) await expect(page.locator('.header-cta')).toBeVisible();
-    await expect(page.locator('#heroPrimary')).toBeVisible();
-    await expect(page.locator('#heroSecondary')).toBeVisible();
-    await expect(page.locator('#heroPractice')).toBeHidden();
+    const starts = page.getByRole('navigation', { name: 'Start training' });
+    await expect(starts.getByRole('link')).toHaveCount(3);
+    for (const [label, href] of [
+      ['Take a 5-minute quiz', '/quiz/emt_quiz.html'],
+      ['Run a patient scenario', '/vitals/scenario-launcher.html'],
+      ['Find a department drill', '/ems-drills.html']
+    ]) {
+      const link = starts.getByRole('link', { name: label });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', href);
+    }
 
     const heroCopyColor = await page.locator('#heroCopy').evaluate(el => getComputedStyle(el).color);
     const copyRgb = heroCopyColor.match(/\d+/g).map(Number);
@@ -59,18 +67,26 @@ test('homepage header and hero stay readable and keep one primary action', async
     // Brand-first hero is a single composition (block), not a two-column dashboard.
     const heroDisplay = await page.locator('.hero-home-inner').evaluate(el => getComputedStyle(el).display);
     expect(['block', 'grid', 'flex']).toContain(heroDisplay);
-    await expect(page.locator('.hero-brand, #heroTitle').first()).toBeVisible();
+    await expect(page.locator('#heroTitle')).toBeVisible();
     const pathCols = await page.locator('#pathCards').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(/\s+/).filter(Boolean).length);
     expect(pathCols).toBeGreaterThanOrEqual(3);
     await page.locator('.stage-button[data-stage="pre"]').click();
     await expect(page.locator('.stage-button[data-stage="pre"]')).toHaveClass(/active/);
-    await expect(page.locator('#heroPrimary')).toBeVisible();
-    await expect(page.locator('#heroSecondary')).toBeVisible();
-    await expect(page.locator('#heroPractice')).toBeHidden();
+    const starts = page.getByRole('navigation', { name: 'Start training' });
+    await expect(starts.getByRole('link')).toHaveCount(3);
+    for (const [label, href] of [
+      ['Take a 5-minute quiz', '/quiz/emt_quiz.html'],
+      ['Run a patient scenario', '/vitals/scenario-launcher.html'],
+      ['Find a department drill', '/ems-drills.html']
+    ]) {
+      const link = starts.getByRole('link', { name: label });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', href);
+    }
   } else {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator('.mobile-menu-wrap')).toBeVisible();
-    // Header CTA is intentionally hidden on small screens; hero primary remains the main action.
+    // Search is still available in the phone’s native navigation menu.
     await expect(page.locator('#heroPrimary')).toBeVisible();
     await expect(page.locator('.mobile-menu')).toBeVisible();
     const mobileMenu = await page.locator('.mobile-menu').boundingBox();
@@ -79,6 +95,10 @@ test('homepage header and hero stay readable and keep one primary action', async
     expect(overflow, 'horizontal scroll at 390px').toBe(false);
     const pathCols = await page.locator('#pathCards').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(/\s+/).filter(Boolean).length);
     expect(pathCols, 'path cards should stack in one column on phones').toBe(1);
+    const stagePicker = page.getByRole('combobox', { name: 'Career stage', exact: true });
+    await expect(stagePicker).toBeVisible();
+    await stagePicker.selectOption('student');
+    await expect(page.locator('#pathHeading')).toHaveText('Your EMT student study plan');
     const firstTitle = page.locator('#pathCards .path-card h3').first();
     await expect(firstTitle).toBeVisible();
     const titleBox = await firstTitle.boundingBox();
@@ -86,5 +106,11 @@ test('homepage header and hero stay readable and keep one primary action', async
     await expect(firstTitle).toHaveText(/Explore the Career|Find the Right Program|Review the Lesson|Protect Health and Identity/);
   }
 
+  await expect(page.locator('a[href*="reset=1"]')).toHaveCount(0);
+  await expect(page.locator('a[href*="apps.apple.com/us/app/responder-roadmap"]')).toHaveCount(1);
+  await expect(page.locator('#daily-practice')).toHaveCount(1);
+  await expect(page.locator('#weeklyPracticeEntry')).toHaveAttribute('href', '/weekly-ems-practice.html');
+  await expect(page.getByRole('link', { name: 'Get the free 2027 Training Starter Kit' })).toHaveAttribute('href', /source=emscodesim.*utm_campaign=starter_kit_2027/);
+  await expect(page.getByRole('link', { name: 'Free 2027 EMS Continuing Education Planner' })).toHaveAttribute('href', '/2027-ems-continuing-education-planner.html');
   await assertNoPageErrors();
 });

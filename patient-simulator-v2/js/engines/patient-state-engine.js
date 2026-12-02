@@ -324,6 +324,7 @@
       applyProgression,
       applyTreatmentEffect,
       reset,
+      restore(saved, sessionId) { state = enrichDerived({ ...deepClone(saved), sessionId }); },
       subscribe,
       // Test/helpers
       _setElapsedForTests(seconds) { state.elapsedTime = seconds; },
