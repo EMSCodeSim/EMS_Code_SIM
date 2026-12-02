@@ -5,6 +5,23 @@
   const session = window.EMSCodeSimScenarioSession;
   const $ = id => document.getElementById(id);
 
+  const asthma = window.PSV2?.Scenarios?.adultAsthma;
+  const asthmaSaveKey = 'psv2.adult-asthma.progress.v1';
+
+  function savedAsthma() {
+    try {
+      const item = JSON.parse(localStorage.getItem(asthmaSaveKey) || 'null');
+      return item?.version === 1 && item.progress?.scenarioId === 'adult-asthma' && !item.progress.ended && item.progress.patientState && Array.isArray(item.progress.timelineRaw) ? item : null;
+    } catch (_) { return null; }
+  }
+
+  function currentRecord(item) {
+    if (item?.id === 'asthma') return savedAsthma();
+    const record = api?.active?.() || null;
+    // Pre-V2 launcher records are not resumable V2 runs.
+    return ['asthma', 'adult-asthma'].includes(record?.scenarioId) ? null : record;
+  }
+
   // Public scenario menu: only completed/ready experiences are shown here.
   const cases = [
     {
@@ -23,29 +40,25 @@
       featured:true,
       image:'/vitals/assets/breathing-problem-cover.webp',
       title:'Breathing Problem',
-      patient:'24-year-old adult',
+      patient:asthma?.scenarioMetadata?.patientAge ? `${asthma.scenarioMetadata.patientAge}-year-old adult` : 'Adult patient',
       scene:'Public park • patient seated upright on a bench',
       clue:'Short sentences, wheezing, increased work of breathing',
-      dispatch:'Respond for a 24-year-old with worsening shortness of breath and wheezing in a public park.',
+      dispatch:asthma?.dispatch?.text || 'Respond for difficulty breathing in a public park.',
       goal:'Assess respiratory adequacy, treat, reassess, and report.'
     }
   ];
 
   let selectedCase = null;
-  let activeRecord = api?.active?.() || null;
+  let activeRecord = null;
 
   function trainingMode(mode) {
     return mode === 'assessment' ? 'assessment' : 'learning';
   }
 
   function patientHome(caseId, mode = 'learning', options = {}) {
-    // Asthma uses Patient Simulator V2. Legacy visual-patient remains for other cases and rollback.
     if (caseId === 'asthma' || caseId === 'adult-asthma') {
-      const v2 = new URLSearchParams({
-        autostart: '1',
-        training: trainingMode(mode),
-        scenario: 'adult-asthma'
-      });
+      const v2 = new URLSearchParams({ training: trainingMode(mode), scenario: 'adult-asthma' });
+      if (options.resume) v2.set('resume', '1');
       return `/patient-simulator-v2/?${v2}`;
     }
     const params = new URLSearchParams({ case: caseId, training: trainingMode(mode) });
@@ -87,15 +100,14 @@
     const gallery = $('caseGallery');
     if (!gallery) return;
     gallery.innerHTML = '';
-    activeRecord = api?.active?.() || null;
-
     cases.forEach(item => {
-      const inProgress = activeRecord?.scenarioId === item.id;
+      const record = currentRecord(item);
+      const inProgress = item.id === 'asthma' ? Boolean(record) : record?.scenarioId === item.id;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = `case-choice${inProgress ? ' has-progress' : ''}`;
       button.dataset.case = item.id;
-      button.setAttribute('aria-label', `${item.title}. ${inProgress ? 'Scenario in progress. Continue or reset.' : 'Choose practice mode.'}`);
+      button.setAttribute('aria-label', `${item.title}. ${inProgress ? 'Scenario in progress. Resume or start over.' : 'Choose practice mode.'}`);
       button.innerHTML = `
         <span class="case-image-wrap">
           <img src="${item.image}" alt="${item.title} patient scenario">
@@ -104,7 +116,7 @@
         <span class="case-choice-body">
           <strong>${item.title}</strong>
           <span>${item.patient}</span>
-          <small>${inProgress ? 'Tap to continue or reset' : 'Choose Learning or Assessment mode'}</small>
+          <small>${inProgress ? 'Resume or start over' : 'Choose Learning or Assessment mode'}</small>
         </span>`;
       button.addEventListener('click', () => openCaseDialog(item));
       gallery.appendChild(button);
@@ -113,7 +125,7 @@
 
   function openCaseDialog(item) {
     selectedCase = item;
-    activeRecord = api?.active?.() || null;
+    activeRecord = currentRecord(item);
     $('caseDialogImage').src = item.image;
     $('caseDialogImage').alt = `${item.title} patient scenario`;
     $('caseDialogTitle').textContent = item.title;
@@ -122,15 +134,17 @@
 
     const savedPanel = $('savedScenarioPanel');
     const modePanel = $('modeSelectionPanel');
-    if (activeRecord?.scenarioId) {
-      const samePatient = activeRecord.scenarioId === item.id;
+    modePanel.querySelector('h3').textContent = 'Choose your mode';
+    if (activeRecord) {
+      const samePatient = item.id === 'asthma' || activeRecord.scenarioId === item.id;
       savedPanel.hidden = false;
       modePanel.hidden = true;
       $('savedScenarioTitle').textContent = samePatient
-        ? `Continue ${activeRecord.title || item.title}?`
+        ? `Resume ${item.title}?`
         : `${activeRecord.title || 'Another patient'} is still in progress`;
-      $('savedScenarioSummary').textContent = `${progressSummary(activeRecord)}. ${samePatient ? 'Continue where you stopped or reset this patient and choose a new mode.' : `Continue that patient or reset it before starting ${item.title}.`}`;
-      $('continueSavedScenario').textContent = samePatient ? 'Continue progress' : `Continue ${activeRecord.title || 'current patient'}`;
+      const summary = item.id === 'asthma' ? `Saved at ${Math.floor(activeRecord.progress.elapsed / 60)} min in ${savedMode({ documentation: { trainingMode: activeRecord.mode } })} mode` : progressSummary(activeRecord);
+      $('savedScenarioSummary').textContent = `${summary}. ${samePatient ? 'Resume where you stopped, or start over and choose a mode.' : `Resume that patient or start over before starting ${item.title}.`}`;
+      $('continueSavedScenario').textContent = samePatient ? 'Resume' : `Resume ${activeRecord.title || 'current patient'}`;
     } else {
       savedPanel.hidden = true;
       modePanel.hidden = false;
@@ -140,7 +154,7 @@
     $('caseDialogBackdrop').hidden = false;
     document.body.classList.add('dialog-open');
     window.setTimeout(() => {
-      const first = activeRecord?.scenarioId ? $('continueSavedScenario') : document.querySelector('[data-start-mode="learning"]');
+      const first = activeRecord ? $('continueSavedScenario') : document.querySelector('[data-start-mode="learning"]');
       first?.focus();
     }, 0);
   }
@@ -166,6 +180,10 @@
 
   function startFresh(item, mode) {
     if (!item) return;
+    if (item.id === 'asthma') {
+      location.href = patientHome(item.id, mode);
+      return;
+    }
     if (api?.active?.()?.scenarioId) clearActiveProgress();
     api?.create?.(item);
     session?.sync?.(item.id);
@@ -174,6 +192,10 @@
   }
 
   $('continueSavedScenario')?.addEventListener('click', () => {
+    if (selectedCase?.id === 'asthma' && savedAsthma()) {
+      location.href = patientHome('asthma', savedAsthma().mode, { resume:true });
+      return;
+    }
     const current = api?.active?.() || activeRecord;
     if (!current?.scenarioId) {
       $('savedScenarioPanel').hidden = true;
@@ -184,6 +206,13 @@
   });
 
   $('resetSavedScenario')?.addEventListener('click', () => {
+    if (selectedCase?.id === 'asthma') {
+      if (!window.confirm('Start this case over? Its saved progress will be erased.')) return;
+      try { localStorage.removeItem(asthmaSaveKey); } catch (_) { /* storage unavailable */ }
+      renderGallery();
+      openCaseDialog(selectedCase);
+      return;
+    }
     const current = api?.active?.() || activeRecord;
     const name = current?.title || 'current scenario';
     if (!window.confirm(`Reset ${name}? All findings, vitals, history, treatments, partner tasks, and log entries for this patient will be erased.`)) return;

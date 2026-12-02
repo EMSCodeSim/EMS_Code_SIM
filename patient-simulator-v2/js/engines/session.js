@@ -388,6 +388,31 @@
       };
     }
 
+    // Capture the engine data, not DOM/audio nodes or the timer. Resuming does
+    // not replay treatments or advance the clock while the learner is away.
+    function exportProgress() {
+      return { ...getSnapshot(), patientState: patient.getFullState() };
+    }
+
+    function restoreProgress(saved) {
+      if (saved?.scenarioId !== scenario.scenarioMetadata?.id || saved.ended ||
+          !saved.patientState || !Array.isArray(saved.timelineRaw)) return false;
+      stopClock();
+      patient.restore(saved.patientState, sessionId);
+      timeline.restore(saved.timelineRaw);
+      assessment.restore(saved.revealedAssessments || {});
+      treatment.restore(saved.treatments || []);
+      conversation.restore(saved.conversation || [], saved.discoveries || []);
+      pcr.restore(saved.pcr || {}, saved.pcrSubmitted || null);
+      stage = saved.stage || 'Dispatch';
+      paused = Boolean(saved.paused);
+      monitorChannels = { ...monitorChannels, ...saved.monitorChannels };
+      transportDecision = saved.transportDecision || null;
+      handoffReport = saved.handoffReport || null;
+      gradeResult = saved.grade || null;
+      return true;
+    }
+
     function subscribe(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);
@@ -443,6 +468,8 @@
       endScenario,
       getVideo,
       getSnapshot,
+      exportProgress,
+      restoreProgress,
       subscribe,
       destroy,
       getMonitorChannels: () => ({ ...monitorChannels })

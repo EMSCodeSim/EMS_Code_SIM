@@ -119,7 +119,8 @@
       getRevealed,
       listAvailable,
       resolveFinding,
-      reset
+      reset,
+      restore(saved) { reset(); Object.entries(saved).forEach(([key, value]) => revealed.set(key, { ...value })); }
     };
   }
 
