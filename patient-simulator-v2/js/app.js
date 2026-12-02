@@ -87,6 +87,8 @@
   let ambientTalkAt = -Infinity;
   const playedTalkCues = new Set();
   let careComplete = false;
+  let handoffFeedback = null;
+  let pcrCoaching = null;
   let transportStarted = false;
   let pcrRequest = 0;
   let reassessMode = false;
@@ -1212,6 +1214,8 @@
         observedChange,
         patientContact,
         talkSeenCount,
+        handoffFeedback,
+        pcrCoaching,
         handoffDraft: $('psv2HandoffReport').value,
         crewMessages: [...$('psv2CrewLog').querySelectorAll('.psv2-msg')].map(el => el.textContent)
       }));
@@ -1395,6 +1399,8 @@
     delete $('psv2Condition').dataset.state;
     scenarioEnded = false;
     careComplete = false;
+    handoffFeedback = saved?.handoffFeedback || null;
+    pcrCoaching = saved?.pcrCoaching || null;
     transportStarted = false;
     crewAwareness.lastEscalationAt = -999; crewAwareness.anticipated.clear();
     activeDebrief = null;
@@ -1450,7 +1456,9 @@
     $('psv2OcrInput').value = '';
     if (careComplete) {
       $('psv2HandoffReply').hidden = false;
-      $('psv2HandoffReply').textContent = 'Handoff was sent. Continue to the patient care report.';
+      const audit = auditHandoff(session.getSnapshot().handoffReport);
+      const feedback = handoffFeedback || (audit.gaps.length ? 'On the next report, add ' + audit.gaps.slice(0, 2).join(' and ') + '.' : 'The expected handoff elements were present.');
+      $('psv2HandoffReply').innerHTML = '<strong>Receiving</strong><br>Report received. You can now complete your patient care report.<br><br><strong>Report feedback</strong><br>' + escapeHtml(feedback);
     }
     $('psv2DispatchText').textContent = selectedRole !== 'dispatcher' && roleDispatchBrief() ? roleDispatchBrief() : session.scenario.dispatch.text;
     $('psv2StartOverlay').hidden = true;
@@ -1476,7 +1484,7 @@
     // advance simulated time explicitly, then the live clock starts at contact.
     if (patientContact || selectedRole === 'dispatcher') session.startClock(1000, 1);
     openTab(careComplete ? 'pcr' : transportStarted ? 'handoff' : 'scene');
-    if (session.pcr.getSubmitted()) renderPcrFeedback(session.pcr.getSubmitted());
+    if (session.pcr.getSubmitted()) renderPcrFeedback(session.pcr.getSubmitted(), pcrCoaching);
 
     session.subscribe((evt) => {
       if (evt.type === 'tick' || evt.type === 'physiology') {
@@ -1906,7 +1914,7 @@
         return;
       }
       const reportSession = session;
-      session.submitHandoff(report);
+      if (!session.submitHandoff(report)) return;
       careComplete = true;
       session.pause();
       crewTaskTimers.forEach(clearTimeout);
@@ -1923,11 +1931,16 @@
         reply.innerHTML = '<strong>Receiving</strong><br>' + escapeHtml(receiving)
           + '<br><br><strong>Report feedback</strong><br>' + escapeHtml(coaching);
       };
+      handoffFeedback = localCoach;
       showReply(localReceiving, localCoach);
       refreshAll();
       saveProgress();
       const coaching = await fetchAiLanguageCoach('handoff', audit.strengths, audit.gaps);
-      if (session === reportSession && coaching) showReply(localReceiving, coaching);
+      if (session === reportSession && !scenarioEnded && coaching) {
+        handoffFeedback = coaching;
+        showReply(localReceiving, coaching);
+        saveProgress();
+      }
     });
 
     $('psv2OcrIngest').addEventListener('click', () => {
@@ -1967,12 +1980,18 @@
       const submitSession = session;
       const request = ++pcrRequest;
       const submitted = session.submitPcr(fields);
+      if (!submitted) return;
+      pcrCoaching = null;
       renderPcrFeedback(submitted);
       refreshAll();
       saveProgress();
       const comparison = submitted.comparison;
       const coaching = await fetchAiLanguageCoach('documentation', comparison.matches || [], comparison.discrepancies);
-      if (session === submitSession && pcrRequest === request && coaching) renderPcrFeedback(submitted, coaching);
+      if (session === submitSession && !scenarioEnded && pcrRequest === request && coaching) {
+        pcrCoaching = coaching;
+        renderPcrFeedback(submitted, coaching);
+        saveProgress();
+      }
     });
 
     $('psv2GradePanel').addEventListener('click', (e) => {
