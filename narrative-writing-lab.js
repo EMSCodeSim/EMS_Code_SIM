@@ -2,6 +2,9 @@
   'use strict';
 
   const DRAFT_KEY = 'emscode_narrative_lab_draft_v1';
+  const params = new URLSearchParams(location.search);
+  const fromExample = params.get('origin') === 'pcr-examples' && params.get('scenario') === 'fall';
+  let exampleStarted = false;
   const HISTORY_KEY = 'emscode_narrative_lab_history_v1';
   const formatGuides = {
     chronological: 'Tell the call in order: dispatch and arrival → history → assessment and vitals → care → response and reassessment → disposition and transfer.',
@@ -68,7 +71,7 @@
     if (!options.noScroll) el.workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function updateWritingState() {
+  function updateWritingState({ persist = true } = {}) {
     const text = el.narrative.value.trim();
     const words = text ? text.split(/\s+/).length : 0;
     el.wordCount.textContent = `${words} word${words === 1 ? '' : 's'}`;
@@ -77,7 +80,7 @@
     if (/\b(?:name|dob|date of birth|address|phone|incident|report)\s*(?:is|:|#)/i.test(text)) warnings.push({ type: 'danger', text: 'Possible patient identifier detected. Remove it before submitting.' });
     if (/\b(?:crazy|drunk|drug seeker|frequent flyer|noncompliant)\b/i.test(text)) warnings.push({ type: 'warn', text: 'Replace judgmental labels with objective observations and attributed statements.' });
     el.preflight.innerHTML = warnings.map(item => `<div class="preflight-item ${item.type}">${escapeHtml(item.text)}</div>`).join('');
-    saveDraft();
+    if (persist) saveDraft();
   }
 
   function saveDraft() {
@@ -90,6 +93,8 @@
 
   function restoreDraft() {
     el.narrative.value = '';
+    el.format.value = 'chronological';
+    el.draftStatus.textContent = 'Draft stays on this device';
     try {
       const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
       if (draft?.scenarioId === state.selected.id) {
@@ -97,8 +102,8 @@
         el.format.value = formatGuides[draft.format] ? draft.format : 'chronological';
       }
     } catch (_) {}
-    updateFormatGuide();
-    updateWritingState();
+    el.formatGuide.innerHTML = formatGuides[el.format.value];
+    updateWritingState({ persist: false });
   }
 
   function updateFormatGuide() { el.formatGuide.innerHTML = formatGuides[el.format.value]; saveDraft(); }
@@ -211,8 +216,8 @@
       if (!response.ok) throw new Error('Scenario library failed to load.');
       state.scenarios = await response.json();
       renderScenarioGrid();
-      const requested = new URLSearchParams(location.search).get('scenario');
-      if (requested && state.scenarios.some(scenario => scenario.id === requested)) selectScenario(requested, { noScroll: true });
+      const requested = params.get('scenario');
+      if (requested && state.scenarios.some(scenario => scenario.id === requested)) selectScenario(requested, { noScroll: !fromExample });
     } catch (error) {
       el.grid.innerHTML = `<div class="preflight-item danger">${escapeHtml(error.message)} Please refresh the page.</div>`;
     }
@@ -229,7 +234,14 @@
   document.querySelector('#gradeBtn').addEventListener('click', gradeNarrative);
   document.querySelector('#clearBtn').addEventListener('click', clearDraft);
   document.querySelector('#reviseBtn').addEventListener('click', () => { el.narrative.focus(); el.workspace.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-  el.narrative.addEventListener('input', updateWritingState);
+  el.narrative.addEventListener('input', () => {
+    if (fromExample && !exampleStarted && state.selected?.id === 'fall'
+        && el.narrative.value.trim() && typeof window.gtag === 'function') {
+      exampleStarted = true;
+      window.gtag('event', 'pcr_example_writing_start', { case_id: 'fall' });
+    }
+    updateWritingState();
+  });
   el.format.addEventListener('change', updateFormatGuide);
   document.querySelector('#mobileMenu').addEventListener('change', event => { if (event.target.value) location.href = event.target.value; });
   window.EMSNarrativeLab = { selectScenario: id => selectScenario(id) };
