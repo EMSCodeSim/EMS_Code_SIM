@@ -92,7 +92,7 @@
 <a href="/ems-training-tools.html">All free EMS practice tools</a>
 <a href="https://www.nremt.org/Pages/Examinations/EMR-and-EMT-Certification-Examinations" target="_blank" rel="noopener noreferrer">Official EMT exam information ↗</a>
 </nav>
-<section aria-label="Connected EMS study resources" style="max-width:850px;margin:24px auto;padding:20px;line-height:1.7"><h2>Learn, practice and review</h2><p>Review a topic, test your understanding, then apply it in a scenario. Revisit missed concepts with your instructor.</p><ul><li><a href="/abc-training.html">Airway, breathing and circulation review</a></li><li><a href="/quiz/emt_quiz.html">EMT practice questions</a></li><li><a href="/patient-simulator-v2/">Interactive patient simulator</a></li><li><a href="/ems-report-writing-class.html">EMS report writing class</a></li></ul><p>Keep a personal record of your learning and certification dates with <a href="https://responderroadmap.com/ems-career-log-app">Responder Roadmap's EMS career log</a>. Personal practice does not automatically qualify for continuing education credit.</p></section></main>
+<section aria-label="Connected EMS study resources" style="max-width:850px;margin:24px auto;padding:20px;line-height:1.7"><h2>Learn, practice and review</h2><p><a href="/emt-classroom-pack">Free three-case EMT classroom pack</a> with a printable handout and instructor debrief.</p><p>Review a topic, test your understanding, then apply it in a scenario. Revisit missed concepts with your instructor.</p><ul><li><a href="/abc-training.html">Airway, breathing and circulation review</a></li><li><a href="/quiz/emt_quiz.html">EMT practice questions</a></li><li><a href="/patient-simulator-v2/">Interactive patient simulator</a></li><li><a href="/ems-report-writing-class.html">EMS report writing class</a></li></ul><p>Keep a personal record of your learning and certification dates with <a href="https://responderroadmap.com/ems-career-log-app">Responder Roadmap's EMS career log</a>. Personal practice does not automatically qualify for continuing education credit.</p></section></main>
 <footer class="site-footer"><div><strong>EMSCodeSim</strong><p>Free EMS career guidance and practice tools.</p><a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a></div></footer>
 <script>
 (() => {
@@ -124,6 +124,10 @@
       {prompt:"The patient becomes harder to arouse before treatment. What changes?",options:["Do not give oral glucose; prioritize airway and breathing support, request appropriate resources, and transport","Give oral glucose faster","Ask the patient to drink juice while lying flat","Wait to see if the patient wakes up"],answer:0,why:"A patient who cannot follow directions or swallow safely is at risk of aspiration. Withhold oral intake and manage ABCs, request resources, and transport according to protocol."}
     ]}
   ];
+  const entry=new URLSearchParams(location.search);
+  const requestedCase=cases.find(c=>c.id===entry.get("case"));
+  const origin=["classroom","social"].includes(entry.get("origin"))?entry.get("origin"):null;
+  const trackedStarts=new Set();
   const choices=document.getElementById("caseChoices");
   const panel=document.getElementById("practicePanel");
   let active=null,step=0,score=0,answered=false,respiratoryDelays=0,caseDelays=0;
@@ -155,7 +159,7 @@
       const urgency=document.createElement("p");
       urgency.className="case-summary";
       urgency.textContent="The patient is in respiratory distress. You can start immediate assessment and treatment decisions now, or practice the optional history interview first. Never delay urgent airway or breathing care to finish history questions.";
-      panel.insertBefore(urgency,interview);
+      panel.insertBefore(urgency,begin);
       function renderHistory(){
         const item=history[historyStep];
         interview.innerHTML='<h3>Patient interview · '+(historyStep+1)+' of '+history.length+'</h3><p><strong>Patient:</strong> '+safe(item.patient)+'</p><p>'+safe(item.question)+'</p><div class="case-options" id="historyOptions"></div><p id="historyFeedback" role="status" aria-live="polite"></p>';
@@ -180,7 +184,13 @@
       panel.insertBefore(interview,begin);
       renderHistory();
     }
-    document.getElementById("beginCase").addEventListener("click",renderQuestion);
+    document.getElementById("beginCase").addEventListener("click",()=>{
+      if(origin&&!trackedStarts.has(c.id)&&typeof window.gtag==="function"){
+        trackedStarts.add(c.id);
+        window.gtag("event",origin==="classroom"?"classroom_case_start":"social_case_start",{case_id:c.id});
+      }
+      renderQuestion();
+    });
     panel.scrollIntoView({behavior:"smooth",block:"start"});
   }
   function renderQuestion(){
@@ -250,7 +260,7 @@
     document.getElementById("again").addEventListener("click",()=>start(active));
     panel.scrollIntoView({behavior:"smooth",block:"start"});
   }
-  renderChoices();
+  if(requestedCase)start(requestedCase);else renderChoices();
 })();
 </script>
 </body>
