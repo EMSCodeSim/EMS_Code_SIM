@@ -24,6 +24,7 @@
 
 // Responder Business Center pilot: public content only.
 (function () {
+  if (location.protocol !== 'https:' || !['emscodesim.com','www.emscodesim.com'].includes(location.hostname)) return;
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
   const tagged = new URLSearchParams(location.search).get('rbc_campaign');
   const valid = value => typeof value === 'string' && /^rbc[.](emt_breathing|emt_classroom|pcr_examples)[.](instagram|facebook|linkedin|newsletter|classroom)$/.test(value);
