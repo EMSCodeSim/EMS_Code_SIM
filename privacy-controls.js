@@ -25,7 +25,17 @@
 // Responder Business Center pilot: public content only.
 (function () {
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
-  if (!/^\/(?:index\.html)?$|^\/(?:jobs|quiz|stories|ems-training-library|2027-ems-continuing-education-planner)(?:\/|\.html|$)/.test(location.pathname)) return;
+  const tagged = new URLSearchParams(location.search).get('rbc_campaign');
+  const valid = value => typeof value === 'string' && /^rbc[.](emt_breathing|emt_classroom|pcr_examples)[.](instagram|facebook|linkedin|newsletter|classroom)$/.test(value);
+  let campaign = valid(tagged) ? tagged : null;
+  try {
+    const key = 'rbc-campaign-'+'emscodesim';
+    if (campaign) sessionStorage.setItem(key,campaign);
+    else { const saved = sessionStorage.getItem(key); if (valid(saved)) campaign = saved; }
+  } catch {}
+  const standard = /^\/(?:index\.html)?$|^\/(?:jobs|quiz|stories|ems-training-library|2027-ems-continuing-education-planner)(?:\/|\.html|$)/.test(location.pathname);
+  const publicPromotedPage = /^\/(?:emt-scenario-practice|emt-classroom-pack|ems-report-writing-class)(?:\.html)?\/?$/.test(location.pathname);
+  if (!standard && !(campaign && publicPromotedPage)) return;
   if (window.__rbcPilotLoaded) return;
   window.__rbcPilotLoaded = true;
   function freshId() { return Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,'0')).join(''); }
@@ -35,7 +45,7 @@
   let referrer = ''; try { referrer = new URL(document.referrer).origin; } catch {}
   const endpoint = 'https://responderbusinesscenter.netlify.app/api/collect';
   function send(event) {
-    const payload = JSON.stringify({site:'emscodesim',event,path:location.pathname,sessionId,visitorId,referrer});
+    const payload = JSON.stringify({site:'emscodesim',event,path:location.pathname,sessionId,visitorId,referrer,campaign});
     fetch(endpoint,{method:'POST',mode:'cors',credentials:'omit',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:payload})
       .then(r => { if (!r.ok) console.warn('RBC collection status:',r.status); })
       .catch(() => console.warn('RBC collection unavailable'));
