@@ -1,6 +1,14 @@
 'use strict';
 const el=id=>document.getElementById(id);
 const fields=['keyword','state','category'];
+const rollingDeadlines={
+ 'open-until-filled':{label:'Open until filled',days:7},
+ 'until-applicant-identified':{label:'Open until applicant identified',days:7},
+ 'continuous':{label:'Continuous applications',days:7},
+ 'not-published':{label:'Deadline not published',days:3}
+};
+const formatDenverTime=timestamp=>new Date(timestamp).toLocaleString('en-US',{timeZone:'America/Denver',timeZoneName:'short'});
+const exactTimestamp=value=>typeof value==='string'&&/T\d{2}:\d{2}(?::\d{2})?(?:[+-]\d{2}:\d{2}|Z)$/.test(value)&&Number.isFinite(Date.parse(value));
 let jobs=[];
 let listingsLoaded=false;
 function normalizeSearch(value){
@@ -13,19 +21,21 @@ function clearFilters(){
  for(const id of fields)el(id).value='';
  onFilterInput();
 }
-function activeDeadline(j,today){
+function activeDeadline(j,today,now){
  const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+ if(j.closesAt!=null)return date(j.closes)&&exactTimestamp(j.closesAt)&&now<Date.parse(j.closesAt);
  if(date(j.closes))return j.closes>=today;
- return j.closes==null&&['open-until-filled','until-applicant-identified','not-published'].includes(j.deadlineType)&&typeof j.deadlineSource==='string'&&j.deadlineSource.startsWith('https://')&&date(j.verifiedOn)&&j.verifiedOn<=today&&Date.parse(today)-Date.parse(j.verifiedOn)<=(j.deadlineType==='not-published'?3:7)*86400000;
+ const policy=Object.hasOwn(rollingDeadlines,j.deadlineType)?rollingDeadlines[j.deadlineType]:null;
+ return j.closes==null&&Boolean(policy)&&typeof j.deadlineSource==='string'&&j.deadlineSource.startsWith('https://')&&date(j.verifiedOn)&&j.verifiedOn<=today&&Date.parse(today)-Date.parse(j.verifiedOn)<=policy.days*86400000;
 }
 function recruitmentGroup(j,today,now){
- if(j.opensAt && (!Number.isFinite(Date.parse(j.opensAt)) || !/([+-]\d{2}:\d{2}|Z)$/.test(j.opensAt)))return null;
+ if(j.opensAt && !exactTimestamp(j.opensAt))return null;
  const future=j.opensAt && Date.parse(j.opensAt)>now;
- if(future)return j.recruitmentStatus==='upcoming' && j.verifiedOn<=today && Date.parse(today)-Date.parse(j.verifiedOn)<=7*86400000 && (!j.closes||j.closes>=today)?'Upcoming Recruitment':null;
+ if(future)return j.recruitmentStatus==='upcoming' && j.verifiedOn<=today && Date.parse(today)-Date.parse(j.verifiedOn)<=7*86400000 && (!j.closes&&!j.closesAt||activeDeadline(j,today,now))?'Upcoming Recruitment':null;
  // Announcements must be explicitly reverified after opening.
  if(j.recruitmentStatus==='upcoming'||j.recruitmentStatus==='closed')return null;
  if(j.applicantCap && (!j.verifiedAt || Date.parse(j.verifiedAt)>now || now-Date.parse(j.verifiedAt)>4*3600000 || !Number.isFinite(Date.parse(j.verifiedAt))))return null;
- if(!activeDeadline(j,today))return null;
+ if(!activeDeadline(j,today,now))return null;
  return j.applicantCap || (j.closes && Date.parse(j.closes)-Date.parse(today)<=7*86400000)?'Closing Soon':'Currently Hiring';
 }
 function render(){
@@ -40,9 +50,9 @@ function render(){
  if(!subset.length){const p=document.createElement('p');p.textContent='No verified listings in this section.';el('results').append(p);}
  for(const j of subset){
  const card=document.createElement('article');
- for(const [tag,value] of [['h3',j.title],['p',[j.employer,j.city,j.state].filter(Boolean).join(' · ')],['p',j.salary||'Salary not published'],['p',j.closes?'Closes: '+j.closes:(j.deadlineType==='open-until-filled'?'Open until filled':j.deadlineType==='not-published'?'Deadline not published':'Open until applicant identified')+' · Verified '+j.verifiedOn]]){
+ for(const [tag,value] of [['h3',j.title],['p',[j.employer,j.city,j.state].filter(Boolean).join(' · ')],['p',j.salary||'Salary not published'],['p',j.closes?'Closes: '+(j.closesAt?formatDenverTime(j.closesAt):j.closes):(rollingDeadlines[j.deadlineType]?.label||'Deadline not published')+' · Verified '+j.verifiedOn]]){
  const node=document.createElement(tag);node.textContent=value;card.append(node);}
- if(j.opensAt){const p=document.createElement('p');p.textContent='Opens: '+new Date(j.opensAt).toLocaleString('en-US',{timeZone:'America/Denver',timeZoneName:'short'});card.append(p);}
+ if(j.opensAt){const p=document.createElement('p');p.textContent='Opens: '+formatDenverTime(j.opensAt);card.append(p);}
  if(j.applicantCap){const p=document.createElement('p');p.textContent='Applicant limit: '+j.applicantCap+' — check employer for availability';card.append(p);}
  const link=document.createElement('a');link.href=j.applyUrl;link.textContent=group==='Upcoming Recruitment'?'View recruitment announcement':'Apply on employer website';card.append(link);el('results').append(card);
  }
