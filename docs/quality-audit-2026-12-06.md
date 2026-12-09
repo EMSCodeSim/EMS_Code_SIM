@@ -11,3 +11,7 @@ Scope: source review on main; public homepage text retrieved. Not a visual or cl
 | `/stories/station-24/` | Original fiction series title and description confirmed | Not tested | Mobile reading and artwork untested | P2 coordinate with weekly publishing |
 
 Navigation patch used six unique exact replacements; all four destination source files exist on main. No clinical text or personalization scripts changed. Browser tests and production deployment not verified. Search Console connector refused access due to inactive subscription. No feedback or completion metrics retrieved. Next: verify homepage at narrow and desktop widths, test keyboard and mobile menu, then audit asthma scenario state transitions and existing telemetry before adding privacy-conscious feedback. Do not count clicks as completions or installs.
+
+## 2026-12-09 follow-up
+
+Training Library PR #171 merged at 94fbff1723cd924367e4b3a2765c1859428436b2. Main source confirms 34 static resource cards, focus-visible styling, reduced-motion support and connected respiratory learning links. Scenario build and preview passed before merge; production retrieval unsuccessful on Dec 9. Visual quality, actual contrast, keyboard and mobile behavior remain untested. Adult asthma PR #155 is merged but full current lifecycle acceptance remains unverified; do not expand cases until tested. No measured feedback or completion data available.
