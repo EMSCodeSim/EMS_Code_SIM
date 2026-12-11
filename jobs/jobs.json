@@ -124,7 +124,7 @@
     "closes": null,
     "deadlineType": "not-published",
     "deadlineSource": "https://www.actioncare.com/careers.html",
-    "verifiedOn": "2026-12-07",
+    "verifiedOn": "2026-12-10",
     "applyUrl": "https://www.actioncare.com/careers.html"
   },
   {
@@ -137,7 +137,7 @@
     "closes": null,
     "deadlineType": "not-published",
     "deadlineSource": "https://www.actioncare.com/careers.html",
-    "verifiedOn": "2026-12-07",
+    "verifiedOn": "2026-12-10",
     "applyUrl": "https://www.actioncare.com/careers.html"
   },
   {
@@ -151,7 +151,8 @@
     "approved": true,
     "closes": "2026-12-07",
     "verifiedOn": "2026-12-07",
-    "closesAt": "2026-12-07T17:00:00-07:00"
+    "closesAt": "2026-12-07T17:00:00-07:00",
+    "recruitmentStatus": "closed"
   },
   {
     "title": "Entry Level Paramedic/Firefighter — Full-time",
@@ -320,7 +321,8 @@
     "verifiedOn": "2026-12-07",
     "applyUrl": "https://www.cimarronhillsfire.org/community-risk-reduction-specialist-annoucement-closes-12-09-2026-0800-mst",
     "salary": "Closes 8 a.m. MST",
-    "closesAt": "2026-12-09T08:00:00-07:00"
+    "closesAt": "2026-12-09T08:00:00-07:00",
+    "recruitmentStatus": "closed"
   },
   {
     "title": "Firefighter/EMT — Full-time",
@@ -386,5 +388,17 @@
     "approved": true,
     "closes": "2026-12-31",
     "verifiedOn": "2026-12-07"
+  },
+  {
+    "title": "Lateral Firefighter",
+    "city": "Centennial area",
+    "salary": "$98,131–$109,035/year",
+    "applyUrl": "https://www.southmetro.org/firefighter-and-paramedic-careers-b969c2a",
+    "employer": "South Metro Fire Rescue",
+    "state": "Colorado",
+    "category": "Fire",
+    "approved": true,
+    "closes": "2027-01-22",
+    "verifiedOn": "2026-12-10"
   }
 ]
