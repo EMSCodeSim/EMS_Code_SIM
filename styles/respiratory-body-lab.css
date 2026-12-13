@@ -1,0 +1,21 @@
+#resp-body-lab{--resp-expand:1;--resp-gas:1;background:#0b1d2d;color:#e2e8f0;border:1px solid #36516a;border-radius:18px;padding:clamp(14px,3vw,26px);margin:18px 0;min-width:0}
+#resp-body-lab h2,#resp-body-lab h3,#resp-body-lab strong{color:#f8fafc}
+#resp-body-lab p{color:#d2e2ee;line-height:1.55}
+#resp-body-lab a{color:#7dd3fc;text-decoration:underline}
+#resp-body-lab .resp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+#resp-body-lab .resp-svg{width:100%;height:auto;background:#061321;border-radius:12px;display:block}
+#resp-body-lab .resp-lung{transform-box:fill-box;transform-origin:center;animation:resp-breathe 4s ease-in-out infinite}
+#resp-body-lab[data-condition=pneumo] .resp-affected{transform:scale(.62);animation:resp-small 4s ease-in-out infinite}
+#resp-body-lab .resp-flow{stroke-dasharray:4 9;animation:resp-air 1.3s linear infinite}
+#resp-body-lab .resp-gas{opacity:var(--resp-gas);stroke-dasharray:3 7;animation:resp-air 1.5s linear infinite}
+#resp-body-lab.resp-paused *{animation-play-state:paused!important}
+#resp-body-lab select,#resp-body-lab button{font:inherit;background:#213a4c;color:white;border:1px solid #7293a9;border-radius:8px;padding:10px;min-height:44px}
+#resp-body-lab select{width:100%;margin:8px 0}
+#resp-body-lab button{cursor:pointer;margin:6px 8px 6px 0}
+#resp-body-lab :is(button,select,a):focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+#resp-body-lab .resp-finding{padding:10px;margin:8px 0;background:#182e40;border-radius:8px}
+#resp-body-lab .resp-small{font-size:.85rem}
+@keyframes resp-breathe{0%,100%{transform:scale(.98)}50%{transform:scale(calc(.98 + var(--resp-expand)*.08))}}
+@keyframes resp-small{0%,100%{transform:scale(.60)}50%{transform:scale(.65)}}
+@keyframes resp-air{to{stroke-dashoffset:-26}}
+@media(max-width:720px){#resp-body-lab .resp-grid{grid-template-columns:1fr}}
