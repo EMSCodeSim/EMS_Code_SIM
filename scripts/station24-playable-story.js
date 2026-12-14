@@ -38,7 +38,7 @@ const question=element('h3','');question.tabIndex=-1;
 const answers=element('div','','s24-answers');
 const feedback=element('p','','s24-feedback');feedback.setAttribute('role','status');
 const actions=element('div','','s24-actions');
-const advance=btn('Next detail',()=>{if(!locked)return;q++;if(q>=current.questions.length){completed.add(current.id);save();render();goNext();}else{renderQuestion();question.focus();}},'s24-primary');advance.hidden=true;
+const advance=btn('Next detail',()=>{if(!locked)return;q++;if(q>=current.questions.length){completed.add(current.id);save();render();go.focus();}else{renderQuestion();question.focus();}},'s24-primary');advance.hidden=true;
 const go=btn('Continue the story →',goNext,'s24-primary');go.hidden=true;
 const introPlay=btn('Play this story mission',()=>{setMode(true);question.focus();},'s24-primary');
 actions.append(advance,go,introPlay);
@@ -50,6 +50,7 @@ function setMode(on){play=on;updateURL();render();}
 function goNext(){next.hidden=false;next.scrollIntoView({block:'start'});next.setAttribute('tabindex','-1');next.focus({preventScroll:true});try{history.replaceState(null,'',location.pathname+location.search+'#chapter-'+current.next);}catch(e){}}
 function renderQuestion(){locked=false;const item=current.questions[q];progress.textContent='Decision '+(q+1)+' of '+current.questions.length;question.textContent=item.prompt;answers.replaceChildren();feedback.textContent='';advance.hidden=true;for(let i=0;i<item.options.length;i++){const b=btn(item.options[i],()=>{if(locked)return;if(i!==item.correct){feedback.textContent='Try again. '+item.why;b.disabled=true;return;}locked=true;feedback.textContent='Confirmed. '+item.why;for(const x of answers.children)x.disabled=true;b.classList.add('s24-correct');advance.textContent=q+1===current.questions.length?'Complete assignment →':'Next decision →';advance.hidden=false;advance.focus();},'s24-choice');answers.append(b);}}
 function render(){const done=isDone(),gated=play&&!done;for(const s of sections){const n=Number(s.id.split('-').pop());s.hidden=gated&&n>current.after;}if(ending)ending.hidden=gated;for(const a of nav.querySelectorAll('a[href^="#chapter-"]')){const n=Number(a.getAttribute('href').split('-').pop());a.hidden=gated&&n>current.after;}
+if(ending){for(const a of ending.querySelectorAll('a[href]')){const href=a.getAttribute('href');const target=href.split('?')[0];if(/^\/stories\/station-24\/episode-\d+\/$/.test(target))a.setAttribute('href',target+(play?'?play=1':''));}}
 playButton.setAttribute('aria-pressed',String(play));readButton.setAttribute('aria-pressed',String(!play));replay.hidden=!done;
 modeInfo.textContent=play?(done?'Interactive mode · assignment complete.':'Interactive mode · finish the crew assignment to unlock the next chapter.'):'Reading mode · all chapters available. You can play the assignment whenever you want.';
 introPlay.hidden=play;go.hidden=!done;question.hidden=!play||done;answers.hidden=!play||done;feedback.hidden=!play||done;advance.hidden=true;
