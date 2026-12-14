@@ -1,0 +1,44 @@
+/* EMSCodeSim Crew sits at the edges of the call, not in the clinical workspace. */
+.psv2-modal .psv2-crew-note,
+.psv2-replay .psv2-crew-note { margin: 9px 0 12px; padding: 9px 12px; }
+
+.psv2-modal .psv2-crew-note--welcome .emsc-crew-art { width: min(144px, 37%); }
+.psv2-replay .psv2-crew-note--debrief .emsc-crew-art { width: 42px; }
+
+.psv2-arrival-card .psv2-arrival-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 13px;
+}
+.psv2-arrival-card .psv2-arrival-steps li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  border-radius: 8px;
+  padding: 6px 4px;
+  line-height: 1.2;
+  font-weight: 650;
+}
+.psv2-arrival-card .psv2-arrival-steps li > span {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: #1a3648;
+  color: #d8edf7;
+  font-size: .7rem;
+}
+.psv2-arrival-card .psv2-arrival-steps li[aria-current="step"] > span {
+  background: #84e3ec;
+  color: #092630;
+}
+@media (max-width: 480px) {
+  .psv2-modal .psv2-crew-note--welcome .emsc-crew-art { width: min(100px, 34%); }
+  .psv2-arrival-card .psv2-arrival-steps li { gap: 4px; font-size: .72rem; }
+  .psv2-arrival-card .psv2-arrival-steps li > span { width: 1rem; height: 1rem; }
+}
