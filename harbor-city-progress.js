@@ -5,7 +5,7 @@ const empty=()=>({radio:{count:0,best:0},handoff:{count:0,best:0}});
 let memory=empty(),available=true;
 function safeInt(v,max){return Number.isInteger(v)&&v>=0?Math.min(v,max):0;}
 function clean(raw){const x=empty();for(const kind of ['radio','handoff']){const v=raw&&raw[kind];if(v){x[kind]={count:safeInt(v.count,100000),best:safeInt(v.best,kind==='radio'?12:3)};}}return x;}
-function read(){try{memory=clean(JSON.parse(root.localStorage.getItem(KEY)||'null'));available=true;}catch(e){available=false;}return clean(memory);}
+function read(){if(!available)return clean(memory);try{memory=clean(JSON.parse(root.localStorage.getItem(KEY)||'null'));available=true;}catch(e){available=false;}return clean(memory);}
 function write(x){memory=clean(x);try{root.localStorage.setItem(KEY,JSON.stringify(memory));available=true;}catch(e){available=false;}return clean(memory);}
 function record(kind,score){if(!['radio','handoff'].includes(kind)||!Number.isInteger(score)||score<0||score>(kind==='radio'?12:3))return read();const x=read();x[kind].count=Math.min(100000,x[kind].count+1);x[kind].best=Math.max(x[kind].best,score);return write(x);}
 function reset(){memory=empty();try{root.localStorage.removeItem(KEY);available=true;}catch(e){available=false;}return clean(memory);}
