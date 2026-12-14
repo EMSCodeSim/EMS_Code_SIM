@@ -1,0 +1,30 @@
+# Harbor City EMS — world continuity
+Harbor City is a fictional educational game world within EMSCodeSim, not a real jurisdiction or clinical credentialing system. Keep places and recurring people consistent across future missions.
+## Established locations
+| District | Landmark |
+| --- | --- |
+| North | Willow Court apartments |
+| Market | Pine Plaza food hall |
+| East | Juniper Recreation Center |
+| Docks | Beacon Warehouse |
+| West | Alder Senior Center |
+| Harbor | Lighthouse Hotel |
+Station 24 is the crew's home base; Harbor General is the fictional receiving hospital.
+## Established crew
+- Alex Rivera: paramedic and field training officer; calm, emphasizes accurate communication.
+- Morgan Chen: EMT partner on Unit 24; practical, friendly humor.
+- Sam Brooks: Channel 01 dispatcher; clear, concise, encourages clarification.
+- Jordan Ellis: Harbor General ED charge nurse; appreciates concise reports and honest unknowns.
+These characters are fictional; do not imply a connection to the separate Station 24: The Rookie story until continuity is deliberately established.
+## Current playable loop
+1. Explore the six districts and meet the crew at the hub.
+2. Night Shift: Radio Room — four randomly selected dispatches, 12 scored readbacks.
+3. Harbor General: Handoff — one of three fictional cases, three report elements, feedback.
+4. Record completed missions locally on the device, return to the hub.
+## Progress rules
+Local key: emscodesim.harbor-city.v1. Counts and best scores only; no names, real patient data or server-side accounts. A completion is recorded once on the finish screen, never for an abandoned mission. Reset requires confirmation. Graceful session-only fallback if storage is unavailable. Ranks are game achievements, not actual qualifications.
+## Expansion direction
+- Next: equipment readiness challenge in the station (check and report missing supplies).
+- Then: short branching scene communication and partner coordination missions; include uncertainty and respectful patient communication.
+- Later: linked story arcs, crew character development, day/night atmosphere and additional fictional facilities. Keep each mission independently playable, phone-friendly, untimed by default, and accessible with written alternatives.
+Clinical treatment simulations require separate review against appropriate current EMS education and local protocols before release. Do not award real-world credential claims, incentivize unsafe speed, or store actual patient records.
