@@ -20,11 +20,11 @@ These characters are fictional; do not imply a connection to the separate Statio
 1. Explore the six districts and meet the crew at the hub.
 2. Night Shift: Radio Room — four randomly selected dispatches, 12 scored readbacks.
 3. Harbor General: Handoff — one of three fictional cases, three report elements, feedback.
-4. Record completed missions locally on the device, return to the hub.
+4. Unit 24: The Rig Check — inspect six compartments, three randomized issues, classify findings and acknowledge every correction before completion.
+5. Record completed missions locally on the device, return to the hub.
 ## Progress rules
-Local key: emscodesim.harbor-city.v1. Counts and best scores only; no names, real patient data or server-side accounts. A completion is recorded once on the finish screen, never for an abandoned mission. Reset requires confirmation. Graceful session-only fallback if storage is unavailable. Ranks are game achievements, not actual qualifications.
+Local key: emscodesim.harbor-city.v1. Counts and best scores for radio, handoff and rig check; previous v1 logs migrate without losing data. Counts and best scores only; no names, real patient data or server-side accounts. A completion is recorded once on the finish screen, never for an abandoned mission. Reset requires confirmation. Graceful session-only fallback if storage is unavailable. Ranks are game achievements, not actual qualifications.
 ## Expansion direction
-- Next: equipment readiness challenge in the station (check and report missing supplies).
-- Then: short branching scene communication and partner coordination missions; include uncertainty and respectful patient communication.
+- Next: short branching scene communication and partner coordination missions; include uncertainty and respectful patient communication.
 - Later: linked story arcs, crew character development, day/night atmosphere and additional fictional facilities. Keep each mission independently playable, phone-friendly, untimed by default, and accessible with written alternatives.
 Clinical treatment simulations require separate review against appropriate current EMS education and local protocols before release. Do not award real-world credential claims, incentivize unsafe speed, or store actual patient records.
