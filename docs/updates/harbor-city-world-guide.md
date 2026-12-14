@@ -15,7 +15,7 @@ Station 24 is the crew's home base; Harbor General is the fictional receiving ho
 - Morgan Chen: EMT partner on Unit 24; practical, friendly humor.
 - Sam Brooks: Channel 01 dispatcher; clear, concise, encourages clarification.
 - Jordan Ellis: Harbor General ED charge nurse; appreciates concise reports and honest unknowns.
-These characters are fictional; do not imply a connection to the separate Station 24: The Rookie story until continuity is deliberately established.
+These characters are fictional. Station 24: The Rookie is now connected through a companion timeline: T.J. Brooks and Mac Sullivan work on a neighboring shift. Their published episodes remain canonical; the player's decisions affect their own local timeline, not the published episode outcomes.
 ## Current playable loop
 1. Explore the six districts and meet the crew at the hub.
 2. Night Shift: Radio Room — four randomly selected dispatches, 12 scored readbacks.
@@ -24,6 +24,11 @@ These characters are fictional; do not imply a connection to the separate Statio
 5. Record completed missions locally on the device, return to the hub.
 ## Progress rules
 Local key: emscodesim.harbor-city.v1. Counts and best scores for radio, handoff and rig check; previous v1 logs migrate without losing data. Counts and best scores only; no names, real patient data or server-side accounts. A completion is recorded once on the finish screen, never for an abandoned mission. Reset requires confirmation. Graceful session-only fallback if storage is unavailable. Ranks are game achievements, not actual qualifications.
+## Living world companion
+- Season one consists of six branching chapters, one per established district, with public trust, station readiness, crew morale and six relationship values.
+- Choices are replayed deterministically from the separate local key `emscodesim.harbor-city.living.v1`. No account, server data or real clinical assessment. Reset is separate from career progress.
+- Each chapter records a district change and a journal entry. Keep these consequences and character roles consistent when expanding. Append future chapters without changing existing event order or choice indices; if a breaking change is essential, introduce an explicit migration.
+- Weekly Station 24 updates can add a companion chapter or optional mission after checking story continuity. Do not overwrite the player's previous choices. Published story outcomes are not determined by local game state.
 ## Expansion direction
 - Next: short branching scene communication and partner coordination missions; include uncertainty and respectful patient communication.
 - Later: linked story arcs, crew character development, day/night atmosphere and additional fictional facilities. Keep each mission independently playable, phone-friendly, untimed by default, and accessible with written alternatives.
