@@ -53,6 +53,12 @@
 <meta content="website" property="og:type"/><meta content="EMSCodeSim" property="og:site_name"/><meta content="AAOx4 Orientation Simulator | EMSCodeSim" property="og:title"/><meta content="Practice level of consciousness and orientation questions for EMS patient assessment: person, place, time, and event." property="og:description"/><meta content="https://emscodesim.com/vitals/aao.html" property="og:url"/><meta content="https://emscodesim.com/ems-logo.png" property="og:image"/>
 <link href="/vitals/app-vitals-learning.css" rel="stylesheet"/><link rel="stylesheet" href="/vitals/scenario-status.css">  <link rel="stylesheet" href="/vitals/scenario-runtime.css">
 <link rel="stylesheet" href="/vitals/scenario-flow.css"><link rel="stylesheet" href="/vitals/vitals-desktop-fit.css?v=2.218">
+<style>
+button[data-asked=true]::before{content:"✓ " }#log{background:linear-gradient(110deg,#eff9fa,#fff);border-left:4px solid #138280;color:#183849;line-height:1.6}
+</style>
+<style>
+body[data-vital-topic=aao] :is(.box,#log,.box p){color:#17374a!important}body[data-vital-topic=aao] .card :is(h2,p,label){color:#ecf6fb!important}
+</style>
 </head>
 <body data-desktop-build="2.218" data-vital-topic="aao">
 <div class="top">
@@ -92,7 +98,7 @@
 <button class="btn" id="askTime">Ask Time</button>
 <button class="btn" id="askEvent">Ask Event</button>
 </div>
-<div class="log" id="log"></div>
+<p>Check answers against known facts. A check mark means asked, not correct. Speech difficulty alone does not establish confusion.</p><div class="log" id="log"></div>
 </div>
 </div>
 <div class="card">
@@ -193,7 +199,8 @@
   };
 
   // TTS helpers (Web Speech API)
-  const synth = window.speechSynthesis;
+  const synth = window.speechSynthesis || {cancel(){},getVoices(){return []},addEventListener(){}};
+  let conversation=0;
   let selectedVoice = null;
 
   function populateVoices() {
@@ -219,7 +226,7 @@
   });
 
   function say(text, opts={}) {
-    if(!text) return;
+    if(!text || !window.speechSynthesis) return;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US';
     u.rate = parseFloat(rate.value) || 1.0;
@@ -240,6 +247,8 @@
   function setTranscript(msg){ transcript.textContent = msg; }
 
   function newScenario(first=false){
+    conversation++;synth.cancel();
+    for(const btn of [askPerson,askPlace,askTime,askEvent])btn.removeAttribute('data-asked');
     const key = scenarioSelect.value || 'basic';
     const sc = scenarios[key];
     setStatus(sc.intro);
@@ -259,7 +268,7 @@
   });
 
   stopBtn.addEventListener('click', ()=>{
-    window.speechSynthesis.cancel();
+    synth.cancel();conversation++;
     setTranscript('Scenario stopped.');
   });
 
@@ -268,7 +277,8 @@
     const sc = scenarios[key];
     say('What is your full name?');
     log('Clinician: What is your full name?');
-    setTimeout(()=>{ say(sc.replies.person); log('Patient: ' + sc.replies.person); }, 600);
+    const turn=conversation;
+    setTimeout(()=>{ if(turn!==conversation)return; say(sc.replies.person); log('Patient: ' + sc.replies.person); }, 600);
   });
 
   askPlace.addEventListener('click', ()=>{
@@ -276,7 +286,8 @@
     const sc = scenarios[key];
     say('Can you tell me where we are right now?');
     log('Clinician: Can you tell me where we are right now?');
-    setTimeout(()=>{ say(sc.replies.place); log('Patient: ' + sc.replies.place); }, 600);
+    const turn=conversation;
+    setTimeout(()=>{ if(turn!==conversation)return; say(sc.replies.place); log('Patient: ' + sc.replies.place); }, 600);
   });
 
   askTime.addEventListener('click', ()=>{
@@ -284,7 +295,8 @@
     const sc = scenarios[key];
     say('What day and time is it?');
     log('Clinician: What day and time is it?');
-    setTimeout(()=>{ say(sc.replies.time); log('Patient: ' + sc.replies.time); }, 600);
+    const turn=conversation;
+    setTimeout(()=>{ if(turn!==conversation)return; say(sc.replies.time); log('Patient: ' + sc.replies.time); }, 600);
   });
 
   askEvent.addEventListener('click', ()=>{
@@ -292,12 +304,18 @@
     const sc = scenarios[key];
     say('What brought you in today?');
     log('Clinician: What brought you in today?');
-    setTimeout(()=>{ say(sc.replies.event); log('Patient: ' + sc.replies.event); }, 600);
+    const turn=conversation;
+    setTimeout(()=>{ if(turn!==conversation)return; say(sc.replies.event); log('Patient: ' + sc.replies.event); }, 600);
   });
 
+  scenarioSelect.addEventListener('change',()=>newScenario());
+  for(const btn of [askPerson,askPlace,askTime,askEvent]){
+    btn.addEventListener('click',()=>btn.dataset.asked='true');
+  }
   // Next scenario
   nextBtn.addEventListener('click', ()=>{
-    window.speechSynthesis.cancel();
+    synth.cancel();conversation++;
+    scenarioSelect.selectedIndex=(scenarioSelect.selectedIndex+1)%scenarioSelect.options.length;
     newScenario(false);
     if(window.innerWidth<760) window.scrollTo({ top: 0, behavior: 'smooth' });
   });

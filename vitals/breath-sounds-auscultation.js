@@ -26,7 +26,7 @@
     return `<svg viewBox="0 0 320 410" role="img" aria-label="Anatomical chest for lung auscultation">
       <defs>
         <linearGradient id="skinFront" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#e8c2a6"/><stop offset="1" stop-color="#c48a6a"/>
+          <stop stop-color="#ad7157"/><stop offset=".18" stop-color="#e7b496"/><stop offset=".53" stop-color="#f4c7ac"/><stop offset=".85" stop-color="#c48869"/><stop offset="1" stop-color="#9f604c"/>
         </linearGradient>
         <linearGradient id="skinBack" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#deb59a"/><stop offset="1" stop-color="#b67d60"/>
@@ -44,7 +44,8 @@
         <rect x="146" y="18" width="28" height="38" rx="12" fill="url(#skinFront)"/>
         <path class="sv-torso-body" d="M86 78c18-28 46-42 74-42s56 14 74 42c16 24 28 38 34 68 8 42 6 86-8 128-10 30-28 52-58 62-18 6-42 8-42 8s-24-2-42-8c-30-10-48-32-58-62-14-42-16-86-8-128 6-30 18-44 34-68z" fill="url(#skinFront)"/>
         <path d="M70 92c18-8 34-6 46 8M250 92c-18-8-34-6-46 8" fill="none" stroke="#a56c52" stroke-width="7" stroke-linecap="round"/>
-        <path d="M160 86v118" stroke="#fff8" stroke-width="3" stroke-linecap="round"/>
+        <path d="M160 82v49m0 0l-35 38m35-38l35 38" stroke="#fff9" stroke-width="9" stroke-linecap="round" fill="none"/>
+        <path d="M125 169l-19-19m19 19l1 35m69-35l19-19m-19 19l-1 35" stroke="#fff9" stroke-width="5" fill="none"/>
         <path d="M118 118c18 10 42 14 42 14s24-4 42-14M112 148c22 12 48 16 48 16s26-4 48-16M110 178c24 12 50 16 50 16s26-4 50-16M118 210c20 10 42 14 42 14s22-4 42-14" fill="none" stroke="#fff6" stroke-width="2.4" stroke-linecap="round"/>
         <path class="lung-field lung-right" d="M92 108c22-18 46-16 60-4 8 8 10 22 8 46-4 38-8 70-22 92-10 16-24 18-38 8-18-14-22-46-18-86 2-22 6-42 10-56z" fill="url(#lungFill)"/>
         <path class="lung-field lung-left" d="M228 108c-22-18-46-16-60-4-8 8-10 22-8 46 4 38 8 70 22 92 10 16 24 18 38 8 18-14 22-46 18-86-2-22-6-42-10-56z" fill="url(#lungFill)"/>
@@ -54,8 +55,8 @@
         <rect x="146" y="18" width="28" height="38" rx="12" fill="url(#skinBack)"/>
         <path class="sv-torso-body" d="M86 78c18-28 46-42 74-42s56 14 74 42c16 24 28 38 34 68 8 42 6 86-8 128-10 30-28 52-58 62-18 6-42 8-42 8s-24-2-42-8c-30-10-48-32-58-62-14-42-16-86-8-128 6-30 18-44 34-68z" fill="url(#skinBack)"/>
         <path d="M160 78v176" stroke="#8a5a46" stroke-width="5" stroke-linecap="round"/>
-        <ellipse cx="118" cy="132" rx="36" ry="28" fill="#00000014" stroke="#a56c52" stroke-width="3"/>
-        <ellipse cx="202" cy="132" rx="36" ry="28" fill="#00000014" stroke="#a56c52" stroke-width="3"/>
+        <path d="M78 106 Q102 89 133 111 L126 174 Q98 157 78 106" fill="#e7ad89" stroke="#965e48" stroke-width="2"/>
+        <path d="M242 106 Q218 89 187 111 L194 174 Q222 157 242 106" fill="#e7ad89" stroke="#965e48" stroke-width="2"/>
         <path class="lung-field lung-left" d="M92 108c22-18 46-16 60-4 8 8 10 22 8 46-4 38-8 70-22 92-10 16-24 18-38 8-18-14-22-46-18-86 2-22 6-42 10-56z" fill="url(#lungFill)"/>
         <path class="lung-field lung-right" d="M228 108c-22-18-46-16-60-4-8 8-10 22-8 46 4 38 8 70 22 92 10 16 24 18 38 8 18-14 22-46 18-86-2-22-6-42-10-56z" fill="url(#lungFill)"/>
       </g>
@@ -75,14 +76,14 @@
       </div>
       <div class="sv-ausc-stage breathing" id="auscultationStage">
         ${torsoSvg()}
-        ${pointButton('front','ru','RUL')}
-        ${pointButton('front','lu','LUL')}
-        ${pointButton('front','rl','RLL')}
-        ${pointButton('front','ll','LLL')}
-        ${pointButton('back','lu','LUL')}
-        ${pointButton('back','ru','RUL')}
-        ${pointButton('back','ll','LLL')}
-        ${pointButton('back','rl','RLL')}
+        ${pointButton('front','ru','R ↑')}
+        ${pointButton('front','lu','L ↑')}
+        ${pointButton('front','rl','R ↓')}
+        ${pointButton('front','ll','L ↓')}
+        ${pointButton('back','lu','L ↑')}
+        ${pointButton('back','ru','R ↑')}
+        ${pointButton('back','ll','L ↓')}
+        ${pointButton('back','rl','R ↓')}
         <div class="sv-steth" id="auscultationScope" hidden></div>
         <div class="sv-ausc-wave" id="auscultationWave" aria-hidden="true">${'<i></i>'.repeat(18)}</div>
         <div class="sv-listen-count" id="listenCount">${countText}</div>
@@ -106,7 +107,9 @@
     let stopTimer = 0;
 
     function setView(view) {
+      stopListen();
       host.dataset.view = view;
+      if(now)now.textContent='Select a field to listen.';
       host.querySelectorAll('[data-ausc-view]').forEach(button => {
         button.classList.toggle('active', button.dataset.auscView === view);
       });
@@ -118,6 +121,8 @@
     }
 
     function stopListen() {
+      audio?.pause();
+      if(scope)scope.hidden=true;
       clearTimeout(stopTimer);
       stage?.classList.remove('listening');
       stage?.removeAttribute('data-sound');
@@ -133,12 +138,10 @@
       const left = site.startsWith('l');
       audio?.pause?.();
       audio = new Audio(file);
-      audio.volume = type === 'diminished' && left ? 0.45 : 1;
+      audio.volume = type === 'diminished' ? 0.45 : 1;
       host.querySelectorAll('.sv-point.active').forEach(node => node.classList.remove('active'));
-      button.classList.add('active', 'done');
-      heard.add(site);
-      if (count) count.textContent = `${heard.size} of 4 fields heard`;
-      const lung = stage?.querySelector(left ? '.lung-left' : '.lung-right');
+      button.classList.add('active');
+      const lung = stage?.querySelector(`.art-${view} .lung-${left?'left':'right'}`);
       host.querySelectorAll('.lung-active').forEach(node => node.classList.remove('lung-active'));
       lung?.classList.add('lung-active');
       if (scope) {
@@ -153,12 +156,19 @@
       stage.classList.add('listening');
       stage.dataset.sound = type;
       if (now) now.textContent = `Listening · ${SITE_LABELS[site]} · ${SOUND_LABELS[type] || type}`;
-      audio.play().catch(() => {
-        if (now) now.textContent = 'Tap the field again to allow audio playback.';
+      const clip=audio;
+      clip.onended=()=>{if(audio===clip){stopListen();if(now)now.textContent='Finished · '+SITE_LABELS[site]}};
+      clip.play().then(()=>{
+        if(audio!==clip || clip.paused)return;
+        button.classList.add('done');
+        heard.add(site);
+        if(count)count.textContent=`${heard.size} of 4 fields heard`;
+        options.onListen?.({site,view,type,heard:new Set(heard),button});
+      }).catch(()=>{
+        if(audio!==clip || host.dataset.view!==view)return;
+        stopListen();
+        if(now)now.textContent='Audio unavailable. Tap again to retry.';
       });
-      clearTimeout(stopTimer);
-      stopTimer = window.setTimeout(stopListen, 2800);
-      options.onListen?.({ site, view, type, heard: new Set(heard), button });
     }
 
     host.querySelectorAll('[data-ausc-view]').forEach(button => {

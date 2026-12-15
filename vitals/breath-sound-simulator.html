@@ -74,6 +74,8 @@ footer{text-align:center;color:#64748b;font-size:.78rem;padding:8px 0 4px}
     <section class="panel" id="auscultationHost"></section>
 
     <section class="panel" id="soundControls">
+      <p>Compare matching fields. Field labels indicate surface locations, not isolated lobes. Stridor is an upper airway sound.</p>
+      <audio controls preload="none" aria-label="Inspiratory stridor, upper airway" src="/vitals/Lung-InspiratoryStridor.mp3" style="max-width:100%"></audio>
       <div class="controls">
         <div class="field">
           <label for="leftSound">Left lung</label>
@@ -82,7 +84,7 @@ footer{text-align:center;color:#64748b;font-size:.78rem;padding:8px 0 4px}
             <option value="wheeze">Wheezing</option>
             <option value="crackles">Coarse crackles</option>
             <option value="diminished">Diminished</option>
-            <option value="stridor">Inspiratory stridor</option>
+
           </select>
         </div>
         <div class="field">
@@ -92,7 +94,7 @@ footer{text-align:center;color:#64748b;font-size:.78rem;padding:8px 0 4px}
             <option value="wheeze">Wheezing</option>
             <option value="crackles">Coarse crackles</option>
             <option value="diminished">Diminished</option>
-            <option value="stridor">Inspiratory stridor</option>
+
           </select>
         </div>
       </div>
@@ -115,7 +117,8 @@ footer{text-align:center;color:#64748b;font-size:.78rem;padding:8px 0 4px}
     </div>
   </div>
 
-<script src="/vitals/breath-sounds-auscultation.js?v=2026.08.18.23"></script>
+<script src="/vitals/patient-record.js"></script><script src="/vitals/scenario-definitions.js?v=1"></script><script src="/vitals/scenario-runtime.js?v=2"></script>
+<script src="/vitals/breath-sounds-auscultation.js?v=2026.12.15.1"></script>
 <script>
 (() => {
   const ausc = window.EMSCodeSimBreathAuscultation;
@@ -128,7 +131,7 @@ footer{text-align:center;color:#64748b;font-size:.78rem;padding:8px 0 4px}
   try {
     const rt = window.EMSCodeSimScenarioRuntime;
     if (rt?.active?.()) {
-      const type = String(rt.vital('breathSoundType', 'normal') || 'normal').toLowerCase();
+      const type = String(rt.vital('breath_sound_type', 'normal') || 'normal').toLowerCase();
       sideSound.left = type;
       sideSound.right = type;
       document.getElementById('soundControls')?.setAttribute('hidden', '');
