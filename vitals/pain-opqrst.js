@@ -12,10 +12,14 @@ const cases=[
 ];
 const state={current:null,revealed:false,complete:{how:false,why:false,practice:false}};
 function load(){try{Object.assign(state.complete,JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'));}catch(_){}}
-function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state.complete));}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state.complete))}catch{ $('progressText').title='Progress is available in this tab only.' }}
 function updateProgress(){const n=Object.values(state.complete).filter(Boolean).length;$('progressText').textContent=`${n} of 3 lessons complete`;$('progressBar').style.width=`${n/3*100}%`;document.querySelectorAll('[data-complete]').forEach(b=>{const d=state.complete[b.dataset.complete];b.classList.toggle('is-complete',d);b.textContent=d?'Completed ✓':`Mark ${b.dataset.complete.toUpperCase()} complete`;});}
 function switchPanel(id){document.querySelectorAll('.lesson-panel').forEach(p=>{const a=p.id===id;p.hidden=!a;p.classList.toggle('is-active',a);});document.querySelectorAll('.lesson-tab').forEach(b=>b.classList.toggle('is-active',b.dataset.panel===id));}
-function newCase(){let next = window.EMSCodeSimScenarioRuntime?.chooseCase('pain', cases, state.current) || cases[0];state.current=next;state.revealed=false;$('caseTitle').textContent=next.title;$('caseDescription').textContent=next.description;$('findingBox').hidden=true;$('resultsPanel').hidden=true;$('painForm').reset();}
+function newCase(){const rt=window.EMSCodeSimScenarioRuntime;
+ const id=rt?.record?.()?.scenarioId;
+ const pool=cases.filter(item=>item!==state.current);
+ let next=id==='horse_crush'?rt.chooseCase('pain',cases,state.current):id==='trauma'?{...cases[5],title:'Roadway collision',description:'An adult reports left chest and abdominal pain after a collision.',finding:'Severe pain after blunt trauma',detail:'O: Began at impact. P: Worse with breathing and movement. Q: Severe pain. R: Left chest and diffuse abdomen. S: Severe, numeric score not supplied. T: Persistent since the collision.',example:'Severe left chest and diffuse abdominal pain since impact, worse with breathing and movement.'}:pool[Math.floor(Math.random()*pool.length)];window.renderExamInterview?.('pain',next.detail,()=>{state.revealed=true});
+ state.current=next;state.revealed=false;$('caseTitle').textContent=next.title;$('caseDescription').textContent=next.description;$('findingBox').hidden=true;$('resultsPanel').hidden=true;$('painForm').reset();}
 document.querySelectorAll('.lesson-tab').forEach(b=>b.addEventListener('click',()=>switchPanel(b.dataset.panel)));
 document.querySelectorAll('[data-complete]').forEach(b=>b.addEventListener('click',()=>{state.complete[b.dataset.complete]=true;save();updateProgress();}));
 $('checkWhy').addEventListener('click',()=>{const v=document.querySelector('input[name="whyQuestion"]:checked')?.value;$('whyFeedback').textContent=v==='objective'?'Correct. It records the patient’s words, location, radiation, severity, onset, and context.':'Use objective details instead of a vague label such as “severe pain.”';});
@@ -27,7 +31,10 @@ if(priority===state.current.priority){score++;feedback.push('Identified the most
 if(action===state.current.action){score++;feedback.push('Selected the best immediate EMT priority.');}else feedback.push('Choose the action that addresses the highest-risk pattern while continuing ABC reassessment.');
 if(pcr){feedback.push('Optional finding note saved. Full narrative documentation is completed later in the scenario.');}else feedback.push('No finding narrative required. Complete the full narrative near the end of the scenario.');
 $('scoreText').textContent=`${score}/3`;$('feedbackList').innerHTML=feedback.map(x=>`<li>${x}</li>`).join('');$('examplePCR').textContent=state.current.example;
-    window.EMSCodeSimAssessmentIntegration?.saveAssessment({
+    const rt=window.EMSCodeSimScenarioRuntime;
+    if(rt?.active?.()&&!['trauma','horse_crush'].includes(rt?.record?.()?.scenarioId)){
+      $('feedbackList').insertAdjacentHTML('beforeend','<li>Independent drill. These findings do not belong to your active patient and were not added to that record.</li>');
+    }else window.EMSCodeSimAssessmentIntegration?.saveAssessment({
       assessment: 'pain_opqrst',
       label: 'Pain Opqrst',
       scenarioTitle: state.current.title || '',
