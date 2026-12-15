@@ -3,7 +3,7 @@
 <title>Pupil Response Lab | EMSCodeSim</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:18px;max-width:780px;background:#091624;color:#edf6ff;font:16px/1.5 system-ui}a,summary,small{color:#68e4d2}header,.pair{display:flex;justify-content:space-between;gap:12px}h1{font-size:clamp(26px,6vw,40px);letter-spacing:-1px;margin:20px 0 4px}h2{font-size:19px;margin:0 0 10px}p{color:#bccddd;margin:6px 0 16px}section,details{background:#11263b;border:1px solid #28445d;border-radius:20px;padding:16px;margin:14px 0}button,select,input{background:#1c3953;border:1px solid #416480;color:white;font:inherit;border-radius:10px;padding:10px;max-width:100%;margin:5px 0;min-height:46px}button,summary{cursor:pointer;font-weight:650}button:hover{border-color:aquamarine}button.primary{background:#65e6ce;color:#062731}select,.pair>*{width:100%;min-width:0}.pair{text-align:center}figure{margin:0}figcaption,small{font-size:13px;font-weight:700;letter-spacing:1px}.eye{margin:15px auto;width:min(100%,244px);aspect-ratio:2.1;background:radial-gradient(ellipse,#fff 35%,#ced3d5 71%,#ae7368);border-radius:65% 35% 60% 40% / 65% 55% 45% 35%;display:grid;place-items:center;box-shadow:inset 0 10px 15px #36212b66}.eye.active{box-shadow:0 0 30px #ffd987;background:#fff8d9}.iris{width:44%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:repeating-conic-gradient(#233d4933 0deg 2deg,transparent 2deg 5deg),radial-gradient(#a98448 12%,#65958d 48%,#25465b 68%,#102134 69%);position:relative}.iris:after{content:'';position:absolute;left:27%;top:20%;background:#fffc;width:13%;height:12%;border-radius:50%}.dot{background:#040812;border-radius:50%;aspect-ratio:1}label{display:block}output{display:block;color:#91f3df;white-space:pre-line}li{margin-bottom:12px;overflow-wrap:anywhere}footer{font-size:14px;color:#b9c8d7}input{width:100%}button:disabled{opacity:.65}
-@media print{button,details,section:not(#history),header,footer{display:none}*{color:black!important}}
+@media print{.latest li:not(:first-child){display:none}button,details,section:not(#history),header,footer{display:none}*{color:black!important}}
 </style>
 <header><a href="/vitals/">← EMSCodeSim / Vitals</a><a href="/vitals/pupil.html">Gaze trainer</a></header>
 <main><h1>Pupil Response Lab</h1>
@@ -27,7 +27,8 @@
 <button class="primary" id="grade">Check & save findings</button> <button id="next">Next case →</button>
 <output id="result" aria-live="polite"></output></section>
 <section id="history"><h2>Saved attempts</h2><p>Stored in this browser only. Print or save a PDF to turn in your work. Exercise links exclude attempt history.</p><ol id="log"></ol>
-<button onclick="print()">Print results</button> <button id="clear">Clear attempts</button></section>
+<button onclick="print()">Print results</button>
+<button id="latest" hidden>Print latest only</button> <button id="clear">Clear attempts</button></section>
 <footer>Training simulation only. Sizes and speeds illustrate possible findings. Pupil findings alone cannot identify a substance or establish a diagnosis. Consider the full assessment and local protocols. <a href="https://www.merckmanuals.com/professional/multimedia/table/common-pupillary-abnormalities">Merck Manual • Common pupillary abnormalities</a></footer></main>
 <script>
 const $=id=>document.getElementById(id);
@@ -49,7 +50,12 @@ function write(k,v){try{localStorage.setItem('ems.pupilLab.'+k,JSON.stringify(v)
 const custom=read('cases'), attempts=read('attempts');
 window.addEventListener("hashchange",()=>location.reload());
 const code=location.hash.slice(1);
-if(/^[1-8][012][1-8][012]$/.test(code))patterns.unshift(['Assigned exercise','Assess both eyes independently.',...Array.from(code,Number)]);
+if(/^[1-8][012][1-8][012]$/.test(code)){
+ patterns.splice(0,patterns.length,['Assigned exercise #'+code,'Assess both eyes independently.',...Array.from(code,Number)]);
+ custom.length=0;
+ document.querySelector('details').hidden=true;
+ $('next').textContent='Try again';
+}
 function menu(id,values,label){
  return '<label>'+label+'<select id="'+id+'">'+values.map(v=>'<option>'+v+'</option>').join('')+'</select></label>';
 }
@@ -114,10 +120,16 @@ $('remove').onclick=()=>{
 };
 $('share').onclick=async()=>{
  const link=$('link');link.value=location.origin+location.pathname+'#'+values().join('');link.hidden=false;
- try{await navigator.clipboard.writeText(link.value);$('notice').textContent='Copied. Only the eye pattern is shared.'}
+ try{await navigator.clipboard.writeText(link.value);$('notice').textContent='Copied exercise #'+values().join('')+'. Only the eye pattern is shared.'}
  catch{link.select();$('notice').textContent='Copy the selected link.'}
 };
+$('latest').onclick=()=>{
+ document.body.classList.add('latest');
+ window.print();
+ document.body.classList.remove('latest');
+};
 function historyList(){
+ $('latest').hidden=!attempts.length;
  $('log').replaceChildren(...attempts.map(a=>{const li=document.createElement('li');li.textContent=a;return li}));
 }
 $('grade').onclick=()=>{
