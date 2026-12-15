@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pupil Response Lab | EMSCodeSim</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:18px;max-width:780px;background:#091624;color:#edf6ff;font:16px/1.5 system-ui}a,summary,small{color:#68e4d2}header,.pair{display:flex;justify-content:space-between;gap:12px}h1{font-size:clamp(26px,6vw,40px);letter-spacing:-1px;margin:20px 0 4px}h2{font-size:19px;margin:0 0 10px}p{color:#bccddd;margin:6px 0 16px}section,details{background:#11263b;border:1px solid #28445d;border-radius:20px;padding:16px;margin:14px 0}button,select,input{background:#1c3953;border:1px solid #416480;color:white;font:inherit;border-radius:10px;padding:10px;max-width:100%;margin:5px 0;min-height:46px}button,summary{cursor:pointer;font-weight:650}button:hover{border-color:aquamarine}button.primary{background:#65e6ce;color:#062731}select,.pair>*{width:100%;min-width:0}.pair{text-align:center}figure{margin:0}figcaption,small{font-size:13px;font-weight:700;letter-spacing:1px} 
+.orbit{position:relative;margin:12px auto 6px;max-width:308px;aspect-ratio:3/1.68;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 48% 68%,#e7ad89 20%,#be8164 52%,#824836 79%,#63382f)}
+.lids,.eye{position:absolute;inset:0;width:100%;height:100%}
+.eye{background:radial-gradient(ellipse,#fffdfa 25%,#e5ddd9 50%,#c57872 66%);display:grid;place-items:center}
+.eye:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 65%,transparent 25%,#401f2833 46%,#321b22ca 68%)}
+.eye.active{filter:brightness(1.24) sepia(.14)}
+.eye.active:after{background:radial-gradient(circle at 35% 38%,#fffadb66,transparent 25%),linear-gradient(#39242388,transparent 45%)}
+.iris{position:relative;width:40%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#344342;box-shadow:0 0 3px #182127;transform:translate(var(--x,0%),var(--y,0%))}
+.iris canvas{position:absolute;width:100%;height:100%;border-radius:50%}
+.dot{position:relative;background:radial-gradient(#020408 65%,#131b1d);box-shadow:0 0 2px #090c11;aspect-ratio:1;border-radius:50%}
+.iris:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 32% 32%,#ffffffec 0 4%,transparent 6%),radial-gradient(circle at 40% 30%,#fffc 1%,transparent 3%),linear-gradient(158deg,#ffffff26,transparent 55%);box-shadow:inset 0 5px 10px #0006}
+.lids{pointer-events:none}
+figure+figure .lids{transform:scaleX(-1)}
+#pad{height:106px;position:relative;touch-action:none;cursor:crosshair;border-radius:12px;background:linear-gradient(90deg,transparent 49.8%,#28445d 50%,transparent 50.2%),linear-gradient(transparent 49%,#28445d 50%,transparent 51%),#08192c;border:1px solid #36536a;margin:8px 0}
+#target{position:absolute;top:50%;left:50%;width:18px;height:18px;background:#70eed7;border:3px solid white;box-shadow:0 0 14px #50ecd8;border-radius:50%;transform:translate(-50%,-50%)}
+#status{min-height:3em}
+label{display:block}output{display:block;color:#91f3df;white-space:pre-line}li{margin-bottom:12px;overflow-wrap:anywhere}footer{font-size:14px;color:#b9c8d7}input{width:100%}button:disabled{opacity:.65}
+@media print{.latest li:not(:first-child){display:none}button,details,section:not(#history),header,footer{display:none}*{color:black!important}}
+
+#learn{display:flex;align-items:center;justify-content:space-between;width:100%;background:#133f48;color:#affff1;border-color:#36847f;padding:10px 14px;text-align:left}
+#learn[aria-expanded=true] span{transform:rotate(45deg)}
+#learn span{font-size:22px}
+#lesson{border:1px solid #36847f;border-radius:14px;padding:16px;background:#0a1d2d;margin-top:8px}
+#lesson h3{font-size:16px;color:#8ee7da;margin:14px 0 4px}
+#lesson h2{margin:6px 0}
+#lesson strong{color:white}
+#lesson p{margin-bottom:8px}
+#lesson .try{padding:12px;border-radius:10px;background:#1b374f;color:white}
+#learn[hidden]{display:none}
+@media print{#learn{display:none}}
+</style>
+<header><a href="/vitals/">← EMSCodeSim / Vitals</a><a href="/vitals/pupil.html">Gaze trainer</a></header>
+<main><h1>Pupil Response Lab</h1>
+<p>Shine the penlight into each eye. Watch both pupils for direct and consensual responses.</p>
+<section>
+<label>Practice case<select id="cases"></select></label>
+<p id="story"></p>
+<div class="pair" id="eyes"></div>
+<output id="status" aria-live="polite"></output>
+<button id="learn" aria-controls="lesson" aria-expanded="false">Learn · Why do the pupils respond this way?<span aria-hidden="true">+</span></button>
+<aside id="lesson" hidden aria-labelledby="lessonTitle">
+<small>ANATOMY &amp; PHYSIOLOGY</small>
+<h2 id="lessonTitle"></h2>
+<p id="mechanism"></p>
+<p class="try" id="try"></p>
+<h3>How one light reaches both eyes</h3>
+<p><strong>Light in.</strong> The retina detects light. The optic nerve (CN II) carries that signal to the midbrain, which relays it to both sides.</p>
+<p><strong>Signal out.</strong> On each side, parasympathetic fibers travel with the oculomotor nerve (CN III). They relay through the ciliary ganglion to the circular muscle of the iris. When it tightens, the pupil gets smaller.</p>
+<p><strong>Compare both eyes.</strong> Shine the light into the left eye. Its response is direct. The right eye’s response is consensual. Switch sides and the names switch, too. This lab assumes both eyes can detect the light.</p>
+<h3>What controls pupil size?</h3>
+<p>The pupil is the opening in the iris. Its circular muscle narrows that opening (miosis). Sympathetic signals activate radial muscle fibers that pull it wider (mydriasis).</p>
+<h3>Why tracking can look different</h3>
+<p>Following a target requires attention and coordinated eye muscles controlled by cranial nerves III, IV and VI. The light reflex can work even when a patient cannot follow a target.</p>
+<p id="trackingWhy"></p>
+<p>These are simulated examples. Pupil size, timing and gaze alone cannot establish a diagnosis.</p>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12568719/">Light reflex anatomy</a> · <a href="https://www.merckmanuals.com/professional/multimedia/table/common-pupillary-abnormalities">Clinical patterns</a>
+</aside>
+<h2>Gaze tracking</h2>
+<p>Drag the dot or hold an arrow key. Release to return to the resting gaze, or run a slow H pattern. Watch both eyes through a full sweep. The patient’s right is on your left.</p>
+<div id="pad" tabindex="0" role="group" aria-label="Gaze target. Arrow keys move, Home centers."><span id="target"></span></div>
+<button id="run">Run H pattern</button> <button id="center">Center target</button>
+<details><summary>Build or share an assignment</summary>
+<p>Choose a case above. Adjust each eye to save a custom pattern, or copy a link to the current exercise. Use fictional cases only.</p>
+<div class="pair" id="editor"></div>
+<label>Tracking pattern<select id="motion"><option>Both eyes follow</option><option>Right eye movement limited</option><option>Left eye movement limited</option></select></label>
+<label>Custom case title<input maxlength="65" id="title" placeholder="Example – right eye drops"></label>
+<button id="save">Save custom case</button> <button id="remove" hidden>Delete selected custom case</button>
+<button id="share">Copy exercise link</button><input readonly hidden id="link" aria-label="Exercise link">
+<output id="notice" aria-live="polite"></output>
+</details>
+</section>
+<section><small>ASSESSMENT</small><h2>Document your findings</h2>
+<p>For this exercise, small is 1–2 mm, midrange is 3–5 mm, and large is 6–8 mm.</p><div class="pair" id="answers"></div>
+<label>Gaze tracking<select id="observed"><option>Not assessed</option><option>Both eyes follow</option><option>Right eye movement limited</option><option>Left eye movement limited</option></select></label>
+<button class="primary" id="grade">Check & save findings</button> <button id="next">Next case →</button>
+<output id="result" aria-live="polite"></output><button id="reviewLesson" hidden>Learn about these findings ↑</button></section>
+<section id="history"><h2>Saved attempts</h2><p>Stored in this browser only. Print or save a PDF to turn in your work. Exercise links exclude attempt history.</p><ol id="log"></ol>
+<button onclick="print()">Print results</button>
+<button id="latest" hidden>Print latest only</button> <button id="clear">Clear attempts</button></section>
+<footer>Training simulation only. Sizes and speeds illustrate possible findings. Pupil findings alone cannot identify a substance or establish a diagnosis. Consider the full assessment and local protocols. <a href="https://www.merckmanuals.com/professional/multimedia/table/common-pupillary-abnormalities">Merck Manual • Common pupillary abnormalities</a> · <a href="https://www.merckmanuals.com/professional/neurologic-disorders/neuro-ophthalmologic-and-cranial-nerve-disorders/conjugate-gaze-palsies">Gaze palsies</a> · <a href="https://www.merckmanuals.com/professional/neurologic-disorders/neuro-ophthalmologic-and-cranial-nerve-disorders/third-cranial-nerve-oculomotor-disorders">Third nerve disorders</a></footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const patterns=[
+ ['Baseline • Room light','An alert adult with no visual complaints.',4,0,4,0],
+ ['Medication • Atropine drops','Both eyes were dilated during an eye exam.',7,2,7,2],
+ ['Medication • Miotic drops','Glaucoma drops were applied to the patient’s right eye only.',2,0,4,0],
+ ['Drug • Opioid exposure','The patient breathes slowly, briefly attends to your voice and drifts off again.',1,1,1,1,3],
+ ['Drug • Cocaine exposure','An anxious patient is sweating and tachycardic.',7,0,7,0],
+ ['Exposure • Organophosphate','A farm worker has excessive salivation and tearing.',2,1,2,1],
+ ['Condition • Physiologic anisocoria','The patient reports a longstanding difference with no new symptoms.',3,0,4,0],
+ ['Condition • Right third nerve compression','Sudden headache and double vision. The right lid is held open for examination.',7,2,3,0,6],
+ ['Condition • Pontine hemorrhage','The patient is awake after a sudden headache and can follow commands.',1,1,1,1,5],
+ ['Condition • Hypoxic brain injury','A severely hypoxic patient remains unresponsive. The lids are held open for examination.',6,1,6,1,4]
+];
+const sides=['Right','Left'], reactions=['Brisk','Sluggish','Fixed'], sizes=['Small','Midrange','Large'];
+const read=k=>{try{return JSON.parse(localStorage.getItem('ems.pupilLab.'+k)||'[]')}catch{return []}};
+function write(k,v){try{localStorage.setItem('ems.pupilLab.'+k,JSON.stringify(v));return true}catch{return false}}
+const custom=read('cases'), attempts=read('attempts');
+window.addEventListener("hashchange",()=>location.reload());
+const code=location.hash.slice(1);
+const assigned=/^[1-8][012][1-8][012][0-6]?$/.test(code);
+const examples=patterns.slice();
+if(assigned){
+ patterns.splice(0,patterns.length,['Assigned exercise #'+code,'Assess both eyes independently.',...Array.from(code,Number)]);
+ custom.length=0;
+ document.querySelector('details').hidden=true;
+ $('next').textContent='Try again';
+}
+function menu(id,values,label){
+ return '<label>'+label+'<select id="'+id+'">'+values.map(v=>'<option>'+v+'</option>').join('')+'</select></label>';
+}
+sides.forEach((side,i)=>{
+ $('eyes').insertAdjacentHTML('beforeend','<figure><figcaption>PATIENT’S '+side.toUpperCase()+'</figcaption><div class="orbit"><div class="eye"><div class="iris"><canvas width="400" height="400"></canvas><div class="dot"></div></div></div></div><button id="light'+i+'">Light '+side.toLowerCase()+'</button></figure>');
+ $('editor').insertAdjacentHTML('beforeend','<div>'+menu('mm'+i,[1,2,3,4,5,6,7,8],side+' (mm)')+menu('rx'+i,reactions,side+' reflex')+'</div>');
+ $('answers').insertAdjacentHTML('beforeend','<div>'+menu('size'+i,['Size…',...sizes],side+' size')+menu('response'+i,['Reflex…',...reactions],side+' reaction')+'</div>');
+ $('light'+i).onclick=()=>flash(i);
+ for(const key of ['mm','rx'])$(key+i).onchange=()=>{edited=true;reset()};
+});
+const eyes=[...document.querySelectorAll('.eye')],dots=[...document.querySelectorAll('.dot')];
+// Mirrored lids surround independent irises so the light reflections stay on the same side.
+eyes.forEach((eye,i)=>{
+ const shape='M15 91 C60 28 156 17 225 60 Q252 76 285 99 C234 113 198 138 113 125 Q54 119 15 91Z';
+ eye.style.clipPath='url(#lid'+i+')';
+ eye.parentElement.insertAdjacentHTML('beforeend',`<svg class="lids" viewBox="0 0 300 168" aria-hidden="true">
+ <defs><clipPath id="lid${i}" clipPathUnits="objectBoundingBox"><path transform="${i?'translate(1 0) scale(-.00333333 .00595238)':'scale(.00333333 .00595238)'}" d="${shape}"/></clipPath></defs>
+ <path d="M15 91 C60 28 156 17 225 60 Q252 76 285 99" fill="none" stroke="#442420" stroke-width="6"/>
+ <path d="M16 82 Q108 -23 247 57" fill="none" stroke="#6a3428" stroke-width="3" opacity=".68"/>
+ <path d="M15 91 Q54 119 113 125 C198 138 234 113 285 99" fill="none" stroke="#f6b39d" stroke-width="4"/>
+ <path d="M48 125 Q137 164 241 123" fill="none" stroke="#8c4939" stroke-width="2" opacity=".55"/>
+ <path d="M255 82 Q270 94 285 99 L247 111 Q259 98 255 82" fill="#cb827c"/>
+ <path d="M26 82 Q16 81 8 67 M33 75 Q19 69 16 58 M43 68 Q25 60 24 48 M55 60 Q42 55 37 39 M68 54 Q51 43 51 33 M83 49 Q68 39 66 27 M99 44 Q88 32 87 24 M115 43 Q105 34 105 20 M132 42 Q124 31 125 22 M150 42 Q143 30 145 22 M169 44 Q166 34 169 26" stroke="#49271e" stroke-width="2" fill="none"/>
+ </svg>`);
+ const c=eye.querySelector('canvas').getContext('2d');
+ c.translate(200,200);
+ let seed=42+i;
+ const random=()=> (seed=seed*16807%2147483647)/2147483647;
+ const g=c.createRadialGradient(0,0,0,0,0,200);
+ ['#402718','#906938','#827949','#668078','#374c49','#162128'].forEach((color,j)=>g.addColorStop([0,.29,.45,.7,.92,1][j],color));
+ c.fillStyle=g;c.fillRect(-200,-200,400,400);
+ for(let n=0;n<2400;n++){
+  c.rotate(random()*6.28);
+  c.strokeStyle=random()<.55?'#17170f50':'#ffe2a42d';
+  c.lineWidth=random()*2.6;c.beginPath();c.moveTo(30+random()*95,0);
+  c.quadraticCurveTo(130,random()*24-12,145+random()*50,0);c.stroke();
+ }
+});
+// Codes 0–2 retain their original meanings for saved cases and links.
+for(const label of ['Both eyes lose and regain the target','No purposeful tracking','Both eyes cannot look to patient’s right']){
+ for(const id of ['motion','observed'])$(id).add(new Option(label));
+}
+$('motion').add(new Option('Right eye down and out • limited inward and vertical gaze'));
+const teaching=[
+ 'Both eyes pursue together. Pupil size and the light reflex can change independently of tracking.',
+ 'Compare the range of the patient’s right eye with the left throughout the sweep.',
+ 'Compare the range of the patient’s left eye with the right throughout the sweep.',
+ 'Both eyes briefly lose fixation and then catch up. This example illustrates fluctuating alertness, not a specific drug sign.',
+ 'Neither eye follows the target. In an unresponsive patient, voluntary eye movements cannot be reliably assessed. A light reflex may still be present.',
+ 'Both eyes stop near midline when looking toward the patient’s right. This example models a right pontine gaze pathway lesion. Vertical tracking is preserved.',
+ 'The right eye rests down and out. It can move farther outward but has trouble turning inward or moving vertically, as in this example of third nerve palsy.'
+];
+let frame,x=0,y=0, pursuit=0, last=0, started=0, gx=0, gy=0;
+function drawGaze(mode){
+ eyes.forEach((eye,i)=>{
+  // Patient's right eye is on the screen left.
+  const limited=mode===i+1;
+  const third=mode===6 && i===0;
+  const horiz=third ? -.53+.47*Math.min(0,gx) : gx*(limited ? .18 : 1);
+  const vert=third ? .58+.12*gy : gy*(limited ? .18 : 1);
+  eye.style.setProperty('--x',horiz*47+'%');
+  eye.style.setProperty('--y',vert*23+'%');
+ });
+}
+function follow(now){
+ const mode=$('motion').selectedIndex;
+ const dt=Math.min(60,Math.max(0,now-last));
+ last=now;
+ // Timing illustrates pursuit and lapses of attention, not diagnostic thresholds.
+ const lapse=mode===3 && (now-started)%3400>1550;
+ const tx=lapse||mode===4 ? 0 : mode===5 ? Math.max(0,x) : x;
+ const ty=lapse||mode===4 ? 0 : y;
+ const gap=Math.hypot(tx-gx,ty-gy);
+ const tau=lapse ? 370 : mode===3 ? 230 : gap>.42 ? 46 : 86;
+ const f=1-Math.exp(-dt/tau);
+ gx+=(tx-gx)*f;gy+=(ty-gy)*f;
+ if(gap<=.001){gx=tx;gy=ty}
+ drawGaze(mode);
+ pursuit=gap>.001 || (mode===3 && (x||y)) ? requestAnimationFrame(follow) : 0;
+}
+
+function aim(a,b){
+ x=Math.max(-1,Math.min(1,a));y=Math.max(-1,Math.min(1,b));
+ $('target').style.left=50+x*46+'%';$('target').style.top=50+y*39+'%';
+ if(!pursuit){
+  last=started=performance.now();
+  pursuit=requestAnimationFrame(follow);
+ }
+}
+function pause(){cancelAnimationFrame(frame);frame=0;$('run').textContent='Run H pattern'}
+function center(){pause();aim(0,0)}
+$('center').onclick=center;
+$('motion').onchange=()=>{edited=true;reset()};
+$('run').onclick=()=>{
+ if(frame){pause();return}
+ const points=[[0,0],[-1,0],[-1,-1],[-1,1],[-1,0],[0,0],[1,0],[1,-1],[1,1],[1,0],[0,0]];
+ const start=performance.now();
+ $('run').textContent='Pause';
+ function tick(now){
+  const t=Math.max(0,(now-start)/1550),j=Math.floor(t);
+  if(j>=points.length-1){center();return}
+  const k=(1-Math.cos(Math.PI*(t-j)))/2;
+  aim(...points[j].map((v,d)=>v+(points[j+1][d]-v)*k));
+  frame=requestAnimationFrame(tick);
+ }
+ tick(start);
+};
+const pad=$('pad');
+function drag(e){
+ pause();const r=pad.getBoundingClientRect();
+ aim(((e.clientX-r.left)/r.width-.5)/.46,((e.clientY-r.top)/r.height-.5)/.39);
+}
+let pointer=null;
+const held=new Set();
+function releaseControl(){
+ if(pointer===null && !held.size)return;
+ const id=pointer;
+ pointer=null;
+ held.clear();
+ if(id!==null && pad.hasPointerCapture(id))pad.releasePointerCapture(id);
+ center();
+}
+pad.onpointerdown=e=>{
+ if(pointer!==null || e.button!==0)return;
+ held.clear();
+ pointer=e.pointerId;
+ pad.setPointerCapture(pointer);
+ drag(e);
+};
+pad.onpointermove=e=>{if(e.pointerId===pointer)drag(e)};
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+ if(e.pointerId===pointer)releaseControl();
+};
+pad.onkeydown=e=>{
+ if(e.key==='Home'){releaseControl();center();e.preventDefault();return}
+ if(pointer!==null)return;
+ const delta={ArrowDown:[0,.25],ArrowUp:[0,-.25],ArrowLeft:[-.25,0],ArrowRight:[.25,0]}[e.key];
+ if(delta){held.add(e.key);e.preventDefault();pause();aim(x+delta[0],y+delta[1])}
+};
+pad.onkeyup=e=>{if(held.delete(e.key)&&!held.size)center()};
+pad.onblur=()=>{if(held.size)releaseControl()};
+window.addEventListener('blur',releaseControl);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseControl()});
+let timer,edited=false,seen=[];
+const values=()=>[+$('mm0').value,$('rx0').selectedIndex,+$('mm1').value,$('rx1').selectedIndex];
+const current=()=>[...patterns,...custom][$('cases').selectedIndex];
+function stop(){
+ clearTimeout(timer);
+ eyes.forEach((eye,i)=>{
+ eye.classList.remove('active');dots[i].getAnimations().forEach(a=>a.cancel());
+ dots[i].style.width=values()[2*i]*100/12+'%';
+ });
+}
+// Keep teaching points tied to the original case even in pattern-only assignment links.
+const lessons=[
+ ['Why both pupils get smaller','Both light pathways are intact. In room light the pupils start at similar sizes. Light in either eye increases the signal to both iris sphincters, so the pupils constrict together.','Light the right eye and watch the left. Then switch sides.'],
+ ['Why atropine leaves both pupils large','Atropine blocks muscarinic receptors on the iris sphincter. The brain can send the signal, but the muscle cannot respond normally to acetylcholine. This example shows a strong effect in both eyes.','Try the penlight, then move the target. The eyes can follow even though the pupils stay large.'],
+ ['Why only the treated pupil is small','A miotic drop such as pilocarpine activates muscarinic receptors in the iris. The circular muscle contracts in the treated right eye. Here the smaller pupil still responds to light.','Compare the starting sizes, then look closely for the smaller change on the right.'],
+ ['Why the pupils are pinpoint','Opioids can increase parasympathetic drive to the iris sphincters through the midbrain. Both pupils become very small, leaving little room to constrict further. The slow response here is one possible presentation.','Watch closely for a small change. Compare this with the pontine case and pay attention to breathing and alertness.'],
+ ['Why large pupils still react','Cocaine increases sympathetic activity by slowing norepinephrine reuptake. The iris dilator pulls the pupils wider. The separate parasympathetic pathway can still constrict them in bright light.','Compare this response with the atropine case. Both start large, but only this example constricts briskly.'],
+ ['Why small pupils and tearing occur together','Organophosphates inhibit acetylcholinesterase, the enzyme that clears acetylcholine. The excess signal keeps the iris sphincters contracted and stimulates tear production. The remaining light response can be hard to see.','Watch for small changes in both eyes. Compare the secretions in this case with the opioid example.'],
+ ['Why unequal pupils can both react','Anisocoria means unequal pupil size. A small, longstanding difference can reflect normal variation in resting iris tone. Both light reflexes work here. A new difference requires a separate assessment.','Compare each pupil with its own starting size. Do both constrict promptly?'],
+ ['Why the right pupil stays large','Compression of the right third nerve can interrupt the parasympathetic signal to the right iris. The right retina can still detect light, but the right sphincter does not receive the command to contract in this example.','Light the right eye. The left pupil constricts, showing that light entered the reflex pathway. Switch sides and the right pupil still stays large.'],
+ ['Why a brainstem bleed can cause tiny pupils','A bleed in the pons can interrupt descending sympathetic pathways on both sides. With less drive to the dilator muscles, the pupils stay small. The midbrain light reflex may still work.','Compare with opioid exposure. Then move the target toward the patient’s right to check for a separate gaze deficit.'],
+ ['Why the response is weak after hypoxia','Severe oxygen deprivation can impair the brain circuits responsible for the light reflex. In this example, the pupils are large and constrict slowly. The response varies with the extent and timing of injury.','Test the light reflex and then move the target. A reflex can remain even without purposeful tracking.']
+];
+function explain(){
+ const v=values(), mode=$('motion').selectedIndex;
+ const index=assigned ? examples.findIndex(c=>c.slice(2,6).join('')===v.join('') && (c[6]||0)===mode) : edited ? -1 : examples.indexOf(current());
+ const [title,why,task]=lessons[index] || [
+  'How to read this custom pattern',
+  sides.map((side,i)=>side+' starts at '+v[2*i]+' mm. '+['The circular muscle responds promptly.','The pupil narrows slowly and less completely.','The pupil shows no visible constriction with either light.'][v[2*i+1]]).join(' '),
+  'Compare each eye under both lights. A custom pattern describes findings without specifying a cause.'
+ ];
+ $('lessonTitle').textContent=title;
+ $('mechanism').textContent=(assigned && index>=0 ? 'One matching example is '+examples[index][0].split(' • ').pop()+'. ' : '')+why;
+ $('try').textContent='Try it — '+task;
+ $('trackingWhy').textContent=teaching[mode];
+}
+function openLesson(open){
+ if(open)explain();
+ $('lesson').hidden=!open;
+ $('learn').setAttribute('aria-expanded',String(open));
+}
+$('learn').onclick=()=>openLesson($('lesson').hidden);
+$('reviewLesson').onclick=()=>{
+ openLesson(true);
+ $('learn').focus({preventScroll:true});
+ $('learn').scrollIntoView({block:'start'});
+};
+function reset(){
+ releaseControl();
+ openLesson(false);
+ $('learn').hidden=assigned;
+ $('reviewLesson').hidden=true;
+ center();cancelAnimationFrame(pursuit);pursuit=gx=gy=0;drawGaze($('motion').selectedIndex);stop();$('observed').selectedIndex=0;seen=[];$('result').textContent=$('notice').textContent='';$('link').hidden=true;
+ $('status').textContent='Resting diameter • R '+values()[0]+' mm   /   L '+values()[2]+' mm';
+ $('story').textContent=edited?'Custom preview • Save to keep this pattern.':current()[1];
+ $('grade').disabled=false;
+ for(const el of $('answers').querySelectorAll('select'))el.selectedIndex=0;
+}
+function choose(){
+ $('motion').selectedIndex=current()[6]||0;edited=false;$('title').value='';$('remove').hidden=$('cases').selectedIndex<patterns.length;
+ sides.forEach((s,i)=>{$('mm'+i).value=current()[2+i*2];$('rx'+i).selectedIndex=current()[3+i*2]});reset();
+}
+function rebuild(index){
+ $('cases').replaceChildren(...[...patterns,...custom].map(c=>new Option(c[0])));
+ $('cases').selectedIndex=index;choose();
+}
+function flash(i){
+ stop();seen[i]=true;eyes[i].classList.add('active');
+ $('status').textContent='Light on patient’s '+sides[i].toLowerCase()+' eye • Direct on the '+sides[i].toLowerCase()+', consensual on the '+sides[1-i].toLowerCase()+'. Fixed pupils stay still.';
+ const v=values();
+ dots.forEach((dot,j)=>{
+ const reflex=v[2*j+1],base=v[2*j]*100/12+'%';
+ if(reflex===2)return;
+ dot.animate([{width:base},{width:v[2*j]*(reflex?6:4.5)+'%',offset:reflex ? .54 : .14},{width:v[2*j]*(reflex?6:4.5)+'%',offset:.65},{width:base}],2400);
+ });
+ timer=setTimeout(()=>{stop();$('status').textContent='Resting diameter • R '+v[0]+' mm   /   L '+v[2]+' mm'},2400);
+}
+$('cases').onchange=choose;
+$('next').onclick=()=>rebuild(($('cases').selectedIndex+1)%$('cases').length);
+$('save').onclick=()=>{
+ const name=$('title').value.trim();
+ if(!name){$('notice').textContent='Enter a custom case title.';return}
+ const item=[name,'Custom practice case',...values(),$('motion').selectedIndex];
+ if(!write('cases',[...custom,item])){$('notice').textContent='Browser storage unavailable. Copy the exercise link instead.';return}
+ custom.push(item);rebuild(patterns.length+custom.length-1);$('notice').textContent='Saved in this browser.';
+};
+$('remove').onclick=()=>{
+ if(!confirm('Delete this custom case?'))return;
+ const index=$('cases').selectedIndex-patterns.length;
+ if(index>=0&&write('cases',custom.filter((_,i)=>i!==index))){custom.splice(index,1);rebuild(0)}
+ else $('notice').textContent='Could not delete case.';
+};
+function exerciseCode(){return values().join('')+($('motion').selectedIndex||'')}
+$('share').onclick=async()=>{
+ const link=$('link');link.value=location.origin+location.pathname+'#'+exerciseCode();link.hidden=false;
+ try{await navigator.clipboard.writeText(link.value);$('notice').textContent='Copied exercise #'+exerciseCode()+'. Only the eye and tracking patterns are shared.'}
+ catch{link.select();$('notice').textContent='Copy the selected link.'}
+};
+$('latest').onclick=()=>{
+ document.body.classList.add('latest');
+ window.print();
+ document.body.classList.remove('latest');
+};
+function historyList(){
+ $('latest').hidden=!attempts.length;
+ $('log').replaceChildren(...attempts.map(a=>{const li=document.createElement('li');li.textContent=a;return li}));
+}
+$('grade').onclick=()=>{
+ const picks=[...$('answers').querySelectorAll('select')];
+ if(!seen[0]||!seen[1]||picks.some(p=>!p.selectedIndex)){$('result').textContent='Test both eyes and complete all four fields.';return}
+ const [r,a,l,b]=values(),size=n=>sizes[n<=2?0:n<=5?1:2];
+ const expected=[size(r),reactions[a],size(l),reactions[b]];
+ const score=picks.filter((p,i)=>p.value===expected[i]).length;
+ const gaze=$('observed').selectedIndex, motion=$('motion').selectedIndex;
+ const key=motion===6 ? 2 : motion+1;
+ const finding=gaze ? ' • Tracking: '+$('observed').value+' (expected '+$('observed').options[key].text+')' : ' • Tracking not assessed';
+ const answer=(gaze ? (score+Number(gaze===key))+'/5' : score+'/4')+ ' • Right '+r+' mm, '+expected[0]+', '+expected[1]+' • Left '+l+' mm, '+expected[2]+', '+expected[3]+finding;
+ const row=new Date().toLocaleString()+' — '+(edited?'Custom preview':current()[0])+' — Your R/L findings: '+picks.map(p=>p.value).join(', ')+'. Key: '+answer;
+ const saved=write('attempts',[row,...attempts]);
+ $('learn').hidden=false;
+ $('reviewLesson').hidden=false;
+ if(saved){attempts.unshift(row);historyList();$('grade').disabled=true}
+ $('result').textContent=answer+'\n'+(gaze ? teaching[motion]+'\n' : '')+(saved?'Saved.':'Storage unavailable. Attempt was not saved.');
+};
+$('clear').onclick=()=>{if(confirm('Clear all saved attempts?')&&write('attempts',[])){attempts.length=0;historyList();reset()}};
+rebuild(0);historyList();
+</script></html>
