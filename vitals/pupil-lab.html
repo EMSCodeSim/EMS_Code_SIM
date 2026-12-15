@@ -2,7 +2,23 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pupil Response Lab | EMSCodeSim</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;padding:18px;max-width:780px;background:#091624;color:#edf6ff;font:16px/1.5 system-ui}a,summary,small{color:#68e4d2}header,.pair{display:flex;justify-content:space-between;gap:12px}h1{font-size:clamp(26px,6vw,40px);letter-spacing:-1px;margin:20px 0 4px}h2{font-size:19px;margin:0 0 10px}p{color:#bccddd;margin:6px 0 16px}section,details{background:#11263b;border:1px solid #28445d;border-radius:20px;padding:16px;margin:14px 0}button,select,input{background:#1c3953;border:1px solid #416480;color:white;font:inherit;border-radius:10px;padding:10px;max-width:100%;margin:5px 0;min-height:46px}button,summary{cursor:pointer;font-weight:650}button:hover{border-color:aquamarine}button.primary{background:#65e6ce;color:#062731}select,.pair>*{width:100%;min-width:0}.pair{text-align:center}figure{margin:0}figcaption,small{font-size:13px;font-weight:700;letter-spacing:1px}.eye{margin:15px auto;width:min(100%,244px);aspect-ratio:2.1;background:radial-gradient(ellipse,#fff 35%,#ced3d5 71%,#ae7368);border-radius:65% 35% 60% 40% / 65% 55% 45% 35%;display:grid;place-items:center;box-shadow:inset 0 10px 15px #36212b66}.eye.active{box-shadow:0 0 30px #ffd987;background:#fff8d9}.iris{width:44%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:repeating-conic-gradient(#233d4933 0deg 2deg,transparent 2deg 5deg),radial-gradient(#a98448 12%,#65958d 48%,#25465b 68%,#102134 69%);position:relative}.iris:after{content:'';position:absolute;left:27%;top:20%;background:#fffc;width:13%;height:12%;border-radius:50%}.dot{background:#040812;border-radius:50%;aspect-ratio:1}label{display:block}output{display:block;color:#91f3df;white-space:pre-line}li{margin-bottom:12px;overflow-wrap:anywhere}footer{font-size:14px;color:#b9c8d7}input{width:100%}button:disabled{opacity:.65}
+*{box-sizing:border-box}body{margin:auto;padding:18px;max-width:780px;background:#091624;color:#edf6ff;font:16px/1.5 system-ui}a,summary,small{color:#68e4d2}header,.pair{display:flex;justify-content:space-between;gap:12px}h1{font-size:clamp(26px,6vw,40px);letter-spacing:-1px;margin:20px 0 4px}h2{font-size:19px;margin:0 0 10px}p{color:#bccddd;margin:6px 0 16px}section,details{background:#11263b;border:1px solid #28445d;border-radius:20px;padding:16px;margin:14px 0}button,select,input{background:#1c3953;border:1px solid #416480;color:white;font:inherit;border-radius:10px;padding:10px;max-width:100%;margin:5px 0;min-height:46px}button,summary{cursor:pointer;font-weight:650}button:hover{border-color:aquamarine}button.primary{background:#65e6ce;color:#062731}select,.pair>*{width:100%;min-width:0}.pair{text-align:center}figure{margin:0}figcaption,small{font-size:13px;font-weight:700;letter-spacing:1px} 
+.orbit{position:relative;margin:12px auto 6px;max-width:308px;aspect-ratio:3/1.68;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 48% 68%,#e7ad89 20%,#be8164 52%,#824836 79%,#63382f)}
+.lids,.eye{position:absolute;inset:0;width:100%;height:100%}
+.eye{background:radial-gradient(ellipse,#fffdfa 25%,#e5ddd9 50%,#c57872 66%);display:grid;place-items:center}
+.eye:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 65%,transparent 25%,#401f2833 46%,#321b22ca 68%)}
+.eye.active{filter:brightness(1.24) sepia(.14)}
+.eye.active:after{background:radial-gradient(circle at 35% 38%,#fffadb66,transparent 25%),linear-gradient(#39242388,transparent 45%)}
+.iris{position:relative;width:40%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#344342;box-shadow:0 0 3px #182127;transform:translate(var(--x,0%),var(--y,0%))}
+.iris canvas{position:absolute;width:100%;height:100%;border-radius:50%}
+.dot{position:relative;background:radial-gradient(#020408 65%,#131b1d);box-shadow:0 0 2px #090c11;aspect-ratio:1;border-radius:50%}
+.iris:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 32% 32%,#ffffffec 0 4%,transparent 6%),radial-gradient(circle at 40% 30%,#fffc 1%,transparent 3%),linear-gradient(158deg,#ffffff26,transparent 55%);box-shadow:inset 0 5px 10px #0006}
+.lids{pointer-events:none}
+figure+figure .lids{transform:scaleX(-1)}
+#pad{height:106px;position:relative;touch-action:none;cursor:crosshair;border-radius:12px;background:linear-gradient(90deg,transparent 49.8%,#28445d 50%,transparent 50.2%),linear-gradient(transparent 49%,#28445d 50%,transparent 51%),#08192c;border:1px solid #36536a;margin:8px 0}
+#target{position:absolute;top:50%;left:50%;width:18px;height:18px;background:#70eed7;border:3px solid white;box-shadow:0 0 14px #50ecd8;border-radius:50%;transform:translate(-50%,-50%)}
+#status{min-height:3em}
+label{display:block}output{display:block;color:#91f3df;white-space:pre-line}li{margin-bottom:12px;overflow-wrap:anywhere}footer{font-size:14px;color:#b9c8d7}input{width:100%}button:disabled{opacity:.65}
 @media print{.latest li:not(:first-child){display:none}button,details,section:not(#history),header,footer{display:none}*{color:black!important}}
 </style>
 <header><a href="/vitals/">← EMSCodeSim / Vitals</a><a href="/vitals/pupil.html">Gaze trainer</a></header>
@@ -13,9 +29,14 @@
 <p id="story"></p>
 <div class="pair" id="eyes"></div>
 <output id="status" aria-live="polite"></output>
+<h2>Gaze tracking</h2>
+<p>Drag the dot, use the arrow keys inside the box, or run a slow H pattern. Watch whether the eyes move together.</p>
+<div id="pad" tabindex="0" role="group" aria-label="Gaze target. Arrow keys move, Home centers."><span id="target"></span></div>
+<button id="run">Run H pattern</button> <button id="center">Center eyes</button>
 <details><summary>Build or share an assignment</summary>
 <p>Choose a case above. Adjust each eye to save a custom pattern, or copy a link to the current exercise. Use fictional cases only.</p>
 <div class="pair" id="editor"></div>
+<label>Tracking pattern<select id="motion"><option>Both eyes follow</option><option>Right eye movement limited</option><option>Left eye movement limited</option></select></label>
 <label>Custom case title<input maxlength="65" id="title" placeholder="Example – right eye drops"></label>
 <button id="save">Save custom case</button> <button id="remove" hidden>Delete selected custom case</button>
 <button id="share">Copy exercise link</button><input readonly hidden id="link" aria-label="Exercise link">
@@ -24,6 +45,7 @@
 </section>
 <section><small>ASSESSMENT</small><h2>Document your findings</h2>
 <p>For this exercise, small is 1–2 mm, midrange is 3–5 mm, and large is 6–8 mm.</p><div class="pair" id="answers"></div>
+<label>Gaze tracking<select id="observed"><option>Not assessed</option><option>Both eyes follow</option><option>Right eye movement limited</option><option>Left eye movement limited</option></select></label>
 <button class="primary" id="grade">Check & save findings</button> <button id="next">Next case →</button>
 <output id="result" aria-live="polite"></output></section>
 <section id="history"><h2>Saved attempts</h2><p>Stored in this browser only. Print or save a PDF to turn in your work. Exercise links exclude attempt history.</p><ol id="log"></ol>
@@ -50,7 +72,7 @@ function write(k,v){try{localStorage.setItem('ems.pupilLab.'+k,JSON.stringify(v)
 const custom=read('cases'), attempts=read('attempts');
 window.addEventListener("hashchange",()=>location.reload());
 const code=location.hash.slice(1);
-if(/^[1-8][012][1-8][012]$/.test(code)){
+if(/^[1-8][012][1-8][012][012]?$/.test(code)){
  patterns.splice(0,patterns.length,['Assigned exercise #'+code,'Assess both eyes independently.',...Array.from(code,Number)]);
  custom.length=0;
  document.querySelector('details').hidden=true;
@@ -60,13 +82,80 @@ function menu(id,values,label){
  return '<label>'+label+'<select id="'+id+'">'+values.map(v=>'<option>'+v+'</option>').join('')+'</select></label>';
 }
 sides.forEach((side,i)=>{
- $('eyes').insertAdjacentHTML('beforeend','<figure><figcaption>PATIENT’S '+side.toUpperCase()+'</figcaption><div class="eye"><div class="iris"><div class="dot"></div></div></div><button id="light'+i+'">Light '+side.toLowerCase()+'</button></figure>');
+ $('eyes').insertAdjacentHTML('beforeend','<figure><figcaption>PATIENT’S '+side.toUpperCase()+'</figcaption><div class="orbit"><div class="eye"><div class="iris"><canvas width="400" height="400"></canvas><div class="dot"></div></div></div></div><button id="light'+i+'">Light '+side.toLowerCase()+'</button></figure>');
  $('editor').insertAdjacentHTML('beforeend','<div>'+menu('mm'+i,[1,2,3,4,5,6,7,8],side+' (mm)')+menu('rx'+i,reactions,side+' reflex')+'</div>');
  $('answers').insertAdjacentHTML('beforeend','<div>'+menu('size'+i,['Size…',...sizes],side+' size')+menu('response'+i,['Reflex…',...reactions],side+' reaction')+'</div>');
  $('light'+i).onclick=()=>flash(i);
  for(const key of ['mm','rx'])$(key+i).onchange=()=>{edited=true;reset()};
 });
 const eyes=[...document.querySelectorAll('.eye')],dots=[...document.querySelectorAll('.dot')];
+// Mirrored lids surround independent irises so the light reflections stay on the same side.
+eyes.forEach((eye,i)=>{
+ const shape='M15 91 C60 28 156 17 225 60 Q252 76 285 99 C234 113 198 138 113 125 Q54 119 15 91Z';
+ eye.style.clipPath='url(#lid'+i+')';
+ eye.parentElement.insertAdjacentHTML('beforeend',`<svg class="lids" viewBox="0 0 300 168" aria-hidden="true">
+ <defs><clipPath id="lid${i}" clipPathUnits="objectBoundingBox"><path transform="${i?'translate(1 0) scale(-.00333333 .00595238)':'scale(.00333333 .00595238)'}" d="${shape}"/></clipPath></defs>
+ <path d="M15 91 C60 28 156 17 225 60 Q252 76 285 99" fill="none" stroke="#442420" stroke-width="6"/>
+ <path d="M16 82 Q108 -23 247 57" fill="none" stroke="#6a3428" stroke-width="3" opacity=".68"/>
+ <path d="M15 91 Q54 119 113 125 C198 138 234 113 285 99" fill="none" stroke="#f6b39d" stroke-width="4"/>
+ <path d="M48 125 Q137 164 241 123" fill="none" stroke="#8c4939" stroke-width="2" opacity=".55"/>
+ <path d="M255 82 Q270 94 285 99 L247 111 Q259 98 255 82" fill="#cb827c"/>
+ <path d="M26 82 Q16 81 8 67 M33 75 Q19 69 16 58 M43 68 Q25 60 24 48 M55 60 Q42 55 37 39 M68 54 Q51 43 51 33 M83 49 Q68 39 66 27 M99 44 Q88 32 87 24 M115 43 Q105 34 105 20 M132 42 Q124 31 125 22 M150 42 Q143 30 145 22 M169 44 Q166 34 169 26" stroke="#49271e" stroke-width="2" fill="none"/>
+ </svg>`);
+ const c=eye.querySelector('canvas').getContext('2d');
+ c.translate(200,200);
+ let seed=42+i;
+ const random=()=> (seed=seed*16807%2147483647)/2147483647;
+ const g=c.createRadialGradient(0,0,0,0,0,200);
+ ['#402718','#906938','#827949','#668078','#374c49','#162128'].forEach((color,j)=>g.addColorStop([0,.29,.45,.7,.92,1][j],color));
+ c.fillStyle=g;c.fillRect(-200,-200,400,400);
+ for(let n=0;n<2400;n++){
+  c.rotate(random()*6.28);
+  c.strokeStyle=random()<.55?'#17170f50':'#ffe2a42d';
+  c.lineWidth=random()*2.6;c.beginPath();c.moveTo(30+random()*95,0);
+  c.quadraticCurveTo(130,random()*24-12,145+random()*50,0);c.stroke();
+ }
+});
+let frame,x=0,y=0;
+function aim(a,b){
+ x=Math.max(-1,Math.min(1,a));y=Math.max(-1,Math.min(1,b));
+ $('target').style.left=50+x*46+'%';$('target').style.top=50+y*39+'%';
+ eyes.forEach((eye,i)=>{
+  const gain=$('motion').selectedIndex===i+1 ? .18 : 1;
+  eye.style.setProperty('--x',x*47*gain+'%');
+  eye.style.setProperty('--y',y*23*gain+'%');
+ });
+}
+function pause(){cancelAnimationFrame(frame);frame=0;$('run').textContent='Run H pattern'}
+function center(){pause();aim(0,0)}
+$('center').onclick=center;
+$('motion').onchange=()=>{edited=true;reset()};
+$('run').onclick=()=>{
+ if(frame){pause();return}
+ const points=[[0,0],[-1,0],[-1,-1],[-1,1],[-1,0],[0,0],[1,0],[1,-1],[1,1],[1,0],[0,0]];
+ const start=performance.now();
+ $('run').textContent='Pause';
+ function tick(now){
+  const t=Math.max(0,(now-start)/1550),j=Math.floor(t);
+  if(j>=points.length-1){center();return}
+  const k=(1-Math.cos(Math.PI*(t-j)))/2;
+  aim(...points[j].map((v,d)=>v+(points[j+1][d]-v)*k));
+  frame=requestAnimationFrame(tick);
+ }
+ tick(start);
+};
+const pad=$('pad');
+function drag(e){
+ pause();const r=pad.getBoundingClientRect();
+ aim(((e.clientX-r.left)/r.width-.5)/.46,((e.clientY-r.top)/r.height-.5)/.39);
+}
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);drag(e)};
+pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))drag(e)};
+pad.onkeydown=e=>{
+ if(e.key==='Home'){center();e.preventDefault();return}
+ const delta={ArrowDown:[0,.25],ArrowUp:[0,-.25],ArrowLeft:[-.25,0],ArrowRight:[.25,0]}[e.key];
+ if(delta){e.preventDefault();pause();aim(x+delta[0],y+delta[1])}
+};
 let timer,edited=false,seen=[];
 const values=()=>[+$('mm0').value,$('rx0').selectedIndex,+$('mm1').value,$('rx1').selectedIndex];
 const current=()=>[...patterns,...custom][$('cases').selectedIndex];
@@ -78,14 +167,14 @@ function stop(){
  });
 }
 function reset(){
- stop();seen=[];$('result').textContent=$('notice').textContent='';$('link').hidden=true;
+ center();stop();$('observed').selectedIndex=0;seen=[];$('result').textContent=$('notice').textContent='';$('link').hidden=true;
  $('status').textContent='Resting diameter • R '+values()[0]+' mm   /   L '+values()[2]+' mm';
  $('story').textContent=edited?'Custom preview • Save to keep this pattern.':current()[1];
  $('grade').disabled=false;
  for(const el of $('answers').querySelectorAll('select'))el.selectedIndex=0;
 }
 function choose(){
- edited=false;$('title').value='';$('remove').hidden=$('cases').selectedIndex<patterns.length;
+ $('motion').selectedIndex=current()[6]||0;edited=false;$('title').value='';$('remove').hidden=$('cases').selectedIndex<patterns.length;
  sides.forEach((s,i)=>{$('mm'+i).value=current()[2+i*2];$('rx'+i).selectedIndex=current()[3+i*2]});reset();
 }
 function rebuild(index){
@@ -94,21 +183,21 @@ function rebuild(index){
 }
 function flash(i){
  stop();seen[i]=true;eyes[i].classList.add('active');
- $('status').textContent='Light on patient’s '+sides[i].toLowerCase()+' eye';
+ $('status').textContent='Light on patient’s '+sides[i].toLowerCase()+' eye • Direct response on this side, consensual response on the other if reactive.';
  const v=values();
  dots.forEach((dot,j)=>{
  const reflex=v[2*j+1],base=v[2*j]*100/12+'%';
  if(reflex===2)return;
- dot.animate([{width:base},{width:v[2*j]*(reflex?6:4.5)+'%',offset:reflex ? .58 : .15},{width:base}],1800);
+ dot.animate([{width:base},{width:v[2*j]*(reflex?6:4.5)+'%',offset:reflex ? .54 : .14},{width:v[2*j]*(reflex?6:4.5)+'%',offset:.65},{width:base}],2400);
  });
- timer=setTimeout(()=>{stop();$('status').textContent='Resting diameter • R '+v[0]+' mm   /   L '+v[2]+' mm'},1800);
+ timer=setTimeout(()=>{stop();$('status').textContent='Resting diameter • R '+v[0]+' mm   /   L '+v[2]+' mm'},2400);
 }
 $('cases').onchange=choose;
 $('next').onclick=()=>rebuild(($('cases').selectedIndex+1)%$('cases').length);
 $('save').onclick=()=>{
  const name=$('title').value.trim();
  if(!name){$('notice').textContent='Enter a custom case title.';return}
- const item=[name,'Custom practice case',...values()];
+ const item=[name,'Custom practice case',...values(),$('motion').selectedIndex];
  if(!write('cases',[...custom,item])){$('notice').textContent='Browser storage unavailable. Copy the exercise link instead.';return}
  custom.push(item);rebuild(patterns.length+custom.length-1);$('notice').textContent='Saved in this browser.';
 };
@@ -118,9 +207,10 @@ $('remove').onclick=()=>{
  if(index>=0&&write('cases',custom.filter((_,i)=>i!==index))){custom.splice(index,1);rebuild(0)}
  else $('notice').textContent='Could not delete case.';
 };
+function exerciseCode(){return values().join('')+($('motion').selectedIndex||'')}
 $('share').onclick=async()=>{
- const link=$('link');link.value=location.origin+location.pathname+'#'+values().join('');link.hidden=false;
- try{await navigator.clipboard.writeText(link.value);$('notice').textContent='Copied exercise #'+values().join('')+'. Only the eye pattern is shared.'}
+ const link=$('link');link.value=location.origin+location.pathname+'#'+exerciseCode();link.hidden=false;
+ try{await navigator.clipboard.writeText(link.value);$('notice').textContent='Copied exercise #'+exerciseCode()+'. Only the eye and tracking patterns are shared.'}
  catch{link.select();$('notice').textContent='Copy the selected link.'}
 };
 $('latest').onclick=()=>{
@@ -138,7 +228,9 @@ $('grade').onclick=()=>{
  const [r,a,l,b]=values(),size=n=>sizes[n<=2?0:n<=5?1:2];
  const expected=[size(r),reactions[a],size(l),reactions[b]];
  const score=picks.filter((p,i)=>p.value===expected[i]).length;
- const answer=score+'/4 • Right '+r+' mm, '+expected[0]+', '+expected[1]+' • Left '+l+' mm, '+expected[2]+', '+expected[3];
+ const gaze=$('observed').selectedIndex, motion=$('motion').selectedIndex;
+ const finding=gaze ? ' • Tracking: '+$('observed').value+' (expected '+$('motion').value+')' : ' • Tracking not assessed';
+ const answer=(gaze ? (score+Number(gaze===motion+1))+'/5' : score+'/4')+ ' • Right '+r+' mm, '+expected[0]+', '+expected[1]+' • Left '+l+' mm, '+expected[2]+', '+expected[3]+finding;
  const row=new Date().toLocaleString()+' — '+(edited?'Custom preview':current()[0])+' — Your R/L findings: '+picks.map(p=>p.value).join(', ')+'. Key: '+answer;
  const saved=write('attempts',[row,...attempts]);
  if(saved){attempts.unshift(row);historyList();$('grade').disabled=true}
