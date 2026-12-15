@@ -20,6 +20,18 @@ figure+figure .lids{transform:scaleX(-1)}
 #status{min-height:3em}
 label{display:block}output{display:block;color:#91f3df;white-space:pre-line}li{margin-bottom:12px;overflow-wrap:anywhere}footer{font-size:14px;color:#b9c8d7}input{width:100%}button:disabled{opacity:.65}
 @media print{.latest li:not(:first-child){display:none}button,details,section:not(#history),header,footer{display:none}*{color:black!important}}
+
+#learn{display:flex;align-items:center;justify-content:space-between;width:100%;background:#133f48;color:#affff1;border-color:#36847f;padding:10px 14px;text-align:left}
+#learn[aria-expanded=true] span{transform:rotate(45deg)}
+#learn span{font-size:22px}
+#lesson{border:1px solid #36847f;border-radius:14px;padding:16px;background:#0a1d2d;margin-top:8px}
+#lesson h3{font-size:16px;color:#8ee7da;margin:14px 0 4px}
+#lesson h2{margin:6px 0}
+#lesson strong{color:white}
+#lesson p{margin-bottom:8px}
+#lesson .try{padding:12px;border-radius:10px;background:#1b374f;color:white}
+#learn[hidden]{display:none}
+@media print{#learn{display:none}}
 </style>
 <header><a href="/vitals/">← EMSCodeSim / Vitals</a><a href="/vitals/pupil.html">Gaze trainer</a></header>
 <main><h1>Pupil Response Lab</h1>
@@ -29,6 +41,24 @@ label{display:block}output{display:block;color:#91f3df;white-space:pre-line}li{m
 <p id="story"></p>
 <div class="pair" id="eyes"></div>
 <output id="status" aria-live="polite"></output>
+<button id="learn" aria-controls="lesson" aria-expanded="false">Learn · Why do the pupils respond this way?<span aria-hidden="true">+</span></button>
+<aside id="lesson" hidden aria-labelledby="lessonTitle">
+<small>ANATOMY &amp; PHYSIOLOGY</small>
+<h2 id="lessonTitle"></h2>
+<p id="mechanism"></p>
+<p class="try" id="try"></p>
+<h3>How one light reaches both eyes</h3>
+<p><strong>Light in.</strong> The retina detects light. The optic nerve (CN II) carries that signal to the midbrain, which relays it to both sides.</p>
+<p><strong>Signal out.</strong> On each side, parasympathetic fibers travel with the oculomotor nerve (CN III). They relay through the ciliary ganglion to the circular muscle of the iris. When it tightens, the pupil gets smaller.</p>
+<p><strong>Compare both eyes.</strong> Shine the light into the left eye. Its response is direct. The right eye’s response is consensual. Switch sides and the names switch, too. This lab assumes both eyes can detect the light.</p>
+<h3>What controls pupil size?</h3>
+<p>The pupil is the opening in the iris. Its circular muscle narrows that opening (miosis). Sympathetic signals activate radial muscle fibers that pull it wider (mydriasis).</p>
+<h3>Why tracking can look different</h3>
+<p>Following a target requires attention and coordinated eye muscles controlled by cranial nerves III, IV and VI. The light reflex can work even when a patient cannot follow a target.</p>
+<p id="trackingWhy"></p>
+<p>These are simulated examples. Pupil size, timing and gaze alone cannot establish a diagnosis.</p>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12568719/">Light reflex anatomy</a> · <a href="https://www.merckmanuals.com/professional/multimedia/table/common-pupillary-abnormalities">Clinical patterns</a>
+</aside>
 <h2>Gaze tracking</h2>
 <p>Drag the dot, use the arrow keys inside the box, or run a slow H pattern. Watch both eyes through a full sweep. The patient’s right is on your left.</p>
 <div id="pad" tabindex="0" role="group" aria-label="Gaze target. Arrow keys move, Home centers."><span id="target"></span></div>
@@ -47,7 +77,7 @@ label{display:block}output{display:block;color:#91f3df;white-space:pre-line}li{m
 <p>For this exercise, small is 1–2 mm, midrange is 3–5 mm, and large is 6–8 mm.</p><div class="pair" id="answers"></div>
 <label>Gaze tracking<select id="observed"><option>Not assessed</option><option>Both eyes follow</option><option>Right eye movement limited</option><option>Left eye movement limited</option></select></label>
 <button class="primary" id="grade">Check & save findings</button> <button id="next">Next case →</button>
-<output id="result" aria-live="polite"></output></section>
+<output id="result" aria-live="polite"></output><button id="reviewLesson" hidden>Learn about these findings ↑</button></section>
 <section id="history"><h2>Saved attempts</h2><p>Stored in this browser only. Print or save a PDF to turn in your work. Exercise links exclude attempt history.</p><ol id="log"></ol>
 <button onclick="print()">Print results</button>
 <button id="latest" hidden>Print latest only</button> <button id="clear">Clear attempts</button></section>
@@ -72,7 +102,9 @@ function write(k,v){try{localStorage.setItem('ems.pupilLab.'+k,JSON.stringify(v)
 const custom=read('cases'), attempts=read('attempts');
 window.addEventListener("hashchange",()=>location.reload());
 const code=location.hash.slice(1);
-if(/^[1-8][012][1-8][012][0-6]?$/.test(code)){
+const assigned=/^[1-8][012][1-8][012][0-6]?$/.test(code);
+const examples=patterns.slice();
+if(assigned){
  patterns.splice(0,patterns.length,['Assigned exercise #'+code,'Assess both eyes independently.',...Array.from(code,Number)]);
  custom.length=0;
  document.querySelector('details').hidden=true;
@@ -206,7 +238,47 @@ function stop(){
  dots[i].style.width=values()[2*i]*100/12+'%';
  });
 }
+// Keep teaching points tied to the original case even in pattern-only assignment links.
+const lessons=[
+ ['Why both pupils get smaller','Both light pathways are intact. In room light the pupils start at similar sizes. Light in either eye increases the signal to both iris sphincters, so the pupils constrict together.','Light the right eye and watch the left. Then switch sides.'],
+ ['Why atropine leaves both pupils large','Atropine blocks muscarinic receptors on the iris sphincter. The brain can send the signal, but the muscle cannot respond normally to acetylcholine. This example shows a strong effect in both eyes.','Try the penlight, then move the target. The eyes can follow even though the pupils stay large.'],
+ ['Why only the treated pupil is small','A miotic drop such as pilocarpine activates muscarinic receptors in the iris. The circular muscle contracts in the treated right eye. Here the smaller pupil still responds to light.','Compare the starting sizes, then look closely for the smaller change on the right.'],
+ ['Why the pupils are pinpoint','Opioids can increase parasympathetic drive to the iris sphincters through the midbrain. Both pupils become very small, leaving little room to constrict further. The slow response here is one possible presentation.','Watch closely for a small change. Compare this with the pontine case and pay attention to breathing and alertness.'],
+ ['Why large pupils still react','Cocaine increases sympathetic activity by slowing norepinephrine reuptake. The iris dilator pulls the pupils wider. The separate parasympathetic pathway can still constrict them in bright light.','Compare this response with the atropine case. Both start large, but only this example constricts briskly.'],
+ ['Why small pupils and tearing occur together','Organophosphates inhibit acetylcholinesterase, the enzyme that clears acetylcholine. The excess signal keeps the iris sphincters contracted and stimulates tear production. The remaining light response can be hard to see.','Watch for small changes in both eyes. Compare the secretions in this case with the opioid example.'],
+ ['Why unequal pupils can both react','Anisocoria means unequal pupil size. A small, longstanding difference can reflect normal variation in resting iris tone. Both light reflexes work here. A new difference requires a separate assessment.','Compare each pupil with its own starting size. Do both constrict promptly?'],
+ ['Why the right pupil stays large','Compression of the right third nerve can interrupt the parasympathetic signal to the right iris. The right retina can still detect light, but the right sphincter does not receive the command to contract in this example.','Light the right eye. The left pupil constricts, showing that light entered the reflex pathway. Switch sides and the right pupil still stays large.'],
+ ['Why a brainstem bleed can cause tiny pupils','A bleed in the pons can interrupt descending sympathetic pathways on both sides. With less drive to the dilator muscles, the pupils stay small. The midbrain light reflex may still work.','Compare with opioid exposure. Then move the target toward the patient’s right to check for a separate gaze deficit.'],
+ ['Why the response is weak after hypoxia','Severe oxygen deprivation can impair the brain circuits responsible for the light reflex. In this example, the pupils are large and constrict slowly. The response varies with the extent and timing of injury.','Test the light reflex and then move the target. A reflex can remain even without purposeful tracking.']
+];
+function explain(){
+ const v=values(), mode=$('motion').selectedIndex;
+ const index=assigned ? examples.findIndex(c=>c.slice(2,6).join('')===v.join('') && (c[6]||0)===mode) : edited ? -1 : examples.indexOf(current());
+ const [title,why,task]=lessons[index] || [
+  'How to read this custom pattern',
+  sides.map((side,i)=>side+' starts at '+v[2*i]+' mm. '+['The circular muscle responds promptly.','The pupil narrows slowly and less completely.','The pupil shows no visible constriction with either light.'][v[2*i+1]]).join(' '),
+  'Compare each eye under both lights. A custom pattern describes findings without specifying a cause.'
+ ];
+ $('lessonTitle').textContent=title;
+ $('mechanism').textContent=(assigned && index>=0 ? 'One matching example is '+examples[index][0].split(' • ').pop()+'. ' : '')+why;
+ $('try').textContent='Try it — '+task;
+ $('trackingWhy').textContent=teaching[mode];
+}
+function openLesson(open){
+ if(open)explain();
+ $('lesson').hidden=!open;
+ $('learn').setAttribute('aria-expanded',String(open));
+}
+$('learn').onclick=()=>openLesson($('lesson').hidden);
+$('reviewLesson').onclick=()=>{
+ openLesson(true);
+ $('learn').focus({preventScroll:true});
+ $('learn').scrollIntoView({block:'start'});
+};
 function reset(){
+ openLesson(false);
+ $('learn').hidden=assigned;
+ $('reviewLesson').hidden=true;
  center();cancelAnimationFrame(pursuit);pursuit=gx=gy=0;drawGaze($('motion').selectedIndex);stop();$('observed').selectedIndex=0;seen=[];$('result').textContent=$('notice').textContent='';$('link').hidden=true;
  $('status').textContent='Resting diameter • R '+values()[0]+' mm   /   L '+values()[2]+' mm';
  $('story').textContent=edited?'Custom preview • Save to keep this pattern.':current()[1];
@@ -274,6 +346,8 @@ $('grade').onclick=()=>{
  const answer=(gaze ? (score+Number(gaze===key))+'/5' : score+'/4')+ ' • Right '+r+' mm, '+expected[0]+', '+expected[1]+' • Left '+l+' mm, '+expected[2]+', '+expected[3]+finding;
  const row=new Date().toLocaleString()+' — '+(edited?'Custom preview':current()[0])+' — Your R/L findings: '+picks.map(p=>p.value).join(', ')+'. Key: '+answer;
  const saved=write('attempts',[row,...attempts]);
+ $('learn').hidden=false;
+ $('reviewLesson').hidden=false;
  if(saved){attempts.unshift(row);historyList();$('grade').disabled=true}
  $('result').textContent=answer+'\n'+(gaze ? teaching[motion]+'\n' : '')+(saved?'Saved.':'Storage unavailable. Attempt was not saved.');
 };
