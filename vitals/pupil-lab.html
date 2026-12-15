@@ -60,7 +60,7 @@ label{display:block}output{display:block;color:#91f3df;white-space:pre-line}li{m
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12568719/">Light reflex anatomy</a> · <a href="https://www.merckmanuals.com/professional/multimedia/table/common-pupillary-abnormalities">Clinical patterns</a>
 </aside>
 <h2>Gaze tracking</h2>
-<p>Drag the dot, use the arrow keys inside the box, or run a slow H pattern. Watch both eyes through a full sweep. The patient’s right is on your left.</p>
+<p>Drag the dot or hold an arrow key. Release to return to the resting gaze, or run a slow H pattern. Watch both eyes through a full sweep. The patient’s right is on your left.</p>
 <div id="pad" tabindex="0" role="group" aria-label="Gaze target. Arrow keys move, Home centers."><span id="target"></span></div>
 <button id="run">Run H pattern</button> <button id="center">Center target</button>
 <details><summary>Build or share an assignment</summary>
@@ -186,6 +186,7 @@ function follow(now){
  const tau=lapse ? 370 : mode===3 ? 230 : gap>.42 ? 46 : 86;
  const f=1-Math.exp(-dt/tau);
  gx+=(tx-gx)*f;gy+=(ty-gy)*f;
+ if(gap<=.001){gx=tx;gy=ty}
  drawGaze(mode);
  pursuit=gap>.001 || (mode===3 && (x||y)) ? requestAnimationFrame(follow) : 0;
 }
@@ -221,13 +222,37 @@ function drag(e){
  pause();const r=pad.getBoundingClientRect();
  aim(((e.clientX-r.left)/r.width-.5)/.46,((e.clientY-r.top)/r.height-.5)/.39);
 }
-pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);drag(e)};
-pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))drag(e)};
-pad.onkeydown=e=>{
- if(e.key==='Home'){center();e.preventDefault();return}
- const delta={ArrowDown:[0,.25],ArrowUp:[0,-.25],ArrowLeft:[-.25,0],ArrowRight:[.25,0]}[e.key];
- if(delta){e.preventDefault();pause();aim(x+delta[0],y+delta[1])}
+let pointer=null;
+const held=new Set();
+function releaseControl(){
+ if(pointer===null && !held.size)return;
+ const id=pointer;
+ pointer=null;
+ held.clear();
+ if(id!==null && pad.hasPointerCapture(id))pad.releasePointerCapture(id);
+ center();
+}
+pad.onpointerdown=e=>{
+ if(pointer!==null || e.button!==0)return;
+ held.clear();
+ pointer=e.pointerId;
+ pad.setPointerCapture(pointer);
+ drag(e);
 };
+pad.onpointermove=e=>{if(e.pointerId===pointer)drag(e)};
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+ if(e.pointerId===pointer)releaseControl();
+};
+pad.onkeydown=e=>{
+ if(e.key==='Home'){releaseControl();center();e.preventDefault();return}
+ if(pointer!==null)return;
+ const delta={ArrowDown:[0,.25],ArrowUp:[0,-.25],ArrowLeft:[-.25,0],ArrowRight:[.25,0]}[e.key];
+ if(delta){held.add(e.key);e.preventDefault();pause();aim(x+delta[0],y+delta[1])}
+};
+pad.onkeyup=e=>{if(held.delete(e.key)&&!held.size)center()};
+pad.onblur=()=>{if(held.size)releaseControl()};
+window.addEventListener('blur',releaseControl);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseControl()});
 let timer,edited=false,seen=[];
 const values=()=>[+$('mm0').value,$('rx0').selectedIndex,+$('mm1').value,$('rx1').selectedIndex];
 const current=()=>[...patterns,...custom][$('cases').selectedIndex];
@@ -276,6 +301,7 @@ $('reviewLesson').onclick=()=>{
  $('learn').scrollIntoView({block:'start'});
 };
 function reset(){
+ releaseControl();
  openLesson(false);
  $('learn').hidden=assigned;
  $('reviewLesson').hidden=true;
@@ -295,7 +321,7 @@ function rebuild(index){
 }
 function flash(i){
  stop();seen[i]=true;eyes[i].classList.add('active');
- $('status').textContent='Light on patient’s '+sides[i].toLowerCase()+' eye • Direct response on this side, consensual response on the other if reactive.';
+ $('status').textContent='Light on patient’s '+sides[i].toLowerCase()+' eye • Direct on the '+sides[i].toLowerCase()+', consensual on the '+sides[1-i].toLowerCase()+'. Fixed pupils stay still.';
  const v=values();
  dots.forEach((dot,j)=>{
  const reflex=v[2*j+1],base=v[2*j]*100/12+'%';
