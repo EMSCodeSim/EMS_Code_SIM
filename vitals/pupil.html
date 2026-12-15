@@ -66,13 +66,16 @@
 <meta content="website" property="og:type"/><meta content="EMSCodeSim" property="og:site_name"/><meta content="PERL Pupil Simulator | EMSCodeSim" property="og:title"/><meta content="Practice EMS pupil assessment including size, equality, roundness, and reactivity to light." property="og:description"/><meta content="https://emscodesim.com/vitals/pupil.html" property="og:url"/><meta content="https://emscodesim.com/ems-logo.png" property="og:image"/>
 <link href="/vitals/app-vitals-learning.css" rel="stylesheet"/><link rel="stylesheet" href="/vitals/scenario-status.css"><link rel="stylesheet" href="/vitals/scenario-flow.css"><link rel="stylesheet" href="/vitals/scenario-vital-capture.css"><link rel="stylesheet" href="/vitals/vitals-desktop-fit.css?v=2.218">
 <link rel="stylesheet" href="/styles/skills-session-mode.css?v=2">
+<style>
+#svgL,#svgR{border-radius:14px;box-shadow:inset 0 1px 8px #563b3222}
+</style>
 </head>
 <body data-desktop-build="2.218" data-vital-topic="pupils">
 <header>
 <div class="headerbar">
 <div style="display:flex;gap:8px;align-items:center">
 <button class="iconbtn" id="btnBack">← Back</button>
-<h1>Pupil &amp; Gaze Trainer — True-Scale, Clear but Bounded Nystagmus</h1>
+<h1>Pupil &amp; Gaze Trainer — Size, Light Reflex &amp; Tracking</h1>
 </div>
 <div><button class="iconbtn" id="btnInfo">ℹ️ Info</button></div>
 </div>
@@ -81,7 +84,7 @@
 <p><a style="color:inherit;text-decoration:underline" href="/vitals/pupil-lab.html">Pupil Response Lab · Practice drug and medical cases →</a></p>
 <!-- Penlight pupil size chart (true scale; 1–7 mm) -->
 <section class="card">
-<h2>Penlight Pupil Size Chart (True Scale)</h2>
+<h2>Penlight Pupil Size Chart (Simulated mm)</h2>
 <div class="body">
 <div aria-label="Pupil size reference 1–7 mm" class="chart" id="sizeChart"></div>
 <div style="text-align:center;margin-top:10px">
@@ -266,7 +269,7 @@
 <div style="padding:14px 16px">
 <ul>
 <li>“Right side” and “Left side” are from the patient’s point of view. The right side appears on the left of your screen.</li>
-<li>The chart and the live pupils use the same geometry. A pupil that reads “6.0 mm” will match the 6 mm chart disc on any screen size.</li>
+<li>The reference uses simulated sizes. Physical screen size varies. Test each eye and watch both pupils for direct and consensual responses.</li>
 <li>The tracking slider recenters itself when you let go, like returning your finger to the middle.</li>
 </ul>
 </div>
@@ -330,7 +333,7 @@
   function applyPupil(side, ratioPct){
     const rSvg = radiusFromRatioSVG(ratioPct);
     const el = side==='L'?pupilL:pupilR;
-    el.setAttribute('r', String(Math.round(rSvg)));
+    el.setAttribute('r', String(rSvg.toFixed(2)));
     el.setAttribute('cx', String(P_CENTER.x));
     el.setAttribute('cy', String(P_CENTER.y));
     (side==='L'?ratioL:ratioR).textContent = ratioPct + '%';
@@ -391,7 +394,14 @@
   ];
 
   // Light reflex per eye
+  let generation=0;
   function lightEye(side){
+    const lamp=document.getElementById('svg'+side);
+    lamp.animate([{filter:'brightness(1.3)'},{filter:'brightness(1)'}],750);
+    for(const eye of ['L','R'])constrictEye(eye);
+  }
+  function constrictEye(side){
+    const test=generation;
     if(anim[side]) return;
     const cfg = casePupils[side];
     if(cfg.react==='none') return; // no change
@@ -404,15 +414,17 @@
     const t0 = performance.now();
 
     function constrict(ts){
+      if(test!==generation)return;
       const t = Math.min(1,(ts-t0)/dur);
       const val = Math.round(base + (minTarget - base)*(1 - Math.pow(1 - t, 3)));
-      cfg.ratio = val; applyPupil(side, val); if(t<1) requestAnimationFrame(constrict);
+      applyPupil(side, val); if(t<1) requestAnimationFrame(constrict);
       else{
         const t1 = performance.now();
         function redilate(ts2){
+          if(test!==generation)return;
           const t2 = Math.min(1,(ts2 - t1)/dur);
           const val2 = Math.round(minTarget + (base - minTarget)*(1 - Math.pow(1 - t2, 3)));
-          cfg.ratio = val2; applyPupil(side, val2);
+          applyPupil(side, val2);
           if(t2<1) requestAnimationFrame(redilate); else anim[side]=false;
         }
         requestAnimationFrame(redilate);
@@ -439,6 +451,8 @@
     }
 
     const cx = P_CENTER.x + eyePos[side]*GAZE_RANGE;
+    document.getElementById('iris'+side).setAttribute('cx',cx);
+    document.getElementById('fibers'+side).setAttribute('transform','translate('+cx+' 85)');
     (side==='L'?pupilL:pupilR).setAttribute('cx', String(cx));
     (side==='L'?pupilL:pupilR).setAttribute('cy', String(P_CENTER.y));
   }
@@ -507,8 +521,8 @@
   // Grade
   function grade(){
     // Actual case values
-    const l_mm = parseFloat(mmL.textContent) || 0;
-    const r_mm = parseFloat(mmR.textContent) || 0;
+    const l_mm = mmFromRatio(casePupils.L.ratio);
+    const r_mm = mmFromRatio(casePupils.R.ratio);
     const l_size = sizeClass(l_mm), r_size = sizeClass(r_mm);
     const l_resp = respClass(casePupils.L.react), r_resp = respClass(casePupils.R.react);
     const expTrack = trackingExpected();
@@ -619,6 +633,7 @@
   }
 
   function newCase(){
+    generation++;anim.L=anim.R=false;
     if (!applyScenarioCase()) {
       casePupils = rand(PUPIL_CASES);
       caseTracking = rand(TRACK_CASES);
@@ -637,12 +652,27 @@
   }
 
   // RAF and events
-  function start(){ requestAnimationFrame(function loop(ts){ raf(ts); requestAnimationFrame(loop); }); }
+  function start(){ requestAnimationFrame(raf); }
   btnLightL.addEventListener('click', ()=> lightEye('L'));
   btnLightR.addEventListener('click', ()=> lightEye('R'));
   btnGrade.addEventListener('click', grade);
   btnNewCase.addEventListener('click', newCase);
 
+  for(const side of ['L','R']){
+    const iris=document.getElementById('iris'+side);
+    const ns='http://www.w3.org/2000/svg';
+    const group=document.createElementNS(ns,'g');
+    group.id='fibers'+side;
+    group.setAttribute('transform','translate(120 85)');
+    for(let i=0;i<160;i++){
+      const ray=document.createElementNS(ns,'path');
+      ray.setAttribute('transform','rotate('+(i*2.25)+')');
+      ray.setAttribute('d','M'+(9+i%14)+' 0 Q29 '+(i%7-3)+' '+(42-i%5)+' 0');
+      ray.setAttribute('stroke',i%3?'#152f4252':'#fbd69799');
+      ray.setAttribute('fill','none');group.appendChild(ray);
+    }
+    iris.after(group);
+  }
   // Init
   newCase();
   renderSizeChart();

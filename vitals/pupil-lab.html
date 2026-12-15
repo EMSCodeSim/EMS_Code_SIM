@@ -326,7 +326,7 @@ function flash(i){
  dots.forEach((dot,j)=>{
  const reflex=v[2*j+1],base=v[2*j]*100/12+'%';
  if(reflex===2)return;
- dot.animate([{width:base},{width:v[2*j]*(reflex?6:4.5)+'%',offset:reflex ? .54 : .14},{width:v[2*j]*(reflex?6:4.5)+'%',offset:.65},{width:base}],2400);
+ dot.animate([{width:base},{width:base,offset:.08},{width:Math.max(.8,v[2*j]*(reflex ? .77 : .55))*100/12+'%',offset:reflex ? .54 : .23},{width:Math.max(.8,v[2*j]*(reflex ? .77 : .55))*100/12+'%',offset:.65},{width:base}],2400);
  });
  timer=setTimeout(()=>{stop();$('status').textContent='Resting diameter • R '+v[0]+' mm   /   L '+v[2]+' mm'},2400);
 }

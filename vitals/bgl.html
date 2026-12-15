@@ -73,6 +73,9 @@
   <link rel="stylesheet" href="/vitals/scenario-flow.css">
 <link rel="stylesheet" href="/vitals/scenario-vital-capture.css"><link rel="stylesheet" href="/vitals/vitals-desktop-fit.css?v=2.218">
 <link rel="stylesheet" href="/styles/skills-session-mode.css?v=2">
+<style>
+.meter-wrap{filter:drop-shadow(0 10px 9px #062e382e)}#reading{font-variant-numeric:tabular-nums}
+</style>
 </head>
 <body data-desktop-build="2.218" data-vital-topic="bgl">
 <header><h1>Blood Glucose Simulator</h1></header>
@@ -116,20 +119,20 @@
 <!-- Strip slot -->
 <rect fill="#0d2a2f" height="18" rx="8" width="80" x="170" y="20"></rect>
 <!-- Strip -->
-<g id="strip" opacity="0" transform="translate(200,5)">
+<g id="strip" opacity="0" transform="translate(210,5)">
 <rect fill="#f3f5f6" height="50" rx="4" stroke="#cfd9dc" width="20" x="-10" y="0"></rect>
 <rect fill="#b5c9cf" height="12" rx="2" width="16" x="-8" y="34"></rect>
-<rect fill="var(--accent)" height="0" id="fillBar" width="12" x="-6" y="36"></rect>
+<rect fill="#a02032" height="0" id="fillBar" width="12" x="-6" y="36"></rect>
 </g>
 <!-- Hand/finger shown during apply -->
-<g id="hand" opacity="0" transform="translate(60,400)">
-<ellipse cx="120" cy="60" fill="#e6b69b" filter="url(#innerShadow)" rx="90" ry="60"></ellipse>
-<rect fill="#ebc2a9" height="28" rx="14" width="130" x="190" y="46"></rect>
-<circle cx="320" cy="60" fill="#e6b69b" r="14"></circle>
-<g id="drop" opacity="0.0" transform="translate(308,66)">
-<path d="M12 0 C18 10, 18 20, 12 26 C6 20, 6 10, 12 0 Z" fill="#b3202a"></path>
-</g>
-</g>
+<defs><linearGradient id="padSkin" x2="0" y2="1"><stop stop-color="#af684d"/><stop offset=".4" stop-color="#f6c4a5"/><stop offset="1" stop-color="#bf765a"/></linearGradient></defs>
+<g stroke="#122b33" fill="none" opacity=".6"><path d="M94 259 H326 M94 338 H326"/><path d="M165 420h90m-90 10h90m-90 10h90m-90 10h90" stroke-width="5" stroke-linecap="round"/></g>
+<text x="210" y="389" text-anchor="middle" fill="#d4edef" font-size="16" letter-spacing="3">GLUCOSE</text>
+<g id="hand" opacity="0">
+<path d="M420 0H257 Q219 0 221 21 Q223 38 256 38 L420 48Z" fill="url(#padSkin)"/>
+<path d="M239 3Q225 7 228 15Q232 21 268 18L270 4Z" fill="#f7d1bd" stroke="#c18b70"/>
+<path d="M303 7q-6 12 0 27M309 6q-5 12 0 28" stroke="#ae7258" fill="none"/>
+<g id="drop" opacity="0"><circle cx="218" cy="18" r="9" fill="#ac1022"/><circle cx="215" cy="15" r="2" fill="#ffbbbb"/></g></g>
 <text fill="#cde6eb" font-size="16" text-anchor="middle" x="210" y="560">EMS Code Sim • Glucose</text>
 </svg>
 <div class="controls">
@@ -138,7 +141,7 @@
 <button class="btn warn" id="applyBtn">💉 Press &amp; Hold: Apply Blood</button>
 <button class="btn ghost" id="explainBtn">ℹ️ Explain Readings</button>
 </div>
-<div aria-live="polite" class="status" id="status">Power on, then insert a strip.</div>
+<div aria-live="polite" class="status" id="status">Start with clean, dry hands and a compatible strip.</div>
 </div>
 </section>
 </main>
@@ -177,7 +180,7 @@
   const vibrate = pattern => { if (navigator.vibrate) try { navigator.vibrate(pattern); } catch(e){} };
 
   // Helpers
-  const setStatus = msg => { statusEl.textContent = msg; statusText.textContent = msg; };
+  const setStatus = msg => { statusEl.textContent = msg; statusText.textContent = msg.length>23 ? (state===S.ERROR?'Sample error':msg.slice(0,21)+'…') : msg; };
   const showReading = val => { readingEl.textContent = val; };
   const clearTimers = ()=>{ if(tHandle){ clearInterval(tHandle); tHandle=null; } };
 
@@ -190,13 +193,14 @@
   }
 
   function goto(s){
+    if(s===S.OFF||s===S.READY)clearTimers();
     state = s;
     switch(s){
       case S.OFF:
         powered=false; stripIn=false; applying=false; samplePct=0; vibArmedThreshold=true;
         strip.setAttribute('opacity','0'); hand.setAttribute('opacity','0'); drop.setAttribute('opacity','0');
         fillBar.setAttribute('height','0'); countdownEl.textContent='';
-        showReading('— — —'); setStatus('Power off.');
+        showReading('— — —'); setStatus('Power off.');statusEl.textContent='Clean and dry the sampling site. Power on to begin.';
         break;
       case S.READY:
         powered=true; stripIn=false; applying=false; samplePct=0; vibArmedThreshold=true;
@@ -256,7 +260,8 @@
   addPointer(applyBtn, ()=>{
     if(!powered) return setStatus('Power on first.');
     if(!stripIn) return setStatus('Insert a strip first.');
-    if(state===S.RESULT){ setStatus('Remove & reinsert strip for a new test.'); return; }
+    if(state===S.COUNT)return;
+    if(state===S.RESULT||state===S.ERROR){ setStatus('Remove & reinsert strip for a new test.'); return; }
     if(applying) return;
 
     goto(S.APPLY);
@@ -265,9 +270,10 @@
     vibArmedThreshold = true;
     drop.setAttribute('opacity','0.0');
 
+    const sampleStart=performance.now();
     const step = ()=>{
       if(!applying) return;
-      samplePct = Math.min(100, samplePct + 1.8); // fast fill
+      samplePct = Math.min(100, (performance.now()-sampleStart)/10); // fast fill
       const h = Math.max(0, Math.min(12, (samplePct/100)*12)); // fill bar height
       fillBar.setAttribute('height', String(h));
       fillBar.setAttribute('y', String(36 + (12 - h)));
@@ -318,7 +324,7 @@
     const mg = randomMgdl();
     showReading(String(mg));
     countdownEl.textContent = '';
-    setStatus('Result ready.');
+    setStatus(mg<70?'Below 70 mg/dL':'Result ready.');
     state = S.RESULT;
     vibrate([0, 40, 60, 40]); // result cue: double buzz
   }
