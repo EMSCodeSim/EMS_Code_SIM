@@ -291,7 +291,14 @@ body[data-vital-topic=bp] .bp-simulator-card .result.bad{color:#ffeaea!important
 body[data-vital-topic=bp] #postReview,body[data-vital-topic=bp] .modal-card{background:#f5fafb!important;color:#133346!important}
 body[data-vital-topic=bp] :is(#postReview,.modal-card) :is(h2,p,strong,li){color:#14364c!important}
 </style>
-<link rel="stylesheet" href="/vitals/skill-room.css"><script defer src="/vitals/skill-room.js"></script></head>
+<link rel="stylesheet" href="/vitals/skill-room.css"><script defer src="/vitals/skill-room.js"></script><style>
+.bp-audio,.bp-audio label{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font:650 14px system-ui}
+.bp-audio{margin:0 0 5px}
+#soundCheck{border:0;background:#086d69;color:white;border-radius:10px;padding:10px 14px;font:700 15px system-ui;cursor:pointer;min-height:42px}
+#soundCheck:disabled{opacity:.56;cursor:default}
+#bpVolume{accent-color:#086d69;width:clamp(80px,26vw,155px);min-height:34px;margin:0}
+#audioNotice:not(:empty){padding:6px;background:#fff2cc;color:#482e08;border-radius:8px}
+</style></head>
 <body data-vital-topic="bp" data-standalone-learning="true">
 <!-- Sticky Top Header -->
 <div class="topbar" role="banner">
@@ -312,7 +319,10 @@ body[data-vital-topic=bp] :is(#postReview,.modal-card) :is(h2,p,strong,li){color
 </div>
 </div>
 <div class="app" role="main">
-<div class="subtitle">Inflate the cuff • Release slowly • First sound = systolic • Sound disappears = diastolic</div>
+<div class="subtitle">
+<div class="bp-audio"><button type="button" id="soundCheck">♫ Test sound</button><label>Volume <input type="range" id="bpVolume" min="5" max="100" value="75"></label></div>
+<div id="audioNotice" role="status"></div>
+Listen during release • First tap = systolic • Disappearance = diastolic</div>
 <div class="card bp-simulator-card">
 <div class="bp-dial-row">
 <div id="gauge-container">
@@ -427,7 +437,7 @@ body[data-vital-topic=bp] :is(#postReview,.modal-card) :is(h2,p,strong,li){color
     let beatTimer = null;
     let deflationTimer = null, lastRelease=0;
     let audioCtx = null;
-    let beatBuffer = null;
+
     let destroyed = false;
 
     const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -462,6 +472,14 @@ body[data-vital-topic=bp] :is(#postReview,.modal-card) :is(h2,p,strong,li){color
     const demoAngle = (pressure) => (pressure / 280) * 300 - 150;
     function showDemoStep(){
       const step = demoSteps[demoIndex];
+      if(!releasing){
+        cancelSample();
+        if((demoIndex===2||demoIndex===3)&&ensureAudio()){
+          const phase=demoIndex===2?0:3;
+          activeTap=emit(phase);
+          sampleTimer=setTimeout(()=>{if(!releasing&&infoModal.getAttribute('aria-hidden')==='false')activeTap=emit(phase)},750);
+        }
+      }
       demoNeedle.style.transform = `rotate(${demoAngle(step.pressure)}deg)`;
       demoCaption.textContent = step.text;
       nextDemoBtn.disabled = demoIndex >= demoSteps.length - 1;
@@ -493,44 +511,117 @@ body[data-vital-topic=bp] :is(#postReview,.modal-card) :is(h2,p,strong,li){color
     }
     function updateSpeedDisplay(){ speedValueText.textContent = speedSlider.value; }
 
-    function ensureAudio(){
-      if (destroyed) return;
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      if (!audioCtx || audioCtx.state === 'closed') audioCtx = new AudioContextClass();
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-      if (beatBuffer) return;
-      const duration = 0.16;
-      const sr = audioCtx.sampleRate;
-      const length = Math.floor(duration * sr);
-      beatBuffer = audioCtx.createBuffer(1, length, sr);
-      const data = beatBuffer.getChannelData(0);
-      for (let i=0; i<length; i++){
-        const t=i/sr;
-        data[i]=(Math.sin(2*Math.PI*88*t)+0.3*Math.sin(2*Math.PI*176*t))*Math.exp(-28*t)*0.72;
+    const soundCheck=$('soundCheck'), volume=$('bpVolume'), audioNotice=$('audioNotice');
+    let output, sampleTimer, activeTap;
+    const voices=new Map();
+    function audioWarning(){
+      audioNotice.textContent='Audio paused. Check media volume and silent mode, then tap Test sound.';
+      if(releasing){
+        releasing=false;stopHeartbeat();
+        releaseBtn.textContent='Resume Release';
       }
     }
-    function playBeat(){
-      if (!audioCtx || !beatBuffer || audioCtx.state === 'closed') return;
+    function ensureAudio(){
+      if(destroyed)return false;
+      try{
+        if(!audioCtx||audioCtx.state==='closed'){
+          const Context=window.AudioContext||window.webkitAudioContext;
+          audioCtx=new Context();
+          output=audioCtx.createGain();
+          output.gain.value=volume.value/100;
+          output.connect(audioCtx.destination);
+          voices.clear();
+          audioCtx.onstatechange=()=>{
+            if(audioCtx.state==='running')audioNotice.textContent='';
+            else if(!destroyed&&releasing)audioWarning();
+          };
+        }
+        if(audioCtx.state!=='running')audioCtx.resume().catch(audioWarning);
+        return true;
+      }catch{audioWarning();return false}
+    }
+    // Short, damped arterial taps with upper partials audible on small speakers.
+    // A filtered noise tail adds the swishing quality of phase II.
+    function soundBuffer(phase){
+      if(voices.has(phase))return voices.get(phase);
+      const rate=audioCtx.sampleRate;
+      const buffer=audioCtx.createBuffer(1,Math.ceil(rate*.21),rate);
+      const data=buffer.getChannelData(0);
+      const [pitch,attack,tail,brightness,noise,level]=[
+        [130,480,29,.62,.06,.72],
+        [116,380,23,.4,.74,.65],
+        [140,540,26,.72,.11,.88],
+        [105,270,24,.25,.09,.49],
+        [330,140,38,.08,1,.17]
+      ][phase];
+      let low=0,high=0,peak=.001;
+      for(let i=0;i<data.length;i++){
+        const t=i/rate;
+        const white=Math.random()*2-1;
+        low+=(white-low)*(1-Math.exp(-2*Math.PI*160/rate));
+        high+=(white-high)*(1-Math.exp(-2*Math.PI*860/rate));
+        const a=2*Math.PI*pitch*(t+.004*(1-Math.exp(-t*95)));
+        const thud=Math.sin(a)+brightness*(Math.sin(2.1*a)+.58*Math.sin(3.25*a));
+        const env=(1-Math.exp(-attack*t))*Math.exp(-tail*t);
+        const air=(high-low)*noise*7*(1-Math.exp(-80*t))*Math.exp(-17*t);
+        data[i]=((phase===4?0:thud*env)+air)*Math.min(1,(.21-t)*50);
+        peak=Math.max(peak,Math.abs(data[i]));
+      }
+      for(let i=0;i<data.length;i++)data[i]*=level/peak;
+      voices.set(phase,buffer);
+      return buffer;
+    }
+    function emit(phase){
       const source=audioCtx.createBufferSource();
-      source.buffer=beatBuffer;
-      source.connect(audioCtx.destination);
+      source.buffer=soundBuffer(phase);
+      source.connect(output);
       source.start();
+      source.onended=()=>source.disconnect();
+      return source;
+    }
+    function cancelSample(){
+      clearTimeout(sampleTimer);
+      if(audioNotice.textContent.startsWith('Two sample'))audioNotice.textContent='';
+      if(activeTap){activeTap.stop();activeTap=null}
+    }
+    volume.oninput=()=>{
+      if(output)output.gain.setTargetAtTime(volume.value/100,audioCtx.currentTime,.01);
+    };
+    soundCheck.onclick=()=>{
+      if(releasing||!ensureAudio())return;
+      cancelSample();
+      audioNotice.textContent='Two sample taps • Check your media volume.';
+      activeTap=emit(0);
+      sampleTimer=setTimeout(()=>{
+        if(audioCtx.state!=='running'){audioWarning();return}
+        activeTap=emit(2);
+        audioNotice.textContent='';
+      },720);
+    };
+    function playBeat(){
+      if(!releasing||currentPressure>systolic||currentPressure<=diastolic)return;
+      if(audioCtx?.state!=='running'){audioWarning();return}
+      const progress=(systolic-currentPressure)/(systolic-diastolic);
+      activeTap=emit(progress<.18?0:progress<.48?1:progress<.82?2:3);
       heardAnyBeat=true;
     }
     function startHeartbeat(){
       if (beatPlaying) return;
       beatPlaying=true;
       playBeat();
+      if(!beatPlaying)return;
       const rt=window.EMSCodeSimScenarioRuntime;
       const bpm=rt?.active?.()?Number(rt.vital('pulse',80)):80;
       beatTimer=setInterval(playBeat,60000/(bpm>0?bpm:80));
     }
     function stopHeartbeat(){
+      cancelSample();
+      soundCheck.disabled=releasing;
       beatPlaying=false;
       if (beatTimer !== null){ clearInterval(beatTimer); beatTimer=null; }
     }
     function updateSound(){
+      soundCheck.disabled=releasing;
       if (releasing && currentPressure <= systolic && currentPressure > diastolic) startHeartbeat();
       else stopHeartbeat();
     }
@@ -557,6 +648,7 @@ body[data-vital-topic=bp] :is(#postReview,.modal-card) :is(h2,p,strong,li){color
       ensureAudio();
       releasing=false;
       stopHeartbeat();
+      if(output&&currentPressure<MAX_PRESSURE)emit(4);
       currentPressure=clamp(currentPressure+10,0,MAX_PRESSURE);
       passedBelowDiastolic=false;heardAnyBeat=false;
       peakPressure=Math.max(peakPressure,currentPressure);
@@ -568,7 +660,8 @@ body[data-vital-topic=bp] :is(#postReview,.modal-card) :is(h2,p,strong,li){color
 
     function toggleRelease(){
       if (measurementComplete) return;
-      ensureAudio();
+      cancelSample();
+      if(!releasing&&!ensureAudio())return;
       if (currentPressure <= 0){
         resultEl.textContent='Inflate the cuff before releasing.';
         resultEl.className='result bad';
@@ -604,7 +697,9 @@ body[data-vital-topic=bp] :is(#postReview,.modal-card) :is(h2,p,strong,li){color
       const now=performance.now();
       const step=(Number(speedSlider.value)||2)*Math.min(250,now-lastRelease)/1000;
       lastRelease=now;
-      currentPressure=Math.max(0,currentPressure-step);
+      // Do not let a slow frame skip the first audible pressure.
+      const nextPressure=Math.max(0,currentPressure-step);
+      currentPressure=currentPressure>systolic&&nextPressure<systolic?systolic:nextPressure;
       updateNeedle();
       updateSound();
       evaluateMeasurement();
