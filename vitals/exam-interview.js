@@ -18,6 +18,15 @@ window.renderExamInterview=function(kind,detail,onComplete){
  const parts=String(detail).split(pat?/(?:^|\s)(?:Appearance|Work of breathing|Breathing|Circulation):\s*/i:/(?:^|\s)[A-Z]:\s*/).slice(1);
  show.textContent=pat?'Review all three observations':'Review full interview';
  if(parts.length!==prompts.length)return;
+ if(window.studentRound){
+   show.disabled=true;
+   studentRound.progress(0,prompts.length);
+   prompts.splice(0,prompts.length,...{
+    sample:['What is bothering you today?','Do you have allergies? What happens?','What medicines do you take?','Any medical conditions?','When did you last eat or drink?','What happened just before this?'],
+    pain:['How did it start?','What changes the pain?','What does it feel like?','Where is it? Does it spread?','How bad is it?','How has it changed over time?'],
+    pat:['Observe tone and interaction','Watch breathing effort','Inspect skin color']
+   }[kind]);
+ }
  const count=document.createElement('p');
  count.className='exam-count';
  const strip=document.createElement('div');
@@ -41,7 +50,7 @@ window.renderExamInterview=function(kind,detail,onComplete){
    tag.textContent=letters[i];
    button.append(tag,document.createTextNode(label));
    button.onclick=()=>{
-     checked.add(i);
+     checked.add(i);window.studentRound?.progress(checked.size,prompts.length);
      button.classList.add('checked');
      strip.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
      if(pat)panel.querySelectorAll('svg g:first-child path')[i].setAttribute('stroke','#137b75');

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html lang="en">
-<head>
+<head><script src="/vitals/student-rounds.js"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Stroke Assessment Trainer | EMSCodeSim</title>
@@ -79,7 +79,7 @@
 <script defer="" src="/privacy-controls.js"></script>
 <script defer="" src="/scripts/engagement-loop.js"></script>
 <meta content="website" property="og:type"/><meta content="EMSCodeSim" property="og:site_name"/><meta content="Stroke Assessment Trainer | EMSCodeSim" property="og:title"/><meta content="Practice EMS stroke recognition and BE-FAST assessment findings with an interactive stroke assessment trainer." property="og:description"/><meta content="https://emscodesim.com/vitals/stroke.html" property="og:url"/><meta content="https://emscodesim.com/ems-logo.png" property="og:image"/>
-</head>
+<link rel="stylesheet" href="/vitals/student-rounds.css"></head>
 <body>
 <div class="wrap">
 <!-- HEADER (sticky) with Back + Info -->
@@ -447,7 +447,7 @@
   function setTestDesc(msg){ testDesc.textContent = msg; }
 
   /* ---------- Tests ---------- */
-  function doBalance(){
+  function doBalance(){checkExam("Balance");
     setActive(tabBalance);
     resetVisuals();
     setTestDesc('Balance: Observe reported or simulated balance changes. Avoid standing an unsteady patient. Watch the whole body. It may lean or sway. The feet stay on the ground.');
@@ -466,7 +466,7 @@
     },80);
   }
 
-  function doEyes(){
+  function doEyes(){checkExam("Eyes");
     setActive(tabEyes);
     resetVisuals();
     setTestDesc('Eyes: Ask the person to follow your finger left and right. Look for slow eye movement or eyes pulled to one side.');
@@ -485,7 +485,7 @@
     }, speed);
   }
 
-  function doFace(){
+  function doFace(){checkExam("Face");
     setActive(tabFace);
     resetVisuals();
     setTestDesc('Face: Ask the person to smile. Look to see if one side of the mouth is lower. The eyebrow on that side may also look lower.');
@@ -545,12 +545,12 @@
           }
         }
       }
-      if(elapsed<10){ driftRAF=requestAnimationFrame(tick); } else { stopAll(); }
+      if(elapsed<10){ driftRAF=requestAnimationFrame(tick); } else { checkExam("Drift");stopAll(); }
     }
     driftRAF=requestAnimationFrame(tick);
   }
 
-  function doSpeech(){
+  function doSpeech(){checkExam("Speech");
     setActive(tabSpeech);
     resetVisuals();
     setTestDesc('Speech: Ask the person to repeat a simple sentence. Listen for slurred words, trouble getting words out, trouble understanding, or no speech.');
@@ -593,12 +593,31 @@
   }
 
   /* ---------- Findings, grading ---------- */
+  const exams=new Set(),round=window.studentRound;
+  const answers=[fBalance,fEyes,fFace,fArms,fSpeech,fTime];
+  let note;
+  if(round){
+    const host=document.createElement('div');
+    btnGrade.parentNode.before(host);
+    note=round.noteField(host);
+    answers.forEach(f=>{f.add(new Option('Select finding…',''),0);f.required=true});
+    round.progress(0,5);
+    btnGrade.textContent='Submit BE FAST';
+  }
+  function checkExam(key){
+    if(!round)return;
+    exams.add(key);
+    round.progress(exams.size,5);
+    document.getElementById('tab-'+key.toLowerCase())?.classList.add('sr-checked');
+  }
   function resetForm(){
-    fBalance.value='normal'; fEyes.value='normal'; fFace.value='none'; fArms.value='none'; fSpeech.value='normal'; fTime.value='unknown';
+    fBalance.value='normal'; fEyes.value='normal'; fFace.value='none'; fArms.value='none'; fSpeech.value='normal'; fTime.value='unknown';if(round)answers.forEach(f=>f.value='');
     gradeBox.hidden=true; gradeList.innerHTML=''; gradeSummary.innerHTML='<strong>Results:</strong> —'; meaning.innerHTML='';
   }
 
   function grade(){
+    if(round&&exams.size<5)return alert('Perform all five checks, including the full ten seconds of arm drift.');
+    if(round&&!round.complete([...answers,note]))return;
     const s = state.scenario;
     const user = { balance:fBalance.value, eyes:fEyes.value, face:fFace.value, arms:fArms.value, speech:fSpeech.value, time:fTime.value };
     const truth = {
@@ -665,6 +684,11 @@
     if(strokeSigns===0) lines.push("A negative screen cannot rule out stroke. Think about other causes like low blood sugar, a seizure, a migraine, or a drug or medicine problem.");
 
     meaning.innerHTML = `<p><strong>What this can mean:</strong></p><ul>${lines.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+    if(round){
+      stopAll();
+      round.finish(correct,6,['Your responses • '+answers.map(f=>f.selectedOptions[0].textContent).join(' / '),...Array.from(gradeList.children,x=>x.textContent)],note.value);
+      return;
+    }
     gradeBox.hidden=false; gradeBox.scrollIntoView({behavior:'smooth',block:'start'});
   }
 

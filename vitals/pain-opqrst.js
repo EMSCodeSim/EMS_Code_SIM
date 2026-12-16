@@ -18,8 +18,8 @@ function switchPanel(id){document.querySelectorAll('.lesson-panel').forEach(p=>{
 function newCase(){const rt=window.EMSCodeSimScenarioRuntime;
  const id=rt?.record?.()?.scenarioId;
  const pool=cases.filter(item=>item!==state.current);
- let next=id==='horse_crush'?rt.chooseCase('pain',cases,state.current):id==='trauma'?{...cases[5],title:'Roadway collision',description:'An adult reports left chest and abdominal pain after a collision.',finding:'Severe pain after blunt trauma',detail:'O: Began at impact. P: Worse with breathing and movement. Q: Severe pain. R: Left chest and diffuse abdomen. S: Severe, numeric score not supplied. T: Persistent since the collision.',example:'Severe left chest and diffuse abdominal pain since impact, worse with breathing and movement.'}:pool[Math.floor(Math.random()*pool.length)];window.renderExamInterview?.('pain',next.detail,()=>{state.revealed=true});
- state.current=next;state.revealed=false;$('caseTitle').textContent=next.title;$('caseDescription').textContent=next.description;$('findingBox').hidden=true;$('resultsPanel').hidden=true;$('painForm').reset();}
+ let next=window.studentRound?cases[Math.floor(Math.random()*cases.length)]:id==='horse_crush'?rt.chooseCase('pain',cases,state.current):id==='trauma'?{...cases[5],title:'Roadway collision',description:'An adult reports left chest and abdominal pain after a collision.',finding:'Severe pain after blunt trauma',detail:'O: Began at impact. P: Worse with breathing and movement. Q: Severe pain. R: Left chest and diffuse abdomen. S: Severe, numeric score not supplied. T: Persistent since the collision.',example:'Severe left chest and diffuse abdominal pain since impact, worse with breathing and movement.'}:pool[Math.floor(Math.random()*pool.length)];window.renderExamInterview?.('pain',next.detail,()=>{state.revealed=true});
+ state.current=next;state.revealed=false;$('caseTitle').textContent=window.studentRound?'Patient encounter':next.title;$('caseDescription').textContent=next.description;$('findingBox').hidden=true;$('resultsPanel').hidden=true;$('painForm').reset();}
 document.querySelectorAll('.lesson-tab').forEach(b=>b.addEventListener('click',()=>switchPanel(b.dataset.panel)));
 document.querySelectorAll('[data-complete]').forEach(b=>b.addEventListener('click',()=>{state.complete[b.dataset.complete]=true;save();updateProgress();}));
 $('checkWhy').addEventListener('click',()=>{const v=document.querySelector('input[name="whyQuestion"]:checked')?.value;$('whyFeedback').textContent=v==='objective'?'Correct. It records the patient’s words, location, radiation, severity, onset, and context.':'Use objective details instead of a vague label such as “severe pain.”';});
@@ -29,7 +29,13 @@ $('painForm').addEventListener('submit',e=>{e.preventDefault();if(!state.reveale
 if(normality===state.current.normality){score++;feedback.push('Correctly classified the pain pattern as expected or concerning.');}else feedback.push(`This case should be classified as ${state.current.normality==='normal'?'normal/expected':'not normal/concerning'}.`);
 if(priority===state.current.priority){score++;feedback.push('Identified the most clinically important pain feature.');}else feedback.push('Reconsider onset, quality, radiation, associated symptoms, and mechanism.');
 if(action===state.current.action){score++;feedback.push('Selected the best immediate EMT priority.');}else feedback.push('Choose the action that addresses the highest-risk pattern while continuing ABC reassessment.');
-if(pcr){feedback.push('Optional finding note saved. Full narrative documentation is completed later in the scenario.');}else feedback.push('No finding narrative required. Complete the full narrative near the end of the scenario.');
+if(window.studentRound){
+  if(!normality||!priority||!action||!pcr)return alert('Answer every item and document your findings.');
+  const label=(id,val)=>Array.from($(id).options).find(o=>o.value===val)?.textContent||val;
+  studentRound.finish(score,3,['Your assessment • '+[normality,label('prioritySelect',priority),label('actionSelect',action)].join(' / '),'Expected • '+[state.current.normality,label('prioritySelect',state.current.priority),label('actionSelect',state.current.action)].join(' / '),...feedback.slice(0,3),'Example • '+state.current.example],pcr);
+  return;
+ }
+ if(pcr){feedback.push('Optional finding note saved. Full narrative documentation is completed later in the scenario.');}else feedback.push('No finding narrative required. Complete the full narrative near the end of the scenario.');
 $('scoreText').textContent=`${score}/3`;$('feedbackList').innerHTML=feedback.map(x=>`<li>${x}</li>`).join('');$('examplePCR').textContent=state.current.example;
     const rt=window.EMSCodeSimScenarioRuntime;
     if(rt?.active?.()&&!['trauma','horse_crush'].includes(rt?.record?.()?.scenarioId)){
@@ -50,4 +56,11 @@ $('scoreText').textContent=`${score}/3`;$('feedbackList').innerHTML=feedback.map
     });
 $('resultsPanel').hidden=false;$('resultsPanel').scrollIntoView({behavior:'smooth',block:'start'});if(score===3){state.complete.practice=true;save();updateProgress();}});
 load();updateProgress();newCase();
+ if(window.studentRound){
+   switchPanel('practicePanel');
+   const note=$('pcrText');
+   note.closest('label').querySelector('span').textContent='4. Brief handoff • Simulated findings only';
+   note.required=true;
+   note.maxLength=350;
+ }
 })();

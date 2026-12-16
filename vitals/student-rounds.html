@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student assessment rounds | EMSCodeSim</title><link rel="stylesheet" href="student-rounds.css"><script src="student-rounds.js"></script></head>
+<body class="sr-hub"><main>
+<header><a href="./">← EMSCodeSim · Vitals</a><h1>Student assessment rounds</h1>
+<p>Take the lead on 13 independent patient exercises. Choose any station, examine the patient and submit your findings. Each new station starts a separate case.</p>
+<strong id="total"></strong><progress id="overall" max="13" value="0" aria-label="Completed stations"></progress>
+<div class="sr-actions" id="resume"><a href="#results">Review attempts</a></div></header>
+<nav id="stationList" aria-label="Select a station"></nav>
+<section id="results"><h2>My assessment record</h2><p>Up to 100 attempts stay in this browser. Print or save as PDF to turn in your work. On shared devices, clear your results when finished. Use fictional information only.</p>
+<div class="sr-actions"><button onclick="window.print()">Print results</button><button id="clearRound">Clear attempts</button></div><div id="roundResults"></div></section>
+</main></body></html>

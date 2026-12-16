@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script src="/vitals/student-rounds.js"></script>
 <meta charset="utf-8"/>
 <title>Breath Sound Simulator | EMSCodeSim</title>
 <link rel="canonical" href="https://emscodesim.com/vitals/breath-sound-simulator.html"/>
@@ -42,7 +42,7 @@ footer{text-align:center;color:#64748b;font-size:.78rem;padding:8px 0 4px}
 @media(max-width:560px){.controls{grid-template-columns:1fr}.brand small{display:none}}
 </style>
 <link rel="stylesheet" href="/styles/skills-session-mode.css?v=2">
-</head>
+<link rel="stylesheet" href="/vitals/student-rounds.css"></head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
@@ -118,7 +118,7 @@ footer{text-align:center;color:#64748b;font-size:.78rem;padding:8px 0 4px}
   </div>
 
 <script src="/vitals/patient-record.js"></script><script src="/vitals/scenario-definitions.js?v=1"></script><script src="/vitals/scenario-runtime.js?v=2"></script>
-<script src="/vitals/breath-sounds-auscultation.js?v=2026.12.15.1"></script>
+<script src="/vitals/breath-sounds-auscultation.js?v=round1"></script>
 <script>
 (() => {
   const ausc = window.EMSCodeSimBreathAuscultation;
@@ -130,7 +130,7 @@ footer{text-align:center;color:#64748b;font-size:.78rem;padding:8px 0 4px}
 
   try {
     const rt = window.EMSCodeSimScenarioRuntime;
-    if (rt?.active?.()) {
+    if (!window.studentRound&&rt?.active?.()) {
       const type = String(rt.vital('breath_sound_type', 'normal') || 'normal').toLowerCase();
       sideSound.left = type;
       sideSound.right = type;
@@ -138,7 +138,35 @@ footer{text-align:center;color:#64748b;font-size:.78rem;padding:8px 0 4px}
     }
   } catch (_) {}
 
+  const round=window.studentRound,sites=new Set();
+  if(round){
+    const sounds=['normal','wheeze','crackles'];
+    const labels=['Normal vesicular','Wheezing','Coarse crackles'];
+    for(const side of ['left','right'])sideSound[side]=sounds[Math.floor(Math.random()*3)];
+    const box=document.createElement('section');
+    box.className='sr-panel';
+    host.after(box);
+    const left=round.question(box,'Patient’s left',labels),right=round.question(box,'Patient’s right',labels),note=round.noteField(box);
+    const submit=document.createElement('button');
+    submit.type='button';submit.className='btn primary';submit.textContent='Submit lung exam';
+    box.append(submit);
+    submit.onclick=()=>{
+      if(sites.size<8)return alert('Listen for at least a second at each of the eight locations.');
+      if(!round.complete([left,right,note]))return;
+      const expected=[sideSound.left,sideSound.right].map(s=>labels[sounds.indexOf(s)]);
+      round.finish(Number(left.value===expected[0])+Number(right.value===expected[1]),2,['Your findings (left / right) • '+left.value+' / '+right.value,'Recorded sounds (left / right) • '+expected.join(' / ')],note.value);
+    };
+    count.textContent='Hold each position for a second • 0/8';
+    round.progress(0,8);
+  }
   ausc.bindStage(host, {
+    blind:!!round,
+    onListen({view,site}){
+      if(!round)return;
+      sites.add(view+site);
+      round.progress(sites.size,8);
+      count.textContent=sites.size+' of 8 locations heard';
+    },
     soundForSite(site) {
       return site.startsWith('l') ? sideSound.left : sideSound.right;
     }

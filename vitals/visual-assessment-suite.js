@@ -20,7 +20,7 @@ const examples={
 const drill=document.querySelector('[data-a]')?'airway':document.querySelector('[data-q]')?'abdomen':document.querySelector('[data-n]')?'neuro':document.querySelector('[data-r]')?'trauma':document.querySelector('[data-field]')?'chest':'limb';
 const routes={airway:['asthma','trauma','noise'],abdomen:['abdominal','trauma','horse_crush'],neuro:['stroke','hypoglycemia'],trauma:['trauma','horse_crush','injury'],chest:['asthma','trauma','pediatric','noise'],limb:['trauma','injury','horse_crush']};
 const allowed=['baseline',...routes[drill]];
-const patient=linked ? caseId||runtime?.record?.()?.scenarioId : allowed.includes(qs.get('practice'))?qs.get('practice'):'baseline';
+const patient=window.studentRound?allowed[Math.floor(Math.random()*allowed.length)]:linked ? caseId||runtime?.record?.()?.scenarioId : allowed.includes(qs.get('practice'))?qs.get('practice'):'baseline';
 function vital(key,fallback=''){
  const value=examples[patient]?.[key]??profiles[patient]?.vitals?.[key]??fallback;
  if(!linked)return value;
@@ -102,12 +102,35 @@ function interpret(config={}){
  box.classList.remove('saved');
  box.innerHTML=`<div class="va-interpret"><small>INTERPRET WHAT YOU OBSERVED</small><h2>${config.prompt||'What finding did you obtain?'}</h2><p>${config.help||'Use only the visual, sound, movement, and exam clues you discovered.'}</p><div class="va-interpret-options"></div><button type="button" class="va-interpret-save" disabled>Record finding</button></div>`;
  const options=box.querySelector('.va-interpret-options'),save=box.querySelector('.va-interpret-save');
+ const round=window.studentRound;
+ let check,note,expected;
+ if(round){
+   const [prompt,items,index]={
+     airway:['Which clue stood out?',['Clear speech and airway','Short phrases','Uncertain airway protection','Noisy inspiration'],allowed.indexOf(patient)],
+     neuro:['What happened during the smile?',['Symmetric movement','Right facial droop'],Number(patient==='stroke')],
+     perfusion:['How did the distal pulse feel?',['Distinct','Weak','Absent'],({trauma:1,injury:2})[patient]||0],
+     chest:['What did chest palpation reveal?',['No focal tenderness','Left chest tenderness'],Number(patient==='trauma')],
+     breathing:['What rate did you observe?',['Under 20/min','20–29/min','30/min or higher'],vital('respirations',18)>=30?2:vital('respirations',18)>=20?1:0],
+     abdomen:['Where did you find pain?',['No focal pain','Right lower quadrant','Diffuse abdomen','Left hip'],allowed.indexOf(patient)],
+     trauma:['Which regions need follow-up?',['No injury found','Left chest and abdomen','Left hip and leg','Right lower leg'],allowed.indexOf(patient)]
+   }[round.id];
+   expected=items[index];
+   check=round.question(save.parentNode,prompt,items);
+   note=round.noteField(save.parentNode);
+   save.textContent='Submit assessment';
+   save.parentNode.append(save);
+ }
  choices.forEach(choice=>{const button=document.createElement('button');button.type='button';button.className='va-interpret-option';button.dataset.value=String(choice.value);button.textContent=choice.label||String(choice.value);button.addEventListener('click',()=>{selected=String(choice.value);options.querySelectorAll('.va-interpret-option').forEach(item=>item.classList.toggle('selected',item===button));save.disabled=false});options.appendChild(button)});
  save.addEventListener('click',()=>{
   if(!selected)return;
   const choice=choices.find(item=>String(item.value)===selected)||{label:selected};
   const correct=typeof config.isAccurate==='function'?Boolean(config.isAccurate(selected)):String(selected)===String(config.correctValue??'');
   const value=typeof config.formatValue==='function'?config.formatValue(selected,choice):String(choice.savedValue||choice.label||selected);
+  if(round){
+    if(!round.complete([check,note]))return;
+    round.finish(Number(correct)+Number(check.value===expected),2,['Your interpretation • '+choice.label,'Expected • '+(choices.find(c=>String(c.value)===String(config.correctValue))?.label||config.expectedFinding),'Your observation • '+check.value,'Observed in this case • '+expected,guide[drill]],note.value);
+    return;
+  }
   const sharedMeta={expectedFinding:String(config.expectedFinding??''),expectedChoice:String(config.correctValue??''),accurate:correct,correct,selectedChoice:selected,...(config.meta||{})};
   (config.alsoSave||[]).forEach(extra=>{
    const extraValue=typeof extra.formatValue==='function'?extra.formatValue(selected,choice):String(extra.value??choice.savedValue??choice.label??selected);
