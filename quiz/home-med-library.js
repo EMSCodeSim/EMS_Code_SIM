@@ -1,7 +1,6 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const unique = values => [...new Set(values)].sort((a,b) => a.localeCompare(b));
   const shuffle = values => {
     const result = [...values];
@@ -17,22 +16,14 @@
     if (className) node.className = className;
     return node;
   };
-  const field = (parent, title, value) => {
-    parent.append(element('dt', title), element('dd', value));
-  };
   const referenceURL = med => 'https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=' + encodeURIComponent(med.Generic.replace(/\b(inhaled|transdermal|auto-injector)\b/g,'').trim().replace(/\s*\/\s*/g,' '));
-  const synonyms = med => {
-    if (med.Class.includes('DOAC') || med.Class.includes('anticoagulant') || med.Class.includes('heparin')) return 'anticoagulant blood thinner';
-    if (med.Class.includes('antiplatelet')) return 'antiplatelet blood thinner';
-    if (med.Class.includes('SGLT2') || med.Category === 'Diabetes & hormones') return 'endocrine';
-    if (med.Class.includes('muscarinic antagonist')) return 'anticholinergic inhaler bronchodilator';
-    if (med.Class.includes('beta-2 agonist')) return 'bronchodilator inhaler';
-    if (med.Class.includes('corticosteroid')) return 'steroid';
-    return '';
+  const lookupLink = (med, copy) => {
+    const link = element('a',copy || med.Generic,'hm-source-link');
+    link.href = referenceURL(med); link.target = '_blank'; link.rel = 'noopener noreferrer';
+    return link;
   };
-  const searchable = med => normalize([med.Generic, med.Brand, med.Class, med.Category, med.Use, med.Mechanism, med.Adverse_Effects, med.EMS_Consideration, synonyms(med)].join(' '));
-  const PAGE_SIZE = 24;
-  let meds = [], classes = [], categories = [], dailyMed, filtered = [], limit = PAGE_SIZE, session = null;
+  const PAGE_SIZE = 12;
+  let meds = [], classes = [], categories = [], filtered = [], limit = PAGE_SIZE, session = null;
 
   function options(select, values, firstLabel, preferred = '') {
     select.replaceChildren(new Option(firstLabel, ''));
@@ -43,42 +34,33 @@
     const category = $('hm-category').value;
     options($('hm-class'), unique(meds.filter(m => !category || m.Category === category).map(m => m.Class)), 'All classes', preferred);
   }
-  function medCard(med) {
-    const card = element('details', null, 'hm-med');
-    const summary = element('summary');
-    const names = element('span');
-    names.append(element('span', med.Generic, 'hm-med-name'), element('span', med.Brand, 'hm-med-brand'), element('span', med.Class, 'hm-class-tag'));
-    summary.append(names);
-    const body = element('div', null, 'hm-med-body');
-    const facts = element('dl');
-    field(facts, 'Clinical group', med.Category);
-    field(facts, 'Common uses', med.Use);
-    field(facts, 'How this class works', med.Mechanism);
-    field(facts, 'Potential adverse effects / risks', med.Adverse_Effects);
-    const note = element('div', null, 'hm-field-note');
-    note.append(element('strong', 'EMS assessment considerations'), document.createTextNode(med.EMS_Consideration));
-    const source = element('a', 'Look up current drug labeling ↗', 'hm-source-link');
-    source.href = referenceURL(med); source.target = '_blank'; source.rel = 'noopener noreferrer';
-    body.append(facts, note, source);
-    card.append(summary, body);
+  function classCard(cls) {
+    const card = element('article',null,'hm-study-card');
+    const examples = meds.filter(m => m.Class === cls).sort((a,b)=>a.Generic.localeCompare(b.Generic));
+    card.append(element('h3',cls), element('p',examples[0].Category,'hm-study-category'));
+    const list = element('ul',null,'hm-example-list');
+    for (const med of examples) {
+      const row = element('li');
+      row.append(lookupLink(med),element('span',med.Brand));
+      list.append(row);
+    }
+    card.append(list);
     return card;
   }
   function appendResults(start = 0) {
-    $('hm-results-count').textContent = 'Showing ' + Math.min(limit, filtered.length) + ' of ' + filtered.length + ' medication' + (filtered.length === 1 ? '' : 's');
-    for (const med of filtered.slice(start, limit)) $('hm-results').append(medCard(med));
+    $('hm-results-count').textContent = 'Showing ' + Math.min(limit,filtered.length) + ' of ' + filtered.length + ' medication class' + (filtered.length === 1 ? '' : 'es');
+    for (const cls of filtered.slice(start,limit)) $('hm-results').append(classCard(cls));
     $('hm-more').hidden = filtered.length <= limit;
-    if (!filtered.length) $('hm-results').append(element('p','No medications match those filters. Try a generic or brand name, a broader term, or clear the filters.', 'hm-empty'));
+    if (!filtered.length) $('hm-results').append(element('p','No classes match those filters. Choose another clinical group or clear the filters.','hm-empty'));
   }
   function search() {
-    const terms = normalize($('hm-search').value).split(' ').filter(Boolean);
     const category = $('hm-category').value;
     const cls = $('hm-class').value;
-    filtered = meds.filter(m => (!category || m.Category === category) && (!cls || m.Class === cls) && terms.every(term => m.searchText.includes(term))).sort((a,b)=>a.Generic.localeCompare(b.Generic));
+    filtered = unique(meds.filter(m => (!category || m.Category === category) && (!cls || m.Class === cls)).map(m => m.Class));
     limit = PAGE_SIZE; $('hm-results').replaceChildren(); appendResults();
   }
   function filterClass(cls) {
-    $('hm-search').value = ''; $('hm-category').value = '';
-    updateClasses(cls); search(); $('hm-class').focus();
+    $('hm-category').value = ''; updateClasses(cls); search(); $('hm-class').focus();
   }
   function setupLibrary() {
     categories = unique(meds.map(m=>m.Category));
@@ -89,26 +71,16 @@
     options($('hm-category'), categories, 'All clinical groups');
     options($('hm-practice-category'), categories.filter(c => meds.some(m => m.Category === c && m.Practice !== false)), 'Mixed clinical groups');
     updateClasses();
-    for (const cls of classes) {
-      const button = element('button', null, 'hm-class-filter');
-      button.type = 'button'; button.append(document.createTextNode(cls), element('span', String(meds.filter(m=>m.Class===cls).length)));
-      button.addEventListener('click', () => filterClass(cls)); $('hm-class-guide').append(button);
-    }
     // Local calendar day in UTC arithmetic avoids daylight-saving offsets.
     const now = new Date();
     const day = Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()) - Date.UTC(now.getFullYear(),0,0))/86400000);
-    dailyMed = meds[day % meds.length];
-    $('medication').append(element('h2',dailyMed.Generic),element('p',dailyMed.Brand + ' · ' + dailyMed.Class,'hm-daily-brand'),element('p',dailyMed.Use),element('p',dailyMed.EMS_Consideration));
-    $('hm-search').addEventListener('input', search);
+    const dailyMed = meds[day % meds.length];
+    $('medication').append(element('h2',dailyMed.Generic),element('p',dailyMed.Brand + ' · ' + dailyMed.Class,'hm-daily-brand'));
+    $('review-daily').href = referenceURL(dailyMed);
     $('hm-category').addEventListener('change', () => {updateClasses(); search();});
     $('hm-class').addEventListener('change', search);
-    $('hm-clear').addEventListener('click', () => {$('hm-search').value=''; $('hm-category').value='';updateClasses('');search();$('hm-search').focus();});
-    $('hm-more').addEventListener('click', () => {const start=limit;limit+=PAGE_SIZE;appendResults(start);$('hm-results').children[start]?.querySelector('summary')?.focus();});
-    $('review-daily').addEventListener('click', () => {
-      $('hm-search').value=dailyMed.Generic; $('hm-category').value=''; updateClasses(''); search();
-      const card = [...$('hm-results').children].find(node => node.querySelector('.hm-med-name')?.textContent === dailyMed.Generic);
-      if (card) {card.open=true;card.querySelector('summary').focus();}
-    });
+    $('hm-clear').addEventListener('click', () => {$('hm-category').value='';updateClasses('');search();$('hm-category').focus();});
+    $('hm-more').addEventListener('click', () => {const start=limit;limit+=PAGE_SIZE;appendResults(start);$('hm-results').children[start]?.querySelector('a')?.focus();});
     search();
   }
 
@@ -193,7 +165,11 @@
     const feedback=$('hm-feedback');feedback.className='hm-feedback';feedback.hidden=false;
     feedback.append(element('strong',correct?'Correct!':'Not quite.'),element('p','Correct medication'+(item.correct.length===1?'':'s')+': '+item.correct.map(m=>m.Generic+' ('+m.Brand+')').join('; ')));
     const explanations=element('ul');
-    for (const med of item.correct) explanations.append(element('li',med.Generic+': '+med.Use+'. '+med.EMS_Consideration));
+    for (const med of item.correct) {
+      const row = element('li');
+      row.append(document.createTextNode(med.Generic+' — '+med.Class+' · '),lookupLink(med,'Read current labeling ↗'));
+      explanations.append(row);
+    }
     feedback.append(explanations);
     $('hm-check').hidden=true;$('hm-next').hidden=false;$('hm-next').textContent=session.index===9?'View results':'Next question';
     $('hm-next').focus();
@@ -224,14 +200,14 @@
     $('hm-next').addEventListener('click',nextQuestion);
     $('hm-end').addEventListener('click',finishPractice);
     $('hm-restart').addEventListener('click',()=>{$('hm-summary').hidden=true;$('hm-setup').hidden=false;$('hm-start').focus();});
-    $('hm-study').addEventListener('click',()=>{location.hash='reference';setMode();$('hm-search').focus();});
+    $('hm-study').addEventListener('click',()=>{location.hash='reference';setMode();$('hm-category').focus();});
   }
-  fetch('/quiz/home_med.json?v=20261216').then(response => {
+  fetch('/quiz/home_med.json?v=20261216-external').then(response => {
     if (!response.ok) throw Error('Catalog fetch failed');
     return response.json();
   }).then(data => {
-    if(!Array.isArray(data) || !data.length || data.some(m=>!m.Generic||!m.Brand||!m.Class||!m.Category||!m.Mechanism||!m.Adverse_Effects||!m.Use||!m.EMS_Consideration)) throw Error('Invalid catalog');
-    meds=data.map(m=>({...m,searchText:searchable(m)}));
+    if(!Array.isArray(data) || !data.length || data.some(m=>!m.Generic||!m.Brand||!m.Class||!m.Category)) throw Error('Invalid catalog');
+    meds=data;
     setupLibrary();setupPractice();setMode();
     window.addEventListener('hashchange',setMode);
     $('hm-loading').hidden=true;
