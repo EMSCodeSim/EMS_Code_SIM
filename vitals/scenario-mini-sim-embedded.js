@@ -79,7 +79,7 @@
 
   // Numeric/device simulations already gate Save until the learner has actually
   // completed the measurement. Use that signal to reveal documentation.
-  if (submit && ['pulse','respirations','spo2','bgl','temperature','breath-sounds'].includes(sim)) {
+  if (submit && (['pulse','respirations','spo2','bgl','temperature'].includes(sim) || sim === 'breath-sounds')) {
     const watchSubmit = new MutationObserver(() => {
       if (!submit.disabled) unlockDocument();
       else if (!unlocked) markObserved();
