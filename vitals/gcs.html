@@ -53,6 +53,9 @@
 <meta content="website" property="og:type"/><meta content="EMSCodeSim" property="og:site_name"/><meta content="GCS Trainer | EMSCodeSim" property="og:title"/><meta content="Practice Glasgow Coma Scale scoring for EMS assessment with eye, verbal, and motor response prompts." property="og:description"/><meta content="https://emscodesim.com/vitals/gcs.html" property="og:url"/><meta content="https://emscodesim.com/ems-logo.png" property="og:image"/>
 <link rel="stylesheet" href="/vitals/vitals-desktop-fit.css?v=2.218">
 <link rel="stylesheet" href="/styles/skills-session-mode.css?v=2">
+<style>
+#gcsProfile{display:flex;flex-wrap:wrap;gap:12px;padding:12px;background:#e2f3f2;color:#113945;border-radius:10px}#gcsProfile meter{display:block;width:98px;height:18px}
+</style>
 </head>
 <body data-vital-topic="gcs" data-desktop-build="2.219">
 <header><h1>Glasgow Coma Scale (GCS) Simulator</h1></header>
@@ -144,7 +147,7 @@
 </div>
 <div class="resp" hidden="" id="results">
 <div id="summary"><strong>Results:</strong> —</div>
-<ul class="results-list" id="detailList"></ul>
+<div id="gcsProfile"></div><ul class="results-list" id="detailList"></ul>
 <div class="muted" id="meaning" style="margin-top:.5rem"></div>
 <div id="domainNotes" style="margin-top:.5rem"></div>
 </div>
@@ -207,7 +210,7 @@
     "Hypoglycemia corrected en route",
     "Stroke-like symptoms, right-sided weakness"
   ];
-  const airways  = ["Patent", "Snoring", "Gurgling", "Stridor", "Requires NPA/OPA", "Protected/ETT (simulated verbal limited)"];
+  const airways  = ["Patent", "Snoring", "Gurgling", "Stridor", "Noisy breathing", "Protected/ETT (simulated verbal limited)"];
 
   const eyesText = {
     1: "No eye opening to voice or pain.",
@@ -218,9 +221,9 @@
   const verbalText = {
     1: "No verbal response.",
     2: "Incomprehensible sounds / moaning.",
-    3: "Says random or inappropriate words (“Get away… blue chair… what?”).",
+    3: "Says isolated or inappropriate words (“Get away… blue chair… what?”).",
     4: "Converses but confused/disoriented (“I’m… at the store? It’s… Saturday?”).",
-    5: "Converses appropriately and oriented (“My name is Mike, we’re at home, I fell off a ladder.”)."
+    5: "Correctly gives their name, location and current date."
   };
   const motorText = {
     1: "No motor response to pain.",
@@ -287,7 +290,7 @@
     if(V===5){ M = clamp(M,5,6); E = clamp(E,3,4); }        // Oriented → obeys/localizes, eyes to speech/spontaneous
 
     // Airway depends on severity to add flavor
-    const airway = (M<=3 || V<=2 || E<=1) ? rand(["Snoring","Gurgling","Requires NPA/OPA"]) : "Patent";
+    const airway = (M<=3 || V<=2 || E<=1) ? rand(["Snoring","Gurgling","Noisy breathing"]) : "Patent";
 
     truth = { E, V, M, context: rand(contexts), airway };
   }
@@ -317,10 +320,7 @@
 
   // Results meaning
   function gcsMeaning(total){
-    if(total===15) return "GCS 15: Normal—fully oriented and obeys commands. Continue monitoring; look for subtle deficits.";
-    if(total>=13)  return "GCS 13–15: Mild injury/altered sensorium. Reassess frequently; consider intoxication, postictal state, concussion.";
-    if(total>=9)   return "GCS 9–12: Moderate injury/AMS. Monitor airway/ventilation closely; consider CT and rapid transport per protocol.";
-    return "GCS 3–8: Severe coma. Airway protection may be required (≤8, intubate per local protocol). Treat reversible causes and expedite transport.";
+    return "Report eye, verbal and motor responses separately and trend changes. If a component cannot be tested, document NT and the reason instead of assigning 1 or reporting a total. Assess airway and breathing separately.";
   }
 
   function domainMeaning(E,V,M){
@@ -328,7 +328,7 @@
     // Eye
     if(E<=2) notes.push("Low Eye (E1–E2): depressed arousal—often requires repeated/strong stimulus.");
     else if(E===3) notes.push("Eye to speech (E3): arousable to voice but not fully alert.");
-    else notes.push("Spontaneous eyes (E4): patient is awake/alert.");
+    else notes.push("Spontaneous eyes (E4): eye opening alone does not establish orientation.");
     // Verbal
     if(V<=2) notes.push("Low Verbal (V1–V2): no speech or only sounds—consider airway, hypoxia, brain injury, sedation.");
     else if(V===3) notes.push("Inappropriate words (V3): disorganized, not conversational.");
@@ -336,9 +336,9 @@
     else notes.push("Oriented (V5): appropriate conversation, intact cognition.");
     // Motor
     if(M<=3) notes.push("Low Motor (M1–M3): decerebrate/decorticate patterns suggest severe brain injury.");
-    else if(M===4) notes.push("Withdraws pain (M4): purposeful withdrawal but not localizing.");
+    else if(M===4) notes.push("Withdraws pain (M4): normal flexion away from pressure without localizing.");
     else if(M===5) notes.push("Localizes pain (M5): purposeful movement toward stimulus.");
-    else notes.push("Obeys commands (M6): follows commands; best single predictor in GCS.");
+    else notes.push("Obeys commands (M6): follows commands.");
     // Cross-note
     if(M===1 && V>=4) notes.push("Note: Oriented verbal with no motor response is physiologically unlikely—scenario logic prevents this mismatch.");
     return notes;
@@ -360,6 +360,13 @@
       + (match ? "You matched exactly." : `Your score was E${user.E} V${user.V} M${user.M} = GCS ${userTot}.`);
 
     // Details
+    const profile=document.getElementById('gcsProfile');
+    profile.replaceChildren();
+    for(const [name,n,max] of [['Eyes',truth.E,4],['Verbal',truth.V,5],['Motor',truth.M,6]]){
+      const label=document.createElement('label'), bar=document.createElement('meter');
+      bar.min=0;bar.max=max;bar.value=n;
+      label.textContent=name+' '+n+'/'+max+' ';label.append(bar);profile.append(label);
+    }
     detailList.innerHTML = "";
     ["E","V","M"].forEach(k=>{
       const li = document.createElement('li');

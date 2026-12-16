@@ -8,12 +8,14 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/patient-simulator-v2/css/patient-simulator-v2.css?v=2.9.5">
+  <link rel="stylesheet" href="/styles/emscodesim-crew.css">
+  <link rel="stylesheet" href="/patient-simulator-v2/css/crew-branding.css">
 </head>
 <body class="psv2-body">
 <div class="psv2-app" id="psv2App">
 <header class="psv2-topbar">
   <a class="psv2-brand" href="/"><img src="/ems-logo.webp" alt="" width="34" height="34"><span class="psv2-brand-text"><strong>EMSCodeSim</strong><span>Patient Simulator · Educational use only</span></span></a>
-  <div class="psv2-top-meta"><div class="psv2-role-badge" id="psv2RoleBadge">Role not selected</div><div class="psv2-clock" id="psv2Clock">00:00</div><button class="psv2-btn" id="psv2PauseBtn">Pause</button><button class="psv2-btn" id="psv2RestartBtn">Restart</button><button class="psv2-btn danger" id="psv2EndBtn">End</button></div>
+  <div class="psv2-top-meta"><div class="psv2-role-badge" id="psv2RoleBadge">Lead EMT</div><div class="psv2-clock" id="psv2Clock">00:00</div><button class="psv2-btn" id="psv2PauseBtn">Pause</button><button class="psv2-btn" id="psv2RestartBtn">Restart</button><button class="psv2-btn danger" id="psv2EndBtn">End</button></div>
 </header>
 <aside class="psv2-next-step" id="psv2NextStep" aria-live="polite" aria-label="Next step in patient call">
   <div class="psv2-next-step-copy"><span class="psv2-next-step-kicker" id="psv2NextStepProgress">CALL GUIDE</span><strong id="psv2NextStepTitle">Start with the scene</strong><p id="psv2NextStepText">Observe the surroundings and the patient before choosing your next action.</p></div>
@@ -24,9 +26,9 @@
   <section class="psv2-dispatch-intro" id="psv2DispatchIntro" aria-labelledby="psv2ArrivalTitle" hidden>
     <div class="psv2-arrival-card">
       <ol class="psv2-arrival-steps" aria-label="Response progress">
-        <li id="psv2DispatchStep" aria-current="step">Dispatch</li>
-        <li id="psv2EnrouteStep">En route</li>
-        <li id="psv2SceneStep">On scene</li>
+        <li id="psv2DispatchStep" aria-current="step"><span aria-hidden="true">1</span>Dispatch</li>
+        <li id="psv2EnrouteStep"><span aria-hidden="true">2</span>En route</li>
+        <li id="psv2SceneStep"><span aria-hidden="true">3</span>On scene</li>
       </ol>
       <h2 id="psv2ArrivalTitle">Dispatch</h2>
       <p id="psv2ArrivalMessage"></p>
@@ -112,6 +114,7 @@
       <div class="psv2-tab-panel psv2-postcall" data-panel="debrief" hidden>
         <section class="psv2-replay" aria-labelledby="psv2ReplayTitle">
           <h3 id="psv2ReplayTitle">Decision replay</h3>
+          <div class="emsc-crew-note psv2-crew-note psv2-crew-note--debrief"><img class="emsc-crew-art" src="/images/mascots/rookie.webp" width="97" height="110" alt="" decoding="async" loading="lazy"><div class="emsc-crew-copy"><span class="emsc-crew-label">Crew debrief</span><strong class="emsc-crew-heading">What would you do differently?</strong><span class="emsc-crew-text">Pick one decision to replay and one thing to try on the next call.</span></div></div>
           <p class="psv2-replay-note">Step through the call using recorded information only. What happened afterward is not proof that a treatment caused it.</p>
           <div id="psv2ReplayControls" hidden>
             <label for="psv2ReplaySelect">Jump to a decision</label>
@@ -128,6 +131,6 @@
 <div class="psv2-sr-only" id="psv2TalkAnnouncement" role="status" aria-live="polite" aria-atomic="true"></div>
 <p class="psv2-disclaimer">Educational / training simulation only. Follow local protocols and medical direction.</p>
 </div>
-<div class="psv2-overlay" id="psv2StartOverlay"><div class="psv2-modal" role="dialog" aria-modal="true" aria-labelledby="psv2ScenarioTitle"><span class="psv2-next-step-kicker" id="psv2Mode"></span><h2 id="psv2ScenarioTitle">Adult Asthma / Respiratory Distress</h2><p>Choose your role. The same call changes based on what your position can see, do, and communicate.</p><div id="psv2Saved" class="psv2-finding" hidden><p id="psv2SavedDetails"></p><button class="psv2-btn primary" id="psv2ResumeSaved" type="button">Resume saved session</button></div><div class="psv2-role-select"><div id="psv2RoleCards" class="psv2-role-cards"></div><div id="psv2RoleBrief" class="psv2-finding" hidden></div></div><button class="psv2-btn primary" id="psv2StartBtn">Start as Lead EMT</button></div></div>
-<script src="/patient-simulator-v2/js/engines/event-timeline.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/patient-state-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/video-state-controller.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/assessment-engine.js?v=2.9.3"></script><script src="/patient-simulator-v2/js/engines/treatment-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/conversation-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/grading-engine.js?v=2.7.0"></script><script src="/patient-simulator-v2/js/engines/pcr-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/debrief-engine.js?v=2.9.5"></script><script src="/patient-simulator-v2/js/engines/session.js?v=2.7.0"></script><script src="/patient-simulator-v2/scenarios/adult-asthma.js?v=2.9.1"></script><script src="/patient-simulator-v2/js/app.js?v=2.9.5"></script>
+<div class="psv2-overlay" id="psv2StartOverlay"><div class="psv2-modal" role="dialog" aria-modal="true" aria-labelledby="psv2ScenarioTitle"><span class="psv2-next-step-kicker" id="psv2Mode"></span><h2 id="psv2ScenarioTitle">Adult Asthma / Respiratory Distress</h2><div class="emsc-crew-note psv2-crew-note psv2-crew-note--welcome"><img class="emsc-crew-art emsc-crew-art--wide" src="/images/mascots/crew.webp" width="160" height="64" alt="" decoding="async"><div class="emsc-crew-copy"><span class="emsc-crew-label">EMSCodeSim Crew</span><strong class="emsc-crew-heading">You’re the Lead EMT.</strong><span class="emsc-crew-text">Lead patient care and coordinate your crew. Your call begins with dispatch.</span></div></div><div id="psv2Saved" class="psv2-finding" hidden><p id="psv2SavedDetails"></p><button class="psv2-btn primary" id="psv2ResumeSaved" type="button">Resume saved session</button></div><button class="psv2-btn primary" id="psv2StartBtn">Start as Lead EMT</button></div></div>
+<script src="/patient-simulator-v2/js/engines/event-timeline.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/patient-state-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/video-state-controller.js?v=2.6.1"></script><script src="/patient-simulator-v2/js/engines/assessment-engine.js?v=2.9.3"></script><script src="/patient-simulator-v2/js/engines/treatment-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/conversation-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/grading-engine.js?v=2.7.0"></script><script src="/patient-simulator-v2/js/engines/pcr-engine.js?v=2.6.2"></script><script src="/patient-simulator-v2/js/engines/debrief-engine.js?v=2.9.5"></script><script src="/patient-simulator-v2/js/engines/session.js?v=2.7.0"></script><script src="/patient-simulator-v2/scenarios/adult-asthma.js?v=2.9.1"></script><script src="/patient-simulator-v2/js/app.js?v=2.9.6"></script>
 </body></html>

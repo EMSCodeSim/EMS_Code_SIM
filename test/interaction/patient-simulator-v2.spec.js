@@ -98,27 +98,34 @@ test('assessment mode hides hints without displacing actions and supports an ear
   await expect(page.locator('#psv2ToolTabs')).toBeHidden();
 });
 
-test('dispatcher closes and restarts its own incident without patient controls', async ({ page }) => {
-  await page.goto('/patient-simulator-v2/?scenario=adult-asthma', { waitUntil: 'domcontentloaded' });
-  await page.locator('[data-role="dispatcher"]').click();
+test('Lead EMT is the only learner role and older non-lead saves cannot switch roles', async ({ page }) => {
+  const url = '/patient-simulator-v2/?scenario=adult-asthma&role=dispatcher';
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('[data-role]')).toHaveCount(0);
+  await expect(page.locator('#psv2StartBtn')).toHaveText('Start as Lead EMT');
+  await startFieldCall(page);
+  await expect(page.locator('#psv2RoleBadge')).toHaveText('Lead EMT');
+  await expect(page.locator('#psv2DispatcherConsole')).toBeHidden();
+  await page.locator('[data-action="talk"]').click();
+  await expect(page.locator('#psv2OpenCrewTasks')).toBeVisible();
+
+  const key = 'psv2.adult-asthma.progress.v1';
+  await page.evaluate(key => {
+    window.dispatchEvent(new Event('pagehide'));
+    window.oldLeadRun = JSON.parse(localStorage.getItem(key));
+  }, key);
+  const saved = await page.evaluate(() => window.oldLeadRun);
+  expect(saved.role).toBe('lead_emt');
+  await page.addInitScript(({ key, saved }) => {
+    localStorage.setItem(key, JSON.stringify({ ...saved, role: 'dispatcher' }));
+  }, { key, saved });
+  await page.goto(url + '&resume=1', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#psv2ResumeSaved')).toBeHidden();
+  await expect(page.locator('#psv2StartBtn')).toHaveText('Start as Lead EMT');
   await page.locator('#psv2StartBtn').click();
-  await expect(page.locator('#psv2DispatcherConsole')).toBeVisible();
-  await expect(page.locator('#psv2ActionBar')).toBeHidden();
-  await expect(page.locator('#psv2EndBtn')).toBeDisabled();
-  await page.getByRole('button', { name: 'Verify exact incident address' }).click();
-  await page.getByRole('button', { name: 'Ask if breathing normally' }).click();
-  await page.locator('#psv2CadResources').selectOption('medic');
-  await page.locator('#psv2CadDispatch').click();
-  const stages = ['Dispatched', 'En route', 'On scene', 'Transporting', 'At hospital'];
-  await page.locator('#psv2CadUpdate').click();
-  for (const stage of stages) await page.getByRole('button', { name: new RegExp('Medic 4: ' + stage) }).click();
-  await page.locator('#psv2CadClose').click();
-  await expect(page.locator('#psv2CadScore')).toContainText(/Dispatch training score/);
-  await expect(page.locator('#psv2PauseBtn')).toHaveText('Incident closed');
-  page.once('dialog', dialog => dialog.accept());
-  await page.locator('#psv2RestartBtn').click();
-  await expect(page.locator('#psv2CadDispatch')).toBeEnabled();
-  await expect(page.locator('#psv2CadScore')).toBeEmpty();
+  await expect(page.locator('#psv2RoleBadge')).toHaveText('Lead EMT');
+  await expect(page.locator('#psv2DispatchIntro')).toBeVisible();
+  await expect(page.locator('#psv2DispatcherConsole')).toBeHidden();
 });
 
 test('desktop workspace keeps commonly used actions visible at 1024×768', async ({ page }, testInfo) => {

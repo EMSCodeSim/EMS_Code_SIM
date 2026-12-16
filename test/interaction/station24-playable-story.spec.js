@@ -48,3 +48,23 @@ test('reading mode remains available without JavaScript',async({browser})=>{
   const context=await browser.newContext({javaScriptEnabled:false});
   try{const page=await context.newPage();await page.goto('http://127.0.0.1:4173/stories/station-24/episode-1/');await expect(page.locator('#chapter-6')).toBeVisible();}finally{await context.close();}
 });
+
+test('optional companion radio and handoff drills return to their gated episodes',async({page})=>{
+  await page.goto('/stories/station-24/episode-2/?play=1');
+  await page.getByRole('link',{name:/Optional companion drill: Night Shift/}).click();
+  await page.locator('#start').click();
+  for(let c=0;c<4;c++){
+    await page.locator('#begin').click();
+    for(let q=0;q<3;q++){await page.locator('#answers button').first().click();await page.locator('#next').click();}
+  }
+  await page.locator('#story-return').click();
+  await expect(page).toHaveURL(/episode-2\/\?play=1#chapter-1$/);
+  await expect(page.locator('#chapter-2')).toBeHidden();
+  await page.goto('/stories/station-24/episode-3/?play=1');
+  await page.getByRole('link',{name:/Optional companion drill: Harbor General/}).click();
+  await page.locator('#startHandoff').click();
+  for(let q=0;q<3;q++){await page.locator('#answers button').first().click();await page.locator('#next').click();}
+  await page.locator('#story-return').click();
+  await expect(page).toHaveURL(/episode-3\/\?play=1#chapter-2$/);
+  await expect(page.locator('#chapter-3')).toBeHidden();
+});
