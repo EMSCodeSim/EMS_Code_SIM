@@ -66,3 +66,10 @@ body.sk-room[data-vital-topic],html:has(body.sk-room){height:auto!important;over
 .sk-room[data-skill=aao]:not(.sk-learning) #startBtn{min-width:120px}
 .sk-room .sk-skin button:disabled{opacity:.6}
 .sk-room .sk-extra .lesson-tabs{position:static}
+.sk-room .va-shell .va-card,.sk-room .va-shell .va-result,.sk-room .va-shell .va-interpret h2,.sk-room[data-skill=breath-sound-simulator] :is(.panel,.modal-card),.sk-room[data-skill=aao] .card :is(small,.secondary),.sk-room[data-skill=avpu] :is(.lead,.tip){color:#e5f4fa!important}
+.sk-room .va-shell .va-guide,.sk-room .va-shell .va-guide summary,.sk-room .va-shell .va-guide p,.sk-room[data-skill=breath-sound-simulator] .shell>.learn-link,.sk-room[data-skill=breath-sound-simulator] .learn-link span,.sk-room[data-skill=breath-sound-simulator] .shell>p{color:#17465b!important}
+.sk-room[data-skill=breath-sound-simulator] .shell>h1{display:none}
+.sk-room[data-skill=avpu] .card,.sk-room[data-skill=aao] .card{background:#152f42!important}
+.sk-room[data-skill=avpu] .stimulus button:not(.active):not(.done){background:#f1f7fa;color:#12384d}
+.sk-room[data-skill=aao] .card .btn:not(.warn){background:#076a69;color:white}
+.sk-room[data-skill=aao] .card .btn[data-asked=true]{background:#165b52}
