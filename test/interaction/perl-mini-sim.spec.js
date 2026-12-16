@@ -27,6 +27,9 @@ test('Neuro Pupils / PERL button opens the site eye simulator over the patient',
 
   const sim = page.frameLocator('#embeddedSimFrame');
   await expect(sim.locator('body')).toHaveClass(/ems-embedded-mini-sim/);
+  await expect(sim.locator('#pupilLabLink')).toBeHidden();
+  await expect(sim.locator('#pupilReferenceCard')).toBeHidden();
+  await expect(sim.locator('#pupilAssessmentCard')).toBeVisible();
   await expect(sim.locator('#svgR')).toBeVisible();
   await expect(sim.locator('#svgL')).toBeVisible();
   await expect.poll(() => page.evaluate(() => {
@@ -65,5 +68,25 @@ test('Neuro Pupils / PERL button opens the site eye simulator over the patient',
   await expect(page.locator('#embeddedSimWorkspace')).toBeHidden();
   await expect.poll(() => page.evaluate(() => Boolean(window.EMSCodeSimPatientRecord.active()?.findings?.pupils))).toBe(true);
 
+  await assertNoPageErrors();
+});
+
+// The standalone trainer must retain the reference and the new shared practice modes.
+test('Pupil trainer keeps the reference, two eyes, controls and Learn/Sim modes', async ({ page }) => {
+  const assertNoPageErrors = watchPageErrors(page);
+  await page.goto('/vitals/pupil.html?view=learn', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#skLearn')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#pupilLabLink')).toBeVisible();
+  await expect(page.locator('#pupilReferenceCard')).toBeVisible();
+  await expect(page.locator('#pupilAssessmentCard')).toBeVisible();
+  await expect(page.locator('#svgR')).toBeVisible();
+  await expect(page.locator('#svgL')).toBeVisible();
+  await page.locator('#skSim').click();
+  await expect(page.locator('#skSim')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#btnLightR').click();
+  await page.locator('#btnLightL').click();
+  await expect(page.locator('#gaze')).toBeVisible();
+  await expect(page.locator('#perl')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await assertNoPageErrors();
 });
