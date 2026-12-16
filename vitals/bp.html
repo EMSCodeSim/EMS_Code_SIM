@@ -297,6 +297,9 @@ body[data-vital-topic=bp] :is(#postReview,.modal-card) :is(h2,p,strong,li){color
 #soundCheck{border:0;background:#086d69;color:white;border-radius:10px;padding:10px 14px;font:700 15px system-ui;cursor:pointer;min-height:42px}
 #soundCheck:disabled{opacity:.56;cursor:default}
 #bpVolume{accent-color:#086d69;width:clamp(80px,26vw,155px);min-height:34px;margin:0}
+.bp-route{display:flex;justify-content:center;align-items:center;gap:8px;margin:4px 0 8px;font:600 14px system-ui}
+#bpRoute{font:16px system-ui;background:white;color:#153449;padding:6px;border:1px solid #8badbc;border-radius:8px}
+#bpPlayer{display:none}
 #audioNotice:not(:empty){padding:6px;background:#fff2cc;color:#482e08;border-radius:8px}
 </style></head>
 <body data-vital-topic="bp" data-standalone-learning="true">
@@ -321,8 +324,10 @@ body[data-vital-topic=bp] :is(#postReview,.modal-card) :is(h2,p,strong,li){color
 <div class="app" role="main">
 <div class="subtitle">
 <div class="bp-audio"><button type="button" id="soundCheck">♫ Test sound</button><label>Volume <input type="range" id="bpVolume" min="5" max="100" value="75"></label></div>
+<audio id="bpPlayer" playsinline preload="auto"></audio>
+<label class="bp-route">Sound source <select id="bpRoute"><option value="media">Media player</option><option value="web">Web Audio</option></select></label>
 <div id="audioNotice" role="status"></div>
-Listen during release • First tap = systolic • Disappearance = diastolic</div>
+No taps? Switch sound source above. During release, listen for the first tap and where it disappears.</div>
 <div class="card bp-simulator-card">
 <div class="bp-dial-row">
 <div id="gauge-container">
@@ -476,8 +481,11 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
         cancelSample();
         if((demoIndex===2||demoIndex===3)&&ensureAudio()){
           const phase=demoIndex===2?0:3;
+          if(native())playMedia(1.15,[[.06,phase],[.81,phase]]);
+          else {
           activeTap=emit(phase);
           sampleTimer=setTimeout(()=>{if(!releasing&&infoModal.getAttribute('aria-hidden')==='false')activeTap=emit(phase)},750);
+          }
         }
       }
       demoNeedle.style.transform = `rotate(${demoAngle(step.pressure)}deg)`;
@@ -514,8 +522,110 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
     const soundCheck=$('soundCheck'), volume=$('bpVolume'), audioNotice=$('audioNotice');
     let output, sampleTimer, activeTap;
     const voices=new Map();
+    // Use a single media element started by a tap. Its playback clock drives
+    // the needle, so buffering cannot move the cuff past a sound.
+    const player=$('bpPlayer'), route=$('bpRoute');
+    const native=()=>route.value==='media';
+    let mediaURL, mediaStart, mediaSpeed, mediaLevel=1, playbackId=0, watchdog;
+    function stopMedia(){
+      playbackId++;
+      clearTimeout(watchdog);
+      player.onended=player.onerror=player.onpause=null;
+      player.pause();
+      if(mediaURL){
+        player.removeAttribute('src');
+        player.load();
+        URL.revokeObjectURL(mediaURL);
+        mediaURL=null;
+      }
+    }
+    function wav(seconds,taps){
+      const rate=22050;
+      const samples=Math.ceil(rate*seconds);
+      const bytes=new ArrayBuffer(44+samples*2);
+      const header=new DataView(bytes);
+      function tag(offset,text){for(let i=0;i<text.length;i++)header.setUint8(offset+i,text.charCodeAt(i))}
+      const u32=(i,v)=>header.setUint32(i,v,true);
+      const u16=(i,v)=>header.setUint16(i,v,true);
+      tag(0,'RIFF');u32(4,36+samples*2);tag(8,'WAVEfmt ');u32(16,16);
+      u16(20,1);u16(22,1);u32(24,rate);u32(28,rate*2);u16(32,2);u16(34,16);
+      tag(36,'data');u32(40,samples*2);
+      for(const [at,phase,limit=seconds] of taps){
+        const data=waveform(phase,rate);
+        const offset=Math.round(at*rate);
+        const count=Math.min(data.length,samples-offset,Math.floor((limit-at)*rate));
+        for(let i=0;i<count;i++){
+          const fade=Math.min(1,(count-i)/55);
+          header.setInt16(44+2*(offset+i),Math.round(32767*mediaLevel*data[i]*fade),true);
+        }
+      }
+      return new Blob([bytes],{type:'audio/wav'});
+    }
+    function playMedia(seconds,taps){
+      stopMedia();
+      const token=playbackId;
+      const failed=()=>{
+        if(token!==playbackId)return;
+        stopMedia();
+        audioWarning();
+      };
+      try{
+        mediaLevel=Number(volume.value)/100;
+        mediaURL=URL.createObjectURL(wav(seconds,taps));
+        player.src=mediaURL;
+        player.muted=false;
+        player.volume=1;
+        player.onerror=failed;
+        player.onpause=()=>{if(releasing&&player.paused&&!player.ended)failed()};
+        player.onended=()=>{
+          if(releasing)tick();
+          else audioNotice.textContent='';
+          if(token===playbackId)stopMedia();
+        };
+        const play=player.play();
+        play?.catch(failed);
+        const check=last=>{
+          watchdog=setTimeout(()=>{
+            if(token!==playbackId)return;
+            if(player.currentTime<=last)failed();
+            else check(player.currentTime);
+          },3000);
+        };
+        check(0);
+      }catch{failed()}
+    }
+    function releaseTrack(){
+      mediaStart=currentPressure;
+      mediaSpeed=Number(speedSlider.value)||2;
+      const first=Math.max(0,(mediaStart-systolic)/mediaSpeed);
+      const end=(mediaStart-diastolic)/mediaSpeed;
+      const taps=[];
+      for(let t=first;t<end;t+=60/patientRate()){
+        taps.push([t,phaseAt(mediaStart-t*mediaSpeed),end]);
+      }
+      playMedia(mediaStart/mediaSpeed+.3,taps);
+    }
+    function phaseAt(pressure){
+      const pos=(systolic-pressure)/(systolic-diastolic);
+      return pos<.18?0:pos<.48?1:pos<.82?2:3;
+    }
+    function patientRate(){
+      const rt=window.EMSCodeSimScenarioRuntime;
+      const bpm=rt?.active?.()?Number(rt.vital('pulse',80)):80;
+      return Number.isFinite(bpm)&&bpm>0&&bpm<=300?bpm:80;
+    }
+    route.onchange=()=>{
+      releasing=false;stopHeartbeat();
+      if(currentPressure>0)releaseBtn.textContent='Resume Release';
+      soundCheck.click();
+    };
+    function updateTrack(){
+      if(native()&&releasing)releaseTrack();
+    }
+    speedSlider.addEventListener('change',updateTrack);
+    volume.addEventListener('change',updateTrack);
     function audioWarning(){
-      audioNotice.textContent='Audio paused. Check media volume and silent mode, then tap Test sound.';
+      audioNotice.textContent='Audio interrupted. Try the other sound source, then tap Test sound.';
       if(releasing){
         releasing=false;stopHeartbeat();
         releaseBtn.textContent='Resume Release';
@@ -523,6 +633,7 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
     }
     function ensureAudio(){
       if(destroyed)return false;
+      if(native())return true;
       try{
         if(!audioCtx||audioCtx.state==='closed'){
           const Context=window.AudioContext||window.webkitAudioContext;
@@ -546,7 +657,15 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
       if(voices.has(phase))return voices.get(phase);
       const rate=audioCtx.sampleRate;
       const buffer=audioCtx.createBuffer(1,Math.ceil(rate*.21),rate);
-      const data=buffer.getChannelData(0);
+      buffer.getChannelData(0).set(waveform(phase,rate));
+      voices.set(phase,buffer);
+      return buffer;
+    }
+    const waves=new Map();
+    function waveform(phase,rate){
+      const key=phase+'-'+rate;
+      if(waves.has(key))return waves.get(key);
+      const data=new Float32Array(Math.ceil(rate*.21));
       const [pitch,attack,tail,brightness,noise,level]=[
         [130,480,29,.62,.06,.72],
         [116,380,23,.4,.74,.65],
@@ -568,8 +687,8 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
         peak=Math.max(peak,Math.abs(data[i]));
       }
       for(let i=0;i<data.length;i++)data[i]*=level/peak;
-      voices.set(phase,buffer);
-      return buffer;
+      waves.set(key,data);
+      return data;
     }
     function emit(phase){
       const source=audioCtx.createBufferSource();
@@ -580,6 +699,7 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
       return source;
     }
     function cancelSample(){
+      if(mediaURL)stopMedia();
       clearTimeout(sampleTimer);
       if(audioNotice.textContent.startsWith('Two sample'))audioNotice.textContent='';
       if(activeTap){activeTap.stop();activeTap=null}
@@ -591,6 +711,7 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
       if(releasing||!ensureAudio())return;
       cancelSample();
       audioNotice.textContent='Two sample taps • Check your media volume.';
+      if(native()){playMedia(1.15,[[.06,0],[.78,2]]);return}
       activeTap=emit(0);
       sampleTimer=setTimeout(()=>{
         if(audioCtx.state!=='running'){audioWarning();return}
@@ -599,10 +720,9 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
       },720);
     };
     function playBeat(){
-      if(!releasing||currentPressure>systolic||currentPressure<=diastolic)return;
+      if(native()||!releasing||currentPressure>systolic||currentPressure<=diastolic)return;
       if(audioCtx?.state!=='running'){audioWarning();return}
-      const progress=(systolic-currentPressure)/(systolic-diastolic);
-      activeTap=emit(progress<.18?0:progress<.48?1:progress<.82?2:3);
+      activeTap=emit(phaseAt(currentPressure));
       heardAnyBeat=true;
     }
     function startHeartbeat(){
@@ -610,9 +730,7 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
       beatPlaying=true;
       playBeat();
       if(!beatPlaying)return;
-      const rt=window.EMSCodeSimScenarioRuntime;
-      const bpm=rt?.active?.()?Number(rt.vital('pulse',80)):80;
-      beatTimer=setInterval(playBeat,60000/(bpm>0?bpm:80));
+      beatTimer=setInterval(playBeat,60000/patientRate());
     }
     function stopHeartbeat(){
       cancelSample();
@@ -622,6 +740,10 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
     }
     function updateSound(){
       soundCheck.disabled=releasing;
+      if(native()&&releasing){
+        if(player.currentTime>0&&mediaStart>diastolic&&currentPressure<=systolic)heardAnyBeat=true;
+        return;
+      }
       if (releasing && currentPressure <= systolic && currentPressure > diastolic) startHeartbeat();
       else stopHeartbeat();
     }
@@ -648,7 +770,10 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
       ensureAudio();
       releasing=false;
       stopHeartbeat();
-      if(output&&currentPressure<MAX_PRESSURE)emit(4);
+      if(currentPressure<MAX_PRESSURE){
+        if(native())playMedia(.24,[[0,4]]);
+        else if(output)emit(4);
+      }
       currentPressure=clamp(currentPressure+10,0,MAX_PRESSURE);
       passedBelowDiastolic=false;heardAnyBeat=false;
       peakPressure=Math.max(peakPressure,currentPressure);
@@ -668,6 +793,7 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
         return;
       }
       releasing=!releasing; lastRelease=performance.now();
+      if(releasing&&native())releaseTrack();
       releaseBtn.textContent=releasing?'Pause Release':'Resume Release';
       resultEl.textContent=releasing?'Listen carefully for the first and last sound.':'Release paused.';
       resultEl.className='result';
@@ -698,7 +824,7 @@ Listen during release • First tap = systolic • Disappearance = diastolic</di
       const step=(Number(speedSlider.value)||2)*Math.min(250,now-lastRelease)/1000;
       lastRelease=now;
       // Do not let a slow frame skip the first audible pressure.
-      const nextPressure=Math.max(0,currentPressure-step);
+      const nextPressure=Math.max(0,native()?mediaStart-player.currentTime*mediaSpeed:currentPressure-step);
       currentPressure=currentPressure>systolic&&nextPressure<systolic?systolic:nextPressure;
       updateNeedle();
       updateSound();
