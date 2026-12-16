@@ -3,2103 +3,1263 @@
     "Generic": "Lisinopril",
     "Brand": "Prinivil, Zestril",
     "Class": "ACE inhibitor",
-    "Use": "Hypertension, heart failure, after some heart attacks",
-    "EMS_Consideration": "Facial, lip or tongue swelling can threaten the airway.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Reduces angiotensin II formation, relaxing blood vessels.",
-    "Adverse_Effects": "Hypotension, cough, elevated potassium; possible angioedema."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Metoprolol",
     "Brand": "Lopressor, Toprol XL",
     "Class": "Beta blocker",
-    "Use": "Hypertension, angina; certain formulations for heart failure",
-    "EMS_Consideration": "Confirm formulation; a normal pulse does not exclude shock or hypoglycemia.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks beta-adrenergic signaling; many agents slow heart rate and lower blood pressure.",
-    "Adverse_Effects": "Bradycardia, hypotension; adrenergic warning signs of hypoglycemia may be blunted."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Furosemide",
     "Brand": "Lasix",
     "Class": "Loop diuretic",
-    "Use": "Heart failure, edema, hypertension",
-    "EMS_Consideration": "Ask about recent weight change, urine output and missed doses.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Promotes salt and water loss in the kidneys.",
-    "Adverse_Effects": "Dehydration, low potassium, low blood pressure."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Warfarin",
     "Brand": "Coumadin, Jantoven",
     "Class": "Vitamin K antagonist anticoagulant",
-    "Use": "Atrial fibrillation, mechanical valves, treatment/prevention of DVT or PE",
-    "EMS_Consideration": "Record last dose; ask about recent INR if known and bleeding or head injury.",
-    "Category": "Blood & clotting",
-    "Mechanism": "Reduces synthesis of vitamin K-dependent clotting factors.",
-    "Adverse_Effects": "Bleeding, especially after trauma; numerous interactions."
+    "Category": "Blood & clotting"
   },
   {
     "Generic": "Atorvastatin",
     "Brand": "Lipitor",
     "Class": "Statin",
-    "Use": "High cholesterol, cardiovascular risk reduction",
-    "EMS_Consideration": "Ask about severe new weakness or dark urine.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Inhibits HMG-CoA reductase to decrease cholesterol synthesis.",
-    "Adverse_Effects": "Muscle symptoms; severe muscle injury is uncommon but possible."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Levothyroxine",
     "Brand": "Synthroid, Levoxyl",
     "Class": "Thyroid hormone replacement",
-    "Use": "Hypothyroidism",
-    "EMS_Consideration": "Ask about adherence and recent dose changes; medication list is not proof of current thyroid status.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Replaces deficient thyroid hormone.",
-    "Adverse_Effects": "Excess exposure can cause tachycardia, tremor and heat intolerance."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Clopidogrel",
     "Brand": "Plavix",
     "Class": "P2Y12 antiplatelet",
-    "Use": "MI/stroke prevention, after coronary stenting",
-    "EMS_Consideration": "Ask about stent history and concurrent aspirin.",
-    "Category": "Blood & clotting",
-    "Mechanism": "Inhibits ADP-mediated platelet activation.",
-    "Adverse_Effects": "Bleeding and bruising; recent coronary stent may be an important history clue."
+    "Category": "Blood & clotting"
   },
   {
     "Generic": "Albuterol",
     "Brand": "Ventolin, ProAir, Proventil",
     "Class": "Short-acting beta-2 agonist (SABA)",
-    "Use": "Rescue relief of bronchospasm in asthma or COPD",
-    "EMS_Consideration": "Ask about number and timing of recent inhalations.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Relaxes bronchial smooth muscle.",
-    "Adverse_Effects": "Tremor, palpitations, tachycardia; excessive use may lower potassium."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Fluticasone / salmeterol",
     "Brand": "Advair, Wixela Inhub",
     "Class": "ICS / LABA combination inhaler",
-    "Use": "Asthma or COPD maintenance depending on product",
-    "EMS_Consideration": "Not a rescue inhaler.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Combines anti-inflammatory therapy with long-acting bronchodilation.",
-    "Adverse_Effects": "Tremor, palpitations, oral candidiasis; rescue use depends on product and prescribed plan."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Sertraline",
     "Brand": "Zoloft",
     "Class": "Selective serotonin reuptake inhibitor (SSRI)",
-    "Use": "Depression, anxiety-related disorders",
-    "EMS_Consideration": "Ask about medication changes if agitation, fever or clonus is present.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Inhibits serotonin reuptake.",
-    "Adverse_Effects": "GI effects, possible hyponatremia; serotonin toxicity with interactions or overdose."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Aspirin",
     "Brand": "Bayer Aspirin, Ecotrin",
     "Class": "Salicylate antiplatelet / NSAID",
-    "Use": "Cardiovascular prevention in selected patients, pain and fever",
-    "EMS_Consideration": "Confirm indication and dose; distinguish prophylaxis from other use. Multiple drug classes apply.",
     "Category": "Blood & clotting",
-    "Mechanism": "Irreversibly inhibits platelet COX-1 at low doses; also has analgesic and anti-inflammatory effects.",
-    "Adverse_Effects": "Bleeding; toxicity can cause tinnitus, tachypnea and acid-base disturbances.",
     "Practice": false
   },
   {
     "Generic": "Lorazepam",
     "Brand": "Ativan",
     "Class": "Benzodiazepine",
-    "Use": "Anxiety, selected seizure indications",
-    "EMS_Consideration": "Assess ventilation and co-ingestants.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Enhances inhibitory GABA-A receptor signaling.",
-    "Adverse_Effects": "Sedation, impaired coordination, respiratory depression especially with other depressants; withdrawal can cause seizures."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Amiodarone",
     "Brand": "Pacerone",
     "Class": "Antiarrhythmic",
-    "Use": "Selected serious ventricular arrhythmias; sometimes atrial arrhythmias",
-    "EMS_Consideration": "Ask about rhythm history; QT prolongation and chronic lung toxicity are relevant.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Alters cardiac conduction or refractoriness to manage selected rhythm disorders.",
-    "Adverse_Effects": "Bradycardia, conduction changes or proarrhythmia; risks vary by drug."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Metformin",
     "Brand": "Glucophage, Fortamet",
     "Class": "Biguanide",
-    "Use": "Type 2 diabetes",
-    "EMS_Consideration": "Usually does not cause hypoglycemia alone; assess glucose and severe illness.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Reduces hepatic glucose production and improves insulin sensitivity.",
-    "Adverse_Effects": "GI upset; rare lactic acidosis associated with renal dysfunction or severe hypoxic illness."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Amlodipine",
     "Brand": "Norvasc",
     "Class": "Calcium channel blocker (CCB)",
-    "Use": "Hypertension, angina",
-    "EMS_Consideration": "Peripheral edema is common; assess BP. It primarily acts on vessels.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks calcium entry into smooth muscle and/or cardiac cells, depending on subtype.",
-    "Adverse_Effects": "Hypotension; some agents cause bradycardia or conduction abnormalities."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Pantoprazole",
     "Brand": "Protonix",
     "Class": "Proton pump inhibitor (PPI)",
-    "Use": "GERD and erosive esophagitis",
-    "EMS_Consideration": "Assess for GI bleeding if symptoms suggest it.",
-    "Category": "Gastrointestinal",
-    "Mechanism": "Suppresses gastric acid secretion by inhibiting the proton pump.",
-    "Adverse_Effects": "GI symptoms; prolonged use can be associated with low magnesium."
+    "Category": "Gastrointestinal"
   },
   {
     "Generic": "Rivaroxaban",
     "Brand": "Xarelto",
     "Class": "Direct factor Xa inhibitor (DOAC)",
-    "Use": "Atrial fibrillation, DVT/PE treatment or prevention",
-    "EMS_Consideration": "Assess bleeding and record last dose; INR does not reliably quantify its effect.",
-    "Category": "Blood & clotting",
-    "Mechanism": "Directly inhibits factor Xa, reducing thrombin generation.",
-    "Adverse_Effects": "Bleeding, including occult or intracranial bleeding after trauma."
+    "Category": "Blood & clotting"
   },
   {
     "Generic": "Ondansetron",
     "Brand": "Zofran",
     "Class": "5-HT3 antagonist antiemetic",
-    "Use": "Nausea and vomiting",
-    "EMS_Consideration": "Ask about prior doses and ongoing fluid losses.",
-    "Category": "Gastrointestinal",
-    "Mechanism": "Blocks serotonin 5-HT3 receptors involved in nausea and vomiting.",
-    "Adverse_Effects": "Headache, constipation; possible QT prolongation."
+    "Category": "Gastrointestinal"
   },
   {
     "Generic": "Atenolol",
     "Brand": "Tenormin",
     "Class": "Beta blocker",
-    "Use": "Hypertension, angina",
-    "EMS_Consideration": "Assess pulse, BP and glucose when indicated.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks beta-adrenergic signaling; many agents slow heart rate and lower blood pressure.",
-    "Adverse_Effects": "Bradycardia, hypotension; adrenergic warning signs of hypoglycemia may be blunted."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Tiotropium",
     "Brand": "Spiriva",
     "Class": "Long-acting muscarinic antagonist (LAMA)",
-    "Use": "COPD maintenance, selected asthma maintenance",
-    "EMS_Consideration": "Not a rescue inhaler; assess actual air movement.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Provides prolonged bronchodilation through muscarinic blockade.",
-    "Adverse_Effects": "Dry mouth, possible urinary retention."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Ipratropium",
     "Brand": "Atrovent",
     "Class": "Short-acting muscarinic antagonist (SAMA)",
-    "Use": "COPD bronchospasm; also used with albuterol in acute asthma care",
-    "EMS_Consideration": "Confirm inhaler or nebulizer and whether a combination was used.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Blocks muscarinic-mediated bronchoconstriction.",
-    "Adverse_Effects": "Dry mouth; ocular or urinary adverse effects may occur."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Enalapril",
     "Brand": "Vasotec",
     "Class": "ACE inhibitor",
-    "Use": "Hypertension, heart failure",
-    "EMS_Consideration": "Check blood pressure and ask about swelling or recent dose changes.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Reduces angiotensin II formation, relaxing blood vessels.",
-    "Adverse_Effects": "Hypotension, cough, elevated potassium; possible angioedema."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Benazepril",
     "Brand": "Lotensin",
     "Class": "ACE inhibitor",
-    "Use": "Hypertension",
-    "EMS_Consideration": "Ask about dizziness and concurrent potassium supplements.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Reduces angiotensin II formation, relaxing blood vessels.",
-    "Adverse_Effects": "Hypotension, cough, elevated potassium; possible angioedema."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Ramipril",
     "Brand": "Altace",
     "Class": "ACE inhibitor",
-    "Use": "Hypertension, cardiovascular risk reduction in selected patients",
-    "EMS_Consideration": "Assess perfusion and ask about vomiting or poor intake.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Reduces angiotensin II formation, relaxing blood vessels.",
-    "Adverse_Effects": "Hypotension, cough, elevated potassium; possible angioedema."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Losartan",
     "Brand": "Cozaar",
     "Class": "Angiotensin receptor blocker (ARB)",
-    "Use": "Hypertension, diabetic kidney disease",
-    "EMS_Consideration": "Check BP and medication adherence.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks angiotensin II receptors to reduce vasoconstriction.",
-    "Adverse_Effects": "Hypotension, elevated potassium, kidney injury; rare angioedema."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Valsartan",
     "Brand": "Diovan",
     "Class": "Angiotensin receptor blocker (ARB)",
-    "Use": "Hypertension, heart failure",
-    "EMS_Consideration": "Ask about recent changes to heart failure medications.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks angiotensin II receptors to reduce vasoconstriction.",
-    "Adverse_Effects": "Hypotension, elevated potassium, kidney injury; rare angioedema."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Olmesartan",
     "Brand": "Benicar",
     "Class": "Angiotensin receptor blocker (ARB)",
-    "Use": "Hypertension",
-    "EMS_Consideration": "Ask about persistent diarrhea and fluid loss.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks angiotensin II receptors to reduce vasoconstriction.",
-    "Adverse_Effects": "Hypotension, elevated potassium, kidney injury; rare angioedema."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Irbesartan",
     "Brand": "Avapro",
     "Class": "Angiotensin receptor blocker (ARB)",
-    "Use": "Hypertension, diabetic kidney disease",
-    "EMS_Consideration": "Assess dizziness and perfusion.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks angiotensin II receptors to reduce vasoconstriction.",
-    "Adverse_Effects": "Hypotension, elevated potassium, kidney injury; rare angioedema."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Carvedilol",
     "Brand": "Coreg",
     "Class": "Beta blocker",
-    "Use": "Heart failure, hypertension",
-    "EMS_Consideration": "Also blocks alpha-1 receptors; assess orthostatic symptoms.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks beta-adrenergic signaling; many agents slow heart rate and lower blood pressure.",
-    "Adverse_Effects": "Bradycardia, hypotension; adrenergic warning signs of hypoglycemia may be blunted."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Propranolol",
     "Brand": "Inderal",
     "Class": "Beta blocker",
-    "Use": "Tremor, migraine prevention, hypertension",
-    "EMS_Consideration": "Nonselective beta blockade may worsen bronchospasm.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks beta-adrenergic signaling; many agents slow heart rate and lower blood pressure.",
-    "Adverse_Effects": "Bradycardia, hypotension; adrenergic warning signs of hypoglycemia may be blunted."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Bisoprolol",
     "Brand": "Zebeta",
     "Class": "Beta blocker",
-    "Use": "Hypertension",
-    "EMS_Consideration": "Assess pulse and perfusion.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks beta-adrenergic signaling; many agents slow heart rate and lower blood pressure.",
-    "Adverse_Effects": "Bradycardia, hypotension; adrenergic warning signs of hypoglycemia may be blunted."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Nifedipine",
     "Brand": "Procardia XL",
     "Class": "Calcium channel blocker (CCB)",
-    "Use": "Hypertension, angina",
-    "EMS_Consideration": "Review formulation; assess dizziness and hypotension.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks calcium entry into smooth muscle and/or cardiac cells, depending on subtype.",
-    "Adverse_Effects": "Hypotension; some agents cause bradycardia or conduction abnormalities."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Diltiazem",
     "Brand": "Cardizem, Tiazac",
     "Class": "Calcium channel blocker (CCB)",
-    "Use": "Angina, hypertension, ventricular rate control",
-    "EMS_Consideration": "Can slow AV conduction; assess pulse and rhythm.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks calcium entry into smooth muscle and/or cardiac cells, depending on subtype.",
-    "Adverse_Effects": "Hypotension; some agents cause bradycardia or conduction abnormalities."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Verapamil",
     "Brand": "Calan, Verelan",
     "Class": "Calcium channel blocker (CCB)",
-    "Use": "Hypertension, angina, selected dysrhythmias",
-    "EMS_Consideration": "Watch for bradycardia and hypotension.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks calcium entry into smooth muscle and/or cardiac cells, depending on subtype.",
-    "Adverse_Effects": "Hypotension; some agents cause bradycardia or conduction abnormalities."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Bumetanide",
     "Brand": "Bumex",
     "Class": "Loop diuretic",
-    "Use": "Edema associated with heart failure, renal or liver disease",
-    "EMS_Consideration": "Assess fluid status; do not infer volume status from the prescription alone.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Promotes salt and water loss in the kidneys.",
-    "Adverse_Effects": "Dehydration, low potassium, low blood pressure."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Torsemide",
     "Brand": "Demadex",
     "Class": "Loop diuretic",
-    "Use": "Edema, hypertension",
-    "EMS_Consideration": "Check for dizziness and changes in intake or urinary output.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Promotes salt and water loss in the kidneys.",
-    "Adverse_Effects": "Dehydration, low potassium, low blood pressure."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Hydrochlorothiazide",
     "Brand": "Microzide, HCTZ",
     "Class": "Thiazide / thiazide-like diuretic",
-    "Use": "Hypertension, edema",
-    "EMS_Consideration": "Confirm whether part of a combination product.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Reduces renal sodium reabsorption, increasing salt and water excretion.",
-    "Adverse_Effects": "Low sodium or potassium, dehydration, hypotension."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Chlorthalidone",
     "Brand": "Thalitone",
     "Class": "Thiazide / thiazide-like diuretic",
-    "Use": "Hypertension",
-    "EMS_Consideration": "Assess weakness, confusion and hydration.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Reduces renal sodium reabsorption, increasing salt and water excretion.",
-    "Adverse_Effects": "Low sodium or potassium, dehydration, hypotension."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Indapamide",
     "Brand": "Lozol",
     "Class": "Thiazide / thiazide-like diuretic",
-    "Use": "Hypertension, edema",
-    "EMS_Consideration": "Check BP and ask about recent changes.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Reduces renal sodium reabsorption, increasing salt and water excretion.",
-    "Adverse_Effects": "Low sodium or potassium, dehydration, hypotension."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Spironolactone",
     "Brand": "Aldactone",
     "Class": "Aldosterone antagonist (potassium-sparing diuretic)",
-    "Use": "Heart failure, hypertension, ascites",
-    "EMS_Consideration": "Ask about potassium products and kidney disease.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks mineralocorticoid receptors, retaining potassium while promoting sodium loss.",
-    "Adverse_Effects": "High potassium, hypotension, renal dysfunction."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Eplerenone",
     "Brand": "Inspra",
     "Class": "Aldosterone antagonist (potassium-sparing diuretic)",
-    "Use": "Heart failure after MI, hypertension",
-    "EMS_Consideration": "Assess weakness or rhythm concerns in patients with kidney disease.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Blocks mineralocorticoid receptors, retaining potassium while promoting sodium loss.",
-    "Adverse_Effects": "High potassium, hypotension, renal dysfunction."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Nitroglycerin",
     "Brand": "Nitrostat, Nitro-Dur",
     "Class": "Nitrate",
-    "Use": "Angina",
-    "EMS_Consideration": "Record form, last dose, BP and recent PDE5 inhibitor use; follow local medication safety protocol.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Releases nitric oxide to dilate vessels and reduce cardiac workload.",
-    "Adverse_Effects": "Headache, hypotension, syncope; dangerous interaction with PDE5 inhibitors."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Isosorbide mononitrate",
     "Brand": "Imdur",
     "Class": "Nitrate",
-    "Use": "Angina prevention",
-    "EMS_Consideration": "Long acting; distinguish from rescue nitroglycerin.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Releases nitric oxide to dilate vessels and reduce cardiac workload.",
-    "Adverse_Effects": "Headache, hypotension, syncope; dangerous interaction with PDE5 inhibitors."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Isosorbide dinitrate",
     "Brand": "Isordil",
     "Class": "Nitrate",
-    "Use": "Angina prevention; with hydralazine for selected heart failure patients",
-    "EMS_Consideration": "Ask about other vasodilators and recent doses.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Releases nitric oxide to dilate vessels and reduce cardiac workload.",
-    "Adverse_Effects": "Headache, hypotension, syncope; dangerous interaction with PDE5 inhibitors."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Flecainide",
     "Brand": "Tambocor",
     "Class": "Antiarrhythmic",
-    "Use": "Selected supraventricular and ventricular arrhythmias",
-    "EMS_Consideration": "New palpitations, syncope or wide-complex rhythm warrant attention.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Alters cardiac conduction or refractoriness to manage selected rhythm disorders.",
-    "Adverse_Effects": "Bradycardia, conduction changes or proarrhythmia; risks vary by drug."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Digoxin",
     "Brand": "Lanoxin",
     "Class": "Cardiac glycoside",
-    "Use": "Heart failure, ventricular rate control in atrial fibrillation",
-    "EMS_Consideration": "Ask about kidney disease, vomiting, new confusion or rhythm symptoms.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Increases cardiac contractility and slows AV nodal conduction.",
-    "Adverse_Effects": "Narrow therapeutic margin; toxicity may cause nausea, visual changes or arrhythmia."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Sacubitril / valsartan",
     "Brand": "Entresto",
     "Class": "Angiotensin receptor-neprilysin inhibitor (ARNI)",
-    "Use": "Selected patients with heart failure",
-    "EMS_Consideration": "Combination product; check BP, airway swelling and other heart failure medications.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Combines neprilysin inhibition with angiotensin receptor blockade.",
-    "Adverse_Effects": "Hypotension, high potassium, renal effects, angioedema."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Clonidine",
     "Brand": "Catapres, Kapvay",
     "Class": "Central alpha-2 agonist",
-    "Use": "Hypertension; selected formulations for ADHD",
-    "EMS_Consideration": "Check for patches and timing; toxicity may mimic opioid intoxication.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Reduces sympathetic outflow from the central nervous system.",
-    "Adverse_Effects": "Sedation, bradycardia, hypotension; abrupt interruption can cause rebound hypertension."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Guanfacine",
     "Brand": "Tenex, Intuniv",
     "Class": "Central alpha-2 agonist",
-    "Use": "Hypertension or ADHD depending on formulation",
-    "EMS_Consideration": "Confirm formulation; evaluate sedation and vital signs.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Reduces sympathetic outflow from the central nervous system.",
-    "Adverse_Effects": "Sedation, bradycardia, hypotension; abrupt interruption can cause rebound hypertension."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Rosuvastatin",
     "Brand": "Crestor",
     "Class": "Statin",
-    "Use": "High cholesterol, cardiovascular risk reduction",
-    "EMS_Consideration": "Document medication during cardiac history; ask about muscle symptoms.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Inhibits HMG-CoA reductase to decrease cholesterol synthesis.",
-    "Adverse_Effects": "Muscle symptoms; severe muscle injury is uncommon but possible."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Simvastatin",
     "Brand": "Zocor",
     "Class": "Statin",
-    "Use": "High cholesterol",
-    "EMS_Consideration": "Ask about new interacting medications if muscle symptoms develop.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Inhibits HMG-CoA reductase to decrease cholesterol synthesis.",
-    "Adverse_Effects": "Muscle symptoms; severe muscle injury is uncommon but possible."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Pravastatin",
     "Brand": "Pravachol",
     "Class": "Statin",
-    "Use": "High cholesterol",
-    "EMS_Consideration": "Severe muscle pain with systemic illness is a concern.",
-    "Category": "Heart & circulation",
-    "Mechanism": "Inhibits HMG-CoA reductase to decrease cholesterol synthesis.",
-    "Adverse_Effects": "Muscle symptoms; severe muscle injury is uncommon but possible."
+    "Category": "Heart & circulation"
   },
   {
     "Generic": "Apixaban",
     "Brand": "Eliquis",
     "Class": "Direct factor Xa inhibitor (DOAC)",
-    "Use": "Atrial fibrillation, DVT/PE treatment or prevention",
-    "EMS_Consideration": "Record indication and last dose; notify receiving team about use after trauma.",
-    "Category": "Blood & clotting",
-    "Mechanism": "Directly inhibits factor Xa, reducing thrombin generation.",
-    "Adverse_Effects": "Bleeding, including occult or intracranial bleeding after trauma."
+    "Category": "Blood & clotting"
   },
   {
     "Generic": "Edoxaban",
     "Brand": "Savaysa",
     "Class": "Direct factor Xa inhibitor (DOAC)",
-    "Use": "Selected atrial fibrillation and DVT/PE patients",
-    "EMS_Consideration": "Ask about renal history and timing; communicate bleeding concerns.",
-    "Category": "Blood & clotting",
-    "Mechanism": "Directly inhibits factor Xa, reducing thrombin generation.",
-    "Adverse_Effects": "Bleeding, including occult or intracranial bleeding after trauma."
+    "Category": "Blood & clotting"
   },
   {
     "Generic": "Dabigatran",
     "Brand": "Pradaxa",
     "Class": "Direct thrombin inhibitor (DOAC)",
-    "Use": "Atrial fibrillation, DVT/PE treatment or prevention",
-    "EMS_Consideration": "Record last dose, renal history and signs of bleeding.",
-    "Category": "Blood & clotting",
-    "Mechanism": "Directly inhibits thrombin.",
-    "Adverse_Effects": "Bleeding; kidney function affects exposure."
+    "Category": "Blood & clotting"
   },
   {
     "Generic": "Ticagrelor",
     "Brand": "Brilinta",
     "Class": "P2Y12 antiplatelet",
-    "Use": "Acute coronary syndrome, selected post-MI patients",
-    "EMS_Consideration": "Dyspnea may occur, but do not dismiss cardiopulmonary causes.",
-    "Category": "Blood & clotting",
-    "Mechanism": "Inhibits ADP-mediated platelet activation.",
-    "Adverse_Effects": "Bleeding and bruising; recent coronary stent may be an important history clue."
+    "Category": "Blood & clotting"
   },
   {
     "Generic": "Prasugrel",
     "Brand": "Effient",
     "Class": "P2Y12 antiplatelet",
-    "Use": "Selected patients after coronary intervention",
-    "EMS_Consideration": "Document use when assessing trauma or bleeding.",
-    "Category": "Blood & clotting",
-    "Mechanism": "Inhibits ADP-mediated platelet activation.",
-    "Adverse_Effects": "Bleeding and bruising; recent coronary stent may be an important history clue."
+    "Category": "Blood & clotting"
   },
   {
     "Generic": "Enoxaparin",
     "Brand": "Lovenox",
     "Class": "Low-molecular-weight heparin",
-    "Use": "DVT/PE prevention and treatment, selected acute coronary syndromes",
-    "EMS_Consideration": "Record injection timing and recent surgery.",
-    "Category": "Blood & clotting",
-    "Mechanism": "Enhances antithrombin activity, predominantly inhibiting factor Xa.",
-    "Adverse_Effects": "Bleeding, including occult bleeding."
+    "Category": "Blood & clotting"
   },
   {
     "Generic": "Glipizide",
     "Brand": "Glucotrol",
     "Class": "Sulfonylurea",
-    "Use": "Type 2 diabetes",
-    "EMS_Consideration": "Ask about last dose and meal; recurrent low glucose is a concern.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Stimulates pancreatic insulin secretion.",
-    "Adverse_Effects": "Hypoglycemia, which can recur or persist, especially after overdose."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Glyburide",
     "Brand": "Diabeta, Glynase",
     "Class": "Sulfonylurea",
-    "Use": "Type 2 diabetes",
-    "EMS_Consideration": "Prolonged hypoglycemia can occur, especially with renal impairment.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Stimulates pancreatic insulin secretion.",
-    "Adverse_Effects": "Hypoglycemia, which can recur or persist, especially after overdose."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Glimepiride",
     "Brand": "Amaryl",
     "Class": "Sulfonylurea",
-    "Use": "Type 2 diabetes",
-    "EMS_Consideration": "Check glucose in altered mental status or diaphoresis.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Stimulates pancreatic insulin secretion.",
-    "Adverse_Effects": "Hypoglycemia, which can recur or persist, especially after overdose."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Insulin lispro",
     "Brand": "Humalog, Admelog",
     "Class": "Insulin",
-    "Use": "Diabetes; rapid-acting mealtime insulin",
-    "EMS_Consideration": "Confirm formulation, last injection, meal and pump use.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Facilitates glucose uptake and controls blood glucose.",
-    "Adverse_Effects": "Hypoglycemia; effects vary by formulation and timing."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Insulin aspart",
     "Brand": "NovoLog, Fiasp",
     "Class": "Insulin",
-    "Use": "Diabetes; rapid-acting insulin",
-    "EMS_Consideration": "Ask about meal, pump and timing of injection.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Facilitates glucose uptake and controls blood glucose.",
-    "Adverse_Effects": "Hypoglycemia; effects vary by formulation and timing."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Regular insulin",
     "Brand": "Humulin R, Novolin R",
     "Class": "Insulin",
-    "Use": "Diabetes; short-acting insulin",
-    "EMS_Consideration": "Confirm concentration and last dose from the label.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Facilitates glucose uptake and controls blood glucose.",
-    "Adverse_Effects": "Hypoglycemia; effects vary by formulation and timing."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "NPH insulin",
     "Brand": "Humulin N, Novolin N",
     "Class": "Insulin",
-    "Use": "Diabetes; intermediate-acting insulin",
-    "EMS_Consideration": "Ask about delayed or recurrent hypoglycemia.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Facilitates glucose uptake and controls blood glucose.",
-    "Adverse_Effects": "Hypoglycemia; effects vary by formulation and timing."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Insulin glargine",
     "Brand": "Lantus, Basaglar, Toujeo",
     "Class": "Insulin",
-    "Use": "Diabetes; long-acting basal insulin",
-    "EMS_Consideration": "Long duration matters when hypoglycemia occurs.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Facilitates glucose uptake and controls blood glucose.",
-    "Adverse_Effects": "Hypoglycemia; effects vary by formulation and timing."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Insulin degludec",
     "Brand": "Tresiba",
     "Class": "Insulin",
-    "Use": "Diabetes; long-acting basal insulin",
-    "EMS_Consideration": "Confirm formulation and time of last dose; prolonged hypoglycemia risk.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Facilitates glucose uptake and controls blood glucose.",
-    "Adverse_Effects": "Hypoglycemia; effects vary by formulation and timing."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Empagliflozin",
     "Brand": "Jardiance",
     "Class": "SGLT2 inhibitor",
-    "Use": "Type 2 diabetes, heart failure, chronic kidney disease",
-    "EMS_Consideration": "Ask about illness, poor intake, abdominal pain and rapid breathing.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Promotes urinary glucose excretion by blocking renal SGLT2 transport.",
-    "Adverse_Effects": "Volume depletion; ketoacidosis can occur even without marked hyperglycemia."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Dapagliflozin",
     "Brand": "Farxiga",
     "Class": "SGLT2 inhibitor",
-    "Use": "Type 2 diabetes, heart failure, chronic kidney disease",
-    "EMS_Consideration": "Normal or modest glucose does not exclude ketoacidosis in a symptomatic patient.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Promotes urinary glucose excretion by blocking renal SGLT2 transport.",
-    "Adverse_Effects": "Volume depletion; ketoacidosis can occur even without marked hyperglycemia."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Canagliflozin",
     "Brand": "Invokana",
     "Class": "SGLT2 inhibitor",
-    "Use": "Type 2 diabetes and selected kidney/cardiovascular indications",
-    "EMS_Consideration": "Assess hydration and symptoms of metabolic illness.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Promotes urinary glucose excretion by blocking renal SGLT2 transport.",
-    "Adverse_Effects": "Volume depletion; ketoacidosis can occur even without marked hyperglycemia."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Semaglutide",
     "Brand": "Ozempic, Rybelsus, Wegovy",
     "Class": "GLP-1 receptor agonist",
-    "Use": "Type 2 diabetes or chronic weight management depending on product",
-    "EMS_Consideration": "Ask about formulation and last dose; severe abdominal pain merits evaluation.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Enhances glucose-dependent insulin release and slows gastric emptying.",
-    "Adverse_Effects": "Nausea and vomiting; dehydration; hypoglycemia risk rises with insulin or sulfonylureas."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Dulaglutide",
     "Brand": "Trulicity",
     "Class": "GLP-1 receptor agonist",
-    "Use": "Type 2 diabetes",
-    "EMS_Consideration": "Ask about vomiting and intake when assessing dehydration.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Enhances glucose-dependent insulin release and slows gastric emptying.",
-    "Adverse_Effects": "Nausea and vomiting; dehydration; hypoglycemia risk rises with insulin or sulfonylureas."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Liraglutide",
     "Brand": "Victoza, Saxenda",
     "Class": "GLP-1 receptor agonist",
-    "Use": "Type 2 diabetes or weight management depending on product",
-    "EMS_Consideration": "Assess abdominal symptoms and co-administered glucose-lowering drugs.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Enhances glucose-dependent insulin release and slows gastric emptying.",
-    "Adverse_Effects": "Nausea and vomiting; dehydration; hypoglycemia risk rises with insulin or sulfonylureas."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Tirzepatide",
     "Brand": "Mounjaro, Zepbound",
     "Class": "Dual GIP / GLP-1 receptor agonist",
-    "Use": "Type 2 diabetes or weight management depending on product",
-    "EMS_Consideration": "Document formulation and last dose; assess persistent vomiting or severe abdominal pain.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Acts on GIP and GLP-1 receptors involved in glucose regulation and appetite.",
-    "Adverse_Effects": "GI symptoms, dehydration; hypoglycemia more likely with insulin or sulfonylureas."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Sitagliptin",
     "Brand": "Januvia",
     "Class": "DPP-4 inhibitor",
-    "Use": "Type 2 diabetes",
-    "EMS_Consideration": "Review accompanying insulin or sulfonylureas; assess glucose.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Prolongs endogenous incretin signaling to support glucose-dependent insulin release.",
-    "Adverse_Effects": "Usually low hypoglycemia risk alone; GI symptoms; rare pancreatitis."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Linagliptin",
     "Brand": "Tradjenta",
     "Class": "DPP-4 inhibitor",
-    "Use": "Type 2 diabetes",
-    "EMS_Consideration": "Ask about co-medications and abdominal symptoms.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Prolongs endogenous incretin signaling to support glucose-dependent insulin release.",
-    "Adverse_Effects": "Usually low hypoglycemia risk alone; GI symptoms; rare pancreatitis."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Pioglitazone",
     "Brand": "Actos",
     "Class": "Thiazolidinedione",
-    "Use": "Type 2 diabetes",
-    "EMS_Consideration": "Assess dyspnea, edema and recent weight gain.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Improves insulin sensitivity through PPAR-gamma activation.",
-    "Adverse_Effects": "Fluid retention, edema and possible worsening heart failure."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Liothyronine",
     "Brand": "Cytomel",
     "Class": "Thyroid hormone replacement",
-    "Use": "Selected thyroid hormone replacement indications",
-    "EMS_Consideration": "Assess palpitations and possible over-replacement.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Replaces deficient thyroid hormone.",
-    "Adverse_Effects": "Excess exposure can cause tachycardia, tremor and heat intolerance."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Methimazole",
     "Brand": "Tapazole",
     "Class": "Antithyroid medication",
-    "Use": "Hyperthyroidism",
-    "EMS_Consideration": "Fever or sore throat may suggest serious infection; assess systemic symptoms.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Reduces thyroid hormone production.",
-    "Adverse_Effects": "Rare severe neutropenia and liver injury."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Propylthiouracil",
     "Brand": "PTU",
     "Class": "Antithyroid medication",
-    "Use": "Selected hyperthyroidism patients",
-    "EMS_Consideration": "Ask about jaundice, fever and thyroid disease history.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Reduces thyroid hormone production.",
-    "Adverse_Effects": "Rare severe neutropenia and liver injury."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Prednisone",
     "Brand": "Deltasone, Rayos",
     "Class": "Systemic corticosteroid",
-    "Use": "Inflammatory disease, asthma/COPD exacerbations",
-    "EMS_Consideration": "Ask about recent courses and chronic steroid use.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Reduces inflammatory and immune activity and affects metabolism.",
-    "Adverse_Effects": "Hyperglycemia, infection risk; long-term use can suppress adrenal function."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Methylprednisolone",
     "Brand": "Medrol",
     "Class": "Systemic corticosteroid",
-    "Use": "Inflammatory and allergic conditions",
-    "EMS_Consideration": "Check glucose when indicated and consider infection risk.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Reduces inflammatory and immune activity and affects metabolism.",
-    "Adverse_Effects": "Hyperglycemia, infection risk; long-term use can suppress adrenal function."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Hydrocortisone",
     "Brand": "Cortef",
     "Class": "Systemic corticosteroid",
-    "Use": "Adrenal replacement, inflammatory conditions",
-    "EMS_Consideration": "Ask about adrenal insufficiency and prescribed emergency plan.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Reduces inflammatory and immune activity and affects metabolism.",
-    "Adverse_Effects": "Hyperglycemia, infection risk; long-term use can suppress adrenal function."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Dexamethasone",
     "Brand": "Decadron",
     "Class": "Systemic corticosteroid",
-    "Use": "Inflammatory conditions, selected other indications",
-    "EMS_Consideration": "Document recent dose and indication.",
-    "Category": "Diabetes & hormones",
-    "Mechanism": "Reduces inflammatory and immune activity and affects metabolism.",
-    "Adverse_Effects": "Hyperglycemia, infection risk; long-term use can suppress adrenal function."
+    "Category": "Diabetes & hormones"
   },
   {
     "Generic": "Levalbuterol",
     "Brand": "Xopenex",
     "Class": "Short-acting beta-2 agonist (SABA)",
-    "Use": "Rescue relief of bronchospasm",
-    "EMS_Consideration": "Assess actual response to inhaler and respiratory effort.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Relaxes bronchial smooth muscle.",
-    "Adverse_Effects": "Tremor, palpitations, tachycardia; excessive use may lower potassium."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Salmeterol",
     "Brand": "Serevent",
     "Class": "Long-acting beta-2 agonist (LABA)",
-    "Use": "Maintenance therapy for COPD; asthma only with inhaled corticosteroid",
-    "EMS_Consideration": "Distinguish maintenance from rescue inhaler.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Provides prolonged bronchodilation.",
-    "Adverse_Effects": "Tremor and palpitations; not generally an independent rescue medication."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Umeclidinium",
     "Brand": "Incruse Ellipta",
     "Class": "Long-acting muscarinic antagonist (LAMA)",
-    "Use": "COPD maintenance",
-    "EMS_Consideration": "Ask about other inhalers and changes in symptoms.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Provides prolonged bronchodilation through muscarinic blockade.",
-    "Adverse_Effects": "Dry mouth, possible urinary retention."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Fluticasone inhaled",
     "Brand": "Flovent, Arnuity Ellipta",
     "Class": "Inhaled corticosteroid (ICS)",
-    "Use": "Asthma control",
-    "EMS_Consideration": "Distinguish inhaled from nasal or topical formulations.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Reduces airway inflammation with regular use.",
-    "Adverse_Effects": "Hoarseness, oral candidiasis; not a stand-alone rescue treatment."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Budesonide inhaled",
     "Brand": "Pulmicort",
     "Class": "Inhaled corticosteroid (ICS)",
-    "Use": "Asthma control",
-    "EMS_Consideration": "Ask which inhalers are maintenance versus rescue.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Reduces airway inflammation with regular use.",
-    "Adverse_Effects": "Hoarseness, oral candidiasis; not a stand-alone rescue treatment."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Beclomethasone inhaled",
     "Brand": "Qvar",
     "Class": "Inhaled corticosteroid (ICS)",
-    "Use": "Asthma control",
-    "EMS_Consideration": "Record recent rescue use and current respiratory status.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Reduces airway inflammation with regular use.",
-    "Adverse_Effects": "Hoarseness, oral candidiasis; not a stand-alone rescue treatment."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Budesonide / formoterol",
     "Brand": "Symbicort, Breyna",
     "Class": "ICS / LABA combination inhaler",
-    "Use": "Asthma and COPD maintenance",
-    "EMS_Consideration": "Some asthma plans use it for relief; confirm the prescribed plan.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Combines anti-inflammatory therapy with long-acting bronchodilation.",
-    "Adverse_Effects": "Tremor, palpitations, oral candidiasis; rescue use depends on product and prescribed plan."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Fluticasone / vilanterol",
     "Brand": "Breo Ellipta",
     "Class": "ICS / LABA combination inhaler",
-    "Use": "Asthma or COPD maintenance",
-    "EMS_Consideration": "Not a rescue inhaler.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Combines anti-inflammatory therapy with long-acting bronchodilation.",
-    "Adverse_Effects": "Tremor, palpitations, oral candidiasis; rescue use depends on product and prescribed plan."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Albuterol / ipratropium",
     "Brand": "Combivent, DuoNeb",
     "Class": "SABA / SAMA combination",
-    "Use": "COPD bronchospasm",
-    "EMS_Consideration": "Record both ingredients and timing of self-treatment.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Combines beta-2 stimulation and muscarinic blockade for bronchodilation.",
-    "Adverse_Effects": "Tremor, tachycardia, dry mouth."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Montelukast",
     "Brand": "Singulair",
     "Class": "Leukotriene receptor antagonist",
-    "Use": "Asthma prevention, selected allergic rhinitis patients",
-    "EMS_Consideration": "Differentiate daily controller from rescue medications.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Blocks leukotriene-mediated airway inflammation.",
-    "Adverse_Effects": "Possible mood, sleep or behavior changes; not for acute rescue."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Diphenhydramine",
     "Brand": "Benadryl",
     "Class": "First-generation H1 antihistamine",
-    "Use": "Allergy symptoms, selected other uses",
-    "EMS_Consideration": "Ask about OTC sleep aids and combination products; assess mental status.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Blocks histamine H1 receptors and can have anticholinergic effects.",
-    "Adverse_Effects": "Sedation, dry mouth; toxicity can cause confusion and tachycardia."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Hydroxyzine",
     "Brand": "Atarax, Vistaril",
     "Class": "First-generation H1 antihistamine",
-    "Use": "Itching, anxiety",
-    "EMS_Consideration": "Sedation and possible QT prolongation are relevant.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Blocks histamine H1 receptors and can have anticholinergic effects.",
-    "Adverse_Effects": "Sedation, dry mouth; toxicity can cause confusion and tachycardia."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Chlorpheniramine",
     "Brand": "Chlor-Trimeton",
     "Class": "First-generation H1 antihistamine",
-    "Use": "Allergy symptoms",
-    "EMS_Consideration": "Ask about combination cold products and sedation.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Blocks histamine H1 receptors and can have anticholinergic effects.",
-    "Adverse_Effects": "Sedation, dry mouth; toxicity can cause confusion and tachycardia."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Cetirizine",
     "Brand": "Zyrtec",
     "Class": "Second-generation H1 antihistamine",
-    "Use": "Allergic rhinitis, hives",
-    "EMS_Consideration": "Do not assume it treats airway compromise or shock.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Blocks peripheral H1 receptors to reduce allergy symptoms.",
-    "Adverse_Effects": "Drowsiness can occur, generally less than with older antihistamines."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Loratadine",
     "Brand": "Claritin",
     "Class": "Second-generation H1 antihistamine",
-    "Use": "Allergic rhinitis, hives",
-    "EMS_Consideration": "Assess the severity of the allergic reaction regardless of use.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Blocks peripheral H1 receptors to reduce allergy symptoms.",
-    "Adverse_Effects": "Drowsiness can occur, generally less than with older antihistamines."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Fexofenadine",
     "Brand": "Allegra",
     "Class": "Second-generation H1 antihistamine",
-    "Use": "Allergic rhinitis, hives",
-    "EMS_Consideration": "Confirm other medications taken for allergies.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Blocks peripheral H1 receptors to reduce allergy symptoms.",
-    "Adverse_Effects": "Drowsiness can occur, generally less than with older antihistamines."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Epinephrine auto-injector",
     "Brand": "EpiPen, Auvi-Q",
     "Class": "Adrenergic agonist (anaphylaxis rescue)",
-    "Use": "Emergency treatment of anaphylaxis",
-    "EMS_Consideration": "Document time and product used; assess for ongoing symptoms under local protocol.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Stimulates alpha and beta adrenergic receptors.",
-    "Adverse_Effects": "Tremor, palpitations; effects do not rule out continuing anaphylaxis."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Alprazolam",
     "Brand": "Xanax",
     "Class": "Benzodiazepine",
-    "Use": "Anxiety, panic disorder",
-    "EMS_Consideration": "Ask about last dose and alcohol or opioid use.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Enhances inhibitory GABA-A receptor signaling.",
-    "Adverse_Effects": "Sedation, impaired coordination, respiratory depression especially with other depressants; withdrawal can cause seizures."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Diazepam",
     "Brand": "Valium",
     "Class": "Benzodiazepine",
-    "Use": "Anxiety, muscle spasm, selected seizure rescue",
-    "EMS_Consideration": "Record route and timing; assess ventilation.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Enhances inhibitory GABA-A receptor signaling.",
-    "Adverse_Effects": "Sedation, impaired coordination, respiratory depression especially with other depressants; withdrawal can cause seizures."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Clonazepam",
     "Brand": "Klonopin",
     "Class": "Benzodiazepine",
-    "Use": "Seizure disorders, panic disorder",
-    "EMS_Consideration": "Ask about missed doses and sedation.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Enhances inhibitory GABA-A receptor signaling.",
-    "Adverse_Effects": "Sedation, impaired coordination, respiratory depression especially with other depressants; withdrawal can cause seizures."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Fluoxetine",
     "Brand": "Prozac",
     "Class": "Selective serotonin reuptake inhibitor (SSRI)",
-    "Use": "Depression, selected anxiety-related disorders",
-    "EMS_Consideration": "Long duration of drug effects; review other serotonergic agents.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Inhibits serotonin reuptake.",
-    "Adverse_Effects": "GI effects, possible hyponatremia; serotonin toxicity with interactions or overdose."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Escitalopram",
     "Brand": "Lexapro",
     "Class": "Selective serotonin reuptake inhibitor (SSRI)",
-    "Use": "Depression, generalized anxiety",
-    "EMS_Consideration": "Assess recent dose changes and possible co-ingestion.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Inhibits serotonin reuptake.",
-    "Adverse_Effects": "GI effects, possible hyponatremia; serotonin toxicity with interactions or overdose."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Citalopram",
     "Brand": "Celexa",
     "Class": "Selective serotonin reuptake inhibitor (SSRI)",
-    "Use": "Depression",
-    "EMS_Consideration": "QT prolongation is particularly relevant in overdose.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Inhibits serotonin reuptake.",
-    "Adverse_Effects": "GI effects, possible hyponatremia; serotonin toxicity with interactions or overdose."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Paroxetine",
     "Brand": "Paxil",
     "Class": "Selective serotonin reuptake inhibitor (SSRI)",
-    "Use": "Depression, anxiety-related disorders",
-    "EMS_Consideration": "Ask about missed doses if new symptoms follow interruption.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Inhibits serotonin reuptake.",
-    "Adverse_Effects": "GI effects, possible hyponatremia; serotonin toxicity with interactions or overdose."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Venlafaxine",
     "Brand": "Effexor XR",
     "Class": "Serotonin-norepinephrine reuptake inhibitor (SNRI)",
-    "Use": "Depression, anxiety disorders",
-    "EMS_Consideration": "Overdose may cause seizures and rhythm abnormalities.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Inhibits serotonin and norepinephrine reuptake.",
-    "Adverse_Effects": "Nausea, blood pressure changes; serotonin toxicity with interacting agents."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Duloxetine",
     "Brand": "Cymbalta",
     "Class": "Serotonin-norepinephrine reuptake inhibitor (SNRI)",
-    "Use": "Depression, anxiety, neuropathic pain",
-    "EMS_Consideration": "Ask about other serotonergic drugs and dizziness.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Inhibits serotonin and norepinephrine reuptake.",
-    "Adverse_Effects": "Nausea, blood pressure changes; serotonin toxicity with interacting agents."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Desvenlafaxine",
     "Brand": "Pristiq",
     "Class": "Serotonin-norepinephrine reuptake inhibitor (SNRI)",
-    "Use": "Depression",
-    "EMS_Consideration": "Ask about recent changes and monitor clinical status.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Inhibits serotonin and norepinephrine reuptake.",
-    "Adverse_Effects": "Nausea, blood pressure changes; serotonin toxicity with interacting agents."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Amitriptyline",
     "Brand": "Elavil",
     "Class": "Tricyclic antidepressant (TCA)",
-    "Use": "Depression; also used for selected pain conditions",
-    "EMS_Consideration": "Assess ECG and ingestion history if overdose is suspected.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Inhibits monoamine reuptake and has other receptor and ion-channel effects.",
-    "Adverse_Effects": "Sedation, orthostasis; overdose may cause seizures, hypotension and dangerous conduction abnormalities."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Nortriptyline",
     "Brand": "Pamelor",
     "Class": "Tricyclic antidepressant (TCA)",
-    "Use": "Depression; selected pain indications",
-    "EMS_Consideration": "Ask about other anticholinergic or sedating medications.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Inhibits monoamine reuptake and has other receptor and ion-channel effects.",
-    "Adverse_Effects": "Sedation, orthostasis; overdose may cause seizures, hypotension and dangerous conduction abnormalities."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Bupropion",
     "Brand": "Wellbutrin, Zyban",
     "Class": "Norepinephrine-dopamine reuptake inhibitor (NDRI)",
-    "Use": "Depression, smoking cessation",
-    "EMS_Consideration": "Establish formulation and possible ingestion timing; delayed toxicity can occur.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Modulates norepinephrine and dopamine signaling.",
-    "Adverse_Effects": "Insomnia, agitation; seizures are a prominent overdose concern."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Quetiapine",
     "Brand": "Seroquel",
     "Class": "Atypical antipsychotic",
-    "Use": "Schizophrenia, bipolar disorder, selected depression indications",
-    "EMS_Consideration": "Assess sedation and BP; ask about additional depressants.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Modulates dopamine and serotonin receptors; mechanisms differ by agent.",
-    "Adverse_Effects": "Sedation, orthostasis, metabolic effects; rare neuroleptic malignant syndrome."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Risperidone",
     "Brand": "Risperdal",
     "Class": "Atypical antipsychotic",
-    "Use": "Schizophrenia, bipolar disorder, selected other indications",
-    "EMS_Consideration": "Assess movement symptoms and mental status.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Modulates dopamine and serotonin receptors; mechanisms differ by agent.",
-    "Adverse_Effects": "Sedation, orthostasis, metabolic effects; rare neuroleptic malignant syndrome."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Olanzapine",
     "Brand": "Zyprexa",
     "Class": "Atypical antipsychotic",
-    "Use": "Schizophrenia, bipolar disorder",
-    "EMS_Consideration": "Check glucose when indicated; sedation and hypotension can occur.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Modulates dopamine and serotonin receptors; mechanisms differ by agent.",
-    "Adverse_Effects": "Sedation, orthostasis, metabolic effects; rare neuroleptic malignant syndrome."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Aripiprazole",
     "Brand": "Abilify",
     "Class": "Atypical antipsychotic",
-    "Use": "Schizophrenia, bipolar disorder, adjunct for depression",
-    "EMS_Consideration": "Partial dopamine agonist; ask about restlessness and recent dose changes.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Modulates dopamine and serotonin receptors; mechanisms differ by agent.",
-    "Adverse_Effects": "Sedation, orthostasis, metabolic effects; rare neuroleptic malignant syndrome."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Haloperidol",
     "Brand": "Haldol",
     "Class": "First-generation antipsychotic",
-    "Use": "Psychotic disorders",
-    "EMS_Consideration": "Fever, rigidity and altered mental status after exposure are concerning.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Primarily blocks dopamine D2 receptors.",
-    "Adverse_Effects": "Movement disorders, QT prolongation, rare neuroleptic malignant syndrome."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Lithium",
     "Brand": "Lithobid",
     "Class": "Lithium mood stabilizer",
-    "Use": "Bipolar disorder",
-    "EMS_Consideration": "Ask about dehydration, kidney disease and interacting medications.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Modulates neuronal signaling for mood stabilization.",
-    "Adverse_Effects": "Narrow therapeutic margin; toxicity may produce vomiting, tremor, ataxia and confusion."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Levetiracetam",
     "Brand": "Keppra",
     "Class": "Antiseizure medication",
-    "Use": "Epilepsy",
-    "EMS_Consideration": "Ask about adherence and recent seizures.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Reduces abnormal neuronal excitability through drug-specific mechanisms.",
-    "Adverse_Effects": "Drowsiness, dizziness; missed medication may contribute to breakthrough seizures."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Lamotrigine",
     "Brand": "Lamictal",
     "Class": "Antiseizure medication",
-    "Use": "Epilepsy, bipolar maintenance",
-    "EMS_Consideration": "New rash with fever or mucosal lesions is concerning.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Reduces abnormal neuronal excitability through drug-specific mechanisms.",
-    "Adverse_Effects": "Drowsiness, dizziness; missed medication may contribute to breakthrough seizures."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Valproate / divalproex",
     "Brand": "Depakote, Depakene",
     "Class": "Antiseizure medication",
-    "Use": "Epilepsy, bipolar mania, selected migraine prevention",
-    "EMS_Consideration": "Confusion can occur with hyperammonemia; identify formulation.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Reduces abnormal neuronal excitability through drug-specific mechanisms.",
-    "Adverse_Effects": "Drowsiness, dizziness; missed medication may contribute to breakthrough seizures."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Carbamazepine",
     "Brand": "Tegretol",
     "Class": "Antiseizure medication",
-    "Use": "Epilepsy, trigeminal neuralgia",
-    "EMS_Consideration": "Overdose may affect conduction and mental status; low sodium is possible.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Reduces abnormal neuronal excitability through drug-specific mechanisms.",
-    "Adverse_Effects": "Drowsiness, dizziness; missed medication may contribute to breakthrough seizures."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Oxcarbazepine",
     "Brand": "Trileptal",
     "Class": "Antiseizure medication",
-    "Use": "Epilepsy",
-    "EMS_Consideration": "Low sodium may contribute to confusion or seizures.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Reduces abnormal neuronal excitability through drug-specific mechanisms.",
-    "Adverse_Effects": "Drowsiness, dizziness; missed medication may contribute to breakthrough seizures."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Phenytoin",
     "Brand": "Dilantin",
     "Class": "Antiseizure medication",
-    "Use": "Epilepsy",
-    "EMS_Consideration": "Toxicity can cause nystagmus and ataxia; ask about formulation.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Reduces abnormal neuronal excitability through drug-specific mechanisms.",
-    "Adverse_Effects": "Drowsiness, dizziness; missed medication may contribute to breakthrough seizures."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Topiramate",
     "Brand": "Topamax",
     "Class": "Antiseizure medication",
-    "Use": "Epilepsy, migraine prevention",
-    "EMS_Consideration": "Ask about dehydration and cognitive changes.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Reduces abnormal neuronal excitability through drug-specific mechanisms.",
-    "Adverse_Effects": "Drowsiness, dizziness; missed medication may contribute to breakthrough seizures."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Gabapentin",
     "Brand": "Neurontin",
     "Class": "Gabapentinoid",
-    "Use": "Partial seizures, postherpetic neuralgia; other neuropathic pain uses",
-    "EMS_Consideration": "Assess respiratory status and co-medications.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Modulates voltage-gated calcium channel subunits.",
-    "Adverse_Effects": "Sedation, dizziness; respiratory risk increases with opioids or other CNS depressants."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Pregabalin",
     "Brand": "Lyrica",
     "Class": "Gabapentinoid",
-    "Use": "Neuropathic pain, fibromyalgia, partial seizures",
-    "EMS_Consideration": "Ask about opioids, renal disease and sedation.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Modulates voltage-gated calcium channel subunits.",
-    "Adverse_Effects": "Sedation, dizziness; respiratory risk increases with opioids or other CNS depressants."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Carbidopa / levodopa",
     "Brand": "Sinemet, Rytary",
     "Class": "Dopaminergic Parkinson medication",
-    "Use": "Parkinson disease",
-    "EMS_Consideration": "Ask about baseline movement and last dose; do not assume neurologic findings are baseline.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Supplies dopamine precursor and reduces peripheral conversion.",
-    "Adverse_Effects": "Orthostatic symptoms, involuntary movements, hallucinations."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Donepezil",
     "Brand": "Aricept",
     "Class": "Acetylcholinesterase inhibitor",
-    "Use": "Alzheimer dementia",
-    "EMS_Consideration": "Ask caregivers about baseline cognition and pulse.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Increases acetylcholine availability.",
-    "Adverse_Effects": "Nausea, bradycardia, syncope."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Rivastigmine",
     "Brand": "Exelon",
     "Class": "Acetylcholinesterase inhibitor",
-    "Use": "Alzheimer or Parkinson dementia",
-    "EMS_Consideration": "Check for transdermal patches and duplicate application.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Increases acetylcholine availability.",
-    "Adverse_Effects": "Nausea, bradycardia, syncope."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Memantine",
     "Brand": "Namenda",
     "Class": "NMDA receptor antagonist",
-    "Use": "Moderate to severe Alzheimer dementia",
-    "EMS_Consideration": "Establish baseline cognition from caregivers.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Modulates glutamate signaling.",
-    "Adverse_Effects": "Dizziness and confusion can occur."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Amphetamine / dextroamphetamine",
     "Brand": "Adderall",
     "Class": "CNS stimulant",
-    "Use": "ADHD, narcolepsy",
-    "EMS_Consideration": "Ask about prescribed formulation and other stimulant products.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Increases catecholamine signaling; mechanisms differ by drug.",
-    "Adverse_Effects": "Increased pulse or blood pressure, insomnia, agitation."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Methylphenidate",
     "Brand": "Ritalin, Concerta",
     "Class": "CNS stimulant",
-    "Use": "ADHD, narcolepsy",
-    "EMS_Consideration": "Assess palpitations, agitation and other exposures.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Increases catecholamine signaling; mechanisms differ by drug.",
-    "Adverse_Effects": "Increased pulse or blood pressure, insomnia, agitation."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Lisdexamfetamine",
     "Brand": "Vyvanse",
     "Class": "CNS stimulant",
-    "Use": "ADHD, binge-eating disorder",
-    "EMS_Consideration": "Confirm timing and formulation.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Increases catecholamine signaling; mechanisms differ by drug.",
-    "Adverse_Effects": "Increased pulse or blood pressure, insomnia, agitation."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Oxycodone",
     "Brand": "Roxicodone, OxyContin",
     "Class": "Opioid analgesic",
-    "Use": "Moderate to severe pain",
-    "EMS_Consideration": "Confirm immediate or extended release; assess ventilation.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Activates opioid receptors to reduce pain perception.",
-    "Adverse_Effects": "Sedation, respiratory depression, constipation; risk increases with other depressants."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Hydrocodone / acetaminophen",
     "Brand": "Norco, Vicodin",
     "Class": "Opioid analgesic",
-    "Use": "Moderate to severe pain",
-    "EMS_Consideration": "Also contains acetaminophen; document both ingredients.",
     "Category": "Pain & musculoskeletal",
-    "Mechanism": "Activates opioid receptors to reduce pain perception.",
-    "Adverse_Effects": "Sedation, respiratory depression, constipation; risk increases with other depressants.",
     "Practice": false
   },
   {
     "Generic": "Morphine",
     "Brand": "MS Contin, Roxanol",
     "Class": "Opioid analgesic",
-    "Use": "Severe pain",
-    "EMS_Consideration": "Confirm form and last dose; assess ventilation and perfusion.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Activates opioid receptors to reduce pain perception.",
-    "Adverse_Effects": "Sedation, respiratory depression, constipation; risk increases with other depressants."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Hydromorphone",
     "Brand": "Dilaudid",
     "Class": "Opioid analgesic",
-    "Use": "Severe pain",
-    "EMS_Consideration": "Confirm medication and concentration on container.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Activates opioid receptors to reduce pain perception.",
-    "Adverse_Effects": "Sedation, respiratory depression, constipation; risk increases with other depressants."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Fentanyl transdermal",
     "Brand": "Duragesic",
     "Class": "Opioid analgesic",
-    "Use": "Persistent severe pain in selected opioid-tolerant patients",
-    "EMS_Consideration": "Ask about patches, number, placement and heat exposure.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Activates opioid receptors to reduce pain perception.",
-    "Adverse_Effects": "Sedation, respiratory depression, constipation; risk increases with other depressants."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Tramadol",
     "Brand": "Ultram",
     "Class": "Opioid analgesic",
-    "Use": "Pain",
-    "EMS_Consideration": "Seizures and serotonin toxicity are additional concerns.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Activates opioid receptors to reduce pain perception.",
-    "Adverse_Effects": "Sedation, respiratory depression, constipation; risk increases with other depressants."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Buprenorphine",
     "Brand": "Subutex, Butrans, Belbuca",
     "Class": "Partial opioid agonist",
-    "Use": "Opioid use disorder or pain depending on product",
-    "EMS_Consideration": "Identify exact product; some include naloxone.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Activates mu opioid receptors with partial agonism.",
-    "Adverse_Effects": "Respiratory depression is possible, especially with other CNS depressants."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Methadone",
     "Brand": "Dolophine, Methadose",
     "Class": "Opioid analgesic",
-    "Use": "Opioid use disorder, selected severe pain treatment",
-    "EMS_Consideration": "Long duration and QT prolongation are concerns; ask about last dose and related exposures; assess ventilation.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Activates opioid receptors to reduce pain perception.",
-    "Adverse_Effects": "Sedation, respiratory depression, constipation; risk increases with other depressants."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Naloxone",
     "Brand": "Narcan, Kloxxado",
     "Class": "Opioid antagonist",
-    "Use": "Emergency reversal of opioid overdose",
-    "EMS_Consideration": "Record timing and response; ventilation and reassessment remain important.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Displaces opioid agonists from receptors.",
-    "Adverse_Effects": "May precipitate withdrawal; respiratory depression may recur after effects wear off."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Ibuprofen",
     "Brand": "Advil, Motrin",
     "Class": "Nonsteroidal anti-inflammatory drug (NSAID)",
-    "Use": "Pain, fever, inflammation",
-    "EMS_Consideration": "Ask about OTC combination products and concurrent anticoagulants.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Inhibits cyclooxygenase enzymes, reducing prostaglandin synthesis.",
-    "Adverse_Effects": "GI bleeding, renal effects, fluid retention, possible hypersensitivity."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Naproxen",
     "Brand": "Aleve, Naprosyn",
     "Class": "Nonsteroidal anti-inflammatory drug (NSAID)",
-    "Use": "Pain, inflammation",
-    "EMS_Consideration": "Assess bleeding history, dehydration and renal disease.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Inhibits cyclooxygenase enzymes, reducing prostaglandin synthesis.",
-    "Adverse_Effects": "GI bleeding, renal effects, fluid retention, possible hypersensitivity."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Meloxicam",
     "Brand": "Mobic",
     "Class": "Nonsteroidal anti-inflammatory drug (NSAID)",
-    "Use": "Arthritis pain",
-    "EMS_Consideration": "Review other NSAIDs and bleeding risks.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Inhibits cyclooxygenase enzymes, reducing prostaglandin synthesis.",
-    "Adverse_Effects": "GI bleeding, renal effects, fluid retention, possible hypersensitivity."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Celecoxib",
     "Brand": "Celebrex",
     "Class": "Nonsteroidal anti-inflammatory drug (NSAID)",
-    "Use": "Arthritis and selected pain conditions",
-    "EMS_Consideration": "COX-2 selective NSAID; cardiovascular and renal risks remain.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Inhibits cyclooxygenase enzymes, reducing prostaglandin synthesis.",
-    "Adverse_Effects": "GI bleeding, renal effects, fluid retention, possible hypersensitivity."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Diclofenac",
     "Brand": "Voltaren",
     "Class": "Nonsteroidal anti-inflammatory drug (NSAID)",
-    "Use": "Pain and inflammation",
-    "EMS_Consideration": "Confirm oral versus topical formulation.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Inhibits cyclooxygenase enzymes, reducing prostaglandin synthesis.",
-    "Adverse_Effects": "GI bleeding, renal effects, fluid retention, possible hypersensitivity."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Acetaminophen",
     "Brand": "Tylenol, APAP",
     "Class": "Non-opioid analgesic / antipyretic",
-    "Use": "Pain, fever",
-    "EMS_Consideration": "Ask about all combination products and total exposure if ingestion is suspected.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Reduces pain and fever without the typical anti-inflammatory activity of NSAIDs.",
-    "Adverse_Effects": "Overdose can cause severe hepatic injury despite initially mild symptoms."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Cyclobenzaprine",
     "Brand": "Flexeril, Amrix",
     "Class": "Skeletal muscle relaxant",
-    "Use": "Short-term muscle spasm",
-    "EMS_Consideration": "Overdose can have TCA-like features; assess sedation and cardiac status.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Reduces muscle spasm or spasticity through agent-specific CNS effects.",
-    "Adverse_Effects": "Sedation, dizziness and falls; some agents cause respiratory or cardiovascular toxicity."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Baclofen",
     "Brand": "Lioresal",
     "Class": "Skeletal muscle relaxant",
-    "Use": "Spasticity",
-    "EMS_Consideration": "Toxicity or abrupt interruption, particularly with an intrathecal pump, may be serious.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Reduces muscle spasm or spasticity through agent-specific CNS effects.",
-    "Adverse_Effects": "Sedation, dizziness and falls; some agents cause respiratory or cardiovascular toxicity."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Tizanidine",
     "Brand": "Zanaflex",
     "Class": "Skeletal muscle relaxant",
-    "Use": "Spasticity",
-    "EMS_Consideration": "Can lower BP and heart rate; assess sedation.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Reduces muscle spasm or spasticity through agent-specific CNS effects.",
-    "Adverse_Effects": "Sedation, dizziness and falls; some agents cause respiratory or cardiovascular toxicity."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Methocarbamol",
     "Brand": "Robaxin",
     "Class": "Skeletal muscle relaxant",
-    "Use": "Muscle spasm",
-    "EMS_Consideration": "Ask about other sedating drugs or alcohol.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Reduces muscle spasm or spasticity through agent-specific CNS effects.",
-    "Adverse_Effects": "Sedation, dizziness and falls; some agents cause respiratory or cardiovascular toxicity."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Allopurinol",
     "Brand": "Zyloprim",
     "Class": "Xanthine oxidase inhibitor",
-    "Use": "Gout prevention, selected hyperuricemia",
-    "EMS_Consideration": "New rash with fever or systemic symptoms is concerning.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Reduces uric acid production.",
-    "Adverse_Effects": "Rash; rare severe hypersensitivity."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Febuxostat",
     "Brand": "Uloric",
     "Class": "Xanthine oxidase inhibitor",
-    "Use": "Selected chronic gout patients",
-    "EMS_Consideration": "Document gout and cardiovascular history.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Reduces uric acid production.",
-    "Adverse_Effects": "Rash; rare severe hypersensitivity."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Colchicine",
     "Brand": "Colcrys, Mitigare",
     "Class": "Antigout anti-inflammatory",
-    "Use": "Gout flares and prevention; selected other indications",
-    "EMS_Consideration": "Ask about timing and amount in suspected toxicity.",
-    "Category": "Pain & musculoskeletal",
-    "Mechanism": "Inhibits inflammatory cell activity through microtubule effects.",
-    "Adverse_Effects": "GI upset; overdose or interactions can cause severe multisystem toxicity."
+    "Category": "Pain & musculoskeletal"
   },
   {
     "Generic": "Omeprazole",
     "Brand": "Prilosec",
     "Class": "Proton pump inhibitor (PPI)",
-    "Use": "GERD, ulcer-related conditions",
-    "EMS_Consideration": "Do not attribute chest discomfort to reflux based on the medication alone.",
-    "Category": "Gastrointestinal",
-    "Mechanism": "Suppresses gastric acid secretion by inhibiting the proton pump.",
-    "Adverse_Effects": "GI symptoms; prolonged use can be associated with low magnesium."
+    "Category": "Gastrointestinal"
   },
   {
     "Generic": "Esomeprazole",
     "Brand": "Nexium",
     "Class": "Proton pump inhibitor (PPI)",
-    "Use": "GERD, ulcer-related conditions",
-    "EMS_Consideration": "Ask about persistent or new GI symptoms.",
-    "Category": "Gastrointestinal",
-    "Mechanism": "Suppresses gastric acid secretion by inhibiting the proton pump.",
-    "Adverse_Effects": "GI symptoms; prolonged use can be associated with low magnesium."
+    "Category": "Gastrointestinal"
   },
   {
     "Generic": "Lansoprazole",
     "Brand": "Prevacid",
     "Class": "Proton pump inhibitor (PPI)",
-    "Use": "GERD, ulcer-related conditions",
-    "EMS_Consideration": "Document use alongside other GI medications.",
-    "Category": "Gastrointestinal",
-    "Mechanism": "Suppresses gastric acid secretion by inhibiting the proton pump.",
-    "Adverse_Effects": "GI symptoms; prolonged use can be associated with low magnesium."
+    "Category": "Gastrointestinal"
   },
   {
     "Generic": "Famotidine",
     "Brand": "Pepcid",
     "Class": "H2 receptor blocker",
-    "Use": "GERD, heartburn, ulcer-related conditions",
-    "EMS_Consideration": "Ask about symptom onset; consider cardiac causes of chest discomfort.",
-    "Category": "Gastrointestinal",
-    "Mechanism": "Reduces gastric acid secretion by blocking histamine H2 receptors.",
-    "Adverse_Effects": "Headache or dizziness; confusion may occur, especially with renal impairment."
+    "Category": "Gastrointestinal"
   },
   {
     "Generic": "Cimetidine",
     "Brand": "Tagamet",
     "Class": "H2 receptor blocker",
-    "Use": "GERD, ulcer-related conditions",
-    "EMS_Consideration": "Has numerous drug interactions.",
-    "Category": "Gastrointestinal",
-    "Mechanism": "Reduces gastric acid secretion by blocking histamine H2 receptors.",
-    "Adverse_Effects": "Headache or dizziness; confusion may occur, especially with renal impairment."
+    "Category": "Gastrointestinal"
   },
   {
     "Generic": "Metoclopramide",
     "Brand": "Reglan",
     "Class": "Dopamine antagonist antiemetic / prokinetic",
-    "Use": "Gastroparesis, selected reflux indications",
-    "EMS_Consideration": "Acute dystonia can resemble neurologic symptoms.",
-    "Category": "Gastrointestinal",
-    "Mechanism": "Blocks dopamine receptors and promotes upper GI motility.",
-    "Adverse_Effects": "Drowsiness, dystonia and other movement disorders."
+    "Category": "Gastrointestinal"
   },
   {
     "Generic": "Loperamide",
     "Brand": "Imodium",
     "Class": "Antimotility antidiarrheal",
-    "Use": "Diarrhea",
-    "EMS_Consideration": "Ask about amount taken and evaluate dehydration.",
-    "Category": "Gastrointestinal",
-    "Mechanism": "Acts on intestinal opioid receptors to reduce motility.",
-    "Adverse_Effects": "Constipation; overdose may cause dangerous arrhythmias."
+    "Category": "Gastrointestinal"
   },
   {
     "Generic": "Polyethylene glycol 3350",
     "Brand": "MiraLAX",
     "Class": "Osmotic laxative",
-    "Use": "Constipation",
-    "EMS_Consideration": "Ask about fluid losses and bowel symptoms.",
-    "Category": "Gastrointestinal",
-    "Mechanism": "Retains water in the intestinal lumen.",
-    "Adverse_Effects": "Diarrhea, dehydration if excessive."
+    "Category": "Gastrointestinal"
   },
   {
     "Generic": "Lactulose",
     "Brand": "Constulose, Enulose",
     "Class": "Osmotic laxative",
-    "Use": "Constipation, hepatic encephalopathy",
-    "EMS_Consideration": "A home prescription may point to liver disease; assess baseline mental status.",
-    "Category": "Gastrointestinal",
-    "Mechanism": "Retains water in the intestinal lumen.",
-    "Adverse_Effects": "Diarrhea, dehydration if excessive."
+    "Category": "Gastrointestinal"
   },
   {
     "Generic": "Amoxicillin",
     "Brand": "Amoxil",
     "Class": "Penicillin antibiotic",
-    "Use": "Susceptible bacterial infections",
-    "EMS_Consideration": "Ask whether allergy symptoms began after starting it.",
-    "Category": "Infectious disease",
-    "Mechanism": "Inhibits bacterial cell wall synthesis.",
-    "Adverse_Effects": "Allergic reactions and GI symptoms."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Amoxicillin / clavulanate",
     "Brand": "Augmentin",
     "Class": "Penicillin antibiotic",
-    "Use": "Susceptible bacterial infections",
-    "EMS_Consideration": "Contains a beta-lactamase inhibitor; assess diarrhea and allergy.",
-    "Category": "Infectious disease",
-    "Mechanism": "Inhibits bacterial cell wall synthesis.",
-    "Adverse_Effects": "Allergic reactions and GI symptoms."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Penicillin V",
     "Brand": "Veetids",
     "Class": "Penicillin antibiotic",
-    "Use": "Susceptible bacterial infections",
-    "EMS_Consideration": "Document start date and reaction history.",
-    "Category": "Infectious disease",
-    "Mechanism": "Inhibits bacterial cell wall synthesis.",
-    "Adverse_Effects": "Allergic reactions and GI symptoms."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Cephalexin",
     "Brand": "Keflex",
     "Class": "Cephalosporin antibiotic",
-    "Use": "Susceptible bacterial infections",
-    "EMS_Consideration": "Ask whether the patient has had a prior reaction.",
-    "Category": "Infectious disease",
-    "Mechanism": "Inhibits bacterial cell wall synthesis.",
-    "Adverse_Effects": "Allergic reactions and GI symptoms."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Cefdinir",
     "Brand": "Omnicef",
     "Class": "Cephalosporin antibiotic",
-    "Use": "Susceptible bacterial infections",
-    "EMS_Consideration": "Assess progression of infection and GI losses.",
-    "Category": "Infectious disease",
-    "Mechanism": "Inhibits bacterial cell wall synthesis.",
-    "Adverse_Effects": "Allergic reactions and GI symptoms."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Azithromycin",
     "Brand": "Zithromax",
     "Class": "Macrolide antibiotic",
-    "Use": "Susceptible bacterial infections",
-    "EMS_Consideration": "Ask about palpitations and other QT-prolonging agents.",
-    "Category": "Infectious disease",
-    "Mechanism": "Inhibits bacterial protein synthesis.",
-    "Adverse_Effects": "GI upset, possible QT prolongation; interaction risk varies."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Clarithromycin",
     "Brand": "Biaxin",
     "Class": "Macrolide antibiotic",
-    "Use": "Susceptible bacterial infections",
-    "EMS_Consideration": "Numerous drug interactions; document medication list.",
-    "Category": "Infectious disease",
-    "Mechanism": "Inhibits bacterial protein synthesis.",
-    "Adverse_Effects": "GI upset, possible QT prolongation; interaction risk varies."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Doxycycline",
     "Brand": "Vibramycin",
     "Class": "Tetracycline antibiotic",
-    "Use": "Susceptible bacterial and tick-borne infections, selected other indications",
-    "EMS_Consideration": "Ask about painful swallowing and the reason it was prescribed.",
-    "Category": "Infectious disease",
-    "Mechanism": "Inhibits bacterial protein synthesis.",
-    "Adverse_Effects": "GI symptoms, photosensitivity, esophageal irritation."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Minocycline",
     "Brand": "Minocin",
     "Class": "Tetracycline antibiotic",
-    "Use": "Selected bacterial infections, acne",
-    "EMS_Consideration": "Dizziness can occur; assess other causes.",
-    "Category": "Infectious disease",
-    "Mechanism": "Inhibits bacterial protein synthesis.",
-    "Adverse_Effects": "GI symptoms, photosensitivity, esophageal irritation."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Ciprofloxacin",
     "Brand": "Cipro",
     "Class": "Fluoroquinolone antibiotic",
-    "Use": "Selected susceptible bacterial infections",
-    "EMS_Consideration": "Ask about glucose issues, cardiac symptoms or new tendon pain.",
-    "Category": "Infectious disease",
-    "Mechanism": "Interferes with bacterial DNA replication.",
-    "Adverse_Effects": "Possible tendon injury, CNS effects, glucose abnormalities and QT effects."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Levofloxacin",
     "Brand": "Levaquin",
     "Class": "Fluoroquinolone antibiotic",
-    "Use": "Selected susceptible bacterial infections",
-    "EMS_Consideration": "Assess new confusion, hypoglycemia or palpitations.",
-    "Category": "Infectious disease",
-    "Mechanism": "Interferes with bacterial DNA replication.",
-    "Adverse_Effects": "Possible tendon injury, CNS effects, glucose abnormalities and QT effects."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Trimethoprim / sulfamethoxazole",
     "Brand": "Bactrim, Septra",
     "Class": "Folate antagonist antibiotic combination",
-    "Use": "Selected susceptible bacterial infections",
-    "EMS_Consideration": "Ask about concurrent potassium-raising medications and new rash.",
-    "Category": "Infectious disease",
-    "Mechanism": "Inhibits sequential steps in bacterial folate synthesis.",
-    "Adverse_Effects": "Rash, elevated potassium, interactions; rare severe hypersensitivity."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Nitrofurantoin",
     "Brand": "Macrobid, Macrodantin",
     "Class": "Urinary antibiotic (nitrofuran)",
-    "Use": "Selected uncomplicated lower urinary tract infections",
-    "EMS_Consideration": "Ask about new dyspnea or fever and overall illness severity.",
-    "Category": "Infectious disease",
-    "Mechanism": "Damages bacterial cellular components in susceptible urinary pathogens.",
-    "Adverse_Effects": "GI symptoms; rare lung or liver reactions."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Valacyclovir",
     "Brand": "Valtrex",
     "Class": "Antiviral (herpesvirus)",
-    "Use": "Herpes simplex, shingles",
-    "EMS_Consideration": "Ask about kidney disease and new confusion.",
-    "Category": "Infectious disease",
-    "Mechanism": "Inhibits viral DNA replication after activation in infected cells.",
-    "Adverse_Effects": "Renal and neurologic toxicity are uncommon but possible."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Acyclovir",
     "Brand": "Zovirax",
     "Class": "Antiviral (herpesvirus)",
-    "Use": "Herpesvirus infections",
-    "EMS_Consideration": "Assess hydration and renal history.",
-    "Category": "Infectious disease",
-    "Mechanism": "Inhibits viral DNA replication after activation in infected cells.",
-    "Adverse_Effects": "Renal and neurologic toxicity are uncommon but possible."
+    "Category": "Infectious disease"
   },
   {
     "Generic": "Tamsulosin",
     "Brand": "Flomax",
     "Class": "Alpha-1 blocker",
-    "Use": "Lower urinary tract symptoms from BPH",
-    "EMS_Consideration": "Ask about dizziness, falls and first or restarted doses.",
-    "Category": "Other common home meds",
-    "Mechanism": "Relaxes smooth muscle by blocking alpha-1 receptors.",
-    "Adverse_Effects": "Orthostatic hypotension and syncope."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Doxazosin",
     "Brand": "Cardura",
     "Class": "Alpha-1 blocker",
-    "Use": "Hypertension, BPH",
-    "EMS_Consideration": "Assess postural symptoms and BP.",
-    "Category": "Other common home meds",
-    "Mechanism": "Relaxes smooth muscle by blocking alpha-1 receptors.",
-    "Adverse_Effects": "Orthostatic hypotension and syncope."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Finasteride",
     "Brand": "Proscar, Propecia",
     "Class": "5-alpha-reductase inhibitor",
-    "Use": "BPH or androgenetic hair loss depending on product",
-    "EMS_Consideration": "Confirm indication and avoid inferring urinary disease from use alone.",
-    "Category": "Other common home meds",
-    "Mechanism": "Reduces conversion of testosterone to dihydrotestosterone.",
-    "Adverse_Effects": "Sexual adverse effects; few immediate assessment-specific effects."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Dutasteride",
     "Brand": "Avodart",
     "Class": "5-alpha-reductase inhibitor",
-    "Use": "BPH",
-    "EMS_Consideration": "Ask about other urinary medications.",
-    "Category": "Other common home meds",
-    "Mechanism": "Reduces conversion of testosterone to dihydrotestosterone.",
-    "Adverse_Effects": "Sexual adverse effects; few immediate assessment-specific effects."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Sildenafil",
     "Brand": "Viagra, Revatio",
     "Class": "PDE5 inhibitor",
-    "Use": "Erectile dysfunction or pulmonary arterial hypertension depending on product",
-    "EMS_Consideration": "Ask about timing and nitrate use; follow local medication safety protocol.",
-    "Category": "Other common home meds",
-    "Mechanism": "Increases cyclic GMP-mediated vasodilation.",
-    "Adverse_Effects": "Headache, hypotension; serious interaction with nitrates."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Tadalafil",
     "Brand": "Cialis, Adcirca",
     "Class": "PDE5 inhibitor",
-    "Use": "Erectile dysfunction, BPH or pulmonary arterial hypertension depending on product",
-    "EMS_Consideration": "Longer duration matters for nitrate interaction; record last dose.",
-    "Category": "Other common home meds",
-    "Mechanism": "Increases cyclic GMP-mediated vasodilation.",
-    "Adverse_Effects": "Headache, hypotension; serious interaction with nitrates."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Alendronate",
     "Brand": "Fosamax",
     "Class": "Bisphosphonate",
-    "Use": "Osteoporosis",
-    "EMS_Consideration": "Document osteoporosis and fragility fracture history.",
-    "Category": "Other common home meds",
-    "Mechanism": "Inhibits osteoclast-mediated bone resorption.",
-    "Adverse_Effects": "Esophageal irritation with oral agents, low calcium in selected patients."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Risedronate",
     "Brand": "Actonel",
     "Class": "Bisphosphonate",
-    "Use": "Osteoporosis",
-    "EMS_Consideration": "Ask about swallowing or chest symptoms without assuming the cause.",
-    "Category": "Other common home meds",
-    "Mechanism": "Inhibits osteoclast-mediated bone resorption.",
-    "Adverse_Effects": "Esophageal irritation with oral agents, low calcium in selected patients."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Oxybutynin",
     "Brand": "Ditropan XL",
     "Class": "Antimuscarinic bladder medication",
-    "Use": "Overactive bladder",
-    "EMS_Consideration": "Consider anticholinergic burden when assessing delirium.",
-    "Category": "Other common home meds",
-    "Mechanism": "Blocks muscarinic receptors to reduce bladder contractions.",
-    "Adverse_Effects": "Dry mouth, constipation, urinary retention and possible confusion."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Tolterodine",
     "Brand": "Detrol",
     "Class": "Antimuscarinic bladder medication",
-    "Use": "Overactive bladder",
-    "EMS_Consideration": "Ask about urinary symptoms and other anticholinergics.",
-    "Category": "Other common home meds",
-    "Mechanism": "Blocks muscarinic receptors to reduce bladder contractions.",
-    "Adverse_Effects": "Dry mouth, constipation, urinary retention and possible confusion."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Potassium chloride",
     "Brand": "Klor-Con, K-Dur",
     "Class": "Potassium supplement",
-    "Use": "Potassium replacement",
-    "EMS_Consideration": "Review kidney disease and potassium-sparing drugs.",
-    "Category": "Other common home meds",
-    "Mechanism": "Replaces potassium to correct or prevent deficiency.",
-    "Adverse_Effects": "Excess may cause hyperkalemia and dangerous arrhythmias."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Ferrous sulfate",
     "Brand": "Feosol",
     "Class": "Iron supplement",
-    "Use": "Iron deficiency",
-    "EMS_Consideration": "Dark stools may occur, but assess possible GI bleeding rather than assuming a benign cause.",
-    "Category": "Other common home meds",
-    "Mechanism": "Provides iron for hemoglobin synthesis.",
-    "Adverse_Effects": "Constipation, dark stools; ingestion can be seriously toxic, especially in children."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Trazodone",
     "Brand": "Desyrel",
     "Class": "Serotonin antagonist and reuptake inhibitor (SARI)",
-    "Use": "Depression; sometimes prescribed for sleep",
-    "EMS_Consideration": "Assess sedation, orthostasis and co-ingestants.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Modulates serotonin signaling through receptor antagonism and reuptake inhibition.",
-    "Adverse_Effects": "Drowsiness, hypotension, serotonin toxicity with interactions; possible QT prolongation."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Buspirone",
     "Brand": "Buspar",
     "Class": "Anxiolytic (5-HT1A partial agonist)",
-    "Use": "Anxiety",
-    "EMS_Consideration": "Not a benzodiazepine; ask about other serotonergic drugs.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Modulates serotonin receptor signaling.",
-    "Adverse_Effects": "Dizziness, nausea; possible serotonin toxicity with interacting drugs."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Mirtazapine",
     "Brand": "Remeron",
     "Class": "Tetracyclic antidepressant",
-    "Use": "Depression",
-    "EMS_Consideration": "Assess sedation and other CNS depressants.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Modulates noradrenergic and serotonergic signaling via receptor blockade.",
-    "Adverse_Effects": "Sedation, increased appetite, dizziness."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Zolpidem",
     "Brand": "Ambien",
     "Class": "Nonbenzodiazepine hypnotic (Z-drug)",
-    "Use": "Insomnia",
-    "EMS_Consideration": "Ask about timing, other sedatives and altered mental status.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Enhances GABA-A receptor signaling.",
-    "Adverse_Effects": "Sedation, impaired coordination, complex sleep behaviors; respiratory risk with other depressants."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Eszopiclone",
     "Brand": "Lunesta",
     "Class": "Nonbenzodiazepine hypnotic (Z-drug)",
-    "Use": "Insomnia",
-    "EMS_Consideration": "Ask about sleep-related behaviors, falls and sedating co-medications.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Enhances GABA-A receptor signaling.",
-    "Adverse_Effects": "Sedation, impaired coordination, complex sleep behaviors; respiratory risk with other depressants."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Pramipexole",
     "Brand": "Mirapex",
     "Class": "Dopamine agonist",
-    "Use": "Parkinson disease, restless legs syndrome",
-    "EMS_Consideration": "Ask about sudden sleep episodes and falls.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Stimulates dopamine receptors.",
-    "Adverse_Effects": "Orthostatic symptoms, somnolence, hallucinations."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Ropinirole",
     "Brand": "Requip",
     "Class": "Dopamine agonist",
-    "Use": "Parkinson disease, restless legs syndrome",
-    "EMS_Consideration": "Clarify baseline movement and new dizziness.",
-    "Category": "Neurologic & mental health",
-    "Mechanism": "Stimulates dopamine receptors.",
-    "Adverse_Effects": "Orthostatic symptoms, somnolence, hallucinations."
+    "Category": "Neurologic & mental health"
   },
   {
     "Generic": "Fluticasone nasal",
     "Brand": "Flonase",
     "Class": "Intranasal corticosteroid",
-    "Use": "Allergic rhinitis",
-    "EMS_Consideration": "Confirm nasal rather than inhaled formulation.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Reduces nasal inflammation.",
-    "Adverse_Effects": "Nasal irritation or nosebleeds."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Guaifenesin",
     "Brand": "Mucinex, Robitussin Chest Congestion",
     "Class": "Expectorant",
-    "Use": "Chest congestion",
-    "EMS_Consideration": "Check whether the package contains other cold medications.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Helps loosen respiratory secretions.",
-    "Adverse_Effects": "GI upset, dizziness can occur."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Dextromethorphan",
     "Brand": "Delsym",
     "Class": "Antitussive",
-    "Use": "Cough suppression",
-    "EMS_Consideration": "Review combination cold products and other serotonergic medications.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Acts centrally to suppress cough.",
-    "Adverse_Effects": "Drowsiness; misuse or interactions can cause altered mental status and serotonin toxicity."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Benzonatate",
     "Brand": "Tessalon",
     "Class": "Antitussive",
-    "Use": "Cough suppression",
-    "EMS_Consideration": "Accidental ingestion, especially in children, can be rapidly dangerous.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Reduces cough reflex by local anesthetic action on respiratory stretch receptors.",
-    "Adverse_Effects": "Dizziness; serious toxicity may include seizures and cardiac arrest."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Pseudoephedrine",
     "Brand": "Sudafed",
     "Class": "Sympathomimetic decongestant",
-    "Use": "Nasal congestion",
-    "EMS_Consideration": "Ask about cold products when assessing palpitations or elevated BP.",
-    "Category": "Respiratory & allergy",
-    "Mechanism": "Produces adrenergic vasoconstriction in nasal mucosa.",
-    "Adverse_Effects": "Insomnia, palpitations, increased BP."
+    "Category": "Respiratory & allergy"
   },
   {
     "Generic": "Methotrexate",
     "Brand": "Trexall, Otrexup",
     "Class": "Antimetabolite / conventional DMARD",
-    "Use": "Rheumatoid arthritis, psoriasis, selected cancers",
-    "EMS_Consideration": "Confirm indication and prescribed schedule; dosing errors can be serious.",
-    "Category": "Other common home meds",
-    "Mechanism": "Inhibits folate-related pathways and modifies immune activity.",
-    "Adverse_Effects": "Infection risk, marrow suppression, mucosal injury, liver and lung effects."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Hydroxychloroquine",
     "Brand": "Plaquenil",
     "Class": "Antimalarial / conventional DMARD",
-    "Use": "Lupus, rheumatoid arthritis, selected malaria indications",
-    "EMS_Consideration": "Assess new vision or cardiac symptoms and possible co-ingestants.",
-    "Category": "Other common home meds",
-    "Mechanism": "Modifies immune signaling and has antimalarial activity.",
-    "Adverse_Effects": "GI symptoms; possible QT prolongation, retinal toxicity with longer use."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Estradiol",
     "Brand": "Estrace, Climara",
     "Class": "Estrogen",
-    "Use": "Menopausal hormone therapy and other estrogen replacement indications",
-    "EMS_Consideration": "Confirm formulation and ask about clotting history; evaluate symptoms on their merits.",
-    "Category": "Other common home meds",
-    "Mechanism": "Activates estrogen receptors.",
-    "Adverse_Effects": "Formulation-dependent thrombotic risk, headache and nausea."
+    "Category": "Other common home meds"
   },
   {
     "Generic": "Ethinyl estradiol / levonorgestrel",
     "Brand": "Aviane, Seasonale",
     "Class": "Combined hormonal contraceptive",
-    "Use": "Pregnancy prevention",
-    "EMS_Consideration": "Document use as one potential thrombotic risk factor when appropriate.",
     "Category": "Other common home meds",
-    "Mechanism": "Suppresses ovulation through estrogen and progestin activity.",
-    "Adverse_Effects": "Thromboembolic risk, nausea, headache.",
     "Practice": false
   }
 ]
