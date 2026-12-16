@@ -27,9 +27,12 @@ test('Neuro Pupils / PERL button opens the site eye simulator over the patient',
 
   const sim = page.frameLocator('#embeddedSimFrame');
   await expect(sim.locator('body')).toHaveClass(/ems-embedded-mini-sim/);
+  await expect(sim.locator('#pupilLabLink')).toHaveCount(1);
+  await expect(sim.locator('#pupilReferenceCard')).toHaveCount(1);
   await expect(sim.locator('#pupilLabLink')).toBeHidden();
   await expect(sim.locator('#pupilReferenceCard')).toBeHidden();
   await expect(sim.locator('#pupilAssessmentCard')).toBeVisible();
+  await expect(sim.locator('#skillRoom')).toHaveCount(0);
   await expect(sim.locator('#svgR')).toBeVisible();
   await expect(sim.locator('#svgL')).toBeVisible();
   await expect.poll(() => page.evaluate(() => {
