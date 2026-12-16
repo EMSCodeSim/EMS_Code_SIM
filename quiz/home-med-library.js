@@ -22,77 +22,22 @@
     link.href = referenceURL(med); link.target = '_blank'; link.rel = 'noopener noreferrer';
     return link;
   };
-  const PAGE_SIZE = 12;
-  let meds = [], classes = [], categories = [], filtered = [], limit = PAGE_SIZE, session = null;
+  let meds = [], session = null;
 
   function options(select, values, firstLabel, preferred = '') {
     select.replaceChildren(new Option(firstLabel, ''));
     for (const value of values) select.add(new Option(value, value));
     if (values.includes(preferred)) select.value = preferred;
   }
-  function updateClasses(preferred = $('hm-class').value) {
-    const category = $('hm-category').value;
-    options($('hm-class'), unique(meds.filter(m => !category || m.Category === category).map(m => m.Class)), 'All classes', preferred);
-  }
-  function classCard(cls) {
-    const card = element('article',null,'hm-study-card');
-    const examples = meds.filter(m => m.Class === cls).sort((a,b)=>a.Generic.localeCompare(b.Generic));
-    card.append(element('h3',cls), element('p',examples[0].Category,'hm-study-category'));
-    const list = element('ul',null,'hm-example-list');
-    for (const med of examples) {
-      const row = element('li');
-      row.append(lookupLink(med),element('span',med.Brand));
-      list.append(row);
-    }
-    card.append(list);
-    return card;
-  }
-  function appendResults(start = 0) {
-    $('hm-results-count').textContent = 'Showing ' + Math.min(limit,filtered.length) + ' of ' + filtered.length + ' medication class' + (filtered.length === 1 ? '' : 'es');
-    for (const cls of filtered.slice(start,limit)) $('hm-results').append(classCard(cls));
-    $('hm-more').hidden = filtered.length <= limit;
-    if (!filtered.length) $('hm-results').append(element('p','No classes match those filters. Choose another clinical group or clear the filters.','hm-empty'));
-  }
-  function search() {
-    const category = $('hm-category').value;
-    const cls = $('hm-class').value;
-    filtered = unique(meds.filter(m => (!category || m.Category === category) && (!cls || m.Class === cls)).map(m => m.Class));
-    limit = PAGE_SIZE; $('hm-results').replaceChildren(); appendResults();
-  }
-  function filterClass(cls) {
-    $('hm-category').value = ''; updateClasses(cls); search(); $('hm-class').focus();
-  }
-  function setupLibrary() {
-    categories = unique(meds.map(m=>m.Category));
-    classes = unique(meds.map(m=>m.Class));
-    $('hm-med-count').textContent = meds.length;
-    $('hm-class-count').textContent = classes.length;
+  function setupPracticeBank() {
+    const bank = meds.filter(m=>m.Practice !== false);
+    const categories = unique(bank.map(m=>m.Category));
+    $('hm-med-count').textContent = bank.length;
+    $('hm-class-count').textContent = unique(bank.map(m=>m.Class)).length;
     $('hm-category-count').textContent = categories.length;
-    options($('hm-category'), categories, 'All clinical groups');
-    options($('hm-practice-category'), categories.filter(c => meds.some(m => m.Category === c && m.Practice !== false)), 'Mixed clinical groups');
-    updateClasses();
-    // Local calendar day in UTC arithmetic avoids daylight-saving offsets.
-    const now = new Date();
-    const day = Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()) - Date.UTC(now.getFullYear(),0,0))/86400000);
-    const dailyMed = meds[day % meds.length];
-    $('medication').append(element('h2',dailyMed.Generic),element('p',dailyMed.Brand + ' · ' + dailyMed.Class,'hm-daily-brand'));
-    $('review-daily').href = referenceURL(dailyMed);
-    $('hm-category').addEventListener('change', () => {updateClasses(); search();});
-    $('hm-class').addEventListener('change', search);
-    $('hm-clear').addEventListener('click', () => {$('hm-category').value='';updateClasses('');search();$('hm-category').focus();});
-    $('hm-more').addEventListener('click', () => {const start=limit;limit+=PAGE_SIZE;appendResults(start);$('hm-results').children[start]?.querySelector('a')?.focus();});
-    search();
+    options($('hm-practice-category'),categories,'Mixed clinical groups');
   }
 
-  function setMode() {
-    const practice = location.hash === '#practice';
-    $('practice').hidden = !practice;
-    $('reference').hidden = practice;
-    for (const [id,active] of [['reference-mode',!practice],['practice-mode',practice]]) {
-      $(id).classList.toggle('active',active);
-      if (active) $(id).setAttribute('aria-current','page'); else $(id).removeAttribute('aria-current');
-    }
-  }
   function chooseQuestions(category,multiple) {
     // Exclude multi-class examples from scoring and choose distractors from other
     // clinical groups to avoid treating clinically valid overlapping classes as wrong.
@@ -189,8 +134,9 @@
     for (const result of session.results.filter(r=>!r.correct)) {
       const entry=element('div',null,'hm-review-entry');
       entry.append(element('strong',result.item.cls),element('p','Correct: '+result.item.correct.map(m=>m.Generic).join(', ')),element('p','You selected: '+result.chosen.map(m=>m.Generic).join(', ')));
-      const button=element('button','Study this class','hm-secondary');button.type='button';
-      button.addEventListener('click',()=>{location.hash='reference';setMode();filterClass(result.item.cls);});entry.append(button);$('hm-review').append(entry);
+      const links = element('div',null,'hm-review-links');
+      for (const med of result.item.correct) links.append(lookupLink(med,'Read '+med.Generic+' labeling ↗'));
+      entry.append(links);$('hm-review').append(entry);
     }
     $('hm-summary-heading').focus();
   }
@@ -200,16 +146,15 @@
     $('hm-next').addEventListener('click',nextQuestion);
     $('hm-end').addEventListener('click',finishPractice);
     $('hm-restart').addEventListener('click',()=>{$('hm-summary').hidden=true;$('hm-setup').hidden=false;$('hm-start').focus();});
-    $('hm-study').addEventListener('click',()=>{location.hash='reference';setMode();$('hm-category').focus();});
+    $('hm-study').addEventListener('click',()=>{$('hm-medlineplus').focus();});
   }
-  fetch('/quiz/home_med.json?v=20261216-external').then(response => {
+  fetch('/quiz/home_med.json?v=20261216-practice-only').then(response => {
     if (!response.ok) throw Error('Catalog fetch failed');
     return response.json();
   }).then(data => {
     if(!Array.isArray(data) || !data.length || data.some(m=>!m.Generic||!m.Brand||!m.Class||!m.Category)) throw Error('Invalid catalog');
     meds=data;
-    setupLibrary();setupPractice();setMode();
-    window.addEventListener('hashchange',setMode);
+    setupPracticeBank();setupPractice();$('practice').hidden=false;
     $('hm-loading').hidden=true;
   }).catch(error => { console.error('Home medications:',error);$('hm-loading').hidden=true;$('hm-error').hidden=false; });
 })();
