@@ -84,3 +84,9 @@ h1{font-size:clamp(38px,7vw,74px);line-height:.95;letter-spacing:-.065em;margin:
   .quiz-actions .result { font-size: 13px; line-height: 1.35; }
   .explanation { font-size: 15px; }
 }
+
+/* Per-question learning links keep the answer and the next action together. */
+.quiz-topic-learning{display:flex;align-items:flex-start;flex-direction:column;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.26)}
+.quiz-topic-learning a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:8px 12px;border:1px solid #71cfff;border-radius:9px;background:#10243a;color:#d6f1ff;text-decoration:underline;overflow-wrap:anywhere}
+.quiz-topic-learning a:focus-visible,.quiz-weak-links a:focus-visible{outline:3px solid #facc15;outline-offset:3px}
+.quiz-topic-learning small{color:inherit;font-size:13px;line-height:1.45}

@@ -146,6 +146,7 @@
 <div class="footer-links"><a href="/privacy.html">Privacy</a><a href="/sitemap.xml">Sitemap</a><a href="/">EMSCodeSim Career Hub</a></div>
 </div>
 </footer>
+<script src="/quiz/topic-learning-links.js"></script>
 <script>
     const quizFile = "emt_quiz.json";
     const storageKey = "dailyQuiz_emt_v2";
@@ -153,7 +154,6 @@
     let questionsData = [];
     let todaysQuestions = [];
     let submitted = false;
-    let studyLinks = {};
 
     const quizContainer = document.getElementById("quiz-container");
     const resultEl = document.getElementById("result");
@@ -281,21 +281,14 @@
       }
     }
 
-    function renderWeakAreas(missedTopics) {
-      const unique = [...new Set(missedTopics.filter(Boolean))];
-      if (!unique.length) return;
+    function renderWeakAreas(missedQuestions) {
+      if (!missedQuestions.length || !window.EMSQuizLearning) return;
       const box = document.createElement("section");
       box.className = "quiz-weak-areas";
       box.setAttribute("aria-label", "Study weak areas");
-      const links = unique.map(topic => {
-        const map = studyLinks[topic] || {};
-        const primary = map.learning || map.simulator || "/ems-training-tools.html";
-        const secondary = map.scenario || "/emt-flashcards.html";
-        return `<a href="${primary}">Study ${escapeHtml(topic.split("&")[0].trim())}</a><a class="secondary" href="${secondary}">Practice scenario</a>`;
-      }).join("");
-      box.innerHTML = `<h3>Study your missed topics</h3><p>These free tools match the NREMT content areas you missed today.</p><div class="quiz-weak-links">${links}</div>`;
-      const actions = document.querySelector(".quiz-actions");
-      if (actions) actions.insertAdjacentElement("afterend", box);
+      box.innerHTML = '<h3>Study your missed topics</h3><p>Revisit related free learning tools. Links open in a new tab.</p><div class="quiz-weak-links"></div>';
+      window.EMSQuizLearning.appendMissedLinks(box.querySelector(".quiz-weak-links"), missedQuestions);
+      document.querySelector(".quiz-actions")?.insertAdjacentElement("afterend", box);
     }
 
     function submitQuiz() {
@@ -309,7 +302,7 @@
       submitted = true;
       quizContainer.querySelectorAll('input[type="radio"]').forEach(input => { input.disabled = true; });
       let score = 0;
-      const missedTopics = [];
+      const missedQuestions = [];
       todaysQuestions.forEach((q, idx) => {
         const selectedIndex = Number(selected[idx].value);
         q.choices.forEach((choice, i) => {
@@ -320,12 +313,13 @@
             if (selectedIndex === i) score++;
           } else if (selectedIndex === i) {
             label.classList.add("incorrect");
-            missedTopics.push(q.topic);
+            missedQuestions.push(q);
           }
         });
         const explanation = document.getElementById(`explain${idx}`);
         explanation.hidden = false;
         explanation.innerHTML = `<strong>Answer:</strong> ${escapeHtml(q.answer)}<br>${escapeHtml(q.reason)}`;
+        window.EMSQuizLearning?.appendFeedback(explanation, q);
       });
       scoreBig.textContent = `${score}/${todaysQuestions.length}`;
       resultEl.innerHTML = `Score: ${score}/${todaysQuestions.length}. ${topicFilter ? `Review the ${escapeHtml(topicFilter)} explanations above.` : "Come back tomorrow for a new daily EMT quiz."}`;
@@ -333,18 +327,15 @@
       submitBtn.textContent = 'Submitted';
       submitBtn.disabled = true;
       document.getElementById('practiceExamNext').hidden = false;
-      renderWeakAreas(missedTopics);
+      renderWeakAreas(missedQuestions);
     }
 
     submitBtn.addEventListener('click', submitQuiz);
 
-    Promise.all([
-      fetch(quizFile).then(res => { if(!res.ok) throw new Error('HTTP '+res.status); return res.json(); }),
-      fetch('/data/nremt-study-links.json').then(res => res.ok ? res.json() : {}).catch(() => ({}))
-    ])
-      .then(([data, links]) => {
+    fetch(quizFile)
+      .then(res => { if(!res.ok) throw new Error('HTTP '+res.status); return res.json(); })
+      .then(data => {
         questionsData = Array.isArray(data) ? data : (data.quiz || []);
-        studyLinks = links || {};
         if (topicFilter) {
           const hero = document.querySelector('.quiz-title-card h1');
           if (hero) {

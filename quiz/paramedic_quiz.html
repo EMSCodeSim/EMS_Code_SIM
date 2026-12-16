@@ -143,6 +143,7 @@
 <div class="footer-links"><a href="/privacy.html">Privacy</a><a href="/sitemap.xml">Sitemap</a><a href="/">EMSCodeSim Career Hub</a></div>
 </div>
 </footer>
+<script src="/quiz/topic-learning-links.js"></script>
 <script>
     const quizFile = "paramedic_quiz.json";
     const storageKey = "dailyQuiz_paramedic_v2";
@@ -175,11 +176,16 @@
     }
 
     function normalizeQuestion(q) {
+      // Older saved sets omitted topic metadata; recover it from the same stem
+      // without changing their answers, order, or localStorage key.
+      const original = questionsData.find(item => item.question === q.question);
       return {
         question: q.question || "",
         choices: q.choices || q.options || [],
         answer: q.answer || "",
-        reason: q.reason || q.explanation || "Review the topic and confirm why the correct answer best matches the patient care priority."
+        reason: q.reason || q.explanation || "Review the topic and confirm why the correct answer best matches the patient care priority.",
+        topic: original?.topic || q.topic || "",
+        subtopic: original?.subtopic || q.subtopic || ""
       };
     }
 
@@ -288,6 +294,7 @@
         const explanation = document.getElementById(`explain${idx}`);
         explanation.hidden = false;
         explanation.innerHTML = `<strong>Answer:</strong> ${escapeHtml(q.answer)}<br>${escapeHtml(q.reason)}`;
+        window.EMSQuizLearning?.appendFeedback(explanation, q);
       });
       scoreBig.textContent = `${score}/${todaysQuestions.length}`;
       resultEl.innerHTML = `Score: ${score}/${todaysQuestions.length}. Come back tomorrow for a new daily Paramedic quiz.`;
