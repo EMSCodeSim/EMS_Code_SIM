@@ -80,7 +80,9 @@ if(round){
  host.append(button);
  note=round.noteField(host);
 }
-loadCase(round&&Math.random()<.5?'mva':'breathing');
+// Use the site-hosted recording for assignments. The alternate clip has a time-limited URL.
+source.addEventListener('error',()=>errorBox.classList.add('show'));
+loadCase('breathing');
 })();
 </script>
 </body></html>
