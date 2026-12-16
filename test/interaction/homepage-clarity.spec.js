@@ -52,6 +52,23 @@ test('homepage keeps three distinct training starts at desktop and phone sizes',
       await expect(link).toHaveAttribute('href', href);
     }
 
+    const quick = page.getByRole('navigation', { name: 'Quick links' });
+    await expect(quick.getByRole('link')).toHaveCount(4);
+    for (const [label, href] of [
+      ['Practice EMS skills', '/vitals/'],
+      ['Play EMS games', '/ems-training-tools.html'],
+      ['Find Colorado jobs', '/jobs/'],
+      ['Find fire training', 'https://fireopssim.com/roadmap/']
+    ]) {
+      const link = quick.getByRole('link', { name: new RegExp(label) });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', href);
+      expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+    expect(await quick.evaluate(el =>
+      el.compareDocumentPosition(document.querySelector('#daily-practice')) & Node.DOCUMENT_POSITION_FOLLOWING
+    )).toBeTruthy();
+
     const heroCopyColor = await page.locator('#heroCopy').evaluate(el => getComputedStyle(el).color);
     const copyRgb = heroCopyColor.match(/\d+/g).map(Number);
     expect(copyRgb[0] + copyRgb[1] + copyRgb[2]).toBeGreaterThan(400);
@@ -113,4 +130,12 @@ test('homepage keeps three distinct training starts at desktop and phone sizes',
   await expect(page.getByRole('link', { name: 'Get the free 2027 Training Starter Kit' })).toHaveAttribute('href', /source=emscodesim.*utm_campaign=starter_kit_2027/);
   await expect(page.getByRole('link', { name: 'Free 2027 EMS Continuing Education Planner' })).toHaveAttribute('href', '/2027-ems-continuing-education-planner.html');
   await assertNoPageErrors();
+});
+
+test('first-time visitors can open skills without selecting a career stage', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Quick links' })
+    .getByRole('link', { name: /Practice EMS skills/ }).click();
+  await expect(page).toHaveURL(/\/vitals\/$/);
+  await expect(page.locator('main').first()).toBeVisible();
 });
