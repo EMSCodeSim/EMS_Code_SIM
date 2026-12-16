@@ -12,10 +12,14 @@
   ];
   const state={current:null,revealed:false,complete:{how:false,why:false,practice:false}};
   function load(){try{Object.assign(state.complete,JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'));}catch(_){} }
-  function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state.complete));}
+  function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state.complete))}catch{ $('progressText').title='Progress is available in this tab only.' }}
   function updateProgress(){const n=Object.values(state.complete).filter(Boolean).length;$('progressText').textContent=`${n} of 3 lessons complete`;$('progressBar').style.width=`${(n/3)*100}%`;document.querySelectorAll('[data-complete]').forEach(b=>{const done=state.complete[b.dataset.complete];b.classList.toggle('is-complete',done);b.textContent=done?'Completed ✓':`Mark ${b.dataset.complete.toUpperCase()} complete`;});}
   function switchPanel(id){document.querySelectorAll('.lesson-panel').forEach(p=>{const active=p.id===id;p.hidden=!active;p.classList.toggle('is-active',active);});document.querySelectorAll('.lesson-tab').forEach(b=>b.classList.toggle('is-active',b.dataset.panel===id));}
-  function newCase(){let next = window.EMSCodeSimScenarioRuntime?.chooseCase('pat', cases, state.current) || cases[0];state.current=next;state.revealed=false;$('caseTitle').textContent=next.title;$('caseDescription').textContent=next.description;$('findingBox').hidden=true;$('resultsPanel').hidden=true;$('patForm').reset();}
+  function newCase(){const rt=window.EMSCodeSimScenarioRuntime;
+ const linked=rt?.record?.()?.scenarioId==='pediatric';
+ const pool=cases.filter(item=>item!==state.current);
+ let next=window.studentRound?cases[Math.floor(Math.random()*cases.length)]:linked?{...cases[5],title:'Febrile child',description:'A febrile child is poorly interactive with increased respiratory effort.',finding:'All three PAT arms are abnormal',detail:'Appearance: poor interaction and response to caregiver voice. Breathing: rapid breathing with increased work. Circulation: flushed skin with mottling.',example:'Child responds to voice, with increased breathing effort and mottled skin. All three PAT components are concerning.'}:pool[Math.floor(Math.random()*pool.length)];window.renderExamInterview?.('pat',next.detail,()=>{state.revealed=true});
+ state.current=next;state.revealed=false;$('caseTitle').textContent=window.studentRound?'Patient encounter':next.title;$('caseDescription').textContent=next.description;$('findingBox').hidden=true;$('resultsPanel').hidden=true;$('patForm').reset();}
   document.querySelectorAll('.lesson-tab').forEach(b=>b.addEventListener('click',()=>switchPanel(b.dataset.panel)));
   document.querySelectorAll('[data-complete]').forEach(b=>b.addEventListener('click',()=>{state.complete[b.dataset.complete]=true;save();updateProgress();}));
   $('checkWhy').addEventListener('click',()=>{const value=document.querySelector('input[name="whyQuestion"]:checked')?.value;$('whyFeedback').textContent=value==='no'?'Correct. Decreasing effort with abnormal appearance can indicate fatigue and respiratory failure.':'Reassess the pattern. A tiring child may become quieter while ventilation worsens.';});
@@ -26,9 +30,18 @@
     if(normality===state.current.normality){score++;feedback.push('Correctly classified the overall PAT as normal or not normal.');}else feedback.push(`Classification needs review: this PAT is ${state.current.normality==='normal'?'normal':'not normal'}.`);
     if(pattern===state.current.pattern){score++;feedback.push('Correctly identified the PAT pattern.');}else feedback.push('Reconsider which PAT arms are abnormal and match the combination to the best physiologic category.');
     if(action===state.current.action){score++;feedback.push('Selected the best immediate EMT priority.');}else feedback.push('Use the PAT to direct the next ABC priority, then perform a hands-on primary assessment.');
-    if(pcr){feedback.push('Optional finding note saved. Full narrative documentation is completed later in the scenario.');}else feedback.push('No finding narrative required. Complete the full narrative near the end of the scenario.');
+    if(window.studentRound){
+  if(!normality||!pattern||!action||!pcr)return alert('Answer every item and document your findings.');
+  const label=(id,val)=>Array.from($(id).options).find(o=>o.value===val)?.textContent||val;
+  studentRound.finish(score,3,['Your assessment • '+[normality,label('patternSelect',pattern),label('actionSelect',action)].join(' / '),'Expected • '+[state.current.normality,label('patternSelect',state.current.pattern),label('actionSelect',state.current.action)].join(' / '),...feedback.slice(0,3),'Example • '+state.current.example],pcr);
+  return;
+ }
+ if(pcr){feedback.push('Optional finding note saved. Full narrative documentation is completed later in the scenario.');}else feedback.push('No finding narrative required. Complete the full narrative near the end of the scenario.');
     $('scoreText').textContent=`Score: ${score} of 3`;$('feedbackList').innerHTML=feedback.map(x=>`<li>${x}</li>`).join('');$('examplePCR').textContent=state.current.example;
-    window.EMSCodeSimAssessmentIntegration?.saveAssessment({
+    const rt=window.EMSCodeSimScenarioRuntime;
+    if(rt?.active?.()&&!(rt?.record?.()?.scenarioId==='pediatric')){
+      $('feedbackList').insertAdjacentHTML('beforeend','<li>Independent drill. These findings do not belong to your active patient and were not added to that record.</li>');
+    }else window.EMSCodeSimAssessmentIntegration?.saveAssessment({
       assessment: 'pediatric_assessment_triangle',
       label: 'Pediatric Assessment Triangle',
       scenarioTitle: state.current.title || '',
@@ -45,4 +58,11 @@
 $('resultsPanel').hidden=false;$('resultsPanel').scrollIntoView({behavior:'smooth',block:'start'});if(score===3){state.complete.practice=true;save();updateProgress();}
   });
   load();updateProgress();newCase();
+ if(window.studentRound){
+   switchPanel('practicePanel');
+   const note=$('pcrText');
+   note.closest('label').querySelector('span').textContent='4. Brief handoff • Simulated findings only';
+   note.required=true;
+   note.maxLength=350;
+ }
 })();

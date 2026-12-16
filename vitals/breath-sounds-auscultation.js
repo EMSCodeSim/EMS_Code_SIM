@@ -155,14 +155,15 @@
       }
       stage.classList.add('listening');
       stage.dataset.sound = type;
-      if (now) now.textContent = `Listening · ${SITE_LABELS[site]} · ${SOUND_LABELS[type] || type}`;
+      if (now) now.textContent = options.blind ? SITE_LABELS[site] : `Listening · ${SITE_LABELS[site]} · ${SOUND_LABELS[type] || type}`;
       const clip=audio;
       clip.onended=()=>{if(audio===clip){stopListen();if(now)now.textContent='Finished · '+SITE_LABELS[site]}};
-      clip.play().then(()=>{
+      clip.play().then(async()=>{
+        if(options.blind)await new Promise(resolve=>setTimeout(resolve,1100));
         if(audio!==clip || clip.paused)return;
         button.classList.add('done');
         heard.add(site);
-        if(count)count.textContent=`${heard.size} of 4 fields heard`;
+        if(count&&!options.blind)count.textContent=`${heard.size} of 4 fields heard`;
         options.onListen?.({site,view,type,heard:new Set(heard),button});
       }).catch(()=>{
         if(audio!==clip || host.dataset.view!==view)return;
