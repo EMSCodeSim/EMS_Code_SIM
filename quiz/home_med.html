@@ -12,15 +12,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EMSCodeSim">
 <meta property="og:title" content="Home Medication Learning Center &amp; Class Practice">
-<meta property="og:description" content="Study medication classes, practice with fictional medication lists, and look up medications through established drug information resources.">
+<meta property="og:description" content="Test medication class recognition with fictional medication lists and find drug information through established external resources.">
 <meta property="og:url" content="https://emscodesim.com/quiz/home_med.html">
 <meta property="og:image" content="https://emscodesim.com/quiz/og-image.jpg">
 <link rel="stylesheet" href="/quiz/dailyemsquiz.css">
 <link rel="stylesheet" href="/styles/responsive.css">
 <link rel="stylesheet" href="/styles/site-enhancements.css">
-<link rel="stylesheet" href="/quiz/home-med-library.css?v=20261216-external">
+<link rel="stylesheet" href="/quiz/home-med-library.css?v=20261216-practice-only">
 <script defer src="/privacy-controls.js"></script>
-<script defer src="/quiz/home-med-library.js?v=20261216-external"></script>
+<script defer src="/quiz/home-med-library.js?v=20261216-practice-only"></script>
 </head>
 <body class="home-med-page" data-no-engagement="true">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -31,8 +31,22 @@
 <main id="main" class="container hm-main">
 <div class="hm-breadcrumb"><a href="/">EMSCodeSim</a> / <a href="/quiz/">Daily Quiz</a> / Home Medications</div>
 <section class="hm-hero">
-<div><p class="hm-eyebrow">Medication recognition &amp; patient history</p><h1>Home medication learning center</h1><p>Learn to recognize medication names and classes. Use established drug information resources for individual medication details.</p><div class="hm-stats"><span><strong id="hm-med-count">—</strong> practice medications</span><span><strong id="hm-class-count">—</strong> medication classes</span><span><strong id="hm-category-count">—</strong> clinical groups</span></div></div>
-<div class="hm-hero-art" aria-hidden="true"><img src="/images/mascots/rookie.webp" alt="" width="97" height="110"><div><strong>Medication recognition</strong><span>Generic and brand names</span><span>Medication classes</span><span>Practice and review</span></div></div>
+<div><p class="hm-eyebrow">Medication recognition &amp; patient history</p><h1>Home medication learning center</h1><p>Test your recognition of medication names and classes. Use established drug information resources for individual medication details.</p><div class="hm-stats"><span><strong id="hm-med-count">—</strong> practice medications</span><span><strong id="hm-class-count">—</strong> medication classes</span><span><strong id="hm-category-count">—</strong> clinical groups</span></div></div>
+<div class="hm-hero-art" aria-hidden="true"><img src="/images/mascots/rookie.webp" alt="" width="97" height="110"><div><strong>Medication recognition</strong><span>Generic and brand names</span><span>Medication classes</span><span>Practice tests and feedback</span></div></div>
+</section>
+
+
+<noscript><p class="hm-panel">Enable JavaScript to practice medication recognition. The external reference links remain available.</p></noscript>
+<p id="hm-loading" role="status">Loading the medication learning center…</p>
+<p id="hm-error" class="hm-panel" role="alert" hidden>Unable to load the medication practice bank. Please refresh this page. For medication labeling, visit <a href="https://dailymed.nlm.nih.gov/dailymed/">DailyMed</a>.</p>
+
+<section id="practice" hidden aria-labelledby="practice-heading">
+<div class="hm-panel hm-practice">
+<h2 id="practice-heading">Medication class test</h2><p>Read a fictional medication list and identify the medication or medications in the requested class. No patient information is collected.</p>
+<div id="hm-setup"><div class="hm-filters hm-practice-filters"><label>Practice focus<select id="hm-practice-category"><option value="">Mixed clinical groups</option></select></label><label>Challenge<select id="hm-difficulty"><option value="single">Select one medication</option><option value="multiple">Select all that apply</option></select></label><label>Medication names<select id="hm-name-mode"><option value="both">Generic + brand</option><option value="generic">Generic only</option><option value="brand">Brand only</option></select></label></div><button type="button" id="hm-start" class="hm-primary">Start 10-question practice</button></div>
+<div id="hm-game" hidden><div class="hm-progress-line"><span id="hm-question-number"></span><strong id="hm-score"></strong></div><progress id="hm-progress" value="0" max="10" aria-label="Practice progress"></progress><h3 id="hm-question" tabindex="-1"></h3><p id="hm-instructions"></p><fieldset id="hm-options" aria-labelledby="hm-question"></fieldset><div class="hm-actions"><button type="button" id="hm-check" class="hm-primary" disabled>Check answer</button><button type="button" id="hm-next" class="hm-primary" hidden>Next question</button><button type="button" id="hm-end" class="hm-secondary">End practice</button></div><div id="hm-feedback" role="status" aria-live="polite" hidden></div></div>
+<div id="hm-summary" hidden><h3 id="hm-summary-heading" tabindex="-1">Practice complete</h3><p id="hm-summary-score" class="hm-summary-score"></p><p id="hm-summary-message"></p><div id="hm-review"></div><div class="hm-actions"><button type="button" class="hm-primary" id="hm-restart">Practice again</button><button type="button" class="hm-secondary" id="hm-study">Medication reference links</button></div></div>
+</div>
 </section>
 <section class="hm-panel hm-lookup" aria-labelledby="hm-lookup-heading">
 <div class="hm-lookup-heading"><div><p class="hm-eyebrow">External medication references</p><h2 id="hm-lookup-heading">Look up a home medication</h2></div></div>
@@ -41,30 +55,7 @@
 <div class="hm-resource"><a id="hm-dailymed" href="https://dailymed.nlm.nih.gov/dailymed/" target="_blank" rel="noopener noreferrer"><strong>DailyMed ↗</strong></a><span>National Library of Medicine</span><p>Official product labeling submitted to the FDA, including warnings, contraindications and adverse reactions.</p><form action="https://dailymed.nlm.nih.gov/dailymed/search.cfm" method="get" target="_blank" rel="noopener noreferrer" class="hm-lookup-form"><label for="hm-external-query">Drug name</label><div><input id="hm-external-query" name="query" type="search" placeholder="e.g. metoprolol" required autocomplete="off"><button type="submit" class="hm-primary">Search DailyMed ↗</button></div></form><a class="hm-source-link" href="https://dailymed.nlm.nih.gov/dailymed/browse-drug-classes.cfm" target="_blank" rel="noopener noreferrer">Browse DailyMed drug classes ↗</a></div>
 </div><p class="hm-lookup-note">These resources open outside EMSCodeSim. Enter medication names only, never patient-identifying information. The resources are independent of EMSCodeSim.</p>
 </section>
-<nav aria-label="Home medication learning modes" class="hm-modes"><a class="hm-mode active" id="reference-mode" href="#reference" aria-current="page">Study medication classes</a><a class="hm-mode" id="practice-mode" href="#practice">Class practice</a></nav>
-<noscript><p class="hm-panel">Enable JavaScript to study classes or practice medication recognition. The external reference links remain available.</p></noscript>
-<p id="hm-loading" role="status">Loading the medication learning center…</p>
-<p id="hm-error" class="hm-panel" role="alert" hidden>Unable to load the medication practice bank. Please refresh this page. For medication labeling, visit <a href="https://dailymed.nlm.nih.gov/dailymed/">DailyMed</a>.</p>
-<section id="reference" hidden aria-labelledby="reference-heading">
-<div class="hm-daily hm-panel"><div><p class="hm-eyebrow">Daily home medication</p><div id="medication"></div></div><a id="review-daily" class="hm-secondary hm-link-button" target="_blank" rel="noopener noreferrer">Read drug information ↗</a></div>
-<div class="hm-panel hm-reference">
-<h2 id="reference-heading">Study medication classes</h2>
-<p>Review example names in each training category, then test your recognition. This is a study bank, not a medication reference.</p>
-<div class="hm-filters hm-study-filters"><label>Clinical group<select id="hm-category"><option value="">All clinical groups</option></select></label><label>Medication class<select id="hm-class"><option value="">All classes</option></select></label><button type="button" class="hm-secondary" id="hm-clear">Clear filters</button></div>
-<div class="hm-list-head"><p id="hm-results-count" role="status" aria-live="polite"></p><span>Common practice examples</span></div>
-<div id="hm-results" class="hm-results"></div>
-<button type="button" class="hm-secondary hm-more" id="hm-more" hidden>Show more classes</button>
-</div>
-</section>
-<section id="practice" hidden aria-labelledby="practice-heading">
-<div class="hm-panel hm-practice">
-<h2 id="practice-heading">Medication class recognition</h2><p>Read a fictional medication list and identify the medication or medications in the requested class. No patient information is collected.</p>
-<div id="hm-setup"><div class="hm-filters hm-practice-filters"><label>Practice focus<select id="hm-practice-category"><option value="">Mixed clinical groups</option></select></label><label>Challenge<select id="hm-difficulty"><option value="single">Select one medication</option><option value="multiple">Select all that apply</option></select></label><label>Medication names<select id="hm-name-mode"><option value="both">Generic + brand</option><option value="generic">Generic only</option><option value="brand">Brand only</option></select></label></div><button type="button" id="hm-start" class="hm-primary">Start 10-question practice</button></div>
-<div id="hm-game" hidden><div class="hm-progress-line"><span id="hm-question-number"></span><strong id="hm-score"></strong></div><progress id="hm-progress" value="0" max="10" aria-label="Practice progress"></progress><h3 id="hm-question" tabindex="-1"></h3><p id="hm-instructions"></p><fieldset id="hm-options" aria-labelledby="hm-question"></fieldset><div class="hm-actions"><button type="button" id="hm-check" class="hm-primary" disabled>Check answer</button><button type="button" id="hm-next" class="hm-primary" hidden>Next question</button><button type="button" id="hm-end" class="hm-secondary">End practice</button></div><div id="hm-feedback" role="status" aria-live="polite" hidden></div></div>
-<div id="hm-summary" hidden><h3 id="hm-summary-heading" tabindex="-1">Practice complete</h3><p id="hm-summary-score" class="hm-summary-score"></p><p id="hm-summary-message"></p><div id="hm-review"></div><div class="hm-actions"><button type="button" class="hm-primary" id="hm-restart">Practice again</button><button type="button" class="hm-secondary" id="hm-study">Review medication classes</button></div></div>
-</div>
-</section>
-<aside class="hm-panel hm-sources" aria-labelledby="hm-safety-heading"><h2 id="hm-safety-heading">Use medications as history clues, not diagnoses</h2><p>Confirm the exact drug, strength, formulation, route, last dose, allergies, adherence and indication on the package or a verified medication list. Ask about OTC drugs, supplements and combination products. Practice examples are selected for name and class recognition, not a complete list of medications. Brand examples may include older names.</p><p>For education only. EMSCodeSim is not hosting individual drug profiles or providing a dosing, administration or treatment guide. Verify drug information through the external references, and follow local protocols and medical direction.</p><p>Reference resources: <a href="https://medlineplus.gov/druginformation.html">MedlinePlus drug information</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/">DailyMed current labeling</a>. </p></aside>
+<aside class="hm-panel hm-sources" aria-labelledby="hm-safety-heading"><h2 id="hm-safety-heading">Use medications as history clues, not diagnoses</h2><p>Confirm the exact drug, strength, formulation, route, last dose, allergies, adherence and indication on the package or a verified medication list. Ask about OTC drugs, supplements and combination products. Practice questions are selected for name and class recognition. Brand examples may include older names.</p><p>For education only. EMSCodeSim is not hosting individual drug profiles or providing a dosing, administration or treatment guide. Verify drug information through the external references, and follow local protocols and medical direction.</p></aside>
 </main>
 <footer class="site-footer"><div class="container footer-grid"><div>© 2026 EMSCodeSim. Independent EMS education.</div><div class="footer-links"><a href="/privacy.html">Privacy</a><a href="/ems-training-library.html">Training Library</a><a href="/vitals/meds.html">Medication Administration Trainer</a></div></div></footer>
 </body>
