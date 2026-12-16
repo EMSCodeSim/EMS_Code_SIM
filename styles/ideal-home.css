@@ -1682,36 +1682,38 @@ body.home-page{
 .home-page [aria-labelledby="moreTrainingHeading"] ul{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0;list-style:none}
 .home-page [aria-labelledby="moreTrainingHeading"] li a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.15em}
 
-/* Homepage shortcuts are available without choosing a career stage. */
+
+/* A task-first homepage. Career-stage choices do not change these links. */
+.home-page .stage-summary-line a,.home-page .home-secondary-links a{color:#d4eeff;text-decoration:underline;text-underline-offset:.17em}
+.home-page #career-stage{scroll-margin-top:92px}
+.home-page .home-start-heading{margin:20px 0 0;color:#fff;font-size:1.15rem}
+.home-page .hero-actions.home-start-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px;max-width:515px}
+.home-page .home-start-grid .home-btn{width:100%;min-height:46px;text-align:center;line-height:1.15;padding:8px}
+.home-page .home-secondary-links,.home-page .home-fire-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 15px}
+.home-page .home-secondary-links a,.home-page .home-fire-links a{min-height:44px;display:inline-flex;align-items:center}
+.home-page .home-fire-links a:not(.sister-site-cta){text-decoration:underline;text-underline-offset:.15em}
+.home-page .hero-home .hero-copy > p.stage-summary-line{margin:0;font-size:.9rem}
+.home-page .home-daily-details summary{cursor:pointer;width:fit-content;max-width:100%;min-height:44px;padding:10px 15px;border-radius:8px;background:#d9f0ff;color:#132a40;font-weight:800}
+.home-page .home-daily-details[open] summary{margin-bottom:14px}
+.home-page .home-daily-details .daily-practice-progress{width:fit-content;margin:0 0 14px}
+.home-page .home-topic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.home-page .home-topic-grid a{display:grid;align-content:center;min-height:76px;padding:12px;color:#173451;background:#fff;border:1px solid #bbcbd9;border-radius:12px;text-decoration:none}
+.home-page .home-topic-grid a:hover{border-color:#226584;background:#eff8fc}
+.home-page .home-topic-grid small{color:#3e556a;line-height:1.3}
+.home-page .home-library-extra{margin:12px 0 0}
+.home-page .home-library-extra a{display:inline-flex;align-items:center;min-height:44px}
+.home-page .home-topic-grid a:focus-visible,.home-page .home-daily-details summary:focus-visible,.home-page .home-secondary-links a:focus-visible{outline:3px solid #1480ac;outline-offset:3px}
 @media(min-width:981px){
   .home-page .hero-home{min-height:0}
-  .home-page .hero-home-inner{padding-top:56px;padding-bottom:48px}
+  .home-page .hero-home-inner{padding-top:44px;padding-bottom:38px}
   .home-page .hero-copy .hero-brand{font-size:clamp(3.5rem,6vw,5rem)}
 }
-.home-page .stage-summary-line a{color:#d4eeff;text-decoration:underline;text-underline-offset:.17em}
-.home-page #career-stage{scroll-margin-top:92px}
-.home-page .home-quick-paths{margin:0 auto;width:100%}
-.home-page .home-quick-paths h2{margin:0 0 12px;color:#182535;font-size:clamp(1.25rem,3vw,1.65rem)}
-.home-page .home-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.home-page .home-quick-grid a{display:flex;align-items:center;gap:10px;min-height:68px;padding:10px 12px;color:#173451;background:#fff;border:1px solid #bbcbd9;border-radius:12px;text-decoration:none}
-.home-page .home-quick-grid a:hover{border-color:#226584;background:#eff8fc}
-.home-page .home-quick-grid a:focus-visible,.home-page .home-fire-links a:focus-visible,.home-page .stage-summary-line a:focus-visible{outline:3px solid #1480ac;outline-offset:3px}
-.home-page .home-quick-grid svg{flex:0 0 24px;width:24px;height:24px;fill:none;stroke:#216180;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.home-page .home-quick-grid span{min-width:0}
-.home-page .home-quick-grid strong,.home-page .home-quick-grid small{display:block;line-height:1.23}
-.home-page .home-quick-grid small{margin-top:4px;color:#3e556a}
-.home-page .home-fire-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
-.home-page .home-fire-links a{min-height:44px;display:inline-flex;align-items:center}
-.home-page .home-fire-links a:not(.sister-site-cta){text-decoration:underline;text-underline-offset:.15em}
-@media(max-width:900px){.home-page .home-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.home-page .home-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){
-  .home-page .hero-home-inner{padding-top:24px;padding-bottom:28px}
+  .home-page .hero-home-inner{padding-top:20px;padding-bottom:24px}
   .home-page .hero-copy .hero-brand{margin-bottom:10px;font-size:clamp(2rem,9.6vw,2.7rem)}
-  .home-page .hero-home .hero-copy > p:not(.hero-brand){margin-top:12px;font-size:1rem;line-height:1.4}
+  .home-page .hero-home .hero-copy > p:not(.hero-brand){margin-top:8px;font-size:1rem;line-height:1.4}
   .home-page .hero-copy h1{font-size:clamp(1.45rem,6.3vw,1.9rem)}
-  .home-page .hero-actions{margin-top:18px;gap:8px}
-  .home-page .home-quick-grid a{gap:7px;padding:8px;min-height:66px}
-  .home-page .home-quick-grid svg{flex-basis:17px;width:17px;height:17px}
-  .home-page .home-quick-grid strong{font-size:.93rem}
-  .home-page .home-quick-grid small{font-size:.77rem}
+  .home-page .home-start-heading{margin-top:12px}
+  .home-page .home-topic-grid a{padding:8px}
 }
