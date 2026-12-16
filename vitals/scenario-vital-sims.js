@@ -88,11 +88,14 @@ function initBreathSounds(){
   html('stage', ausc?.stageMarkup?.() || '<div class="sv-chest"><button class="sv-point" type="button" data-site="lu">LU</button><button class="sv-point" type="button" data-site="ll">LL</button><button class="sv-point" type="button" data-site="ru">RU</button><button class="sv-point" type="button" data-site="rl">RL</button><div class="sv-listen-count" id="listenCount">0 of 4 fields heard</div></div>');
   html('simActions','');
   html('answerFields','<label class="sv-field">Breath-sound finding<select id="soundInput"><option value="">Select</option><option value="normal">Clear and equal bilaterally</option><option value="wheeze">Expiratory wheezes bilaterally</option><option value="crackles">Coarse crackles bilaterally</option><option value="diminished">Diminished on the left</option><option value="stridor">Inspiratory stridor</option></select></label>');
+  // Only the auscultation engine can authorize documentation after four distinct fields.
+  $('submitBtn').disabled=true;
   const labels={normal:'Clear and equal bilaterally',wheeze:'Expiratory wheezes bilaterally',crackles:'Coarse crackles bilaterally',diminished:'Diminished on the left',stridor:'Inspiratory stridor'};
   const session=ausc?.bindStage?.($('stage'),{
     soundType:type,
     soundForSite:site=>type,
     onListen:({heard})=>{
+      $('submitBtn').disabled=heard.size<4;
       message(heard.size>=4?'All four fields auscultated. Document the finding.':'Listen through the sound, then compare the matching field on the other side.');
     }
   });
