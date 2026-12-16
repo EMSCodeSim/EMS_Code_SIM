@@ -64,12 +64,12 @@
 <script defer="" src="/privacy-controls.js"></script>
 <script defer="" src="/scripts/engagement-loop.js"></script>
 <meta content="website" property="og:type"/><meta content="EMSCodeSim" property="og:site_name"/><meta content="PERL Pupil Simulator | EMSCodeSim" property="og:title"/><meta content="Practice EMS pupil assessment including size, equality, roundness, and reactivity to light." property="og:description"/><meta content="https://emscodesim.com/vitals/pupil.html" property="og:url"/><meta content="https://emscodesim.com/ems-logo.png" property="og:image"/>
-<link href="/vitals/app-vitals-learning.css" rel="stylesheet"/><link rel="stylesheet" href="/vitals/scenario-status.css"><link rel="stylesheet" href="/vitals/scenario-flow.css"><link rel="stylesheet" href="/vitals/scenario-vital-capture.css"><link rel="stylesheet" href="/vitals/vitals-desktop-fit.css?v=2.218">
+<link href="/vitals/app-vitals-learning.css" rel="stylesheet"/><link rel="stylesheet" href="/vitals/scenario-status.css"><link rel="stylesheet" href="/vitals/scenario-flow.css"><link rel="stylesheet" href="/vitals/scenario-vital-capture.css"><link rel="stylesheet" href="/vitals/vitals-desktop-fit.css?v=2.219">
 <link rel="stylesheet" href="/styles/skills-session-mode.css?v=2">
 <style>
 #svgL,#svgR{border-radius:14px;box-shadow:inset 0 1px 8px #563b3222}
 </style>
-</head>
+<link rel="stylesheet" href="/vitals/skill-room.css"><script defer src="/vitals/skill-room.js"></script></head>
 <body data-desktop-build="2.218" data-vital-topic="pupils">
 <header>
 <div class="headerbar">
@@ -81,9 +81,9 @@
 </div>
 </header>
 <div class="wrap">
-<p><a style="color:inherit;text-decoration:underline" href="/vitals/pupil-lab.html">Pupil Response Lab · Practice drug and medical cases →</a></p>
+<p id="pupilLabLink"><a style="color:inherit;text-decoration:underline" href="/vitals/pupil-lab.html">Pupil Response Lab · Practice drug and medical cases →</a></p>
 <!-- Penlight pupil size chart (true scale; 1–7 mm) -->
-<section class="card">
+<section class="card" id="pupilReferenceCard">
 <h2>Penlight Pupil Size Chart (Simulated mm)</h2>
 <div class="body">
 <div aria-label="Pupil size reference 1–7 mm" class="chart" id="sizeChart"></div>
@@ -95,7 +95,7 @@
 </div>
 </div>
 </section>
-<section class="card">
+<section class="card" id="pupilAssessmentCard">
 <h2>Eyes</h2>
 <div class="body">
 <!-- Eyes: patient's RIGHT is on the left; patient's LEFT is on the right -->
