@@ -3,37 +3,35 @@ const {test,expect}=require('@playwright/test');
 const catalog=require('../../quiz/home_med.json');
 const byGeneric=new Map(catalog.map(m=>[m.Generic,m]));
 
-test('home medication catalog, daily drug, search, category and class filters',async({page})=>{
+test('external drug references, daily drug and study class filters',async({page})=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   expect(catalog.length).toBeGreaterThanOrEqual(200);
   expect(byGeneric.size).toBe(catalog.length);
   expect(new Set(catalog.map(m=>m.Class)).size).toBeGreaterThanOrEqual(90);
-  for(const m of catalog) for(const key of ['Generic','Brand','Class','Category','Use','Mechanism','Adverse_Effects','EMS_Consideration']) expect(m[key],m.Generic+' '+key).toBeTruthy();
+  for(const m of catalog) {
+    for(const key of ['Generic','Brand','Class','Category']) expect(m[key],m.Generic+' '+key).toBeTruthy();
+    for(const key of Object.keys(m)) expect(['Generic','Brand','Class','Category','Practice']).toContain(key);
+  }
   await page.goto('/quiz/home_med.html');
   await expect(page.locator('#hm-med-count')).toHaveText(String(catalog.length));
   await expect(page.locator('#medication h2')).toBeVisible();
-  await expect(page.locator('#hm-results .hm-med')).toHaveCount(24);
+  await expect(page.locator('#hm-medlineplus')).toHaveAttribute('href','https://medlineplus.gov/druginformation.html');
+  await expect(page.locator('#hm-dailymed')).toHaveAttribute('href','https://dailymed.nlm.nih.gov/dailymed/');
+  await expect(page.locator('.hm-lookup-form')).toHaveAttribute('action','https://dailymed.nlm.nih.gov/dailymed/search.cfm');
+  await expect(page.locator('#hm-external-query')).toHaveAttribute('name','query');
+  await expect(page.locator('.hm-lookup-form')).toHaveAttribute('target','_blank');
+  await expect(page.locator('#review-daily')).toHaveAttribute('href',/^https:\/\/dailymed\.nlm\.nih\.gov\/dailymed\/search\.cfm\?query=/);
+  await expect(page.locator('#hm-results .hm-study-card')).toHaveCount(12);
   await page.locator('#hm-more').click();
-  await expect(page.locator('#hm-results .hm-med')).toHaveCount(48);
-  await page.locator('#hm-search').fill('Eliquis');
-  await expect(page.locator('.hm-med-name')).toHaveText('Apixaban');
-  await page.locator('.hm-med summary').click();
-  await expect(page.locator('.hm-field-note')).toBeVisible();
-  await expect(page.locator('.hm-source-link')).toHaveAttribute('href','https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=Apixaban');
-  await page.locator('#hm-clear').click();
+  await expect(page.locator('#hm-results .hm-study-card')).toHaveCount(24);
   await page.locator('#hm-category').selectOption('Diabetes & hormones');
   await page.locator('#hm-class').selectOption('Sulfonylurea');
-  await expect(page.locator('#hm-results .hm-med')).toHaveCount(3);
-  await page.locator('#hm-search').fill('NO SUCH MEDICATION');
-  await expect(page.locator('.hm-empty')).toBeVisible();
+  await expect(page.locator('#hm-results .hm-study-card')).toHaveCount(1);
+  await expect(page.locator('.hm-example-list li')).toHaveCount(3);
+  await expect(page.locator('.hm-example-list a').filter({hasText:'Glipizide'})).toHaveAttribute('href','https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=Glipizide');
   await page.locator('#hm-clear').click();
-  await page.locator('#review-daily').click();
-  await expect(page.locator('.hm-med[open]')).toHaveCount(1);
-  await page.locator('#hm-clear').click();
-  await page.locator('.hm-class-guide summary').click();
-  await page.locator('#hm-class-guide button').filter({hasText:'ACE inhibitor'}).first().click();
-  await expect(page.locator('#hm-class')).toHaveValue('ACE inhibitor');
-  await expect(page.locator('#hm-results .hm-med')).toHaveCount(4);
+  await expect(page.locator('#hm-class')).toHaveValue('');
+  await expect(page.locator('#hm-results .hm-study-card')).toHaveCount(12);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   expect(errors).toEqual([]);
 });
@@ -49,6 +47,7 @@ async function answer(page,wrong=false,multiple=false){
   for(const index of wrong?[names.findIndex((_,i)=>!indexes.includes(i))]:indexes) await page.locator('.hm-option input').nth(index).check();
   await page.locator('#hm-check').click();
   await expect(page.locator('#hm-feedback strong')).toHaveText(wrong?'Not quite.':'Correct!');
+  await expect(page.locator('#hm-feedback .hm-source-link').first()).toHaveAttribute('href',/^https:\/\/dailymed\.nlm\.nih\.gov\/dailymed\/search\.cfm\?query=/);
   await page.locator('#hm-next').click();
 }
 
@@ -84,4 +83,6 @@ test('medication load failure provides a readable fallback',async({page})=>{
   await expect(page.locator('#hm-error')).toBeVisible();
   await expect(page.locator('#hm-loading')).toBeHidden();
   await expect(page.locator('#reference')).toBeHidden();
+  await expect(page.locator('#hm-medlineplus')).toBeVisible();
+  await expect(page.locator('#hm-dailymed')).toBeVisible();
 });
