@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await clearSiteStorage(page);
 });
 
-test('homepage keeps three distinct training starts at desktop and phone sizes', async ({ page }, testInfo) => {
+test('homepage keeps four distinct training starts at desktop and phone sizes', async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   const assertNoPageErrors = watchPageErrors(page);
   const sizes = testInfo.project.name === 'mobile-chromium'
@@ -38,19 +38,36 @@ test('homepage keeps three distinct training starts at desktop and phone sizes',
     const brandRgb = brandColor.match(/\d+/g).map(Number);
     expect(brandRgb[0] + brandRgb[1] + brandRgb[2]).toBeLessThan(120);
 
-    // The same three starts remain available at every viewport.
+    // The same four starts remain available at every viewport.
     if (size.width >= 981) await expect(page.locator('.header-cta')).toBeVisible();
     const starts = page.getByRole('navigation', { name: 'Start training' });
-    await expect(starts.getByRole('link')).toHaveCount(3);
+    await expect(starts.getByRole('link')).toHaveCount(4);
     for (const [label, href] of [
-      ['Take a 5-minute quiz', '/quiz/emt_quiz.html'],
-      ['Run a patient scenario', '/vitals/scenario-launcher.html'],
-      ['Find a department drill', '/ems-drills.html']
+      ['Take a quiz', '/quiz/emt_quiz.html'],
+      ['Practice a skill', '/vitals/'],
+      ['Run a patient call', '/vitals/scenario-launcher.html'],
+      ['Train my crew', '/ems-drills.html']
     ]) {
       const link = starts.getByRole('link', { name: label });
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute('href', href);
     }
+
+    const quick = page.getByRole('navigation', { name: 'More ways to use EMSCodeSim' });
+    await expect(quick.getByRole('link')).toHaveCount(3);
+    for (const [label, href] of [
+      ['Games', '/ems-training-tools.html'],
+      ['Colorado jobs', '/jobs/'],
+      ['FireOpsSim', 'https://fireopssim.com/roadmap/']
+    ]) {
+      const link = quick.getByRole('link', { name: new RegExp(label) });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', href);
+      expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+    expect(await quick.evaluate(el =>
+      el.compareDocumentPosition(document.querySelector('#daily-practice')) & Node.DOCUMENT_POSITION_FOLLOWING
+    )).toBeTruthy();
 
     const heroCopyColor = await page.locator('#heroCopy').evaluate(el => getComputedStyle(el).color);
     const copyRgb = heroCopyColor.match(/\d+/g).map(Number);
@@ -73,11 +90,12 @@ test('homepage keeps three distinct training starts at desktop and phone sizes',
     await page.locator('.stage-button[data-stage="pre"]').click();
     await expect(page.locator('.stage-button[data-stage="pre"]')).toHaveClass(/active/);
     const starts = page.getByRole('navigation', { name: 'Start training' });
-    await expect(starts.getByRole('link')).toHaveCount(3);
+    await expect(starts.getByRole('link')).toHaveCount(4);
     for (const [label, href] of [
-      ['Take a 5-minute quiz', '/quiz/emt_quiz.html'],
-      ['Run a patient scenario', '/vitals/scenario-launcher.html'],
-      ['Find a department drill', '/ems-drills.html']
+      ['Take a quiz', '/quiz/emt_quiz.html'],
+      ['Practice a skill', '/vitals/'],
+      ['Run a patient call', '/vitals/scenario-launcher.html'],
+      ['Train my crew', '/ems-drills.html']
     ]) {
       const link = starts.getByRole('link', { name: label });
       await expect(link).toBeVisible();
@@ -114,3 +132,53 @@ test('homepage keeps three distinct training starts at desktop and phone sizes',
   await expect(page.getByRole('link', { name: 'Free 2027 EMS Continuing Education Planner' })).toHaveAttribute('href', '/2027-ems-continuing-education-planner.html');
   await assertNoPageErrors();
 });
+
+test('first-time visitors can open skills without selecting a career stage', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Start training' })
+    .getByRole('link', { name: 'Practice a skill' }).click();
+  await expect(page).toHaveURL(/\/vitals\/$/);
+  await expect(page.locator('main').first()).toBeVisible();
+});
+
+
+test('today opens on demand and the topic library comes before career setup', async ({ page }) => {
+  await page.goto('/');
+  const today = page.getByRole('region', { name: 'Today’s practice' });
+  const grid = today.locator('#dailyPracticeGrid');
+  await expect(grid).toBeHidden();
+  await expect(today.locator('#dailyPracticeStreak')).toBeVisible();
+  await today.getByText('Start today’s practice', { exact: true }).click();
+  await expect(grid.getByRole('link')).toHaveCount(4);
+  await expect(grid.getByRole('link').first()).toBeVisible();
+  await today.getByText('Start today’s practice', { exact: true }).click();
+  await expect(grid).toBeHidden();
+
+  const library = page.getByRole('navigation', { name: 'Training by topic' });
+  await expect(library.getByRole('link')).toHaveCount(6);
+  await expect(library.getByRole('link', { name: /Recertification/ })).toHaveAttribute('href', '/nremt-renewal/');
+  expect(await library.evaluate(el =>
+    el.compareDocumentPosition(document.querySelector('#career-stage')) & Node.DOCUMENT_POSITION_FOLLOWING
+  )).toBeTruthy();
+});
+
+for (const path of ['/', '/2027-ems-continuing-education-planner.html']) {
+  test(`Responder Roadmap store choices are usable on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const card = page.getByRole('region', { name: 'Responder Roadmap personal app' });
+    await card.scrollIntoViewIfNeeded();
+    const android = card.getByRole('link', { name: 'Get it on Google Play', exact: true });
+    const iphone = card.getByRole('link', { name: 'Download for iPhone', exact: true });
+    for (const [link, href] of [
+      [android, 'https://play.google.com/store/apps/details?id=com.responderroadmap.app'],
+      [iphone, 'https://apps.apple.com/us/app/responder-roadmap/id6800092347']
+    ]) {
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', href);
+      const box = await link.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+    }
+  });
+}
