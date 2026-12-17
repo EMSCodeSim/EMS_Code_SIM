@@ -132,7 +132,7 @@
 <ul>
 <li>EMSCodeSim balances questions across its own study topics. See the <a href="/nremt-cognitive-prep.html">EMT prep guide</a> for the official exam’s five areas and sample questions.</li>
 <li>Your answers stay on this device; nothing is uploaded and no account is required.</li>
-<li>After scoring, missed topics link to simulators, learning centers, and scenarios.</li>
+<li>After scoring, question reviews link to related learning tools; missed topics also include links to targeted quizzes.</li>
 </ul>
 </section>
 </main>
@@ -142,12 +142,12 @@
 <div class="footer-links"><a href="/privacy.html">Privacy</a><a href="/sitemap.xml">Sitemap</a><a href="/">EMSCodeSim Career Hub</a></div>
 </div>
 </footer>
+<script src="/quiz/topic-learning-links.js"></script>
 <script>
 (function(){
   const api = () => window.EMSCodeSimPracticeExam;
   const $ = id => document.getElementById(id);
   let pool = [];
-  let studyLinks = {};
   let selectedMode = 'standard';
   let exam = null;
   let answers = {};
@@ -270,17 +270,19 @@
         <span>${row.correct}/${row.total} · ${row.percent}%</span>
       </div>`).join('');
 
-    const weakTopics = Object.entries(result.missed).sort((a,b)=>b[1]-a[1]).map(([topic]) => topic).slice(0,4);
-    if (weakTopics.length){
-      $('weakAreaBox').hidden = false;
-      $('weakLinks').innerHTML = weakTopics.map(topic => {
-        const map = studyLinks[topic] || {};
-        const primary = map.learning || map.simulator || '/ems-training-tools.html';
-        const quiz = `/quiz/emt_quiz.html?topic=${encodeURIComponent(topic)}`;
-        return `<a href="${primary}">Study ${esc(topic.split('&')[0].trim())}</a><a class="secondary" href="${quiz}">Topic quiz</a>`;
-      }).join('');
-    } else {
-      $('weakAreaBox').hidden = true;
+    const missedQuestions = result.details.filter(d => !d.correct);
+    $('weakLinks').replaceChildren();
+    $('weakAreaBox').hidden = !missedQuestions.length || !window.EMSQuizLearning;
+    if (!$('weakAreaBox').hidden) {
+      window.EMSQuizLearning.appendMissedLinks($('weakLinks'), missedQuestions);
+      // Preserve the existing topic-filtered quiz follow-up action.
+      Object.entries(result.missed).sort((a,b) => b[1] - a[1]).slice(0,4).forEach(([topic]) => {
+        const link = document.createElement('a');
+        link.className = 'secondary';
+        link.href = '/quiz/emt_quiz.html?topic=' + encodeURIComponent(topic);
+        link.textContent = topic + ' quiz';
+        $('weakLinks').append(link);
+      });
     }
 
     $('reviewList').innerHTML = `<h3>Question review</h3>` + result.details.map(d => `
@@ -291,6 +293,10 @@
         <p><strong>Correct answer:</strong> ${esc(d.answer)}</p>
         <p>${esc(d.reason)}</p>
       </details>`).join('');
+
+    $('reviewList').querySelectorAll('details').forEach((element, i) => {
+      window.EMSQuizLearning?.appendFeedback(element, result.details[i]);
+    });
 
     try {
       localStorage.setItem('emscodesim-last-practice-exam', JSON.stringify({
@@ -325,12 +331,9 @@
   function boot(){
     if (!api()){ setTimeout(boot, 20); return; }
     renderModes();
-    Promise.all([
-      fetch('emt_quiz.json').then(r => { if(!r.ok) throw new Error('quiz'); return r.json(); }),
-      fetch('/data/nremt-study-links.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))
-    ]).then(([data, links]) => {
+    fetch('emt_quiz.json').then(r => { if(!r.ok) throw new Error('quiz'); return r.json(); })
+    .then(data => {
       pool = Array.isArray(data) ? data : (data.quiz || []);
-      studyLinks = links || {};
     }).catch(() => {
       $('setupPanel').innerHTML = '<p>Failed to load the question bank. Please refresh.</p>';
     });
