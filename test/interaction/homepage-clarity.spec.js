@@ -161,3 +161,24 @@ test('today opens on demand and the topic library comes before career setup', as
     el.compareDocumentPosition(document.querySelector('#career-stage')) & Node.DOCUMENT_POSITION_FOLLOWING
   )).toBeTruthy();
 });
+
+for (const path of ['/', '/2027-ems-continuing-education-planner.html']) {
+  test(`Responder Roadmap store choices are usable on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const card = page.getByRole('region', { name: 'Responder Roadmap personal app' });
+    await card.scrollIntoViewIfNeeded();
+    const android = card.getByRole('link', { name: 'Get it on Google Play', exact: true });
+    const iphone = card.getByRole('link', { name: 'Download for iPhone', exact: true });
+    for (const [link, href] of [
+      [android, 'https://play.google.com/store/apps/details?id=com.responderroadmap.app'],
+      [iphone, 'https://apps.apple.com/us/app/responder-roadmap/id6800092347']
+    ]) {
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', href);
+      const box = await link.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+    }
+  });
+}
