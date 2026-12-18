@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vital Sign Trends | EMSCodeSim</title>
+<meta name="description" content="Learn to interpret serial vital signs and practice reassessment with seven interactive adult EMS cases.">
+<link rel="canonical" href="https://emscodesim.com/vitals/trends.html">
+<link rel="stylesheet" href="/vitals/skill-room.css">
+<link rel="stylesheet" href="/vitals/trends.css">
+<script defer src="/vitals/skill-room.js"></script><script defer src="/vitals/trends.js"></script>
+</head><body><main>
+<noscript>Enable JavaScript for the interactive patient timeline.</noscript>
+<section id="context">
+<div class="row"><small>ADULT PATIENT · SIMULATED READINGS</small><label id="picker">Case <select id="case"></select></label></div>
+<h2 id="story"></h2>
+<div id="times" role="group" aria-label="Assessment time"></div>
+<p id="exam" role="status"></p>
+</section>
+<div class="row"><h2>Serial observations</h2><button id="all" aria-expanded="false" aria-controls="table">View table</button></div>
+<p class="hint">Select a chart to inspect the readings. Each chart has its own scale. The highlighted point marks your selected time.</p>
+<div id="table" hidden></div>
+<div id="charts"></div>
+<section id="detail" aria-live="polite"></section>
+<section id="challenge">
+<small>YOUR ASSESSMENT</small>
+<form id="answers">
+<fieldset id="questions"><legend>What does the full 15-minute trend suggest?</legend><div id="choices"></div>
+<label for="evidence">Which finding best supports your interpretation?</label>
+<select id="evidence" required></select>
+<button class="primary">Check assessment</button></fieldset></form>
+<p id="score" role="status"></p>
+</section>
+<section id="takeaway"><small>CLINICAL REASONING</small><h2 id="conclusion"></h2><p id="why"></p>
+<h3>What to reassess</h3><p id="recheck"></p><h3>Example handoff</h3><p id="handoff"></p>
+<a id="ref" target="_blank" rel="noopener">Read the clinical reference ↗</a></section>
+<div class="row"><button class="primary" id="next">Next patient →</button><a href="/vitals/full-vitals-set.html?view=sim">Practice documenting a set →</a></div>
+<footer>Fictional adult cases for education. The five-minute intervals illustrate change over time. Address immediate threats as they arise and follow local protocols.</footer>
+</main></body></html>
