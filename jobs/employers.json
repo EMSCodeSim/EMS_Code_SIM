@@ -6,16 +6,16 @@
   ],
   "employers": [
     {
-      "name": "Denver",
+      "name": "Denver Fire Department",
       "region": "Denver metro",
       "state": "Colorado",
-      "officialRecruitmentUrl": null,
-      "lastSuccessfulCheck": null,
-      "accessStatus": "not-checked",
-      "verifiedOpeningCount": null,
-      "instagramUrl": null,
+      "officialRecruitmentUrl": "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Fire-Department/Become-a-Firefighter",
+      "lastSuccessfulCheck": "2026-12-17",
+      "accessStatus": "accessible",
+      "verifiedOpeningCount": 0,
+      "instagramUrl": "https://www.instagram.com/dfdrecruiting/",
       "facebookUrl": null,
-      "nameVerification": "seed-unverified"
+      "nameVerification": "official-source"
     },
     {
       "name": "Aurora",
@@ -442,7 +442,7 @@
       "region": "Southern Colorado",
       "state": "Colorado",
       "officialRecruitmentUrl": "https://www.securityfiredept.org/employment",
-      "lastSuccessfulCheck": "2026-12-13",
+      "lastSuccessfulCheck": "2026-12-17",
       "accessStatus": "accessible",
       "verifiedOpeningCount": null,
       "instagramUrl": null,
@@ -526,9 +526,9 @@
       "region": "Southern Colorado",
       "state": "Colorado",
       "officialRecruitmentUrl": "https://www.cimarronhillsfire.org/position-openings",
-      "lastSuccessfulCheck": "2026-12-10",
+      "lastSuccessfulCheck": "2026-12-17",
       "accessStatus": "accessible",
-      "verifiedOpeningCount": null,
+      "verifiedOpeningCount": 1,
       "instagramUrl": null,
       "facebookUrl": null,
       "nameVerification": "official-source"
@@ -666,16 +666,16 @@
       "nameVerification": "seed-unverified"
     },
     {
-      "name": "Clifton",
+      "name": "Clifton Fire Protection District",
       "region": "Mountain and Western Colorado",
       "state": "Colorado",
-      "officialRecruitmentUrl": null,
-      "lastSuccessfulCheck": null,
-      "accessStatus": "not-checked",
-      "verifiedOpeningCount": null,
+      "officialRecruitmentUrl": "https://cliftonfire.specialdistrict.org/current-openings",
+      "lastSuccessfulCheck": "2026-12-17",
+      "accessStatus": "accessible",
+      "verifiedOpeningCount": 0,
       "instagramUrl": null,
       "facebookUrl": null,
-      "nameVerification": "seed-unverified"
+      "nameVerification": "official-source"
     },
     {
       "name": "Fruita",

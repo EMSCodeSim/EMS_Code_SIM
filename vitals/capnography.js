@@ -17,7 +17,10 @@ cases.forEach((c,i)=>$('pattern').add(new Option(c.name,String(i))));
 const canvas=$('strip'),ctx=canvas.getContext('2d');
 let index=-1,patient,stage,reading,origin,frozen,learning,attempts=0,total=0;
 function fresh(i){
- index=i;patient=cases[i];stage=0;reading=null;frozen=null;
+ index=i;patient=cases[i];stage=0;reading=null;origin=null;frozen=null;
+ canvas.setAttribute('aria-label','No tracing');
+ $('cursor').value=$('cursor').defaultValue;$('point').textContent='';
+ $('compare').textContent='Review initial strip';
  $('pattern').value=String(i);$('compare').hidden=true;
  $('story').textContent=patient.story;
  $('explain').textContent=patient.why;
@@ -53,10 +56,16 @@ $('assess').onclick=()=>{
 function summary([co,rr]){
  return co===null?'No sampled breath':co+' mmHg · '+rr+' breaths/min';
 }
+function monitorStatus(){
+ if(frozen!==null)return 'Ⅱ FROZEN';
+ if(stage>=4&&reading===patient.first)return reading[0]===null?'INITIAL REPLAY · NO SAMPLE':'INITIAL REPLAY';
+ if(reading[0]===null)return '⚠ NO SAMPLE';
+ return stage>=4?'● +2 MIN':'● MONITORING';
+}
 function show(data){
  reading=data;origin=performance.now();frozen=null;
  $('co').textContent=data[0]??'—';$('rr').textContent=data[1]??'—';
- $('state').textContent=stage>=4?'● +2 MIN':data[0]===null?'⚠ NO SAMPLE':'● MONITORING';
+ $('state').textContent=monitorStatus();
  $('freeze').disabled=false;$('freeze').textContent='Freeze';$('inspect').hidden=true;
  $('timeline').textContent='Initial · '+summary(patient.first)+(stage>=4?'   /   +2 min · '+summary(patient.second):'');
  $('record').textContent=$('timeline').textContent;
@@ -117,7 +126,7 @@ $('freeze').onclick=()=>{
  if(learning&&stage===2)document.dispatchEvent(new CustomEvent('capno-step',{detail:3}));
  $('freeze').textContent=frozen===null?'Freeze':'Resume';
  $('inspect').hidden=frozen===null;
- $('state').textContent=frozen!==null?'Ⅱ FROZEN':stage>=4&&reading===patient.first?'INITIAL REPLAY':reading[0]===null?'⚠ NO SAMPLE':'● MONITORING';
+ $('state').textContent=monitorStatus();
 };
 function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
@@ -151,3 +160,4 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 })();
+

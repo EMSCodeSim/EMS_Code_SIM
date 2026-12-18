@@ -1,149 +1,1265 @@
 [
   {
-    "Brand": "Lisinopril",
     "Generic": "Lisinopril",
-    "Class": "ACE Inhibitor",
-    "Use": "Hypertension, CHF, Post-MI",
-    "EMS_Consideration": "May cause hypotension; assess BP and compliance"
+    "Brand": "Prinivil, Zestril",
+    "Class": "ACE inhibitor",
+    "Category": "Heart & circulation"
   },
   {
-    "Brand": "Metoprolol",
     "Generic": "Metoprolol",
-    "Class": "Beta Blocker",
-    "Use": "Hypertension, Tachycardia, CHF",
-    "EMS_Consideration": "Bradycardia, hypotension, masks hypoglycemia"
+    "Brand": "Lopressor, Toprol XL",
+    "Class": "Beta blocker",
+    "Category": "Heart & circulation"
   },
   {
-    "Brand": "Lasix",
     "Generic": "Furosemide",
-    "Class": "Loop Diuretic",
-    "Use": "CHF, Edema, Hypertension",
-    "EMS_Consideration": "Monitor for dehydration, electrolyte imbalance"
+    "Brand": "Lasix",
+    "Class": "Loop diuretic",
+    "Category": "Heart & circulation"
   },
   {
-    "Brand": "Coumadin",
     "Generic": "Warfarin",
-    "Class": "Anticoagulant",
-    "Use": "AFib, DVT, PE prevention",
-    "EMS_Consideration": "Bleeding risk; check for bruising, recent INR"
+    "Brand": "Coumadin, Jantoven",
+    "Class": "Vitamin K antagonist anticoagulant",
+    "Category": "Blood & clotting"
   },
   {
-    "Brand": "Lipitor",
     "Generic": "Atorvastatin",
+    "Brand": "Lipitor",
     "Class": "Statin",
-    "Use": "High cholesterol",
-    "EMS_Consideration": "Muscle pain may indicate rhabdo"
+    "Category": "Heart & circulation"
   },
   {
-    "Brand": "Synthroid",
     "Generic": "Levothyroxine",
-    "Class": "Thyroid Hormone",
-    "Use": "Hypothyroidism",
-    "EMS_Consideration": "Look for signs of hypo/hyperthyroidism"
+    "Brand": "Synthroid, Levoxyl",
+    "Class": "Thyroid hormone replacement",
+    "Category": "Diabetes & hormones"
   },
   {
-    "Brand": "Plavix",
     "Generic": "Clopidogrel",
-    "Class": "Antiplatelet",
-    "Use": "Post-stent, MI prevention",
-    "EMS_Consideration": "Increased bleeding risk"
+    "Brand": "Plavix",
+    "Class": "P2Y12 antiplatelet",
+    "Category": "Blood & clotting"
   },
   {
-    "Brand": "Albuterol",
     "Generic": "Albuterol",
-    "Class": "Beta-2 Agonist",
-    "Use": "Asthma, COPD",
-    "EMS_Consideration": "Tachycardia, tremors"
+    "Brand": "Ventolin, ProAir, Proventil",
+    "Class": "Short-acting beta-2 agonist (SABA)",
+    "Category": "Respiratory & allergy"
   },
   {
-    "Brand": "Advair",
-    "Generic": "Fluticasone/Salmeterol",
-    "Class": "Steroid/LABA",
-    "Use": "COPD, Asthma",
-    "EMS_Consideration": "Inhaled; monitor airway status"
+    "Generic": "Fluticasone / salmeterol",
+    "Brand": "Advair, Wixela Inhub",
+    "Class": "ICS / LABA combination inhaler",
+    "Category": "Respiratory & allergy"
   },
   {
-    "Brand": "Zoloft",
     "Generic": "Sertraline",
-    "Class": "SSRI",
-    "Use": "Depression, Anxiety",
-    "EMS_Consideration": "Watch for serotonin syndrome"
+    "Brand": "Zoloft",
+    "Class": "Selective serotonin reuptake inhibitor (SSRI)",
+    "Category": "Neurologic & mental health"
   },
   {
-    "Brand": "Aspirin",
     "Generic": "Aspirin",
-    "Class": "Antiplatelet/NSAID",
-    "Use": "Pain, MI prevention",
-    "EMS_Consideration": "GI bleeding, tinnitus at high doses"
+    "Brand": "Bayer Aspirin, Ecotrin",
+    "Class": "Salicylate antiplatelet / NSAID",
+    "Category": "Blood & clotting",
+    "Practice": false
   },
   {
-    "Brand": "Ativan",
     "Generic": "Lorazepam",
+    "Brand": "Ativan",
     "Class": "Benzodiazepine",
-    "Use": "Anxiety, Seizures",
-    "EMS_Consideration": "Respiratory depression risk"
+    "Category": "Neurologic & mental health"
   },
   {
-    "Brand": "Amiodarone",
     "Generic": "Amiodarone",
+    "Brand": "Pacerone",
     "Class": "Antiarrhythmic",
-    "Use": "Ventricular arrhythmias",
-    "EMS_Consideration": "Prolonged QT, bradycardia"
+    "Category": "Heart & circulation"
   },
   {
-    "Brand": "Glucophage",
     "Generic": "Metformin",
+    "Brand": "Glucophage, Fortamet",
     "Class": "Biguanide",
-    "Use": "Type 2 Diabetes",
-    "EMS_Consideration": "Lactic acidosis risk in sepsis"
+    "Category": "Diabetes & hormones"
   },
   {
-    "Brand": "Norvasc",
     "Generic": "Amlodipine",
-    "Class": "Calcium Channel Blocker",
-    "Use": "Hypertension",
-    "EMS_Consideration": "Hypotension, dizziness"
+    "Brand": "Norvasc",
+    "Class": "Calcium channel blocker (CCB)",
+    "Category": "Heart & circulation"
   },
   {
-    "Brand": "Protonix",
     "Generic": "Pantoprazole",
-    "Class": "PPI",
-    "Use": "GERD, ulcers",
-    "EMS_Consideration": "Few acute EMS concerns"
+    "Brand": "Protonix",
+    "Class": "Proton pump inhibitor (PPI)",
+    "Category": "Gastrointestinal"
   },
   {
-    "Brand": "Xarelto",
     "Generic": "Rivaroxaban",
-    "Class": "Anticoagulant",
-    "Use": "AFib, DVT/PE prevention",
-    "EMS_Consideration": "Bleeding risk; no reversal agent"
+    "Brand": "Xarelto",
+    "Class": "Direct factor Xa inhibitor (DOAC)",
+    "Category": "Blood & clotting"
   },
   {
-    "Brand": "Zofran",
     "Generic": "Ondansetron",
-    "Class": "Antiemetic",
-    "Use": "Nausea/vomiting",
-    "EMS_Consideration": "Watch for prolonged QT"
+    "Brand": "Zofran",
+    "Class": "5-HT3 antagonist antiemetic",
+    "Category": "Gastrointestinal"
   },
   {
-    "Brand": "Tenormin",
     "Generic": "Atenolol",
-    "Class": "Beta Blocker",
-    "Use": "Hypertension, Angina",
-    "EMS_Consideration": "Bradycardia, hypotension"
+    "Brand": "Tenormin",
+    "Class": "Beta blocker",
+    "Category": "Heart & circulation"
   },
   {
-    "Brand": "Spiriva",
     "Generic": "Tiotropium",
-    "Class": "Anticholinergic",
-    "Use": "COPD",
-    "EMS_Consideration": "Dry mouth, not a rescue inhaler"
+    "Brand": "Spiriva",
+    "Class": "Long-acting muscarinic antagonist (LAMA)",
+    "Category": "Respiratory & allergy"
   },
   {
-    "Brand": "Atrovent",
     "Generic": "Ipratropium",
-    "Class": "Anticholinergic",
-    "Use": "COPD, Asthma (with Albuterol)",
-    "EMS_Consideration": "Used in DuoNeb; monitor airway"
+    "Brand": "Atrovent",
+    "Class": "Short-acting muscarinic antagonist (SAMA)",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Enalapril",
+    "Brand": "Vasotec",
+    "Class": "ACE inhibitor",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Benazepril",
+    "Brand": "Lotensin",
+    "Class": "ACE inhibitor",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Ramipril",
+    "Brand": "Altace",
+    "Class": "ACE inhibitor",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Losartan",
+    "Brand": "Cozaar",
+    "Class": "Angiotensin receptor blocker (ARB)",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Valsartan",
+    "Brand": "Diovan",
+    "Class": "Angiotensin receptor blocker (ARB)",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Olmesartan",
+    "Brand": "Benicar",
+    "Class": "Angiotensin receptor blocker (ARB)",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Irbesartan",
+    "Brand": "Avapro",
+    "Class": "Angiotensin receptor blocker (ARB)",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Carvedilol",
+    "Brand": "Coreg",
+    "Class": "Beta blocker",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Propranolol",
+    "Brand": "Inderal",
+    "Class": "Beta blocker",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Bisoprolol",
+    "Brand": "Zebeta",
+    "Class": "Beta blocker",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Nifedipine",
+    "Brand": "Procardia XL",
+    "Class": "Calcium channel blocker (CCB)",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Diltiazem",
+    "Brand": "Cardizem, Tiazac",
+    "Class": "Calcium channel blocker (CCB)",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Verapamil",
+    "Brand": "Calan, Verelan",
+    "Class": "Calcium channel blocker (CCB)",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Bumetanide",
+    "Brand": "Bumex",
+    "Class": "Loop diuretic",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Torsemide",
+    "Brand": "Demadex",
+    "Class": "Loop diuretic",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Hydrochlorothiazide",
+    "Brand": "Microzide, HCTZ",
+    "Class": "Thiazide / thiazide-like diuretic",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Chlorthalidone",
+    "Brand": "Thalitone",
+    "Class": "Thiazide / thiazide-like diuretic",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Indapamide",
+    "Brand": "Lozol",
+    "Class": "Thiazide / thiazide-like diuretic",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Spironolactone",
+    "Brand": "Aldactone",
+    "Class": "Aldosterone antagonist (potassium-sparing diuretic)",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Eplerenone",
+    "Brand": "Inspra",
+    "Class": "Aldosterone antagonist (potassium-sparing diuretic)",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Nitroglycerin",
+    "Brand": "Nitrostat, Nitro-Dur",
+    "Class": "Nitrate",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Isosorbide mononitrate",
+    "Brand": "Imdur",
+    "Class": "Nitrate",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Isosorbide dinitrate",
+    "Brand": "Isordil",
+    "Class": "Nitrate",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Flecainide",
+    "Brand": "Tambocor",
+    "Class": "Antiarrhythmic",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Digoxin",
+    "Brand": "Lanoxin",
+    "Class": "Cardiac glycoside",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Sacubitril / valsartan",
+    "Brand": "Entresto",
+    "Class": "Angiotensin receptor-neprilysin inhibitor (ARNI)",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Clonidine",
+    "Brand": "Catapres, Kapvay",
+    "Class": "Central alpha-2 agonist",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Guanfacine",
+    "Brand": "Tenex, Intuniv",
+    "Class": "Central alpha-2 agonist",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Rosuvastatin",
+    "Brand": "Crestor",
+    "Class": "Statin",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Simvastatin",
+    "Brand": "Zocor",
+    "Class": "Statin",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Pravastatin",
+    "Brand": "Pravachol",
+    "Class": "Statin",
+    "Category": "Heart & circulation"
+  },
+  {
+    "Generic": "Apixaban",
+    "Brand": "Eliquis",
+    "Class": "Direct factor Xa inhibitor (DOAC)",
+    "Category": "Blood & clotting"
+  },
+  {
+    "Generic": "Edoxaban",
+    "Brand": "Savaysa",
+    "Class": "Direct factor Xa inhibitor (DOAC)",
+    "Category": "Blood & clotting"
+  },
+  {
+    "Generic": "Dabigatran",
+    "Brand": "Pradaxa",
+    "Class": "Direct thrombin inhibitor (DOAC)",
+    "Category": "Blood & clotting"
+  },
+  {
+    "Generic": "Ticagrelor",
+    "Brand": "Brilinta",
+    "Class": "P2Y12 antiplatelet",
+    "Category": "Blood & clotting"
+  },
+  {
+    "Generic": "Prasugrel",
+    "Brand": "Effient",
+    "Class": "P2Y12 antiplatelet",
+    "Category": "Blood & clotting"
+  },
+  {
+    "Generic": "Enoxaparin",
+    "Brand": "Lovenox",
+    "Class": "Low-molecular-weight heparin",
+    "Category": "Blood & clotting"
+  },
+  {
+    "Generic": "Glipizide",
+    "Brand": "Glucotrol",
+    "Class": "Sulfonylurea",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Glyburide",
+    "Brand": "Diabeta, Glynase",
+    "Class": "Sulfonylurea",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Glimepiride",
+    "Brand": "Amaryl",
+    "Class": "Sulfonylurea",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Insulin lispro",
+    "Brand": "Humalog, Admelog",
+    "Class": "Insulin",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Insulin aspart",
+    "Brand": "NovoLog, Fiasp",
+    "Class": "Insulin",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Regular insulin",
+    "Brand": "Humulin R, Novolin R",
+    "Class": "Insulin",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "NPH insulin",
+    "Brand": "Humulin N, Novolin N",
+    "Class": "Insulin",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Insulin glargine",
+    "Brand": "Lantus, Basaglar, Toujeo",
+    "Class": "Insulin",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Insulin degludec",
+    "Brand": "Tresiba",
+    "Class": "Insulin",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Empagliflozin",
+    "Brand": "Jardiance",
+    "Class": "SGLT2 inhibitor",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Dapagliflozin",
+    "Brand": "Farxiga",
+    "Class": "SGLT2 inhibitor",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Canagliflozin",
+    "Brand": "Invokana",
+    "Class": "SGLT2 inhibitor",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Semaglutide",
+    "Brand": "Ozempic, Rybelsus, Wegovy",
+    "Class": "GLP-1 receptor agonist",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Dulaglutide",
+    "Brand": "Trulicity",
+    "Class": "GLP-1 receptor agonist",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Liraglutide",
+    "Brand": "Victoza, Saxenda",
+    "Class": "GLP-1 receptor agonist",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Tirzepatide",
+    "Brand": "Mounjaro, Zepbound",
+    "Class": "Dual GIP / GLP-1 receptor agonist",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Sitagliptin",
+    "Brand": "Januvia",
+    "Class": "DPP-4 inhibitor",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Linagliptin",
+    "Brand": "Tradjenta",
+    "Class": "DPP-4 inhibitor",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Pioglitazone",
+    "Brand": "Actos",
+    "Class": "Thiazolidinedione",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Liothyronine",
+    "Brand": "Cytomel",
+    "Class": "Thyroid hormone replacement",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Methimazole",
+    "Brand": "Tapazole",
+    "Class": "Antithyroid medication",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Propylthiouracil",
+    "Brand": "PTU",
+    "Class": "Antithyroid medication",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Prednisone",
+    "Brand": "Deltasone, Rayos",
+    "Class": "Systemic corticosteroid",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Methylprednisolone",
+    "Brand": "Medrol",
+    "Class": "Systemic corticosteroid",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Hydrocortisone",
+    "Brand": "Cortef",
+    "Class": "Systemic corticosteroid",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Dexamethasone",
+    "Brand": "Decadron",
+    "Class": "Systemic corticosteroid",
+    "Category": "Diabetes & hormones"
+  },
+  {
+    "Generic": "Levalbuterol",
+    "Brand": "Xopenex",
+    "Class": "Short-acting beta-2 agonist (SABA)",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Salmeterol",
+    "Brand": "Serevent",
+    "Class": "Long-acting beta-2 agonist (LABA)",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Umeclidinium",
+    "Brand": "Incruse Ellipta",
+    "Class": "Long-acting muscarinic antagonist (LAMA)",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Fluticasone inhaled",
+    "Brand": "Flovent, Arnuity Ellipta",
+    "Class": "Inhaled corticosteroid (ICS)",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Budesonide inhaled",
+    "Brand": "Pulmicort",
+    "Class": "Inhaled corticosteroid (ICS)",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Beclomethasone inhaled",
+    "Brand": "Qvar",
+    "Class": "Inhaled corticosteroid (ICS)",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Budesonide / formoterol",
+    "Brand": "Symbicort, Breyna",
+    "Class": "ICS / LABA combination inhaler",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Fluticasone / vilanterol",
+    "Brand": "Breo Ellipta",
+    "Class": "ICS / LABA combination inhaler",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Albuterol / ipratropium",
+    "Brand": "Combivent, DuoNeb",
+    "Class": "SABA / SAMA combination",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Montelukast",
+    "Brand": "Singulair",
+    "Class": "Leukotriene receptor antagonist",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Diphenhydramine",
+    "Brand": "Benadryl",
+    "Class": "First-generation H1 antihistamine",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Hydroxyzine",
+    "Brand": "Atarax, Vistaril",
+    "Class": "First-generation H1 antihistamine",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Chlorpheniramine",
+    "Brand": "Chlor-Trimeton",
+    "Class": "First-generation H1 antihistamine",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Cetirizine",
+    "Brand": "Zyrtec",
+    "Class": "Second-generation H1 antihistamine",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Loratadine",
+    "Brand": "Claritin",
+    "Class": "Second-generation H1 antihistamine",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Fexofenadine",
+    "Brand": "Allegra",
+    "Class": "Second-generation H1 antihistamine",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Epinephrine auto-injector",
+    "Brand": "EpiPen, Auvi-Q",
+    "Class": "Adrenergic agonist (anaphylaxis rescue)",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Alprazolam",
+    "Brand": "Xanax",
+    "Class": "Benzodiazepine",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Diazepam",
+    "Brand": "Valium",
+    "Class": "Benzodiazepine",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Clonazepam",
+    "Brand": "Klonopin",
+    "Class": "Benzodiazepine",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Fluoxetine",
+    "Brand": "Prozac",
+    "Class": "Selective serotonin reuptake inhibitor (SSRI)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Escitalopram",
+    "Brand": "Lexapro",
+    "Class": "Selective serotonin reuptake inhibitor (SSRI)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Citalopram",
+    "Brand": "Celexa",
+    "Class": "Selective serotonin reuptake inhibitor (SSRI)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Paroxetine",
+    "Brand": "Paxil",
+    "Class": "Selective serotonin reuptake inhibitor (SSRI)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Venlafaxine",
+    "Brand": "Effexor XR",
+    "Class": "Serotonin-norepinephrine reuptake inhibitor (SNRI)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Duloxetine",
+    "Brand": "Cymbalta",
+    "Class": "Serotonin-norepinephrine reuptake inhibitor (SNRI)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Desvenlafaxine",
+    "Brand": "Pristiq",
+    "Class": "Serotonin-norepinephrine reuptake inhibitor (SNRI)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Amitriptyline",
+    "Brand": "Elavil",
+    "Class": "Tricyclic antidepressant (TCA)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Nortriptyline",
+    "Brand": "Pamelor",
+    "Class": "Tricyclic antidepressant (TCA)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Bupropion",
+    "Brand": "Wellbutrin, Zyban",
+    "Class": "Norepinephrine-dopamine reuptake inhibitor (NDRI)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Quetiapine",
+    "Brand": "Seroquel",
+    "Class": "Atypical antipsychotic",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Risperidone",
+    "Brand": "Risperdal",
+    "Class": "Atypical antipsychotic",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Olanzapine",
+    "Brand": "Zyprexa",
+    "Class": "Atypical antipsychotic",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Aripiprazole",
+    "Brand": "Abilify",
+    "Class": "Atypical antipsychotic",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Haloperidol",
+    "Brand": "Haldol",
+    "Class": "First-generation antipsychotic",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Lithium",
+    "Brand": "Lithobid",
+    "Class": "Lithium mood stabilizer",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Levetiracetam",
+    "Brand": "Keppra",
+    "Class": "Antiseizure medication",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Lamotrigine",
+    "Brand": "Lamictal",
+    "Class": "Antiseizure medication",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Valproate / divalproex",
+    "Brand": "Depakote, Depakene",
+    "Class": "Antiseizure medication",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Carbamazepine",
+    "Brand": "Tegretol",
+    "Class": "Antiseizure medication",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Oxcarbazepine",
+    "Brand": "Trileptal",
+    "Class": "Antiseizure medication",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Phenytoin",
+    "Brand": "Dilantin",
+    "Class": "Antiseizure medication",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Topiramate",
+    "Brand": "Topamax",
+    "Class": "Antiseizure medication",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Gabapentin",
+    "Brand": "Neurontin",
+    "Class": "Gabapentinoid",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Pregabalin",
+    "Brand": "Lyrica",
+    "Class": "Gabapentinoid",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Carbidopa / levodopa",
+    "Brand": "Sinemet, Rytary",
+    "Class": "Dopaminergic Parkinson medication",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Donepezil",
+    "Brand": "Aricept",
+    "Class": "Acetylcholinesterase inhibitor",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Rivastigmine",
+    "Brand": "Exelon",
+    "Class": "Acetylcholinesterase inhibitor",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Memantine",
+    "Brand": "Namenda",
+    "Class": "NMDA receptor antagonist",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Amphetamine / dextroamphetamine",
+    "Brand": "Adderall",
+    "Class": "CNS stimulant",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Methylphenidate",
+    "Brand": "Ritalin, Concerta",
+    "Class": "CNS stimulant",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Lisdexamfetamine",
+    "Brand": "Vyvanse",
+    "Class": "CNS stimulant",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Oxycodone",
+    "Brand": "Roxicodone, OxyContin",
+    "Class": "Opioid analgesic",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Hydrocodone / acetaminophen",
+    "Brand": "Norco, Vicodin",
+    "Class": "Opioid analgesic",
+    "Category": "Pain & musculoskeletal",
+    "Practice": false
+  },
+  {
+    "Generic": "Morphine",
+    "Brand": "MS Contin, Roxanol",
+    "Class": "Opioid analgesic",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Hydromorphone",
+    "Brand": "Dilaudid",
+    "Class": "Opioid analgesic",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Fentanyl transdermal",
+    "Brand": "Duragesic",
+    "Class": "Opioid analgesic",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Tramadol",
+    "Brand": "Ultram",
+    "Class": "Opioid analgesic",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Buprenorphine",
+    "Brand": "Subutex, Butrans, Belbuca",
+    "Class": "Partial opioid agonist",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Methadone",
+    "Brand": "Dolophine, Methadose",
+    "Class": "Opioid analgesic",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Naloxone",
+    "Brand": "Narcan, Kloxxado",
+    "Class": "Opioid antagonist",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Ibuprofen",
+    "Brand": "Advil, Motrin",
+    "Class": "Nonsteroidal anti-inflammatory drug (NSAID)",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Naproxen",
+    "Brand": "Aleve, Naprosyn",
+    "Class": "Nonsteroidal anti-inflammatory drug (NSAID)",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Meloxicam",
+    "Brand": "Mobic",
+    "Class": "Nonsteroidal anti-inflammatory drug (NSAID)",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Celecoxib",
+    "Brand": "Celebrex",
+    "Class": "Nonsteroidal anti-inflammatory drug (NSAID)",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Diclofenac",
+    "Brand": "Voltaren",
+    "Class": "Nonsteroidal anti-inflammatory drug (NSAID)",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Acetaminophen",
+    "Brand": "Tylenol, APAP",
+    "Class": "Non-opioid analgesic / antipyretic",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Cyclobenzaprine",
+    "Brand": "Flexeril, Amrix",
+    "Class": "Skeletal muscle relaxant",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Baclofen",
+    "Brand": "Lioresal",
+    "Class": "Skeletal muscle relaxant",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Tizanidine",
+    "Brand": "Zanaflex",
+    "Class": "Skeletal muscle relaxant",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Methocarbamol",
+    "Brand": "Robaxin",
+    "Class": "Skeletal muscle relaxant",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Allopurinol",
+    "Brand": "Zyloprim",
+    "Class": "Xanthine oxidase inhibitor",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Febuxostat",
+    "Brand": "Uloric",
+    "Class": "Xanthine oxidase inhibitor",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Colchicine",
+    "Brand": "Colcrys, Mitigare",
+    "Class": "Antigout anti-inflammatory",
+    "Category": "Pain & musculoskeletal"
+  },
+  {
+    "Generic": "Omeprazole",
+    "Brand": "Prilosec",
+    "Class": "Proton pump inhibitor (PPI)",
+    "Category": "Gastrointestinal"
+  },
+  {
+    "Generic": "Esomeprazole",
+    "Brand": "Nexium",
+    "Class": "Proton pump inhibitor (PPI)",
+    "Category": "Gastrointestinal"
+  },
+  {
+    "Generic": "Lansoprazole",
+    "Brand": "Prevacid",
+    "Class": "Proton pump inhibitor (PPI)",
+    "Category": "Gastrointestinal"
+  },
+  {
+    "Generic": "Famotidine",
+    "Brand": "Pepcid",
+    "Class": "H2 receptor blocker",
+    "Category": "Gastrointestinal"
+  },
+  {
+    "Generic": "Cimetidine",
+    "Brand": "Tagamet",
+    "Class": "H2 receptor blocker",
+    "Category": "Gastrointestinal"
+  },
+  {
+    "Generic": "Metoclopramide",
+    "Brand": "Reglan",
+    "Class": "Dopamine antagonist antiemetic / prokinetic",
+    "Category": "Gastrointestinal"
+  },
+  {
+    "Generic": "Loperamide",
+    "Brand": "Imodium",
+    "Class": "Antimotility antidiarrheal",
+    "Category": "Gastrointestinal"
+  },
+  {
+    "Generic": "Polyethylene glycol 3350",
+    "Brand": "MiraLAX",
+    "Class": "Osmotic laxative",
+    "Category": "Gastrointestinal"
+  },
+  {
+    "Generic": "Lactulose",
+    "Brand": "Constulose, Enulose",
+    "Class": "Osmotic laxative",
+    "Category": "Gastrointestinal"
+  },
+  {
+    "Generic": "Amoxicillin",
+    "Brand": "Amoxil",
+    "Class": "Penicillin antibiotic",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Amoxicillin / clavulanate",
+    "Brand": "Augmentin",
+    "Class": "Penicillin antibiotic",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Penicillin V",
+    "Brand": "Veetids",
+    "Class": "Penicillin antibiotic",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Cephalexin",
+    "Brand": "Keflex",
+    "Class": "Cephalosporin antibiotic",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Cefdinir",
+    "Brand": "Omnicef",
+    "Class": "Cephalosporin antibiotic",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Azithromycin",
+    "Brand": "Zithromax",
+    "Class": "Macrolide antibiotic",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Clarithromycin",
+    "Brand": "Biaxin",
+    "Class": "Macrolide antibiotic",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Doxycycline",
+    "Brand": "Vibramycin",
+    "Class": "Tetracycline antibiotic",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Minocycline",
+    "Brand": "Minocin",
+    "Class": "Tetracycline antibiotic",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Ciprofloxacin",
+    "Brand": "Cipro",
+    "Class": "Fluoroquinolone antibiotic",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Levofloxacin",
+    "Brand": "Levaquin",
+    "Class": "Fluoroquinolone antibiotic",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Trimethoprim / sulfamethoxazole",
+    "Brand": "Bactrim, Septra",
+    "Class": "Folate antagonist antibiotic combination",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Nitrofurantoin",
+    "Brand": "Macrobid, Macrodantin",
+    "Class": "Urinary antibiotic (nitrofuran)",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Valacyclovir",
+    "Brand": "Valtrex",
+    "Class": "Antiviral (herpesvirus)",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Acyclovir",
+    "Brand": "Zovirax",
+    "Class": "Antiviral (herpesvirus)",
+    "Category": "Infectious disease"
+  },
+  {
+    "Generic": "Tamsulosin",
+    "Brand": "Flomax",
+    "Class": "Alpha-1 blocker",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Doxazosin",
+    "Brand": "Cardura",
+    "Class": "Alpha-1 blocker",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Finasteride",
+    "Brand": "Proscar, Propecia",
+    "Class": "5-alpha-reductase inhibitor",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Dutasteride",
+    "Brand": "Avodart",
+    "Class": "5-alpha-reductase inhibitor",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Sildenafil",
+    "Brand": "Viagra, Revatio",
+    "Class": "PDE5 inhibitor",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Tadalafil",
+    "Brand": "Cialis, Adcirca",
+    "Class": "PDE5 inhibitor",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Alendronate",
+    "Brand": "Fosamax",
+    "Class": "Bisphosphonate",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Risedronate",
+    "Brand": "Actonel",
+    "Class": "Bisphosphonate",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Oxybutynin",
+    "Brand": "Ditropan XL",
+    "Class": "Antimuscarinic bladder medication",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Tolterodine",
+    "Brand": "Detrol",
+    "Class": "Antimuscarinic bladder medication",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Potassium chloride",
+    "Brand": "Klor-Con, K-Dur",
+    "Class": "Potassium supplement",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Ferrous sulfate",
+    "Brand": "Feosol",
+    "Class": "Iron supplement",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Trazodone",
+    "Brand": "Desyrel",
+    "Class": "Serotonin antagonist and reuptake inhibitor (SARI)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Buspirone",
+    "Brand": "Buspar",
+    "Class": "Anxiolytic (5-HT1A partial agonist)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Mirtazapine",
+    "Brand": "Remeron",
+    "Class": "Tetracyclic antidepressant",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Zolpidem",
+    "Brand": "Ambien",
+    "Class": "Nonbenzodiazepine hypnotic (Z-drug)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Eszopiclone",
+    "Brand": "Lunesta",
+    "Class": "Nonbenzodiazepine hypnotic (Z-drug)",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Pramipexole",
+    "Brand": "Mirapex",
+    "Class": "Dopamine agonist",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Ropinirole",
+    "Brand": "Requip",
+    "Class": "Dopamine agonist",
+    "Category": "Neurologic & mental health"
+  },
+  {
+    "Generic": "Fluticasone nasal",
+    "Brand": "Flonase",
+    "Class": "Intranasal corticosteroid",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Guaifenesin",
+    "Brand": "Mucinex, Robitussin Chest Congestion",
+    "Class": "Expectorant",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Dextromethorphan",
+    "Brand": "Delsym",
+    "Class": "Antitussive",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Benzonatate",
+    "Brand": "Tessalon",
+    "Class": "Antitussive",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Pseudoephedrine",
+    "Brand": "Sudafed",
+    "Class": "Sympathomimetic decongestant",
+    "Category": "Respiratory & allergy"
+  },
+  {
+    "Generic": "Methotrexate",
+    "Brand": "Trexall, Otrexup",
+    "Class": "Antimetabolite / conventional DMARD",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Hydroxychloroquine",
+    "Brand": "Plaquenil",
+    "Class": "Antimalarial / conventional DMARD",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Estradiol",
+    "Brand": "Estrace, Climara",
+    "Class": "Estrogen",
+    "Category": "Other common home meds"
+  },
+  {
+    "Generic": "Ethinyl estradiol / levonorgestrel",
+    "Brand": "Aviane, Seasonale",
+    "Class": "Combined hormonal contraceptive",
+    "Category": "Other common home meds",
+    "Practice": false
   }
 ]
