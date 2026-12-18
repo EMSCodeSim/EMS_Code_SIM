@@ -148,13 +148,13 @@ footer{text-align:center;color:#64748b;font-size:.78rem;padding:8px 0 4px}
     host.after(box);
     const left=round.question(box,'Patient’s left',labels),right=round.question(box,'Patient’s right',labels),note=round.noteField(box);
     const submit=document.createElement('button');
-    submit.type='button';submit.className='btn primary';submit.textContent='Submit lung exam';
+    submit.type='button';submit.className='btn primary';submit.textContent='Check answer';
     box.append(submit);
     submit.onclick=()=>{
       if(sites.size<8)return alert('Listen for at least a second at each of the eight locations.');
       if(!round.complete([left,right,note]))return;
       const expected=[sideSound.left,sideSound.right].map(s=>labels[sounds.indexOf(s)]);
-      round.finish(Number(left.value===expected[0])+Number(right.value===expected[1]),2,['Your findings (left / right) • '+left.value+' / '+right.value,'Recorded sounds (left / right) • '+expected.join(' / ')],note.value);
+      round.finish(Number(left.value===expected[0])+Number(right.value===expected[1]),2,['Your findings (left / right) • '+left.value+' / '+right.value,'Recorded sounds (left / right) • '+expected.join(' / '),'Why • Compare matching fields on the patient’s left and right. Listen for continuous musical sounds versus separate crackling sounds and note any difference in air entry.'],note.value);
     };
     count.textContent='Hold each position for a second • 0/8';
     round.progress(0,8);

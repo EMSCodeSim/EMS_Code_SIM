@@ -265,6 +265,7 @@ function init(){
    }
  }
  if(!learn)startPatient();
+ setupWorkflow();
 
  if(round&&$('.sr-top')){
    const bar=$('.sr-top');
@@ -273,6 +274,131 @@ function init(){
    $('#skTask').after(bar);
  }
  draw();
+}
+// Standalone practice only. Assignment sessions keep their own record and navigation.
+function setupWorkflow(){
+ const flow=document.createElement('ol');
+ flow.id='skFlow';
+ for(const label of ['Examine','Record findings','Check answer','Review why']){
+   const item=document.createElement('li');item.textContent=label;flow.append(item);
+ }
+ $('#skTask').after(flow);
+ const checks={
+   bp:'#submitBtn',pulse:'#checkBtn','respiratory-rate':'#checkBtn',temperature:'#checkBtn',
+   capnography:'#report button[type=submit]',skin:'#skCheck','pupil-lab':'#grade',pupil:'#btnGrade',avpu:'#checkBtn',gcs:'#showResults',
+   stroke:'#btnGrade',trends:'#answers button.primary','initial-assessment-video':'#assessmentForm button[type=submit]',
+   'sample-history':'#sampleForm button[type=submit]','pain-opqrst':'.primary-btn[type=submit]',
+   'pediatric-assessment-triangle':'.primary-btn[type=submit]'
+ };
+ const check=checks[id]&&$(checks[id]);
+ if(check){
+   check.textContent=id==='pupil-lab'?'Check answer & save':'Check answer';
+   check.removeAttribute('aria-label');
+ }
+ const sim=()=>!document.body.classList.contains('sk-learning');
+ const seen=new Set();
+ const guard=(required,fields,message)=>{
+   const status=document.createElement('div');
+   status.setAttribute('role','status');status.className='sk-alert';check.after(status);
+   document.addEventListener('click',event=>{
+     const key=event.target.closest('button')?.id;
+     if(['next','nextBtn','btnNewCase'].includes(key)){seen.clear();status.textContent=''}
+     if(required.includes(key)||key==='voiceBtn'||key==='painBtn')seen.add(key);
+     if(event.target.closest('button')!==check||!sim())return;
+     status.textContent='';
+     const needed=id==='avpu'?({V:['voiceBtn'],P:['voiceBtn','painBtn'],U:['voiceBtn','painBtn']}[document.querySelector('[data-answer].selected')?.dataset.answer]||[]):[];
+     if([...required,...needed].some(k=>!seen.has(k))||fields.some(k=>!$('#'+k).value)){
+       event.stopImmediatePropagation();event.preventDefault();status.textContent=message;
+     }
+   },true);
+ };
+ if(id==='gcs'){
+   const fields=['selE','selV','selM'];
+   const clear=()=>fields.forEach(k=>$('#'+k).selectedIndex=0);
+   fields.forEach(k=>$('#'+k).add(new Option('Select response…',''),0));
+   clear();$('#next').addEventListener('click',clear);
+   guard(['btnEyes','btnVerbal','btnMotor'],fields,'Test and score eye, verbal and motor responses first.');
+ }
+ if(id==='pupil')$('#gaze').addEventListener('input',()=>seen.add('gaze'));
+ if(id==='pupil')guard(['btnLightR','btnLightL','gaze'],['sizeR','sizeL','reactR','reactL','trackR','trackL','perl'],'Use both penlights and the tracking slider. Record size, reaction, tracking and PERL.');
+ if(id==='avpu')guard(['observeBtn'],[],'Observe first and test the response you selected. Stop at the first meaningful response.');
+ function panel(anchor,markup,grade){
+   const box=document.createElement('section');box.className='sk-sheet';
+   box.innerHTML='<strong>Record findings</strong>'+markup+'<button type="button" class="sk-grade">Check answer</button><div role="status"></div>';
+   anchor.after(box);
+   const report=box.lastElementChild;
+   box.querySelector('.sk-grade').onclick=()=>{
+     const blank=[...box.querySelectorAll('select,input')].find(f=>!f.value.trim()||!f.checkValidity());
+     if(blank){report.textContent='Complete each finding first.';blank.focus();return}
+     report.textContent=grade();
+     report.scrollIntoView({block:'nearest'});
+   };
+   const clear=()=>report.textContent='';
+   box.addEventListener('input',clear);
+   return ()=>{clear();box.querySelectorAll('select,input').forEach(f=>f.value='')};
+ }
+ const number=(key,label)=>'<label>'+label+'<input type="number" inputmode="numeric" min="0" required id="'+key+'"></label>';
+ const select=(key,label,items)=>'<label>'+label+'<select id="'+key+'"><option value="">Choose…</option>'+items.map(x=>'<option>'+x+'</option>').join('')+'</select></label>';
+ if(id==='bgl'){
+   const bands=['Low','Within exercise band','High','Very high'];
+   const reset=panel($('#status'),number('skMg','Meter reading (mg/dL)')+select('skBand','Interpretation',bands),()=>{
+     const n=Number($('#reading').textContent);
+     if(!(n>0))return 'Complete the meter test first.';
+     const band=n<70?0:n<=180?1:n<=350?2:3;
+     const score=Number(+$('#skMg').value===n)+Number($('#skBand').value===bands[band]);
+     return score+'/2 • '+n+' mg/dL — '+bands[band]+'. Why? '+[
+       'Below 70 can help explain altered mentation. Assess airway protection and follow local protocol.',
+       '70–180 is the practice range here. Investigate other causes of any change in mental status.',
+       '181–350 exceeds this exercise’s reference band. Check symptoms and hydration.',
+       'Over 350 is markedly elevated. Assess breathing and hydration. Glucose alone cannot confirm ketoacidosis.'
+     ][band];
+   });
+   new MutationObserver(reset).observe($('#reading'),{childList:true});
+ }
+ if(id==='aao'){
+   const cases={
+     basic:['Chest tightness', '1111'],confused:['Dizziness on a bus and a missing wallet','0001'],
+     aphasia:['Car crash','1111'],intox:['Feeling ill after a party','1101']
+   };
+   const names=['Person','Place','Time','Event'];
+   const reset=panel($('#log'),'<p id="skFacts"></p>'+names.map((n,i)=>select('skAxis'+i,n,['Matches','Incorrect or uncertain'])).join(''),()=>{
+     if(names.some(n=>!$('#ask'+n).dataset.asked))return 'Ask all four questions first.';
+     const key=cases[$('#scenarioSelect').value||'basic'][1];
+     const matches=names.filter((_,i)=>key[i]==='1');
+     const missed=names.filter((_,i)=>Number(key[i])!==Number($('#skAxis'+i).selectedIndex===1));
+     return (4-missed.length)+'/4 • Oriented ×'+matches.length+'. Matches: '+matches.join(', ')+'. '+(missed.length?'Recheck '+missed.join(', ')+'. ':'')+'Compare each reply with the dispatch facts. Short or slurred speech can still convey a correct answer.';
+   });
+   function facts(){
+     reset();$('#skFacts').textContent='Verified by crew • Jordan Smith, hospital ED, Tuesday at 2 pm. '+cases[$('#scenarioSelect').value||'basic'][0]+'.';
+   }
+   facts();$('#scenarioSelect').addEventListener('change',facts);$('#nextBtn').addEventListener('click',facts);
+ }
+ if(id==='full-vitals-set'){
+   const cases=[
+    ['After a fall, an adult becomes pale, cool and less responsive.',[94,20,120,78,98],[124,30,88,60,96],1,'A rising pulse and falling pressure with worsening mentation suggest poor perfusion. Assess for bleeding even with preserved saturation.'],
+    ['An adult with dyspnea can now speak in full sentences after care.',[118,32,142,86,88],[96,20,132,82,96],2,'Respiratory rate falls as speech and saturation improve. Together these support improvement. Reassess for fatigue.'],
+    ['An adult becomes difficult to wake. Breaths are increasingly shallow.',[86,14,120,74,97],[74,6,112,70,89],0,'Slower, shallow breaths with declining responsiveness suggest inadequate ventilation. Assess airway and breathing immediately.']
+   ];
+   const labels=['Pulse /min','Breaths /min','Systolic mmHg','Diastolic mmHg','SpO₂ %'];
+   const choices=['Inadequate ventilation','Possible shock','Improving respiratory status'];
+   let index=Math.floor(Math.random()*cases.length),examined=false;
+   const host=document.createElement('section');host.className='sk-sheet';
+   $('#vitalsForm').before(host);
+   host.innerHTML='<strong>Reassess the patient</strong><p></p><button type="button">Repeat vital signs</button><p aria-live="polite"></p>';
+   const reset=panel(host,labels.map((l,i)=>number('skVital'+i,l)).join('')+select('skImpression','Working impression',choices),()=>{
+     if(!examined)return 'Repeat the vital signs first.';
+     const [,,values,key,why]=cases[index];
+     const missed=labels.filter((_,i)=>+$('#skVital'+i).value!==values[i]);
+     const correct=$('#skImpression').value===choices[key];
+     return (5-missed.length+Number(correct))+'/6 • '+choices[key]+'. Expected • '+format(values)+'. '+(missed.length?'Review '+missed.join(', ')+'. ':'')+'Why? '+why;
+   });
+   const format=([p,r,s,d,o])=>'Pulse '+p+' • RR '+r+' • BP '+s+'/'+d+' • SpO₂ '+o+'%';
+   function start(){examined=false;reset();host.querySelector('p').textContent=cases[index][0]+' Initial • '+format(cases[index][1]);host.lastElementChild.textContent=''}
+   host.querySelector('button').onclick=()=>{examined=true;host.lastElementChild.textContent='5 min • '+format(cases[index][2])};
+   const next=document.createElement('button');next.type='button';next.textContent='Next patient';
+   next.onclick=()=>{index=(index+1)%cases.length;start()};
+   host.nextElementSibling.append(next);start();
+ }
 }
 function setupSkin(){
  const controls=$('.under-skin');
@@ -302,7 +428,7 @@ function setupSkin(){
  $('#skCheck').onclick=()=>{
    const color=$('#skColor'),time=$('#skTime');
    $('#skResult').textContent=(!touched||!measured||!color.value||!time.value)?'Feel the skin, watch the full refill and answer both items.':
-    (Number(color.value===patient[0])+Number(time.selectedIndex===patient[2]))+'/2 · '+patient[0]+' · '+patient[1]+' · '+time.options[patient[2]].text;
+    (Number(color.value===patient[0])+Number(time.selectedIndex===patient[2]))+'/2 · '+patient[0]+' · '+patient[1]+' · '+time.options[patient[2]].text+'. Compare color with baseline and time the return after release. A longer delay can reflect reduced peripheral perfusion or cold skin.';
  };
  $('#skAnother').onclick=reset;
  return reset;
