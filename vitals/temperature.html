@@ -39,6 +39,15 @@ body .thermometer #route{color:#254740;font-size:14px}
  }else current=cases[Math.floor(Math.random()*cases.length)];
  const take=document.getElementById('measureTemp');
  if(take){
+   let value=document.getElementById('skTemp');
+   if(!value){
+     const field=document.createElement('label');
+     field.className='field';
+     field.innerHTML='Record temperature (°F)<input id="skTemp" type="number" step="0.1" inputmode="decimal" required>';
+     classGuess.closest('.grid').before(field);
+     value=field.querySelector('input');
+   }
+   value.value='';
    take.hidden=false;take.disabled=false;take.textContent='Position probe · Take temperature';
    const panel=reading.closest('.thermometer');
    panel.style.display='none';
@@ -54,6 +63,9 @@ body .thermometer #route{color:#254740;font-size:14px}
      },1400);
    };
  }
- title.textContent='Temperature check';text.textContent=current.text;reading.textContent=`${current.f.toFixed(1)}°F / ${((current.f-32)*5/9).toFixed(1)}°C`;route.textContent=`Site · ${current.route}`;classGuess.value='';routeGuess.value='';result.className='result';result.textContent='Choose both answers, then check your interpretation.'}document.getElementById('checkBtn').addEventListener('click',()=>{if(!classGuess.value||!routeGuess.value){result.className='result warn';result.textContent='Choose a temperature description and a reason to document the route.';return}const a=classGuess.value===current.answer,b=routeGuess.value==='method';result.className='result '+(a&&b?'ok':'warn');result.innerHTML=`${a&&b?'Both answers are correct.':`${Number(a)+Number(b)}/2 correct.`} Record: <strong>${current.f.toFixed(1)}°F (${((current.f-32)*5/9).toFixed(1)}°C), ${current.route}</strong>. ${a?'Measurement site and technique affect readings. Compare trends using the same method when possible. A peripheral reading may differ from core temperature.':'Recheck whether the number is clearly low, expected, elevated, or markedly elevated.'}`});document.getElementById('nextBtn').addEventListener('click',next);document.addEventListener("DOMContentLoaded",next);})();
+ title.textContent='Temperature check';text.textContent=current.text;reading.textContent=`${current.f.toFixed(1)}°F / ${((current.f-32)*5/9).toFixed(1)}°C`;route.textContent=`Site · ${current.route}`;classGuess.value='';routeGuess.value='';result.className='result';result.textContent='Choose both answers, then check your interpretation.'}document.getElementById('checkBtn').addEventListener('click',()=>{if(!classGuess.value||!routeGuess.value){result.className='result warn';result.textContent='Choose a temperature description and a reason to document the route.';return}const entry=document.getElementById('skTemp');
+ if(entry&&!entry.reportValidity())return;
+ const a=classGuess.value===current.answer,b=routeGuess.value==='method',c=!entry||entry.valueAsNumber===Number(current.f.toFixed(1));
+ result.className='result '+(a&&b&&c?'ok':'warn');result.innerHTML=`${Number(a)+Number(b)+Number(!!entry&&c)}/${entry?3:2} correct. ${c?'':'Recheck the Fahrenheit reading.'} Record: <strong>${current.f.toFixed(1)}°F (${((current.f-32)*5/9).toFixed(1)}°C), ${current.route}</strong>. Expected: ${Array.from(classGuess.options).find(o=>o.value===current.answer)?.text}. Measurement site and technique affect the reading. Compare trends using the same method when possible.`});document.getElementById('nextBtn').addEventListener('click',next);document.addEventListener("DOMContentLoaded",next);})();
 </script><script src="/vitals/patient-record.js"></script><script src="/vitals/scenario-definitions.js?v=1"></script><script src="/vitals/scenario-runtime.js?v=2"></script><script src="/vitals/scenario-flow.js"></script><script src="/vitals/scenario-vital-capture.js"></script><script defer src="/vitals/app-vitals-learning.js"></script>
 </body></html>

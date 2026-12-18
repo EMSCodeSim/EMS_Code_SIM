@@ -79,7 +79,7 @@ function finish(score,total,lines,note=''){
  try{localStorage.setItem(key,JSON.stringify(rows))}catch{saved=false}
  const box=el('section',null,'sr-panel sr-finished');
  box.tabIndex=-1;
- box.append(el('small',saved?'SUBMITTED • SAVED ON THIS DEVICE':'STORAGE UNAVAILABLE • PRINT BEFORE LEAVING'),report(row));
+ box.append(el('small',saved?'SUBMITTED • SAVED ON THIS DEVICE':'STORAGE UNAVAILABLE • PRINT BEFORE LEAVING'),el('h2','Answer explained'),report(row));
  const next=nextStation(rows);
  const nav=el('div',null,'sr-actions');
  if(next)nav.append(link('Next · '+next[1]+' →',route(next)));
