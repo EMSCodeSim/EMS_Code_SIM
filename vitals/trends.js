@@ -73,6 +73,43 @@ cases.push({name:'Fever and declining perfusion',story:'A 71-year-old with a pro
  check:'Reassess circulation, breathing and mental status immediately. Follow the local sepsis and shock pathway and communicate deterioration promptly.',
  hand:'With fever and cough, BP fell from 122/72 to 86/50 and RR rose from 20 to 32 over 15 minutes. The patient developed new confusion.',
  notes:['The rising pulse accompanies declining pressure.','Systolic pressure falls by 36 mmHg as mentation worsens.','Both pressures are falling. Correlate with skin, pulses and mental status.','Increasing respiratory rate can signal systemic illness or respiratory compromise.','Falling saturation warrants reassessment of oxygenation and signal quality.','Rapid breathing and reduced pulmonary blood flow can both contribute to low EtCO₂.','Glucose varies little and does not suggest hypoglycemia here.','Temperature remains elevated. A change of 0.3°F may reflect measurement variability.']});
+refs.push(
+ ['StatPearls · Cushing reflex','https://www.ncbi.nlm.nih.gov/books/NBK549801/'],
+ ['MSD Manual · Cardiac tamponade','https://www.msdmanuals.com/professional/injuries-poisoning/thoracic-trauma/cardiac-tamponade'],
+ ['MSD Manual · Tension pneumothorax','https://www.msdmanuals.com/professional/injuries-poisoning/thoracic-trauma/tension-pneumothorax']
+);
+cases.push(
+ {name:'Cushing’s triad · head injury',story:'A 42-year-old fell from a ladder and struck the back of their head.',ref:6,focus:0,
+ data:[[88,134,82,18,98,38],[74,152,80,16,98,39],[58,176,76,12,96,44],[44,202,72,8,93,52]],
+ exam:['Confused but following commands. Breathing is regular.','Increasingly drowsy. Opens eyes to voice. Breaths are still regular.','Responds only to pressure. Breathing depth and timing are uneven.','Unresponsive. Breathing is irregular with long pauses. One pupil is now enlarged and sluggish.'],
+ answer:'Cushing’s triad with concern for critically elevated intracranial pressure',
+ proof:'Rising systolic pressure with widening pulse pressure, slowing pulse and irregular respirations',
+ triad:['Widening pulse pressure','Bradycardia','Irregular respirations'],
+ why:'As pressure inside the skull rises, arterial pressure may rise in an effort to maintain blood flow to the brain. The pulse can slow, and brainstem dysfunction can disrupt breathing. This is a late warning of possible brain herniation. A patient can have dangerous intracranial pressure before the full triad appears.',
+ check:'Act on declining responsiveness immediately. Reassess airway, ventilation, oxygenation, pupils and neurologic status. Follow the local head injury protocol and prioritize rapid transport. Do not wait for all three signs.',
+ hand:'After a fall, the patient went from confused to unresponsive. BP rose from 134/82 to 202/72, pulse fell from 88 to 44, and breathing became irregular with pauses. Concern for rising intracranial pressure.',
+ notes:['The pulse falls to 44 as systolic pressure rises. In this setting the slowing pulse is concerning.','The higher systolic pressure accompanies neurologic deterioration. It does not indicate recovery.','Diastolic pressure falls slightly while systolic pressure rises. The gap widens from 52 to 130 mmHg.','Irregular timing and pauses are the key respiratory signs. A rate alone cannot show irregularity.','Saturation drops as the patient loses effective breathing. Check airway and breathing immediately.','The increase is consistent with reduced ventilation here. EtCO₂ does not directly measure intracranial pressure.']},
+ {name:'Beck’s triad · chest injury',story:'A 28-year-old has a penetrating wound near the sternum and feels faint.',ref:7,focus:1,
+ data:[[104,112,80,22,98,36],[116,100,76,26,97,32],[126,88,70,28,96,29],[136,76,62,32,95,24]],
+ exam:['Anxious with equal breath sounds. Neck veins are difficult to assess.','Pale and dizzy. Neck veins appear full. Air entry remains equal.','Neck veins are distended. Heart sounds are faint in a quieter setting.','Confused. Distended neck veins, muffled heart sounds and equal bilateral air entry.'],
+ answer:'Beck’s triad with concern for traumatic cardiac tamponade',
+ proof:'Hypotension, distended neck veins and muffled heart sounds',
+ triad:['Hypotension','Distended neck veins','Muffled heart sounds'],
+ why:'Blood accumulating around the heart can restrict filling. Less blood leaves with each beat, pressure falls and venous pressure can rise. The classic findings may be incomplete. Blood loss may mask neck vein distention and noise may obscure heart sounds.',
+ check:'Reassess airway, ventilation, bilateral breath sounds, pulses and perfusion. Consider other causes of traumatic shock and prioritize rapid transport under local protocol. Do not delay for a complete triad.',
+ hand:'Penetrating chest trauma with BP down from 112/80 to 76/62 and pulse up to 136. Neck veins are distended and heart sounds muffled. Bilateral air entry remains equal. Concern for tamponade.',
+ notes:['Tachycardia may compensate for falling stroke volume. It is not one of Beck’s three findings.','Systolic pressure is falling as the patient becomes confused.','Pulse pressure narrows from 32 to 14 mmHg. This supports concern for reduced stroke volume but is not specific to tamponade.','Rapid breathing can accompany shock. Check both sides of the chest.','A saturation of 95% does not establish adequate cardiac output.','Less blood reaching the lungs and faster breathing can both lower EtCO₂.']},
+ {name:'Tension pneumothorax · comparison',story:'A 36-year-old struck the right side of their chest in a motorcycle crash.',ref:8,focus:3,
+ data:[[106,122,80,24,95,36],[118,110,76,28,92,32],[130,94,66,34,88,29],[140,78,58,36,84,23]],
+ exam:['Right chest pain. Slightly reduced air entry on the right.','More distress. Right chest movement is reduced.','Right breath sounds are nearly absent. Left air entry is present.','Severe distress and confusion. No right breath sounds. Left breath sounds remain audible.'],
+ answer:'Possible tension pneumothorax with obstructive shock',
+ proof:'Progressive respiratory distress, unilateral loss of breath sounds and falling BP',
+ why:'Air under pressure in the pleural space can collapse a lung and reduce venous return. Like tamponade, this can reduce cardiac output. In this case the striking one-sided loss of air entry and worsening respiratory distress favor tension pneumothorax.',
+ check:'Immediately reassess airway, breathing, bilateral chest movement and perfusion. Escalate per scope and local trauma protocol. Do not wait for tracheal deviation or another set of vitals.',
+ hand:'After right chest trauma, right breath sounds disappeared. RR rose to 36, SpO₂ fell to 84% and BP fell to 78/58. Concern for tension pneumothorax.',
+ notes:['The pulse rises as respiratory distress and shock progress.','The falling systolic pressure with severe chest findings is an emergency.','Both pressures fall. The BP trend alone cannot distinguish the cause of shock.','Increased respiratory rate with asymmetric chest movement suggests major respiratory compromise.','The saturation falls as right-sided air movement worsens.','Low EtCO₂ may reflect impaired pulmonary blood flow and rapid breathing.']}
+);
+const trauma=[0,7,8,9];
 let current=-1,c,selected,focus,learn,graded,tries=0,points=0;
 const shuffle=items=>{
  const result=[...items];
@@ -103,6 +140,9 @@ function detail(){
  $('detail').innerHTML='<small>'+label+' · '+unit+'</small><h2>'+c.data.map(row=>format(row[focus],focus)).join(' → ')+'</h2><p>'+(learn||graded?c.notes[focus]:'Compare the direction and size of this change with the patient’s appearance at each time.')+'</p>';
 }
 function paint(){
+ const gaps=c.data.map(row=>row[1]-row[2]);
+ const row=c.data[selected];
+ $('pressure').innerHTML='<small>PULSE PRESSURE · '+times[selected]+'</small><strong>'+row[1]+' − '+row[2]+' = '+gaps[selected]+' mmHg</strong><div>'+gaps.map((v,i)=>'<span class="'+(i===selected?'current':'')+'">'+times[i]+'<b>'+v+'</b></span>').join('')+'</div>';
  $('exam').textContent=times[selected]+' · '+c.exam[selected];
  Array.from($('times').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===selected));
  const tiles=Array.from($('charts').children);
@@ -119,18 +159,21 @@ function questions(){
  $('choices').replaceChildren();
  $('evidence').replaceChildren(new Option('Choose supporting evidence',''));
  const ids=cases.map((_,i)=>i).filter(i=>i!==current);
- const other=shuffle(ids).slice(0,3);
+ const other=trauma.includes(current)?trauma.filter(i=>i!==current):shuffle(ids).slice(0,3);
  for(const i of shuffle([current,...other])){
    const label=document.createElement('label'),radio=document.createElement('input');
    label.className='choice';radio.type='radio';radio.name='answer';radio.value=i;radio.required=true;
    label.append(radio,cases[i].answer);$('choices').append(label);
  }
- for(const i of shuffle([current,...shuffle(ids).slice(0,3)]))$('evidence').add(new Option(cases[i].proof,String(i)));
+ for(const i of shuffle([current,...other]))$('evidence').add(new Option(cases[i].proof,String(i)));
 }
 function load(i){
  current=i;c=cases[i];graded=false;selected=3;focus=learn?c.focus:0;
  $('case').value=i;
  $('story').textContent=c.story;
+ $('patterns').hidden=!learn;
+ Array.from($('patterns').children).forEach(b=>b.setAttribute('aria-pressed',Number(b.value)===i));
+ $('signs').innerHTML=(c.triad||[]).map((sign,j)=>'<span>'+(j+1)+' · '+sign+'</span>').join('');
  $('challenge').hidden=learn;$('picker').hidden=!learn;$('takeaway').hidden=!learn;
  $('conclusion').textContent=c.answer;$('why').textContent=c.why;
  $('recheck').textContent=c.check;$('handoff').textContent=c.hand;
@@ -158,6 +201,11 @@ times.forEach((t,i)=>{
  const b=document.createElement('button');b.textContent=t;
  b.onclick=()=>{selected=i;paint()};$('times').append(b);
 });
+for(const i of [7,8,9,0]){
+ const b=document.createElement('button');
+ b.textContent=i===0?'Blood loss':cases[i].name.split(' · ')[0];
+ b.value=i;b.onclick=()=>load(i);$('patterns').append(b);
+}
 cases.forEach((item,i)=>$('case').add(new Option(item.name,String(i))));
 $('case').onchange=e=>load(Number(e.target.value));
 $('next').onclick=()=>{load(learn?(current+1)%cases.length:random());window.scrollTo(0,0)};
@@ -169,7 +217,7 @@ $('all').onclick=()=>{
 function sync(){
  const mode=document.body.classList.contains('sk-learning');
  if(learn===mode)return;
- learn=mode;load(learn?0:random());
+ learn=mode;load(learn&&new URLSearchParams(location.search).get('pattern')==='cushing'?7:learn?0:random());
 }
 new MutationObserver(sync).observe(document.body,{attributeFilter:['class']});
 sync();
