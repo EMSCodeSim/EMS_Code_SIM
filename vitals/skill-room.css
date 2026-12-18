@@ -1,3 +1,4 @@
+@import url("/vitals/clinical-art.css");
 html:has(.sk-room),body.sk-room{height:auto!important;min-height:100%;overflow-y:auto!important;overflow-x:clip;margin-inline:auto;font-family:system-ui,-apple-system,sans-serif!important}
 body.sk-room:not([data-skill="pupil-lab"]){background:#edf4f6!important;color:#19364a}
 .sk-room>header,.sk-room>.top,.sk-room>.topbar,.sk-room .va-head,.sk-room>.wrap>header,.sk-room .sr-entry,.sk-room .avl-pre-sim-launcher,.sk-room .hero-card,.sk-room #practicePanel>.section-heading,.sk-room .sr-top>strong,.sk-room[data-skill=pupil-lab] main>h1,.sk-room:not(.sk-learning) :is(.sk-extra,.va-guide,.under-skin),.sk-room.sk-learning .sk-skin{display:none!important}

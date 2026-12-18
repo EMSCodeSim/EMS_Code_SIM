@@ -180,6 +180,9 @@ function init(){
  <div id="skCoach" hidden><div class="sk-meter"></div><div aria-live="polite"><strong id="skStep"></strong><p id="skCue"></p></div>
  <div class="sk-row"><button type="button" id="skPrev">Back</button><button type="button" id="skFind">Show me ↓</button><button type="button" id="skNext">Next →</button></div></div>`;
  body.prepend(shell);
+ const artwork=document.createElement('script');
+ artwork.src='/vitals/clinical-art.js';
+ document.head.append(artwork);
  const info=$('#infoBtn,#btnInfo');
  if(info){$('#skInfo').hidden=false;$('#skInfo').onclick=()=>info.click()}
  const practice=$('.va-head select');
