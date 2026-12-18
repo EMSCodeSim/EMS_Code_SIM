@@ -252,7 +252,7 @@ function init(){
  if(round){
    $('#skLearn').title='Open a separate guided practice patient';
    $('#skLearn').textContent='Learn ↗';
-   $('#skTask').textContent='Patient simulation · Complete the exam and submit your findings.';
+   $('#skTask').textContent='Record your observations and choose a working impression when asked. Check your answer to see how the findings fit together.';
  }
  const resetSkin=id==='skin'?setupSkin():null;
  function startPatient(){
@@ -279,7 +279,7 @@ function init(){
 function setupWorkflow(){
  const flow=document.createElement('ol');
  flow.id='skFlow';
- for(const label of ['Examine','Record findings','Check answer','Review why']){
+ for(const label of ['Examine','Record findings','Check answer','Review explanation']){
    const item=document.createElement('li');item.textContent=label;flow.append(item);
  }
  $('#skTask').after(flow);
