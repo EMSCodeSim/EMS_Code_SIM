@@ -117,7 +117,7 @@ function interpret(config={}){
    expected=items[index];
    check=round.question(save.parentNode,prompt,items);
    note=round.noteField(save.parentNode);
-   save.textContent='Submit assessment';
+   save.textContent='Check answer';
    save.parentNode.append(save);
  }
  choices.forEach(choice=>{const button=document.createElement('button');button.type='button';button.className='va-interpret-option';button.dataset.value=String(choice.value);button.textContent=choice.label||String(choice.value);button.addEventListener('click',()=>{selected=String(choice.value);options.querySelectorAll('.va-interpret-option').forEach(item=>item.classList.toggle('selected',item===button));save.disabled=false});options.appendChild(button)});
@@ -128,7 +128,7 @@ function interpret(config={}){
   const value=typeof config.formatValue==='function'?config.formatValue(selected,choice):String(choice.savedValue||choice.label||selected);
   if(round){
     if(!round.complete([check,note]))return;
-    round.finish(Number(correct)+Number(check.value===expected),2,['Your interpretation • '+choice.label,'Expected • '+(choices.find(c=>String(c.value)===String(config.correctValue))?.label||config.expectedFinding),'Your observation • '+check.value,'Observed in this case • '+expected,guide[drill]],note.value);
+    round.finish(Number(correct)+Number(check.value===expected),2,['Your interpretation • '+choice.label,'Expected • '+(choices.find(c=>String(c.value)===String(config.correctValue))?.label||config.expectedFinding),'Your observation • '+check.value,'Observed in this case • '+expected,'Why • '+({airway:'Speech and secretion control help distinguish airflow from the ability to protect the airway.',neuro:'A new asymmetric smile is a focal warning sign. Compare it with the arm and speech exams.',perfusion:'The pulse tests distal blood flow. Motor and sensory changes add evidence about limb function.',chest:'Tenderness localizes chest wall pain. Compare it with expansion and sounds on that side.',breathing:'Rate alone cannot establish adequate ventilation. Compare depth and work of breathing.',abdomen:'Location helps distinguish focal tenderness from diffuse pain and hip injury.',trauma:'Match tenderness or deformity to the injured region and reassess for changes.'})[round.id],guide[drill]],note.value);
     return;
   }
   const sharedMeta={expectedFinding:String(config.expectedFinding??''),expectedChoice:String(config.correctValue??''),accurate:correct,correct,selectedChoice:selected,...(config.meta||{})};

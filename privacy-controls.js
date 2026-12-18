@@ -27,7 +27,7 @@
   if (location.protocol !== 'https:' || !['emscodesim.com','www.emscodesim.com'].includes(location.hostname)) return;
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
   const tagged = new URLSearchParams(location.search).get('rbc_campaign');
-  const valid = value => typeof value === 'string' && (/^rbc[.](emt_breathing|emt_classroom|pcr_examples)[.](instagram|facebook|linkedin|newsletter|classroom)$/.test(value) || /^rbc[.]emscodesim[.]c[0-9]{1,16}[.](instagram|facebook|linkedin|youtube|tiktok)$/.test(value));
+  const valid = value => typeof value === 'string' && (/^rbc[.](emt_breathing|emt_classroom|pcr_examples|ems_ce_planner_2027)[.](instagram|facebook|linkedin|newsletter|classroom)$/.test(value) || /^rbc[.]emscodesim[.]c[0-9]{1,16}[.](instagram|facebook|linkedin|youtube|tiktok)$/.test(value));
   let campaign = valid(tagged) ? tagged : null;
   try {
     const key = 'rbc-campaign-'+'emscodesim';
@@ -45,19 +45,37 @@
   const visitorId = getId('rbc-visitor-'+new Date().toISOString().slice(0,10));
   let referrer = ''; try { referrer = new URL(document.referrer).origin; } catch {}
   const endpoint = 'https://responderbusinesscenter.netlify.app/api/collect';
-  function send(event) {
-    const payload = JSON.stringify({site:'emscodesim',event,path:location.pathname,sessionId,visitorId,referrer,campaign});
+  function send(event,eventDetail = null) {
+    const payload = JSON.stringify({site:'emscodesim',event,path:location.pathname,sessionId,visitorId,referrer,campaign,eventDetail});
     fetch(endpoint,{method:'POST',mode:'cors',credentials:'omit',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:payload})
       .then(r => { if (!r.ok) console.warn('RBC collection status:',r.status); })
       .catch(() => console.warn('RBC collection unavailable'));
   }
-  send('page_view');
+  const site = 'emscodesim';
+  const kitPath = /^\/2027-department-training-starter-kit(?:\.html)?\/?$/.test(location.pathname);
+  const plannerPath = /^\/2027-ems-continuing-education-planner(?:\.html)?\/?$/.test(location.pathname);
+  function trackLink(a,u) {
+    if (u.protocol !== 'https:') return;
+    const host = u.hostname.replace(/^www\./,'');
+    if (host === 'apps.apple.com' || host === 'play.google.com') {
+      send('download_click',host === 'apps.apple.com' ? 'app_store_ios' : 'app_store_android');
+    } else if (a.hasAttribute('download')) {
+      const kitFile = kitPath && u.origin === location.origin && /^\/2027-(training-calendar\.(csv|xlsx|pdf)|instructor-workbook\.(pdf|html)|skills-evaluation\.pdf)$/.test(u.pathname);
+      send('download_click',kitFile ? 'starter_kit_download' : 'file_download');
+    }
+    if (site !== 'responderroadmap' && host === 'responderroadmap.com') {
+      const expected = site === 'fireopssim' && kitPath ? 'starter-kit-2027' : site === 'emscodesim' && plannerPath ? 'ems-ce-planner-2027' : null;
+      const department = expected && /^\/register\/?$/.test(u.pathname) && u.searchParams.get('source') === expected;
+      send('roadmap_referral',department ? 'department_referral' : 'general_roadmap_referral');
+    }
+  }
+  if (site === 'emscodesim' && plannerPath) document.addEventListener('rbc:ce-planner-export',()=>send('download_click','ce_planner_export'));
+  send('page_view','classified_page_view');
   document.addEventListener('click',e => {
     const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
     if (!a) return;
     let u; try { u = new URL(a.href); } catch { return; }
-    const host = u.hostname.replace(/^www\./,'');
-    if (a.hasAttribute('download') || host === 'apps.apple.com' || host === 'play.google.com') send('download_click');
-    if (host === 'responderroadmap.com') send('roadmap_referral');
+    trackLink(a,u);
   },true);
 })();
+

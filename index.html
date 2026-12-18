@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet"/>
-<link href="/styles/career-hub.css" rel="stylesheet"/><link href="/styles/responsive.css" rel="stylesheet"/><link href="/styles/site-enhancements.css" rel="stylesheet"/><link href="/styles/ideal-home.css?v=home-starts-20261202" rel="stylesheet"/><link href="/styles/ems-design-system.css" rel="stylesheet"/>
+<link href="/styles/career-hub.css" rel="stylesheet"/><link href="/styles/responsive.css" rel="stylesheet"/><link href="/styles/site-enhancements.css" rel="stylesheet"/><link href="/styles/ideal-home.css?v=task-layout-20261216" rel="stylesheet"/><link href="/styles/ems-design-system.css" rel="stylesheet"/>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"EMSCodeSim","url":"https://emscodesim.com/","description":"Free EMS career and training resources from first interest through retirement.","potentialAction":{"@type":"SearchAction","target":"https://emscodesim.com/search.html?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
 <script defer="" src="/privacy-controls.js"></script><script defer="" src="/scripts/daily-practice-hub.js?v=non-destructive-20261202"></script><script defer="" src="/scripts/engagement-loop.js?v=home-starts-20261202"></script><script defer="" src="/scripts/ems-intent-nav.js"></script>
 <!-- Homepage layout and contrast live in /styles/ideal-home.css -->
@@ -40,14 +40,19 @@
 <div class="hero-copy">
 <p class="hero-brand">EMSCodeSim</p>
 <span class="hero-stage-kicker" id="heroKicker">Free EMT practice · no account required</span>
-<h1 id="heroTitle">Free EMS Training That Makes You <span>Think Like a Clinician</span></h1>
-<p id="heroCopy">Practice patient assessment, EMT skills, medications, NREMT questions, documentation, and realistic EMS scenarios.</p>
-<nav class="hero-actions" aria-label="Start training">
-<a class="btn-primary home-btn primary" href="/quiz/emt_quiz.html" id="heroPrimary">Take a 5-minute quiz</a>
-<a class="btn-secondary home-btn" href="/vitals/scenario-launcher.html" id="heroSecondary">Run a patient scenario</a>
-<a class="btn-secondary home-btn" href="/ems-drills.html" id="heroDrills">Find a department drill</a>
+<h1 id="heroTitle">Free EMS training and patient simulations</h1>
+<p id="heroCopy">Practice EMT skills, try NREMT-style questions, or run a realistic patient call.</p>
+<h2 class="home-start-heading">Start here</h2>
+<nav class="hero-actions home-start-grid" aria-label="Start training">
+<a class="btn-primary home-btn primary" href="/quiz/emt_quiz.html" id="heroPrimary">Take a quiz</a>
+<a class="btn-secondary home-btn" href="/vitals/" id="heroSkills">Practice a skill</a>
+<a class="btn-secondary home-btn" href="/vitals/scenario-launcher.html" id="heroSecondary">Run a patient call</a>
+<a class="btn-secondary home-btn" href="/ems-drills.html" id="heroDrills">Train my crew</a>
 </nav>
-<p class="stage-summary-line">Start anywhere. Career-stage recommendations are optional.</p>
+<nav class="home-secondary-links" aria-label="More ways to use EMSCodeSim">
+<a href="/ems-training-tools.html">Games</a><a href="/jobs/">Colorado jobs</a><a href="https://fireopssim.com/roadmap/">FireOpsSim</a>
+</nav>
+<p class="stage-summary-line">No setup needed. <a href="#career-stage">Personalize by career stage</a> if you want to.</p>
 </div>
 </div>
 </section>
@@ -60,22 +65,37 @@
 <div class="daily-practice-shell" id="daily-practice">
 <div class="daily-practice-head">
 <div>
-<span class="personalized-label">Free daily habit</span>
-<h2 id="dailyPracticeHeading">Build a daily practice habit</h2>
-<p>Quiz, fact, protocol drill, and one skill—rotated for your career stage. No account required.</p>
+<h2 id="dailyPracticeHeading">Today’s practice</h2>
+<p>A quiz, a fact, a protocol drill, and one skill.</p>
 </div>
 <div class="daily-practice-meta">
 <span class="daily-practice-date" id="dailyPracticeDate"></span>
 <span class="daily-practice-streak" id="dailyPracticeStreak"></span>
-<span class="daily-practice-progress" id="dailyPracticeProgress"></span>
 </div>
 </div>
 
+<details class="home-daily-details">
+<summary>Start today’s practice</summary>
+<p class="daily-practice-progress" id="dailyPracticeProgress"></p>
+<noscript><p><a href="/quiz/emt_quiz.html">Open the daily EMT quiz</a></p></noscript>
 <div class="emsc-crew-note" role="note"><img class="emsc-crew-art" src="/images/mascots/rookie.webp" alt="" width="97" height="110" loading="lazy" decoding="async"><div class="emsc-crew-copy"><span class="emsc-crew-label">EMSCodeSim Crew</span><strong class="emsc-crew-heading">Ready for today's challenge?</strong><span class="emsc-crew-text">A few minutes of practice can build a lasting habit.</span></div></div>
 <div class="daily-practice-grid" id="dailyPracticeGrid" aria-live="polite"></div>
 <div class="daily-practice-topics" id="dailyPracticeTopics"></div>
 <p class="daily-practice-weekly">Prefer three short sessions a week? <a href="/weekly-ems-practice.html" id="weeklyPracticeEntry">Start weekly EMS practice →</a></p>
+</details>
 </div>
+</section>
+<section class="home-section home-topic-library" aria-labelledby="moreTrainingHeading">
+<div class="section-heading"><h2 id="moreTrainingHeading">Find more training</h2><p>Pick a topic or <a href="/ems-training-library.html">open the full Training Library</a>.</p></div>
+<nav class="home-topic-grid" aria-label="Training by topic">
+<a href="/vitals/"><strong>Assessments &amp; vitals</strong><small>Practice assessments, blood pressure, and more.</small></a>
+<a href="/emt-scenario-practice.html"><strong>Patient cases</strong><small>Work through guided EMT decisions.</small></a>
+<a href="/medication-training.html"><strong>Medications</strong><small>Study medication concepts and practice classes.</small></a>
+<a href="/ems-report-writing-class#pcr-examples"><strong>Report writing</strong><small>See real-world formats using a fictional call.</small></a>
+<a href="/nremt-renewal/"><strong>Recertification</strong><small>Plan CE hours and work through NREMT renewal.</small></a>
+<a href="/nremt-cognitive-prep.html"><strong>NREMT exam prep</strong><small>Review the exam and build a study plan.</small></a>
+</nav>
+<p class="home-library-extra"><a href="/skills-session">BLS Boot Camp</a> · <a href="/stories/station-24/">Station 24 stories</a> · <a href="/narrative-writing-lab.html">Narrative Writing Lab</a></p>
 </section>
 <section aria-labelledby="careerStageHeading" class="career-stage-wrap" id="career-stage"><div aria-label="EMS career stage selector" class="career-stage-panel" tabindex="0"><div class="stage-intro"><div><h2 id="careerStageHeading">Where are you in your EMS career?</h2><p>Choose your stage if you’d like tailored guides and practice tools.</p></div><span class="stage-badge">Optional personalization</span></div><label class="phone-stage-picker" for="phoneStage">Career stage<select id="phoneStage"><option value="explore">Exploring EMS</option><option value="pre">Pre-EMT Student</option><option value="student">EMT Student</option><option value="new">New EMT</option><option value="career">Career EMT</option><option value="senior">Senior EMS Professional</option><option value="retire">Retirement</option></select></label><div class="stage-slider-row"><button aria-label="Previous career stage" class="stage-arrow" id="stagePrev">‹</button><div class="stage-track"><div class="stage-line"></div><div class="stage-options">
 <button class="stage-button" data-stage="explore"><span class="stage-icon">◇</span><strong>Exploring EMS</strong><small>Discover the possibilities</small></button>
@@ -99,21 +119,14 @@
 <span>Also from this creator</span>
 <h2>Looking at fire academy or fire-based EMS?</h2>
 <p>EMSCodeSim stays focused on patient care and EMS careers. <a href="https://fireopssim.com/" rel="noopener">FireOpsSim</a> covers fireground decisions, pump tools, CPAT and hiring prep, and fire career stages from candidate through officer.</p>
-<a class="sister-site-cta" href="https://fireopssim.com/" rel="noopener">Open FireOpsSim →</a>
+<nav class="home-fire-links" aria-label="Fire training links">
+<a class="sister-site-cta" href="https://fireopssim.com/roadmap/">Browse fire training →</a>
+<a href="https://fireopssim.com/daily-fire-quiz">Take the daily firefighter quiz</a>
+</nav>
 </aside>
-<section class="home-section resource-callout" aria-labelledby="moreTrainingHeading">
-<div class="section-heading"><h2 id="moreTrainingHeading">Explore more training</h2><p>Find a focused skill, study path, or guided activity.</p></div>
-<ul>
-<li><a href="/free-emt-practice.html">Free EMT practice</a></li>
-<li><a href="/ems-training-library.html">EMS training library</a></li>
-<li><a href="/ems-training-tools.html">EMS Games Arcade</a></li>
-<li><a href="/stories/station-24/">Station 24: The Rookie</a></li>
-<li><a href="/emt-scenario-practice.html">Guided EMT cases</a></li>
-<li><a href="/skills-session">BLS Boot Camp</a></li>
-<li><a href="/narrative-writing-lab.html">Narrative Writing Lab</a></li>
-</ul></section>
+
 <section aria-label="2027 department training starter kit" style="box-sizing:border-box;max-width:1100px;margin:24px auto;padding:24px;border:1px solid #94a3b8;border-radius:14px;background:#f1f5f9;color:#172033"><p style="margin:0 0 6px;font-size:.8rem;font-weight:700;color:#475569">FREE INSTRUCTOR RESOURCE · 2027</p><h2 style="color:#172033;margin:0 0 10px">Plan a full year of fire and EMS training</h2><p style="color:#334155;margin:0 0 16px">52 weekly training topics, instructor workbook, editable Excel calendar, printable PDF calendar and skills evaluation form. Free downloads; no account required. Adapt to local procedures and instructor review.</p><a style="display:inline-block;padding:12px 18px;border-radius:8px;background:#174ea6;color:#fff;font-weight:700;text-decoration:none" href="https://fireopssim.com/2027-department-training-starter-kit.html?source=emscodesim&amp;utm_source=emscodesim&amp;utm_medium=website&amp;utm_campaign=starter_kit_2027">Get the free 2027 Training Starter Kit</a><p style="margin:16px 0 0;color:#334155"><a style="color:#174ea6;font-weight:700" href="/2027-ems-continuing-education-planner.html">Free 2027 EMS Continuing Education Planner</a> — organize monthly learning, verified hours and renewal deadlines; export your editable worksheet.</p></section>
-<section aria-label="Responder Roadmap personal app" style="box-sizing:border-box;max-width:1060px;margin:24px auto;padding:20px;border:1px solid #475569;border-radius:14px;background:#101c2d;color:#fff;line-height:1.6"><p style="margin:0;color:#bae6fd;font-size:.85rem;font-weight:700">FREE PERSONAL CAREER APP</p><h2 style="color:#fff;margin:6px 0">Your career. Your Roadmap.</h2><p style="color:#e2e8f0">Track certifications, training, skills and career goals from your first day through promotion. No department membership required.</p><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a style="display:inline-block;background:#fff;color:#101c2d;padding:12px 18px;border-radius:8px;font-weight:700;text-decoration:none" href="https://apps.apple.com/us/app/responder-roadmap/id6800092347">Download for iPhone</a><a style="color:#bae6fd;text-decoration:underline" href="https://responderroadmap.com/ems-career-log-app?source=emscode-index">Explore the personal app</a></div></section>
+<section aria-label="Responder Roadmap personal app" style="box-sizing:border-box;max-width:1060px;margin:24px auto;padding:20px;border:1px solid #475569;border-radius:14px;background:#101c2d;color:#fff;line-height:1.6"><p style="margin:0;color:#bae6fd;font-size:.85rem;font-weight:700">FREE PERSONAL CAREER APP</p><h2 style="color:#fff;margin:6px 0">Your career. Your Roadmap.</h2><p style="color:#e2e8f0">Track certifications, training, skills and career goals from your first day through promotion. No department membership required.</p><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a style="display:inline-block;background:#fff;color:#101c2d;padding:12px 18px;border-radius:8px;font-weight:700;text-decoration:none" href="https://apps.apple.com/us/app/responder-roadmap/id6800092347">Download for iPhone</a><a style="display:inline-block;background:#fff;color:#101c2d;padding:12px 18px;border-radius:8px;font-weight:700;text-decoration:none" href="https://play.google.com/store/apps/details?id=com.responderroadmap.app">Get it on Google Play</a><a style="color:#bae6fd;text-decoration:underline" href="https://responderroadmap.com/ems-career-log-app?source=emscode-index">Explore the personal app</a></div></section>
 </div></main>
 <footer class="site-footer"><div class="footer-inner"><div><strong>EMSCodeSim</strong><p>Free EMS career guidance and training tools.</p><p><strong>Questions, corrections, or requests?</strong><br>Email <a href="mailto:EMSCodeSim@gmail.com?subject=%5BEMSCodeSim%5D%20Support">EMSCodeSim@gmail.com</a>.</p></div><div><a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/search.html">Search</a> · <a class="sister-site-link" href="https://fireopssim.com/" rel="noopener">FireOpsSim</a></div></div></footer>
 <script>

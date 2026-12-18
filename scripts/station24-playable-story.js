@@ -6,20 +6,21 @@ const current=data.find(x=>route===('/stories/station-24/episode-'+x.episode+'/'
 const params=new URLSearchParams(location.search);
 const $=id=>document.getElementById(id);
 const key='emscodesim.station24.story.v1';
-function load(){try{const raw=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(raw)?raw.filter(x=>data.some(d=>d.id===x)):[];}catch(e){return [];}}
-let completed=new Set(load());
-function save(){try{localStorage.setItem(key,JSON.stringify([...completed]));}catch(e){}}
+function load(){try{const raw=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(raw)?raw.filter(x=>typeof x==='string'):[];}catch(e){return null;}}
+let completed=new Set(load()||[]);
+// Re-read before changing one assignment so an older tab never overwrites another episode.
+function setCompleted(id,done){const stored=load();if(stored!==null)completed=new Set(stored);if(done)completed.add(id);else completed.delete(id);try{localStorage.setItem(key,JSON.stringify([...completed]));}catch(e){}}
 function element(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;}
 function btn(text,action,cls){const b=element('button',text,cls||'s24-secondary');b.type='button';b.addEventListener('click',action);return b;}
 function link(text,href,cls){const a=element('a',text,cls||'s24-link');a.href=href;return a;}
 function returnFor(d){return '/stories/station-24/episode-'+d.episode+'/?play=1'+(d.game&&d.game.alternative?'&completed='+d.id:'')+'#chapter-'+(d.game&&d.game.alternative?d.next:d.after);}
-window.Station24Story={finish(kind){const d=data.find(x=>x.id===params.get('story'));const allowed={'first-day-rig':'rig','first-code-readback':'radio','frequent-flyer-baseline':'handoff'};if(!d||allowed[d.id]!==kind)return;const a=$('story-return');if(!a)return;if(d.game.alternative){completed.add(d.id);save();}a.href=returnFor(d);a.hidden=false;}};
+window.Station24Story={finish(kind){const d=data.find(x=>x.id===params.get('story'));const allowed={'first-day-rig':'rig','first-code-readback':'radio','frequent-flyer-baseline':'handoff'};if(!d||allowed[d.id]!==kind)return;const a=$('story-return');if(!a)return;if(d.game.alternative){setCompleted(d.id,true);}a.href=returnFor(d);a.hidden=false;}};
 if(!current)return;
 const sections=[...document.querySelectorAll('main section[id^="chapter-"]')];
 const after=$('chapter-'+current.after),next=$('chapter-'+current.next);
 const nav=document.querySelector('main nav'),ending=document.querySelector('main .ending');
 if(!after||!next||!nav)return;
-if(current.game&&current.game.alternative&&params.get('completed')===current.id){completed.add(current.id);save();}
+if(current.game&&current.game.alternative&&params.get('completed')===current.id){setCompleted(current.id,true);}
 let play=params.get('play')==='1',q=0,locked=false;
 const mode=element('aside','','s24-mode');
 const modeHeading=element('strong','Choose your experience');
@@ -27,7 +28,7 @@ const modeInfo=element('p','','s24-mode-info');modeInfo.setAttribute('role','sta
 const modeActions=element('div','','s24-actions');
 const playButton=btn('Play as a crew member',()=>setMode(true),'s24-primary');
 const readButton=btn('Read without missions',()=>setMode(false));
-const replay=btn('Replay this mission',()=>{completed.delete(current.id);save();try{const u=new URL(location.href);u.searchParams.delete('completed');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(e){}q=0;locked=false;setMode(true);renderQuestion();after.scrollIntoView({block:'start'});});
+const replay=btn('Replay this mission',()=>{setCompleted(current.id,false);try{const u=new URL(location.href);u.searchParams.delete('completed');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(e){}q=0;locked=false;setMode(true);renderQuestion();after.scrollIntoView({block:'start'});});
 modeActions.append(playButton,readButton,replay);mode.append(modeHeading,modeInfo,modeActions);nav.after(mode);
 const mission=element('aside','','s24-mission');mission.id='mission-'+current.id;
 const heading=element('h2',current.title);heading.id='mission-title-'+current.id;mission.setAttribute('aria-labelledby',heading.id);
@@ -38,7 +39,7 @@ const question=element('h3','');question.tabIndex=-1;
 const answers=element('div','','s24-answers');
 const feedback=element('p','','s24-feedback');feedback.setAttribute('role','status');
 const actions=element('div','','s24-actions');
-const advance=btn('Next detail',()=>{if(!locked)return;q++;if(q>=current.questions.length){completed.add(current.id);save();render();go.focus();}else{renderQuestion();question.focus();}},'s24-primary');advance.hidden=true;
+const advance=btn('Next detail',()=>{if(!locked)return;q++;if(q>=current.questions.length){setCompleted(current.id,true);render();go.focus();}else{renderQuestion();question.focus();}},'s24-primary');advance.hidden=true;
 const go=btn('Continue the story →',goNext,'s24-primary');go.hidden=true;
 const introPlay=btn('Play this story mission',()=>{setMode(true);question.focus();},'s24-primary');
 actions.append(advance,go,introPlay);
@@ -56,5 +57,9 @@ modeInfo.textContent=play?(done?'Interactive mode · assignment complete.':'Inte
 introPlay.hidden=play;go.hidden=!done;question.hidden=!play||done;answers.hidden=!play||done;feedback.hidden=!play||done;advance.hidden=true;
 if(done){progress.textContent='Assignment complete';feedback.hidden=false;feedback.textContent=current.scene;}else if(play){renderQuestion();}else{progress.textContent='Optional interactive moment';feedback.textContent='';}}
 render();
+// Refresh a restored story page or an open tab only when its own completion changed.
+function syncProgress(){const stored=load();if(stored===null)return;const wasDone=isDone();completed=new Set(stored);if(wasDone!==isDone()){q=0;locked=false;render();}}
+window.addEventListener('pageshow',event=>{if(event.persisted)syncProgress();});
+window.addEventListener('storage',event=>{if(event.key===key||event.key===null)syncProgress();});
 if(play&&isDone()&&params.get('completed')===current.id){goNext();}
 })();
