@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waveform Capnography Simulator | EMSCodeSim</title>
+<meta name="description" content="Practice nasal EtCO₂ monitoring, capnogram interpretation and reassessment in simulated adult EMS encounters.">
+<link rel="canonical" href="https://emscodesim.com/vitals/capnography.html">
+<link rel="stylesheet" href="/vitals/skill-room.css">
+<link rel="stylesheet" href="/vitals/capnography.css">
+<script defer src="/vitals/skill-room.js"></script>
+<script defer src="/vitals/capnography.js"></script>
+</head>
+<body>
+<main>
+<noscript>Enable JavaScript to operate this simulated capnograph.</noscript>
+<div class="layout">
+<section class="patient">
+<div class="tag">ADULT PATIENT · TRAINING ONLY</div>
+<label class="learning">Practice pattern<select id="pattern"></select></label>
+<h2 id="story"></h2>
+<p id="exam" role="status"></p>
+<div class="controls">
+<button id="assess">1 · Assess breathing</button>
+<button id="attach" disabled>2 · Apply sampling cannula</button>
+<button id="line" disabled>3 · Check patient &amp; line</button>
+<button id="repeat" disabled>4 · Reassess in 2 min</button>
+</div>
+<p id="hint" role="status"></p>
+</section>
+<section id="screen" aria-label="Simulated capnography monitor">
+<div class="top"><span id="state">○ STANDBY</span><button id="freeze" disabled>Freeze</button></div>
+<div class="numbers">
+<div>EtCO₂ <small>mmHg</small><strong id="co">—</strong></div>
+<div>RR <small>breaths/min</small><strong id="rr">—</strong></div>
+</div>
+<canvas id="strip" role="img" aria-label="No tracing"></canvas>
+<div class="axis"><span>CO₂ · mmHg</span><span>20 seconds · 1 s / division</span></div>
+<div id="timeline" aria-live="polite">Waiting for exhaled gas</div>
+<button id="compare" hidden>Review initial strip</button><div id="inspect" hidden><label>Inspect frozen strip <input type="range" min="0" max="200" id="cursor" value="140"></label><output id="point"></output></div>
+</section>
+</div>
+<section class="learning lesson">
+<h2>Follow one breath</h2>
+<p id="explain"></p>
+<p>Use Freeze and slide the marker along the trace. Compare where exhalation ends with the displayed EtCO₂. The monitor shows exhaled carbon dioxide, not oxygen saturation.</p>
+</section>
+<section id="chart">
+<div class="tag">FIELD NOTES · <span id="record">NO READINGS</span></div>
+<h2>Report your findings</h2>
+<form id="report">
+<fieldset id="fields" disabled>
+<label>Initial waveform<select id="shape" required><option value="">Choose a shape</option><option>Box with a near-level plateau</option><option>Sloped upstroke and rising plateau</option><option>No detectable waveform</option></select></label>
+<label>Initial EtCO₂<select id="range" required><option value="">Choose a range</option><option>Below 35 mmHg</option><option>35–45 mmHg</option><option>Above 45 mmHg</option><option>No reliable value</option></select></label>
+<label>Repeat reading<select id="trend" required><option value="">Compare the two readings</option><option>Higher EtCO₂</option><option>Lower EtCO₂</option><option>Unchanged EtCO₂</option><option>Signal restored</option></select></label>
+<label>Best interpretation<select id="meaning" required></select></label>
+<button type="submit">Check findings</button>
+</fieldset>
+</form>
+<div role="status" id="result"></div>
+<div class="bottom"><button id="next">New patient</button><span id="scores"></span></div>
+</section>
+<footer>Simulated adult examples with accelerated sampling and reassessment. Follow local protocols and device instructions. <a href="https://www.ncbi.nlm.nih.gov/books/NBK482169/">Capnography reference</a> · <a href="/vitals/">All skills</a></footer>
+</main></body></html>
