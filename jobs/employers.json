@@ -306,13 +306,13 @@
       "nameVerification": "seed-unverified"
     },
     {
-      "name": "Golden",
+      "name": "City of Golden Fire Department",
       "region": "Denver metro",
       "state": "Colorado",
-      "officialRecruitmentUrl": "https://www.governmentjobs.com/careers/goldenco/jobs/5570130-0/firefighter",
-      "lastSuccessfulCheck": "2026-12-13",
+      "officialRecruitmentUrl": "https://www.governmentjobs.com/careers/goldenco",
+      "lastSuccessfulCheck": "2026-12-19",
       "accessStatus": "accessible",
-      "verifiedOpeningCount": 1,
+      "verifiedOpeningCount": 2,
       "instagramUrl": null,
       "facebookUrl": null,
       "nameVerification": "official-source"
@@ -442,7 +442,7 @@
       "region": "Southern Colorado",
       "state": "Colorado",
       "officialRecruitmentUrl": "https://www.securityfiredept.org/employment",
-      "lastSuccessfulCheck": "2026-12-17",
+      "lastSuccessfulCheck": "2026-12-19",
       "accessStatus": "accessible",
       "verifiedOpeningCount": null,
       "instagramUrl": null,
