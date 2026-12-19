@@ -415,7 +415,7 @@
     "approved": true,
     "closes": "2027-01-03",
     "closesAt": "2027-01-03T23:59:00-07:00",
-    "verifiedOn": "2026-12-13"
+    "verifiedOn": "2026-12-19"
   },
   {
     "title": "Paramedic/EMT Alternate Field Supervisor",
@@ -458,5 +458,18 @@
     "deadlineType": "not-published",
     "deadlineSource": "https://jobs.lever.co/apex-paramedics/7e65b1b6-19a3-4c44-96c4-395fe2dae175",
     "verifiedOn": "2026-12-13"
+  },
+  {
+    "title": "Fire Apparatus Engineer — Full-time",
+    "city": "Golden",
+    "category": "Fire",
+    "salary": "$121,168.32–$127,312.64/year",
+    "applyUrl": "https://www.governmentjobs.com/careers/goldenco/jobs/5571762-0/fire-apparatus-engineer",
+    "employer": "City of Golden",
+    "state": "Colorado",
+    "approved": true,
+    "closes": "2027-01-03",
+    "closesAt": "2027-01-03T23:59:00-07:00",
+    "verifiedOn": "2026-12-19"
   }
 ]
