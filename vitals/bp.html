@@ -673,6 +673,13 @@ body[data-vital-topic=bp] :is(#postReview,.modal-card) :is(h2,p,strong,li){color
         return;
       }
       const correct=Math.abs(sys-systolic)<=TOLERANCE && Math.abs(dia-diastolic)<=TOLERANCE;
+      if(document.body.classList.contains('sk-room')&&!document.body.classList.contains('sk-learning')){
+        resultEl.className='result '+(correct?'ok':'bad');
+        resultEl.textContent=`${correct?'Correct':'Review your reading'} • You recorded ${sys}/${dia}. Expected ${systolic}/${diastolic} mmHg (±${TOLERANCE}). The first repeated taps mark systolic pressure. Their disappearance marks diastolic pressure in this case.`;
+        prepareReview();
+        readingSummary.textContent=resultEl.textContent;
+        return;
+      }
       if (correct){
         resultEl.textContent=`Correct — ${systolic}/${diastolic} mmHg. Select Reset for a new patient.`;
         resultEl.className='result ok';

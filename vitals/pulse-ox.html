@@ -371,14 +371,42 @@
   // Build choices UI
   function renderChoices(caseDef){
     choicesBox.innerHTML = '';
+    const practice=!!document.getElementById('applyProbe');
+    let chosen,fields;
+    if(practice){
+      fields=document.createElement('div');
+      fields.className='sk-ox-fields';
+      fields.innerHTML='<label>SpO₂ (%)<input required min="0" max="100" type="number" inputmode="numeric"></label><label>Pulse (bpm)<input required min="1" max="300" type="number" inputmode="numeric"></label>';
+      choicesBox.append(fields);
+    }
     caseDef.options.forEach(opt=>{
       const btn = document.createElement('button');
       btn.className = 'choice';
       btn.textContent = opt.label;
       btn.dataset.key = opt.key;
-      btn.onclick = () => gradeChoice(caseDef, opt.key, btn);
+      btn.onclick = () => {
+        if(!practice)return gradeChoice(caseDef,opt.key,btn);
+        chosen=btn;
+        choicesBox.querySelectorAll('.choice').forEach(item=>item.setAttribute('aria-pressed',String(item===chosen)));
+      };
       choicesBox.appendChild(btn);
     });
+    if(practice){
+      const check=document.createElement('button');
+      check.className='choice';check.textContent='Check answer';
+      check.onclick=()=>{
+        const inputs=[...fields.querySelectorAll('input')];
+        if(!inputs.every(input=>input.reportValidity()))return;
+        if(!chosen){explainBox.style.display='block';explainBox.textContent='Select an intervention first.';return}
+        const reading=[state.baseSpO2,state.pulse];
+        const score=inputs.filter((input,i)=>input.valueAsNumber===reading[i]).length;
+        inputs.forEach(input=>input.disabled=true);
+        gradeChoice(caseDef,chosen.dataset.key,chosen);
+        explainBox.prepend('Readings '+score+'/2 • Initial SpO₂ '+reading[0]+'%, pulse '+reading[1]+' bpm. The percentage represents saturation and the pulse is beats per minute. ');
+        explainBox.scrollIntoView({block:'nearest'});
+      };
+      choicesBox.append(check);
+    }
   }
 
   function lockChoices(){

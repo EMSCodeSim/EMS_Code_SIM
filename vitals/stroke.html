@@ -595,10 +595,11 @@
   /* ---------- Findings, grading ---------- */
   const exams=new Set(),round=window.studentRound;
   const answers=[fBalance,fEyes,fFace,fArms,fSpeech,fTime];
-  let note;
+  let note,impression;
   if(round){
     const host=document.createElement('div');
     btnGrade.parentNode.before(host);
+    impression=round.question(host,'Working impression',['Possible stroke','No positive screen findings']);
     note=round.noteField(host);
     answers.forEach(f=>{f.add(new Option('Select finding…',''),0);f.required=true});
     round.progress(0,5);
@@ -611,13 +612,13 @@
     document.getElementById('tab-'+key.toLowerCase())?.classList.add('sr-checked');
   }
   function resetForm(){
-    fBalance.value='normal'; fEyes.value='normal'; fFace.value='none'; fArms.value='none'; fSpeech.value='normal'; fTime.value='unknown';if(round)answers.forEach(f=>f.value='');
+    fBalance.value='normal'; fEyes.value='normal'; fFace.value='none'; fArms.value='none'; fSpeech.value='normal'; fTime.value='unknown';if(round)[...answers,impression,note].forEach(f=>f.value='');
     gradeBox.hidden=true; gradeList.innerHTML=''; gradeSummary.innerHTML='<strong>Results:</strong> —'; meaning.innerHTML='';
   }
 
   function grade(){
     if(round&&exams.size<5)return alert('Perform all five checks, including the full ten seconds of arm drift.');
-    if(round&&!round.complete([...answers,note]))return;
+    if(round&&!round.complete([...answers,impression,note]))return;
     const s = state.scenario;
     const user = { balance:fBalance.value, eyes:fEyes.value, face:fFace.value, arms:fArms.value, speech:fSpeech.value, time:fTime.value };
     const truth = {
@@ -686,7 +687,8 @@
     meaning.innerHTML = `<p><strong>What this can mean:</strong></p><ul>${lines.map(x=>`<li>${x}</li>`).join('')}</ul>`;
     if(round){
       stopAll();
-      round.finish(correct,6,['Your responses • '+answers.map(f=>f.selectedOptions[0].textContent).join(' / '),...Array.from(gradeList.children,x=>x.textContent)],note.value);
+      const expected=strokeSigns?'Possible stroke':'No positive screen findings';
+      round.finish(correct+Number(impression.value===expected),7,['Your responses • '+answers.map(f=>f.selectedOptions[0].textContent).join(' / '),...Array.from(gradeList.children,x=>x.textContent),'Your impression • '+impression.value,'Expected • '+expected,...lines],note.value);
       return;
     }
     gradeBox.hidden=false; gradeBox.scrollIntoView({behavior:'smooth',block:'start'});

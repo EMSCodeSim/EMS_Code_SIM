@@ -375,7 +375,7 @@ $('grade').onclick=()=>{
  $('learn').hidden=false;
  $('reviewLesson').hidden=false;
  if(saved){attempts.unshift(row);historyList();$('grade').disabled=true}
- $('result').textContent=answer+'\n'+(gaze ? teaching[motion]+'\n' : '')+(saved?'Saved.':'Storage unavailable. Attempt was not saved.');
+ $('result').textContent=answer+'\nCompare resting size before applying light, then judge how quickly each pupil constricts. Use 1–2 mm for small, 3–5 for midrange and 6–8 for large in this exercise.\n'+'\n'+(gaze ? teaching[motion]+'\n' : '')+(saved?'Saved.':'Storage unavailable. Attempt was not saved.');
 };
 $('clear').onclick=()=>{if(confirm('Clear all saved attempts?')&&write('attempts',[])){attempts.length=0;historyList();reset()}};
 rebuild(0);historyList();
