@@ -18,7 +18,7 @@ test.beforeAll(async () => {
 
   server = http.createServer((request, response) => {
     const pathname = new URL(request.url, 'http://localhost').pathname;
-    const art = pathname.match(/^\/(?:start-triage\/)?assets\/(patient-[1-5]\.webp)$/);
+    const art = pathname.match(/^\/(?:start-triage\/)?assets\/((?:patient-[1-5]|damaged-car|response-vehicle|road-barrier|road-debris|scene-background|triage-tent)\.webp)$/);
     if (art) {
       response.writeHead(200, { 'content-type': 'image/webp' });
       response.end(fs.readFileSync(path.join(root, 'assets', art[1])));
@@ -147,14 +147,17 @@ test('Pixel 5 users can complete the START triage flow without horizontal overfl
 
   const redTag = page.getByRole('button', { name: 'Red · Immediate' });
   await expect(redTag).toBeDisabled();
-  await tap(page.getByRole('button', { name: 'Check respirations' }));
+  await expect(page.getByRole('button', { name: '1 · Check respirations' })).toBeHidden();
+  await tap(page.getByRole('button', { name: 'Can patient walk? · Check' }));
+  await expect(redTag).toBeDisabled();
+  await tap(page.getByRole('button', { name: '1 · Check respirations' }));
   await expect(page.getByText('No spontaneous respirations observed.')).toBeVisible();
-  await tap(page.getByRole('button', { name: 'Reposition airway' }));
+  await tap(page.getByRole('button', { name: '2 · Reposition airway' }));
   await expect(page.getByText('After airway repositioning: Breathing 8/min')).toBeVisible();
   await expect(redTag).toBeEnabled();
   await tap(redTag);
   await expect(page.locator('#encounter')).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Check respirations' })).toBeHidden();
+  await expect(page.getByRole('button', { name: '1 · Check respirations' })).toBeHidden();
   await expect(page.locator('#targetGuidance')).toContainText('Patient');
   await expect(page.locator('#approach')).toContainText('Move closer to Patient');
   await expect(page.locator('#approach')).toBeDisabled();
@@ -243,15 +246,16 @@ test('GPS targeting keeps patients fixed and uses an arrival buffer', async ({ p
     player.y = 23 + GPS_INTERACT_METERS * GPS_SCALE - .5;
     updateTargetProgress();
     render();
-    const entered = !document.querySelector('#approach').disabled;
+    const entered = patientInRange(patients.find(p => p.id === 2));
     player.y = 23 + 7.5 * GPS_SCALE;
     updateTargetProgress();
     render();
-    const retained = !document.querySelector('#approach').disabled;
+    const retained = patientInRange(patients.find(p => p.id === 2));
     player.y = 23 + 10 * GPS_SCALE;
     updateTargetProgress();
     render();
-    const exited = document.querySelector('#approach').disabled;
+    // Another nearby patient may legitimately become assessable; test Patient 2 specifically.
+    const exited = !patientInRange(patients.find(p => p.id === 2));
     return { entered, retained, exited };
   });
   expect(states).toEqual({ entered: true, retained: true, exited: true });
@@ -286,7 +290,7 @@ test('patients grow with depth and dominate the scene at assessment range', asyn
     const far = patientAtDistance();
     const farScale = Number.parseFloat(far.style.getPropertyValue('--scale'));
 
-    player.y = 23 + GPS_INTERACT_METERS * GPS_SCALE - .5;
+    player.y = 23 + INTERACT_DISTANCE - .5;
     render();
     const near = patientAtDistance();
     return {
@@ -424,19 +428,28 @@ test('five transparent patient images load, scale in place, and complete the ass
   await expect(page.getByRole('heading', { name: 'Patient 1' })).toBeVisible();
   const assessmentImage = page.locator('#encounter .assessment-patient-art img[data-patient-art="1"]');
   await expect(assessmentImage).toHaveAttribute('src', await patientOne.locator('img[data-patient-art="1"]').getAttribute('src'));
-  await page.getByRole('button', { name: 'Green · Minor' }).click();
+  const green = page.getByRole('button', { name: 'Green · Minor' });
+  await expect(green).toBeDisabled();
+  await page.getByRole('button', { name: 'Can patient walk? · Check' }).click();
+  await expect(green).toBeEnabled();
+  await green.click();
 
   const steps = [
-    { id: 2, actions: ['Check respirations', 'Reposition airway'], tag: 'Red · Immediate' },
-    { id: 3, actions: ['Check respirations', 'Check radial pulse / refill', 'Assess simple commands'], tag: 'Red · Immediate' },
-    { id: 4, actions: ['Check respirations', 'Check radial pulse / refill', 'Assess simple commands'], tag: 'Yellow · Delayed' },
-    { id: 5, actions: ['Check respirations', 'Reposition airway'], tag: 'Black · Deceased' }
+    { id: 2, actions: ['Can patient walk? · Check', '1 · Check respirations', '2 · Reposition airway'], tag: 'Red · Immediate' },
+    { id: 3, actions: ['Can patient walk? · Check', '1 · Check respirations', '2 · Check radial pulse / refill', '3 · Assess simple commands'], tag: 'Red · Immediate' },
+    { id: 4, actions: ['Can patient walk? · Check', '1 · Check respirations', '2 · Check radial pulse / refill', '3 · Assess simple commands'], tag: 'Yellow · Delayed' },
+    { id: 5, actions: ['Can patient walk? · Check', '1 · Check respirations', '2 · Reposition airway'], tag: 'Black · Deceased' }
   ];
   for (const step of steps) {
     await page.evaluate(id => { const p = patients.find(item => item.id === id); player = { x: p.x, y: p.y + 10, heading: 0 }; activeTargetId = id; arrivedPatientId = id; render(); encounter(p); }, step.id);
     await expect(page.getByRole('heading', { name: 'Patient ' + step.id })).toBeVisible();
-    for (const action of step.actions) await page.getByRole('button', { name: action }).click();
-    await page.getByRole('button', { name: step.tag }).click();
+    const tag = page.getByRole('button', { name: step.tag });
+    for (const action of step.actions) {
+      await expect(tag).toBeDisabled();
+      await page.getByRole('button', { name: action }).click();
+    }
+    await expect(tag).toBeEnabled();
+    await tag.click();
   }
   expect(failedResources).toEqual([]);
   await page.getByRole('button', { name: 'Finish & review' }).click();
