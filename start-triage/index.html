@@ -139,7 +139,7 @@
 .scene-target-arrow{display:inline-block;flex:none;color:#ffdf78;font-size:17px;line-height:1;text-shadow:0 1px 3px #000;transition:transform .2s ease}
 .scene-target-cue.near{border-color:#a7e6bd;background:#123d31ed;color:#d9ffe5}
 .patient.patient-near{filter:drop-shadow(0 0 4px #ffe28c) drop-shadow(4px 13px 7px #071921bb)}
-@media(max-width:700px){.start-guide{top:33px;left:8px;width:min(350px,calc(100% - 16px));padding:8px 9px}.start-guide h2{font-size:.94rem}.start-guide li{font-size:.72rem;padding:3px 6px}.start-guide .gps-controls{margin:6px 0 2px}.start-guide .gps-controls button{min-height:38px}.start-guide .gps-note{font-size:.62rem}.scene-target-cue{top:25px;left:6px;max-width:138px;padding:5px 7px;font-size:11px}.scene-target-arrow{font-size:15px}}
+@media(max-width:700px){.start-guide{top:33px;left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 16px));padding:8px 9px}.start-guide h2{font-size:.94rem}.start-guide li{font-size:.72rem;padding:3px 6px}.start-guide .gps-controls{margin:6px 0 2px}.start-guide .gps-controls button{min-height:38px}.start-guide .gps-note{font-size:.62rem}.scene-target-cue{top:25px;left:6px;max-width:138px;padding:5px 7px;font-size:11px}.scene-target-arrow{font-size:15px}}
 
 /* Subtle world parallax keeps the roadside environment responsive as the responder turns. */
 .horizon{z-index:0;inset:0 -18%;transform:translate3d(var(--scene-far-pan,0px),var(--scene-far-forward,0px),0) scale(1.14);transform-origin:center center;transition:transform .2s ease-out;will-change:transform}
