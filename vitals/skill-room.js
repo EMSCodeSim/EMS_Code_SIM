@@ -2,6 +2,12 @@
 'use strict';
 // Each row pairs a teaching cue with an actual control on the patient or instrument.
 const skills={
+ capnography:['Waveform capnography','Assess breathing, obtain a tracing and compare the next reading.',
+ ['Look at the patient','#assess','Check responsiveness, airway, chest movement, rate and effort first. Address immediate threats without waiting for a reading.'],
+ ['Collect exhaled gas','#attach','Use a compatible CO₂ sampling cannula for this spontaneously breathing patient. Connect the line, position the nasal prongs and align the oral scoop with the mouth per device instructions.'],
+ ['Read the tracing','#screen','Look for repeating breaths. The rise shows exhaled CO₂, the plateau reflects alveolar gas and the final point before the drop is EtCO₂. Inspiration brings the trace back toward baseline. Freeze the strip to inspect a breath.'],
+ ['Check the signal','#line','Compare the monitor rate with visible chest movement. A missing trace calls for immediate patient assessment and a check for displaced or blocked tubing.'],
+ ['Trend the result','#repeat','Compare the second strip with the first. A typical adult reference is 35–45 mmHg. Ventilation, circulation and metabolism all affect EtCO₂. Interpret the shape, value and patient together.']],
  bp:['Manual blood pressure','Measure and report systolic and diastolic pressure in mmHg.',
  ['Prepare the arm','#gauge-container','Explain the exam. Fit a cuff to the bare upper arm and support it at heart level. Locate the brachial artery.'],
  ['Inflate the cuff','#pumpBtn','Estimate systolic pressure by palpation first. In this trainer, pump above the expected systolic until the beats disappear.'],
@@ -254,6 +260,11 @@ function init(){
    $('#skLearn').textContent='Learn ↗';
    $('#skTask').textContent='Record your observations and choose a working impression when asked. Check your answer to see how the findings fit together.';
  }
+ if(id==='capnography'){
+   document.addEventListener('capno-step',event=>{
+     if(learn){step=event.detail;draw()}
+   });
+ }
  const resetSkin=id==='skin'?setupSkin():null;
  function startPatient(){
    resetSkin?.();
@@ -436,3 +447,4 @@ function setupSkin(){
 }
 if(document.readyState==='complete')init();else window.addEventListener('DOMContentLoaded',()=>queueMicrotask(init),{once:true});
 })();
+
