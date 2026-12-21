@@ -18,7 +18,7 @@ test.beforeAll(async () => {
 
   server = http.createServer((request, response) => {
     const pathname = new URL(request.url, 'http://localhost').pathname;
-    const art = pathname.match(/^\/(?:start-triage\/)?assets\/(patient-[1-5]\.webp)$/);
+    const art = pathname.match(/^\/(?:start-triage\/)?assets\/((?:patient-[1-5]|damaged-car|response-vehicle|road-barrier|road-debris|scene-background|triage-tent)\.webp)$/);
     if (art) {
       response.writeHead(200, { 'content-type': 'image/webp' });
       response.end(fs.readFileSync(path.join(root, 'assets', art[1])));
@@ -120,6 +120,7 @@ test('Pixel 5 users can complete the START triage flow without horizontal overfl
   // Reset the test responder and lock Patient 2 so this flow can exercise the apnea/airway branch.
   await page.evaluate(() => {
     player = { x: 50, y: 50, heading: 0 };
+    manualTargetId = 2;
     activeTargetId = 2;
     arrivedPatientId = null;
     targetClosestDistance = Infinity;
@@ -147,7 +148,10 @@ test('Pixel 5 users can complete the START triage flow without horizontal overfl
 
   const redTag = page.getByRole('button', { name: 'Red · Immediate' });
   await expect(redTag).toBeDisabled();
+  await tap(page.getByRole('button', { name: 'Can patient walk? · Check' }));
+  await expect(redTag).toBeDisabled();
   await tap(page.getByRole('button', { name: 'Check respirations' }));
+  await expect(redTag).toBeDisabled();
   await expect(page.getByText('No spontaneous respirations observed.')).toBeVisible();
   await tap(page.getByRole('button', { name: 'Reposition airway' }));
   await expect(page.getByText('After airway repositioning: Breathing 8/min')).toBeVisible();
@@ -236,25 +240,29 @@ test('GPS targeting keeps patients fixed and uses an arrival buffer', async ({ p
   expect(await page.evaluate(() => patients.map(({ id, x, y }) => ({ id, x, y })))).toEqual(patientLocations);
 
   const states = await page.evaluate(() => {
-    activeTargetId = 2;
+    const patient = patients.find(p => p.id === 2);
+    manualTargetId = patient.id;
+    activeTargetId = patient.id;
     arrivedPatientId = null;
     targetClosestDistance = Infinity;
-    player.x = 48;
-    player.y = 23 + GPS_INTERACT_METERS * GPS_SCALE - .5;
-    updateTargetProgress();
-    render();
-    const entered = !document.querySelector('#approach').disabled;
-    player.y = 23 + 7.5 * GPS_SCALE;
-    updateTargetProgress();
-    render();
-    const retained = !document.querySelector('#approach').disabled;
-    player.y = 23 + 10 * GPS_SCALE;
-    updateTargetProgress();
-    render();
-    const exited = document.querySelector('#approach').disabled;
-    return { entered, retained, exited };
+    const approach = document.querySelector('#approach');
+    const moveToDistance = meters => {
+      player.x = patient.x;
+      player.y = patient.y + meters * GPS_SCALE;
+      updateTargetProgress();
+      render();
+      return { enabled: !approach.disabled, label: approach.textContent, active: activeTargetId, arrived: arrivedPatientId };
+    };
+    const entered = moveToDistance(GPS_INTERACT_METERS - .2);
+    const retained = moveToDistance(7.5);
+    const exited = moveToDistance(10);
+    const reenteredBuffer = moveToDistance(7.5);
+    const reentered = moveToDistance(GPS_INTERACT_METERS - .2);
+    return { entered, retained, exited, reenteredBuffer, reentered };
   });
-  expect(states).toEqual({ entered: true, retained: true, exited: true });
+  const inRange = { enabled: true, label: 'Assess Patient 2', active: 2, arrived: 2 };
+  const outOfRange = { enabled: false, label: 'Move closer to Patient 2', active: 2, arrived: null };
+  expect(states).toEqual({ entered: inRange, retained: inRange, exited: outOfRange, reenteredBuffer: outOfRange, reentered: inRange });
 });
 
 test('all five patients start ahead of the responder with Patient 1 as the first approach', async ({ page }) => {
@@ -279,14 +287,15 @@ test('patients grow with depth and dominate the scene at assessment range', asyn
     activeTargetId = 2;
     gpsMode = false;
     gpsAccuracy = 5;
-    player = { x: 48, y: 95, heading: 0 };
+    const patient = patients.find(p => p.id === 2);
+    player = { x: patient.x, y: 95, heading: 0 };
     render();
     const patientAtDistance = () => Array.from(document.querySelectorAll('.patient'))
       .find(element => element.getAttribute('aria-label')?.startsWith('Patient 2,'));
     const far = patientAtDistance();
     const farScale = Number.parseFloat(far.style.getPropertyValue('--scale'));
 
-    player.y = 23 + GPS_INTERACT_METERS * GPS_SCALE - .5;
+    player.y = patient.y + interactionDistance() - .5;
     render();
     const near = patientAtDistance();
     return {
@@ -424,7 +433,11 @@ test('five transparent patient images load, scale in place, and complete the ass
   await expect(page.getByRole('heading', { name: 'Patient 1' })).toBeVisible();
   const assessmentImage = page.locator('#encounter .assessment-patient-art img[data-patient-art="1"]');
   await expect(assessmentImage).toHaveAttribute('src', await patientOne.locator('img[data-patient-art="1"]').getAttribute('src'));
-  await page.getByRole('button', { name: 'Green · Minor' }).click();
+  const greenTag = page.getByRole('button', { name: 'Green · Minor' });
+  await expect(greenTag).toBeDisabled();
+  await page.getByRole('button', { name: 'Can patient walk? · Check' }).click();
+  await expect(greenTag).toBeEnabled();
+  await greenTag.click();
 
   const steps = [
     { id: 2, actions: ['Check respirations', 'Reposition airway'], tag: 'Red · Immediate' },
@@ -435,12 +448,20 @@ test('five transparent patient images load, scale in place, and complete the ass
   for (const step of steps) {
     await page.evaluate(id => { const p = patients.find(item => item.id === id); player = { x: p.x, y: p.y + 10, heading: 0 }; activeTargetId = id; arrivedPatientId = id; render(); encounter(p); }, step.id);
     await expect(page.getByRole('heading', { name: 'Patient ' + step.id })).toBeVisible();
-    for (const action of step.actions) await page.getByRole('button', { name: action }).click();
-    await page.getByRole('button', { name: step.tag }).click();
+    const tag = page.getByRole('button', { name: step.tag });
+    await expect(tag).toBeDisabled();
+    await page.getByRole('button', { name: 'Can patient walk? · Check' }).click();
+    for (const action of step.actions) {
+      await expect(tag).toBeDisabled();
+      await page.getByRole('button', { name: action }).click();
+    }
+    await expect(tag).toBeEnabled();
+    await tag.click();
   }
   expect(failedResources).toEqual([]);
   await page.getByRole('button', { name: 'Finish & review' }).click();
   await expect(page.getByRole('heading', { name: 'Scenario debrief' })).toBeVisible();
+  await expect(page.getByText('5 of 5 correctly tagged', { exact: false })).toBeVisible();
   await expect(page.getByText('Patient 5: black / expected BLACK')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
