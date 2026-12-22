@@ -54,9 +54,11 @@ test('homepage keeps four distinct training starts at desktop and phone sizes', 
     }
 
     const quick = page.getByRole('navigation', { name: 'More ways to use EMSCodeSim' });
-    await expect(quick.getByRole('link')).toHaveCount(3);
+    await expect(quick.getByRole('link')).toHaveCount(5);
     for (const [label, href] of [
       ['Games', '/ems-training-tools.html'],
+      ['Training Library', '/ems-training-library.html'],
+      ['Station 24', '/stories/station-24/'],
       ['Colorado jobs', '/jobs/'],
       ['FireOpsSim', 'https://fireopssim.com/roadmap/']
     ]) {
