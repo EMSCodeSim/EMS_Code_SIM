@@ -75,6 +75,36 @@
   }
   if (site === 'emscodesim' && plannerPath) document.addEventListener('rbc:ce-planner-export',()=>send('download_click','ce_planner_export'));
   send('page_view','classified_page_view');
+  // Match the Business Center's existing engagement contract: visible, recently
+  // active seconds, at most 15 per event. No text, answers or history is sent.
+  if (typeof crypto.randomUUID === 'function' && typeof performance !== 'undefined') {
+    let last = performance.now(), activity = last, pending = 0, visible = !document.hidden;
+    const optedOut = () => navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+    function flushEngagement() {
+      const seconds = Math.min(15, Math.floor(pending / 1000));
+      pending = 0;
+      if (seconds < 1 || optedOut()) return;
+      const payload = JSON.stringify({site,event:'engagement',path:page,sessionId,visitorId,eventId:crypto.randomUUID(),seconds});
+      fetch(endpoint,{method:'POST',mode:'cors',credentials:'omit',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:payload}).catch(()=>{});
+    }
+    function tick() {
+      const now = performance.now(), elapsed = now - last;
+      if (optedOut()) pending = 0;
+      else if (visible && elapsed > 0 && elapsed <= 2000) pending += Math.max(0, Math.min(elapsed, activity + 60000 - last));
+      last = now;
+      if (pending >= 15000) flushEngagement();
+    }
+    for (const event of ['pointerdown','keydown','scroll','touchstart']) document.addEventListener(event, () => {
+      tick(); activity = performance.now();
+    }, {passive:true,capture:true});
+    setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', () => {
+      tick(); flushEngagement(); visible = !document.hidden; last = performance.now();
+      if (visible) activity = last;
+    });
+    window.addEventListener('pagehide', () => { tick(); flushEngagement(); visible = false; });
+    window.addEventListener('pageshow', () => { last = performance.now(); activity = last; visible = !document.hidden; });
+  }
   document.addEventListener('click',e => {
     const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
     if (!a) return;
