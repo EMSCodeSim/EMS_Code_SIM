@@ -26,7 +26,7 @@
 /pupil-simulator                 /vitals/pupil.html                          301
 /loc-orientation-simulator       /vitals/aao.html                            301
 /rule-of-nines                   /vitals/nines.html                          301
-/apgar-simulator                 /APGAR/                                     301
+/apgar-simulator                 /apgar/                                     301
 
 # Extensionless internal support
 /vitals/bp /vitals/bp.html 301

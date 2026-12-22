@@ -4,7 +4,7 @@ ADD:
 styles/responsive.css
 
 REPLACE:
-APGAR/index.html
+apgar/index.html
 become-an-emt.html
 calcPrivacy.html
 ems-career-growth.html

@@ -30,7 +30,7 @@
     { label: 'Trauma', href: '/quiz/emt_quiz.html?topic=Trauma', study: '/trauma-training.html' },
     { label: 'Medical', href: '/quiz/emt_quiz.html?topic=Medical%20Emergencies', study: '/medication-training.html' },
     { label: 'Operations', href: '/quiz/emt_quiz.html?topic=EMS%20Operations', study: '/nremt-skill-sheets.html' },
-    { label: 'OB/GYN', href: '/quiz/emt_quiz.html?topic=Obstetrics%20%26%20Gynecology', study: '/APGAR/' }
+    { label: 'OB/GYN', href: '/quiz/emt_quiz.html?topic=Obstetrics%20%26%20Gynecology', study: '/apgar/' }
   ];
 
   function dayIndex() {
