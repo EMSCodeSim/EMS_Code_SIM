@@ -169,17 +169,31 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
   #survey>.row,#surveyTools{grid-column:1/-1}
   #survey .surveyResponse{grid-template-columns:1fr;align-self:center}
 }
+#soundBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+#soundBar label{display:flex;align-items:center;gap:8px;flex:1;font-size:.9rem}
+#soundLevel{min-width:76px;max-width:150px;flex:1;accent-color:#65ebcf;margin:0;padding:0;min-height:44px}
+[data-sound][aria-pressed=true]{background:#65ebcf;color:#062433}
+#soundBar small{flex-basis:100%}
+#voiceControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+#voiceControls button{font-size:.86rem;padding:5px 9px}
+@media print{#soundBar{display:none}}
 </style>
 </head>
 <body>
 <main>
 <header><span>EMSCodeSim <small>/ Field training</small></span><span class="tag">V3 • Instructor preview</span></header>
+<div id="soundBar">
+<button data-sound id="sceneSound" aria-pressed="false">Scene audio off</button>
+<label>Volume<input type="range" id="soundLevel" min="0" max="100" value="60"></label>
+<small id="audioStatus" role="status">Optional ambience and device voices. Exam sounds are separate.</small>
+</div>
 <section id="dispatch">
 <p class="tag">Dispatch • Medic 2 • 14:02</p>
 <h1>Riverside Park</h1>
 <p id="message"></p>
+<button id="playDispatch">Play radio dispatch</button>
 <p class="muted">Lead the call through handoff. Each action advances the simulation by the time shown. Reading and replaying clips take no simulated time. Progress lasts until you reload.</p>
-<button id="arrive" class="primary">Arrive and survey scene →</button>
+<button id="arrive" class="primary" disabled>Arrive and survey scene →</button>
 </section>
 <section id="survey" hidden aria-labelledby="surveyTitle">
 <div class="row"><h1 id="surveyTitle" tabindex="-1">South pavilion</h1><span id="surveyClock"></span></div>
@@ -241,6 +255,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="controls" role="group" aria-labelledby="areaTitle"></div>
 <dialog id="interview" aria-labelledby="talkTitle">
 <div class="row"><h2 id="talkTitle">Interview</h2><button id="leaveTalk">Back to care</button></div>
+<div id="voiceControls"><button data-sound aria-pressed="false">Scene audio off</button><button id="repeatVoice" disabled>Replay reply</button></div>
 <div class="people" role="group" aria-label="Choose who to ask">
 <button id="askPatient" aria-pressed="true">Patient</button>
 <button id="askFriend" aria-pressed="false">Friend</button>
@@ -299,5 +314,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <script src="interview.js"></script>
 <script src="survey.js"></script>
 <script src="session.js"></script>
+<script src="scene-audio.js"></script>
+<script>if (document.getElementById("arrive").onclick) document.getElementById("arrive").disabled = false;</script>
 </body>
 </html>

@@ -397,3 +397,76 @@ test('arrival scene has usable controls if photos fail', async ({page})=>{
   await page.click('#contactNow');
   await expect(page.locator('#scene')).toBeVisible();
 });
+
+test('optional scene audio follows location, pauses for exams and reads only scripted replies',async ({page})=>{
+  await clearSiteStorage(page);
+  await page.addInitScript(()=>{
+    window.spoken=[];
+    window.playing=new Set();
+    window.SpeechSynthesisUtterance=class {constructor(text){this.text=text;}};
+    Object.defineProperty(window,'speechSynthesis',{value:{
+      getVoices:()=>[], speak:u=>window.spoken.push(u.text), cancel:()=>window.spoken.push('cancel')
+    }});
+    const start=AudioBufferSourceNode.prototype.start;
+    const stop=AudioBufferSourceNode.prototype.stop;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(this.loop)window.playing.add(this);
+      return start.apply(this,args);
+    };
+    AudioBufferSourceNode.prototype.stop=function(...args){
+      window.playing.delete(this);
+      return stop.apply(this,args);
+    };
+  });
+  await page.goto('/patient-simulator-v3/');
+  const loops=()=>page.evaluate(()=>window.playing.size);
+  await expect(page.locator('#sceneSound')).toHaveAttribute('aria-pressed','false');
+  expect(await loops()).toBe(0);
+  await page.click('#playDispatch');
+  expect(await page.evaluate(()=>spoken[0])).toContain('Medic 2');
+  await page.click('#arrive');
+  await expect.poll(loops).toBe(1);
+  await page.click('#contactNow');
+  await expect.poll(loops).toBe(2);
+  await page.click('#action-history');
+  await page.fill('#question','Any medical conditions?');
+  await page.press('#question','Enter');
+  await expect.poll(()=>page.evaluate(()=>spoken.at(-1))).toBe('I have asthma.');
+  await page.click('#repeatVoice');
+  expect(await page.evaluate(()=>spoken.filter(t=>t==='I have asthma.').length)).toBe(2);
+  expect(await page.evaluate(()=>spoken.join(' '))).not.toContain('Any medical conditions?');
+  await page.click('#leaveTalk');
+  await expect(page.locator('#clock')).toHaveText('+00:10');
+  await page.click('[data-area=chest]');
+  await page.click('#action-lungs');
+  await expect.poll(loops).toBe(0);
+  await page.click('#abandon');
+  await expect.poll(loops).toBe(2);
+  await page.click('[data-area=crew]');
+  await page.click('#action-transport');
+  await expect.poll(loops).toBe(1);
+  await page.click('#sceneSound');
+  await expect.poll(loops).toBe(0);
+  await page.click('#sceneSound');
+  await expect.poll(loops).toBe(1);
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect.poll(loops).toBe(0);
+  await expect(page.locator('#soundBar')).toBeHidden();
+});
+
+test('dispatch and interviews work without a speech reader',async ({page})=>{
+  await clearSiteStorage(page);
+  await page.addInitScript(()=>Object.defineProperty(window,'speechSynthesis',{value:undefined}));
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#playDispatch');
+  await expect(page.locator('#audioStatus')).toContainText('Voice unavailable');
+  await page.click('#arrive');
+  await page.click('#contactNow');
+  await page.click('#action-history');
+  await page.click('[data-topic=medical]');
+  await expect(page.locator('#dialogue')).toContainText('I have asthma.');
+  await page.click('#voiceControls [data-sound]');
+  await page.click('#leaveTalk');
+  await expect(page.locator('#sceneSound')).toHaveAttribute('aria-pressed','false');
+});
