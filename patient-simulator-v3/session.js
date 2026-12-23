@@ -9,8 +9,6 @@ const findings = {
   primary: e => 'Airway patent. ' + e.appearance + ' RR ' + e.rr + '/min. Rapid radial pulse.',
   lungs: e => e.sounds,
   monitor: vitals,
-  history: () => profile.name + ' • Symptoms began ' + profile.onset + '. History of asthma. ' +
-    profile.inhalerUse + ' Allergies: ' + profile.allergies + '.',
   oxygen: () => 'Oxygen started under local protocol. Recheck oxygenation and breathing separately.',
   als: () => 'Dispatch confirms your ALS request.',
   bronchodilator: () => 'Authorized treatment started. Response may take time.',
@@ -77,6 +75,10 @@ function selectArea(area) {
   for (const key of Object.keys(actions)) {
     const button = byId('action-' + key);
     button.hidden = !keys.includes(key);
+    if (key === 'history' && call.started.transport) {
+      button.querySelector('span').textContent = 'Talk to patient';
+      continue;
+    }
     button.querySelector('span').textContent = area === 'bag' && tools[key] ? tools[key][0] : actions[key][0];
   }
   if (byId('areaTitle').getBoundingClientRect().bottom > innerHeight - 100)
@@ -92,7 +94,7 @@ function show(e, text) {
   const note = stamp(e.time) + ' • ' + text;
   byId('finding').textContent = note;
   item(byId('notes'),'li',note);
-  if (e.time) requestAnimationFrame(() => {
+  if (e.time && !byId('interview').open) requestAnimationFrame(() => {
     const bounds = byId('finding').getBoundingClientRect();
     if (bounds.top < 0 || bounds.bottom > innerHeight)
       byId('finding').scrollIntoView({block:'center'});
@@ -112,9 +114,10 @@ for (const [key,[label,seconds]] of Object.entries(actions)) {
   }
   item(button,'span',label);
   button.id = 'action-' + key;
-  const status = item(button,'small','+' + seconds + 's');
+  const status = item(button,'small',key === 'history' ? '+10s each' : '+' + seconds + 's');
   button.onclick = () => {
     if (byId('regions').hidden) stopViewing();
+    if (key === 'history') return openInterview();
     if (key === 'bronchodilator' && !confirm('For this fictional case, have you checked history, prior use, contraindications and authorization under your protocol?')) return;
     if (['bp','capno','monitor','lungs'].includes(key)) {
       byId('clip').pause();
@@ -154,6 +157,7 @@ byId('finish').onclick = () => {
   byId('scene').hidden = true;
   byId('report').hidden = false;
   const checks = review(call);
+  interviewReview();
   byId('summary').textContent = stamp(call.time) + ' elapsed • ' + checks.filter(c => c[1]).length +
     ' of ' + checks.length + ' actions observed';
   const end = condition(call);
