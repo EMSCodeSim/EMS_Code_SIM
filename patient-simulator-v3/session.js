@@ -48,6 +48,11 @@ for (const [key,[label,seconds]] of Object.entries(actions)) {
   const status = item(button,'small','+' + seconds + 's');
   button.onclick = () => {
     if (key === 'bronchodilator' && !confirm('For this fictional case, have you checked history, prior use, contraindications and authorization under your protocol?')) return;
+    if (['bp','capno','monitor','lungs'].includes(key)) {
+      byId('clip').pause();
+      examine(key);
+      return;
+    }
     if (key === 'radial') {
       byId('pulseDialog').showModal();
       return;
@@ -80,6 +85,9 @@ byId('finish').onclick = () => {
     : end.clip === 'improved' ? 'Breathing effort eased in this simulation. Review residual symptoms and ongoing monitoring.'
     : 'Distress persists. Review the timing of interventions and reassessment.') +
     ' This checklist records actions only. It does not grade timing or clinical competence.';
+  for (const e of call.events.filter(e => e.measurement)) {
+    item(byId('accuracy'),'p',stamp(e.time) + ' • ' + e.measurement + ' — ' + e.comparison);
+  }
   for (const e of call.events.filter(e => e.key === 'radial')) {
     item(byId('accuracy'),'p',stamp(e.time) + ' • Your pulse estimate: ' + e.estimate +
       ' bpm. Simulated rhythm: ' + e.sample + ' bpm. Difference: ' + Math.abs(e.sample-e.estimate) + ' bpm.');
