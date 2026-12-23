@@ -20,6 +20,43 @@
 <!-- Homepage layout and contrast live in /styles/ideal-home.css -->
 
 <link rel="stylesheet" href="/styles/emscodesim-crew.css">
+<style>
+.home-page .hero-actions.home-start-grid{grid-template-columns:1fr;max-width:390px;animation:none}
+.home-page .hero-actions.home-start-grid a{min-height:48px;justify-content:space-between;padding:12px 16px}
+.home-page .home-start-grid a::after{content:"→";margin-left:8px}
+.home-page .home-secondary-links{margin-top:10px;max-width:560px}
+.home-page .hero-copy .hero-brand{display:none}
+.home-page .hero-copy > *{animation:none}
+.home-page #openSections{display:none}
+#sections{width:min(92vw,420px);max-height:84vh;max-height:84dvh;margin:auto;padding:0;border:0;border-radius:16px;background:white;color:#102c43;overscroll-behavior:contain}
+#sections::backdrop{background:rgba(4,22,39,.65)}
+html:has(#sections[open]){overflow:hidden}
+#sections form{position:sticky;top:0;background:#102c43;color:white;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:8px}
+#sections button,.home-page #openSections{background:#0b527a;color:white;border:0;border-radius:9px;padding:0 12px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+#sections button{background:white;color:#102c43}
+#sections nav{display:block;padding:0 16px 12px}
+#sections a,#sections summary{display:block;min-height:48px;padding:14px 8px;color:#123a57;font-weight:700;text-decoration:none;border-bottom:1px solid #dae5ec;cursor:pointer}
+#sections summary::after{content:"+";float:right}
+#sections details[open] summary::after{content:"−"}
+#sections details a{padding-left:20px;background:#eff6fb;font-weight:500}
+#sections :is(a,summary,button):focus-visible{outline:3px solid #e6961d;outline-offset:-3px}
+#sections :is(a,summary){scroll-margin-top:74px}
+@media(max-width:980px){
+  .home-page #openSections:not([hidden]){display:block;white-space:nowrap}
+  .home-page .nav-wrap{gap:6px;flex-wrap:nowrap}
+  .home-page .nav-wrap:has(#openSections:not([hidden])) .header-cta{display:inline-flex!important;flex:0 0 auto;order:0;margin-left:auto;padding:6px 8px;min-height:44px}
+  .home-page .brand small{display:none}
+  .home-page .hero-home-inner{padding-block:22px}
+  .home-page .hero-copy #heroCopy{display:none}
+  .home-page .home-secondary-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+  .home-page .home-secondary-links a{justify-content:center;text-align:center}
+  .home-page .home-secondary-links a:last-child{grid-column:1/-1}
+}
+@media(max-width:359px){
+  .home-page .brand picture{display:none}
+  .home-page .brand{font-size:1rem}
+}
+</style>
 </head>
 <body class="home-page"><a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header"><nav aria-label="Primary navigation" class="nav-wrap">
@@ -30,7 +67,12 @@
 <span>Menu</span>
 <select aria-label="Navigate EMSCodeSim" class="mobile-menu" id="mobileMenu"><option value="">Choose a section…</option><option value="/">Home</option><option value="/jobs/">Fire &amp; EMS Jobs</option><optgroup label="Start EMS"><option value="/explore-ems.html">Explore EMS careers</option><option value="/become-an-emt.html">Become an EMT</option><option value="/emt-school-finder.html">Find an EMT school</option><option value="/emt-school-directory.html">Browse EMT schools</option><option value="/emt-program-cost.html">Program costs and aid</option></optgroup><optgroup label="Learn"><option value="/emt-prep.html">Free EMT Prep Program</option><option value="/emt-school-success.html">Succeed in EMT School</option><option value="/first-100-shifts.html">First 100 shifts</option></optgroup><optgroup label="Practice"><option value="/vitals/">Practice tools and simulators</option><option value="/ems-training-library.html">Training Library</option><option value="/daily-protocol.html">Daily protocol drill</option><option value="/emt-flashcards.html">EMT flashcards</option><option value="/quiz/">Daily quiz</option><option value="/skills-session">BLS Boot Camp</option></optgroup><optgroup label="Games"><option value="/ems-training-tools.html">EMS Games Arcade</option></optgroup><optgroup label="Simulate"><option value="/vitals/scenario-launcher.html">Patient scenarios</option><option value="/ems-drills.html">Department drills</option><option value="/nremt-cognitive-prep.html">NREMT exam prep</option></optgroup><optgroup label="Stories"><option value="/stories/station-24/">Station 24: The Rookie</option></optgroup><optgroup label="Career"><option value="/ems-career-planner.html">Career pathway planner</option><option value="/ems-career-growth.html">Career paths and pay</option><option value="/ems-recertification.html">Recertification</option><option value="/ems-wellness.html">Wellness</option><option value="/ems-retirement.html">Retirement planning</option><option value="/ems-progress-tracker.html">Progress tracker</option></optgroup><optgroup label="More"><option value="/about.html">About EMSCodeSim</option><option value="/search.html">Search the site</option></optgroup></select>
 </label>
+<button type="button" id="openSections" aria-haspopup="dialog" hidden>☰ Menu</button>
 </nav></header>
+<dialog id="sections" aria-labelledby="sectionsTitle">
+  <form method="dialog"><strong id="sectionsTitle">Explore EMSCodeSim</strong><button autofocus>Close</button></form>
+  <nav aria-label="All sections"></nav>
+</dialog>
 <main id="main">
 <section class="hero-home" aria-label="EMSCodeSim introduction">
 <div class="hero-media" aria-hidden="true">
@@ -41,15 +83,16 @@
 <p class="hero-brand">EMSCodeSim</p>
 <span class="hero-stage-kicker" id="heroKicker">Free EMT practice · no account required</span>
 <h1 id="heroTitle">Free EMS training and patient simulations</h1>
-<p id="heroCopy">Practice EMT skills, try NREMT-style questions, or run a realistic patient call.</p>
+<p id="heroCopy">Choose a skill, work through a call, or study for your exam.</p>
 <h2 class="home-start-heading">Start here</h2>
 <nav class="hero-actions home-start-grid" aria-label="Start training">
-<a class="btn-primary home-btn primary" href="/quiz/emt_quiz.html" id="heroPrimary">Take a quiz</a>
-<a class="btn-secondary home-btn" href="/vitals/" id="heroSkills">Practice a skill</a>
+<a class="btn-primary primary home-btn" href="/vitals/" id="heroSkills">Practice a skill</a>
 <a class="btn-secondary home-btn" href="/vitals/scenario-launcher.html" id="heroSecondary">Run a patient call</a>
-<a class="btn-secondary home-btn" href="/ems-drills.html" id="heroDrills">Train my crew</a>
+<a class="btn-secondary home-btn" href="/nremt-cognitive-prep.html">Prepare for the NREMT</a>
 </nav>
 <nav class="home-secondary-links" aria-label="More ways to use EMSCodeSim">
+<a href="/quiz/emt_quiz.html" id="heroPrimary">Take a quiz</a>
+<a href="/ems-drills.html" id="heroDrills">Train my crew</a>
 <a href="/ems-training-tools.html">Games</a><a href="/ems-training-library.html">Training Library</a><a href="/stories/station-24/">Station 24</a><a href="/jobs/">Colorado jobs</a><a href="https://fireopssim.com/roadmap/">FireOpsSim</a>
 </nav>
 <p class="stage-summary-line">No setup needed. <a href="#career-stage">Personalize by career stage</a> if you want to.</p>
@@ -163,6 +206,41 @@
   buttons.forEach((b,i)=>b.addEventListener('click',()=>render(i,false,true)));$('stagePrev')?.addEventListener('click',()=>render(index-1,true,true));$('stageNext')?.addEventListener('click',()=>render(index+1,true,true));panel?.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();render(index+1,true,true)}if(e.key==='ArrowLeft'){e.preventDefault();render(index-1,true,true)}});
   $('phoneStage').addEventListener('change',e=>{const next=stages.findIndex(s=>s.id===e.target.value);if(next>=0)render(next,false,true)});
   $('mobileMenu')?.addEventListener('change',e=>{if(e.target.value)location.href=e.target.value});render(index,false);
+})();
+</script>
+<script>
+(() => {
+  const menu = document.getElementById('sections');
+  const toggle = document.getElementById('openSections');
+  const select = document.getElementById('mobileMenu');
+  if (!menu.showModal) return;
+  const nav = menu.querySelector('nav');
+  // Keep the native selector as the single list of destinations and fallback.
+  function addLink(parent, option) {
+    const link = document.createElement('a');
+    link.href = option.value;
+    link.textContent = option.text;
+    parent.append(link);
+  }
+  for (const item of select.children) {
+    if (item.tagName === 'OPTGROUP') {
+      const group = document.createElement('details');
+      const title = document.createElement('summary');
+      title.textContent = item.label;
+      group.append(title);
+      for (const option of item.children) addLink(group, option);
+      nav.append(group);
+    } else if (item.value) addLink(nav, item);
+  }
+  toggle.onclick = () => menu.showModal();
+  menu.onclick = event => {
+    if (event.target.closest('a')) menu.close();
+  };
+  matchMedia('(min-width: 981px)').addEventListener('change', event => {
+    if (event.matches && menu.open) menu.close();
+  });
+  select.closest('label').style.display = 'none';
+  toggle.hidden = false;
 })();
 </script>
 </body></html>
