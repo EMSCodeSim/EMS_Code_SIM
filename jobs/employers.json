@@ -898,11 +898,11 @@
       "region": "Southern Colorado",
       "state": "Colorado",
       "officialRecruitmentUrl": "https://www.pagosafire.org/employment",
-      "lastSuccessfulCheck": null,
-      "accessStatus": "indexed-only",
-      "verifiedOpeningCount": null,
+      "lastSuccessfulCheck": "2026-12-23",
+      "accessStatus": "accessible",
+      "verifiedOpeningCount": 1,
       "instagramUrl": null,
-      "facebookUrl": null,
+      "facebookUrl": "https://www.facebook.com/PagosaFire",
       "nameVerification": "official-source"
     }
   ]
