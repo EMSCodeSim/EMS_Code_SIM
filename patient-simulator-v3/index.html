@@ -101,6 +101,24 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
   #locationLabel{font-size:1.26rem}
   #appearance,#prompt{font-size:.875rem}
 }
+#interview{width:min(96vw,520px);max-height:94dvh;padding:14px}
+#interview h2{margin:0}
+#interview .people{display:flex;gap:8px;margin:10px 0}
+.people button{flex:1}
+.people [aria-pressed=true]{background:#65ebcf;color:#092532}
+#dialogue{min-height:80px;max-height:27dvh;overflow:auto;padding:10px;background:#081724;border-radius:10px;overscroll-behavior:contain}
+#dialogue p,#exchanges p,#notes li{overflow-wrap:anywhere}
+#dialogue p{margin:4px 0 10px;line-height:1.4}
+#dialogue .student{margin-left:24px;color:#c7d9eb;text-align:right}
+#dialogue .patient{color:#75ebd4}
+#dialogue .friend{color:#ffcf78}
+#askForm{display:flex;gap:6px;margin:10px 0}
+#askForm input{margin:0;min-width:0;flex:1}
+#suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#suggestions button{padding:6px 10px;font-size:.9rem;text-align:left}
+#interview summary{color:#92ddff}
+#interview small{line-height:1.35;display:block}
+#exchanges p{break-inside:avoid}
 </style>
 </head>
 <body>
@@ -139,6 +157,21 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="finding" role="status"></div>
 <div class="row"><h2 id="areaTitle"></h2><button id="backToPatient">↑ Patient</button></div>
 <div id="controls" role="group" aria-labelledby="areaTitle"></div>
+<dialog id="interview" aria-labelledby="talkTitle">
+<div class="row"><h2 id="talkTitle">Interview</h2><button id="leaveTalk">Back to care</button></div>
+<div class="people" role="group" aria-label="Choose who to ask">
+<button id="askPatient" aria-pressed="true">Patient</button>
+<button id="askFriend" aria-pressed="false">Friend</button>
+</div>
+<small id="talkContext"></small>
+<div id="dialogue" role="log" aria-label="Interview transcript" tabindex="0"></div>
+<form id="askForm">
+<input type="text" id="question" aria-label="Your question" placeholder="Ask one question…" maxlength="180" autocomplete="off" required>
+<button class="primary">Ask</button>
+</form>
+<small>Fictional details only. Each question takes 10 simulated seconds.</small>
+<details open><summary>Suggested questions</summary><div id="suggestions"></div></details>
+</dialog>
 <dialog id="instrument" aria-labelledby="testName">
 <h2 id="testName"></h2>
 <form id="measurement">
@@ -169,6 +202,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section><h2 id="summary"></h2><p id="response"></p><div id="accuracy"></div><ul id="feedback"></ul></section>
 <section><h2>Patient trend • simulated values</h2><p class="muted">Includes unmeasured values for debrief. Times mark action completion.</p>
 <table><thead><tr><th>Time</th><th>Action</th><th>RR</th><th>Pulse</th><th>SpO₂</th></tr></thead><tbody id="trend"></tbody></table></section>
+<section><h2>Interview review</h2><p id="missed"></p><div id="exchanges"></div></section>
 <section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Review with your instructor. Text is ungraded.</p></section>
 <div class="row"><button id="retry" class="primary">Run again</button><button id="print">Print report</button></div>
 </div>
@@ -177,6 +211,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <script src="../patient-simulator-v2/scenarios/adult-asthma.js"></script>
 <script src="model.js"></script>
 <script src="instruments.js"></script>
+<script src="interview.js"></script>
 <script src="session.js"></script>
 </body>
 </html>
