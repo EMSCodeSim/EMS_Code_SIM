@@ -105,6 +105,7 @@ function surveyReview() {
     item(byId('surveyLog'),'li',stamp(e.time) + ' • ' + e.sceneLabel + ' • ' + e.finding);
   }
   byId('routeReview').textContent = discoveries.has('clear') ? 'You cleared the stretcher route.' :
+    call.trip ? 'The crew cleared the path during loading. Discuss how to prepare access before the move.' :
     discoveries.has('access_route') ? 'You checked access. The crowd remained near the stretcher route.' :
       'Stretcher access was not checked. How could the crowd affect transport?';
 }

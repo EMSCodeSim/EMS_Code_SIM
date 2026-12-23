@@ -1,0 +1,159 @@
+'use strict';
+
+// One fictional route. Reading, planning and typing do not advance the case.
+// Action completion and ventilation cycles use the original call clock.
+const tripSeconds = 240;
+const cotPhoto = byId('tripThumb');
+function cotLoaded() {
+  byId('portrait').classList.add('loaded');
+}
+cotPhoto.onload = cotLoaded;
+if (cotPhoto.complete && cotPhoto.naturalWidth) cotLoaded();
+
+function planMove() {
+  if (call.trip || call.finished || call.stopped || call.bvm) return;
+  byId('transferForm').reset();
+  byId('routeInfo').textContent = discoveries.has('clear')
+    ? 'The stretcher path is clear.'
+    : 'The crew will clear the path during loading (+10s).';
+  updateLoadingTime();
+  byId('transfer').showModal();
+}
+function updateLoadingTime() {
+  const extra = byId('transferForm').elements.move.value === 'extra';
+  const seconds = actions.transport[1]+(extra ? 30 : 0)+(discoveries.has('clear') ? 0 : 10);
+  byId('depart').textContent = 'Depart • +'+seconds+'s';
+  return seconds;
+}
+byId('transferForm').onchange = updateLoadingTime;
+byId('cancelMove').onclick = ()=>byId('transfer').close();
+byId('transferForm').onsubmit = event=>{
+  event.preventDefault();
+  if (call.trip || !byId('transfer').open) return;
+  const extra = event.currentTarget.elements.move.value === 'extra';
+  const duration = updateLoadingTime();
+  byId('transfer').close();
+  // Advance in one step so a partner can finish mid-transfer, but an
+  // interrupted transfer never gets transport credit.
+  if (!advance(call,call.time+duration)) return;
+  depart(extra ? 'Stretcher with lifting assistance' : 'Stretcher from bench',duration);
+};
+
+function depart(method,loading) {
+  if (call.trip || call.finished) return;
+  const start = call.time;
+  call.started.transport = start;
+  call.trip = {start,due:start+tripSeconds,method,loading,reports:[]};
+  const event = {key:'transport',time:start,sceneLabel:method+' • Departed',...condition(call)};
+  call.events.push(event);
+  stopViewing();
+  byId('scene').classList.add('travel');
+  byId('returnPark').hidden = true;
+  byId('action-transport').disabled = true;
+  byId('action-transport').querySelector('small').textContent = '✓ '+stamp(start);
+  byId('patientTitle').textContent = 'On the stretcher';
+  byId('prompt').textContent = 'Select a region or open the physical exam. Use your findings to assess change.';
+  byId('examPatient').alt = 'Patient on the ambulance stretcher. Select an exam region below.';
+  byId('examPatient').src = 'ambulance.webp';
+  byId('trip').hidden = false;
+  byId('action-history').querySelector('span').textContent = 'Talk to patient';
+  if (!call.bvm) selectArea('contact');
+  show(event,method+' • '+findings.transport());
+  requestAnimationFrame(()=>byId('locationLabel').scrollIntoView({block:'start'}));
+}
+
+// A separate crew handles loading while the original team continues BVM.
+// No breath is automated, and the clock never jumps during assistance.
+byId('bvmMove').onclick = ()=>{
+  if (!call.bvm || call.bvm.inhale || call.trip || call.moveRequested!=null) return;
+  call.moveRequested = call.time;
+  bvmNote('Transport crew requested. Continue ventilation during loading.');
+  updateTrip();
+};
+
+function updateTrip() {
+  const bagging = !byId('bvm').hidden;
+  const squeeze = Boolean(call.bvm?.inhale);
+  const move = byId('bvmMove');
+  move.hidden = !!call.trip || !call.bvm;
+  move.disabled = squeeze || call.moveRequested!=null;
+  if (!call.trip && call.moveRequested!=null) {
+    const loading = call.time-call.moveRequested;
+    if (loading>=30 && !squeeze) return depart('Stretcher with transport crew during BVM',loading);
+    move.textContent = 'Crew loading • '+(30-loading)+'s remaining';
+  }
+  const trip = call.trip;
+  if (!trip) return;
+  const left = Math.max(0,trip.due-call.time);
+  const arrived = left===0;
+  byId('tripThumb').hidden = !bagging || !cotPhoto.naturalWidth;
+  byId('locationLabel').textContent = arrived ? 'Hospital bay' : 'Medic 2 • En route';
+  byId('phase').textContent = arrived ? 'At destination' : 'Ambulance';
+  byId('eta').textContent = arrived ? 'Arrived '+stamp(trip.due) : 'ETA '+stamp(left);
+  byId('tripProgress').value = tripSeconds-left;
+  const status = arrived ? 'The ED team is ready. Continue care until you transfer the patient.'
+    : bagging ? 'Continue assisted ventilation. Completed cycles advance the trip.'
+    : call.stopped ? 'Travel paused for airway care.' : 'Continue patient care. Each action advances the trip.';
+  const last = trip.reports.at(-1);
+  byId('tripStatus').textContent = status + (last ? ' • Radio acknowledged '+stamp(last.time) : '');
+  byId('ride').hidden = arrived || bagging || call.stopped;
+  byId('ride').textContent = 'Observe • '+Math.min(30,left)+'s';
+  byId('openRadio').hidden = arrived;
+  byId('openRadio').disabled = squeeze;
+  byId('openRadio').textContent = last ? 'Radio update' : 'Radio report';
+  byId('toHandoff').hidden = !arrived;
+  byId('toHandoff').disabled = squeeze;
+  byId('finish').textContent = arrived ? 'Transfer care and debrief' : 'End early and debrief';
+  byId('handoffTitle').textContent = arrived ? 'Bedside report to the ED team' : 'Prepare your handoff';
+  if (arrived && !trip.logged) {
+    trip.logged = true;
+    item(byId('notes'),'li',stamp(trip.due)+' • Arrived at Riverside ED.');
+  }
+}
+byId('ride').onclick = ()=>{
+  if (!call.trip || call.stopped || call.bvm || !byId('bvm').hidden || call.time>=call.trip.due) return;
+  if (!advance(call,Math.min(call.trip.due,call.time+30))) return;
+  const e = {observeRide:true,time:call.time,sceneLabel:'Observed patient in transit',...condition(call)};
+  call.events.push(e);
+  show(e,e.appearance);
+  if (e.failing) byId('assistBvm').scrollIntoView({block:'center'});
+};
+byId('toHandoff').onclick = ()=>byId('handoff').focus();
+byId('openRadio').onclick = ()=>{
+  byId('radioEta').textContent = 'ETA '+stamp(call.trip.due-call.time);
+  byId('radio').showModal();
+};
+byId('closeRadio').onclick = ()=>byId('radio').close();
+byId('radioForm').onsubmit = event=>{
+  event.preventDefault();
+  const trip = call.trip;
+  if (!trip || call.time>=trip.due || !byId('radio').open) return;
+  const parts = [];
+  for (const id of ['concern','observed','careGiven']) {
+    const field = byId(id);
+    if (!field.value.trim()) { field.value=''; field.reportValidity(); return; }
+    parts.push(field.value.trim());
+  }
+  trip.reports.push({time:call.time,text:parts.join(' • ')});
+  item(byId('notes'),'li',stamp(call.time)+' • Radio report logged for Riverside ED.');
+  byId('radio').close();
+  event.currentTarget.reset();
+  updateTrip();
+};
+function reviewTrip() {
+  const trip = call.trip;
+  if (!trip) return;
+  byId('tripReport').hidden = false;
+  const summary = byId('tripSummary');
+  const arrived = call.time>=trip.due;
+  item(summary,'p',trip.method+' • '+trip.loading+'s loading. Departed '+stamp(trip.start)+
+    (arrived ? '. Arrived '+stamp(trip.due)+'. Care transferred '+stamp(call.time)+'.'
+      : '. Attempt ended before arrival with '+stamp(trip.due-call.time)+' remaining.'));
+  const transit = call.events.filter(e=>e.time>trip.start && e.time<=trip.due);
+  const repeats = transit.filter(e=>e.key==='reassess'||e.bvmRecheck);
+  item(summary,'p',repeats.length ? 'Reassessed in transit • '+repeats.map(e=>stamp(e.time)).join(', ') :
+    'No repeat primary survey or BVM reassessment recorded in transit.');
+  if (!trip.reports.length) item(summary,'p','No radio report recorded.');
+  for (const report of trip.reports) item(byId('radioLog'),'li',stamp(report.time)+' • ETA '+stamp(trip.due-report.time)+' • '+report.text);
+  if (arrived && !byId('handoff').value.trim()) item(summary,'p','No written bedside report recorded.');
+}

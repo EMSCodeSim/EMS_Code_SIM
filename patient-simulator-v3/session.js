@@ -52,6 +52,7 @@ function stopViewing() {
   clip.currentTime = 0;
   byId('regions').hidden = false;
   watch.textContent = '▶︎ Watch patient';
+  if (call.trip) return;
   byId('prompt').textContent = clip.error
     ? 'Clip unavailable. Select a labeled region or use the equipment bag.'
     : examPrompt;
@@ -84,7 +85,7 @@ clip.onerror = () => {
 };
 clip.onloadeddata = () => {
   watch.disabled = false;
-  if (!byId('regions').hidden) byId('prompt').textContent = examPrompt;
+  if (!call.trip && !byId('regions').hidden) byId('prompt').textContent = examPrompt;
 };
 function selectArea(area) {
   if (byId('regions').hidden) stopViewing();
@@ -120,6 +121,7 @@ call.onStop = e => {
   byId('clock').textContent = '+' + stamp(e.time);
   item(byId('notes'),'li',stamp(e.time) + ' • ' + e.appearance);
   byId('stopCue').hidden = false;
+  updateTrip();
   byId('stopCue').focus();
 };
 
@@ -131,7 +133,7 @@ function show(e, text) {
   cue.textContent = e.appearance;
   if (text.includes(e.appearance)) cue.hidden = true;
   lastStage = e.stage;
-  watch.hidden = e.exhausted;
+  watch.hidden = e.exhausted || Boolean(call.trip);
   if (e.exhausted) clip.pause();
   const drug = byId('action-bronchodilator');
   if (e.failing && !call.started.bronchodilator) {
@@ -140,17 +142,18 @@ function show(e, text) {
   }
   byId('clock').textContent = '+' + stamp(e.time);
   byId('appearance').textContent = e.appearance;
-  if (byId('clip').dataset.state !== e.clip) {
+  if (!call.trip && byId('clip').dataset.state !== e.clip) {
     byId('clip').dataset.state = e.clip;
     byId('clip').src = '/vitals/assets/asthma-' + e.clip + '.mp4';
   }
   updatePartner();
   updateResponse();
+  updateTrip();
   const note = stamp(e.time) + ' • ' + text;
   byId('finding').textContent = note;
   item(byId('notes'),'li',note);
-  if (e.time && !byId('interview').open && !byId('physical').open) requestAnimationFrame(() => {
-    if (byId('regions').hidden) return;
+  if (!e.observeRide && e.time && !byId('interview').open && !byId('physical').open) requestAnimationFrame(() => {
+    if (byId('regions').hidden || byId('careView').hidden || call.finished) return;
     const bounds = byId('finding').getBoundingClientRect();
     if (bounds.top < 0 || bounds.bottom > innerHeight)
       byId('finding').scrollIntoView({block:'center'});
@@ -167,9 +170,10 @@ for (const [key,[label,seconds]] of Object.entries(actions)) {
   }
   item(button,'span',label);
   button.id = 'action-' + key;
-  const status = item(button,'small',key === 'history' ? '+10s each' : '+' + seconds + 's');
+  const status = item(button,'small',key === 'transport' ? 'Plan move' : key === 'history' ? '+10s each' : '+' + seconds + 's');
   button.onclick = () => {
     if (byId('regions').hidden) stopViewing();
+    if (key === 'transport') return planMove();
     if (key === 'history') return openInterview();
     if (key === 'oxygen' || key === 'bronchodilator') return openTreatment(key);
     if (['bp','capno','monitor','lungs'].includes(key)) {
@@ -183,10 +187,7 @@ for (const [key,[label,seconds]] of Object.entries(actions)) {
     }
     const e = act(call,key);
     if (!e) return;
-    if (key === 'transport') {
-      byId('locationLabel').textContent = 'En route';
-      byId('returnPark').hidden = true;
-    }
+
     if (Object.hasOwn(call.started,key)) {
       button.disabled = true;
       status.textContent = '✓ ' + stamp(e.time);
@@ -207,11 +208,13 @@ byId("backToPatient").onclick = () => {
   byId("scene").scrollIntoView({block:"start"});
 };
 byId('finish').onclick = () => {
-  if (!confirm('Finish this attempt and review your decisions?')) return;
+  const early = call.trip && call.time < call.trip.due;
+  if (!confirm(early ? 'End before hospital arrival? The debrief will mark transport incomplete.' : 'Finish this attempt and review your decisions?')) return;
   call.finished = true;
   stopViewing();
   byId('scene').hidden = true;
   byId('report').hidden = false;
+  reviewTrip();
   const checks = review(call);
   interviewReview();
   surveyReview();

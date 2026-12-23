@@ -19,6 +19,7 @@ function openBvm() {
   drill = {log:[],effective:0,oxygenBreaths:0,attempts:0,supportedSeconds:0,checks:0,oxygen:false,early:0};
   byId('careView').hidden = byId('stopCue').hidden = byId('returnPark').hidden = true;
   byId('bvm').hidden = false;
+  updateTrip();
   byId('bvmTitle').focus();
   byId('bvmGuide').textContent = 'Follow instructor guidance. Volume and pressure are not measured.';
   byId('bvmState').textContent = 'Check breathing and pulse before assisting.';
@@ -48,6 +49,7 @@ byId('bvmBack').onclick = () => {
   byId('stopCue').hidden = !call.stopped;
   byId('careView').hidden = call.stopped;
   byId('returnPark').hidden = call.stopped || Boolean(call.started.transport);
+  updateTrip();
   byId(call.stopped ? 'rescueBvm' : 'assistBvm').focus();
 };
 byId('bvmAls').onclick = () => {
@@ -92,6 +94,7 @@ byId('squeeze').onclick = () => {
     byId('bvmBack').hidden = true;
   }
   drill.inhale = true;
+  updateTrip();
   drill.attempts++;
   drill.rise = Boolean(drill.air && drill.seal);
   drill.feedback = !drill.air ? 'No chest rise. Reposition the airway.' :
@@ -124,6 +127,7 @@ byId('releaseBag').onclick = () => {
   byId('finish').disabled = byId('bvmRecheck').disabled = false;
   byId('bvmProbe').disabled = false;
   byId('bvmResult').textContent = '';
+  updateTrip();
   bvmStatus();
   const due = call.time - drill.checked >= 120;
   byId('squeeze').disabled = due;

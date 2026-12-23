@@ -259,6 +259,33 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #penlight .lit{box-shadow:0 0 15px #ffda83}
 @keyframes pupilFlash{0%,100%{transform:scale(1.85)}20%,60%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#penlight span::before{animation:none}}
+
+#trip{padding:14px;background:linear-gradient(120deg,#103344,#112538);border-color:#387780}
+#trip h2{margin:0}#trip progress{width:100%;height:10px;accent-color:#62e7cf;margin:9px 0}
+#eta{color:#ffcf78;font:700 1.1rem monospace}
+#tripStatus{font-size:.92rem;margin-bottom:10px}
+#trip button{font-size:.9rem;flex:auto;padding:8px}
+#transfer label,#radioForm label{display:block;margin:12px 0}
+#transfer input{width:20px;height:20px;accent-color:#63edd4;vertical-align:middle;margin-right:9px}
+#transfer label{padding:10px;border-radius:10px;background:#183447;cursor:pointer}
+#transfer label:has(:checked){box-shadow:inset 0 0 0 1px #62e7cf}
+#transfer h2,#radioForm h2{margin-bottom:6px}
+#radioForm textarea{width:100%;margin-top:4px}
+#tripReport li,#tripReport p{overflow-wrap:anywhere}
+#scene.travel #clip,#scene.travel #watch{display:none}
+#scene.travel #portrait{aspect-ratio:4/3;background:linear-gradient(#102739,#17384b) center/cover}
+#scene.travel #portrait.loaded{background:url('ambulance.webp') center 3%/cover}
+#scene.travel [data-area=face]{--x:57%;--y:15%}
+#scene.travel [data-area=chest]{--x:52%;--y:60%}
+#scene.travel [data-area=arm]{--x:31%;--y:40%}
+#scene.travel [data-area=hand]{--x:68%;--y:90%}
+#scene.travel [data-area=hand]::after{left:auto;right:38px}
+#scene.travel #regions [data-area=arm]::after{left:auto;right:38px}
+
+#tripThumb{width:64px;height:74px;object-fit:cover;object-position:center top;border-radius:8px}
+#tripHeader{display:flex;align-items:center;gap:12px}
+#tripHeader>div{flex:1}
+#transfer,#radio{max-height:90dvh;overflow:auto}
 </style>
 </head>
 <body>
@@ -274,7 +301,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <h1>Riverside Park</h1>
 <p id="message"></p>
 <button id="playDispatch">Play radio dispatch</button>
-<p class="muted">Lead the call through handoff. Each action advances the simulation by the time shown. Reading and replaying clips take no simulated time. When breathing becomes inadequate, open the bag-mask drill from patient care. Progress lasts until you reload.</p>
+<p class="muted">Lead the call through handoff. Each action advances the simulation by the time shown. Reading and replaying clips take no simulated time. Choose Crew to arrange transport. When breathing becomes inadequate, open the bag-mask drill from patient care. Progress lasts until you reload.</p>
 <button id="arrive" class="primary" disabled>Arrive and survey scene →</button>
 </section>
 <section id="survey" hidden aria-labelledby="surveyTitle">
@@ -300,12 +327,39 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </section>
 <div id="scene" hidden>
 <div class="row"><h1 id="locationLabel">South pavilion</h1><span id="clock"></span></div>
+<dialog id="transfer" aria-labelledby="transferTitle"><form id="transferForm">
+<h2 id="transferTitle">Move to the ambulance</h2>
+<p id="routeInfo" class="muted"></p>
+<label><input type="radio" name="move" value="crew" required>Bring the stretcher to the bench</label>
+<label><input type="radio" name="move" value="extra">Request lifting assistance and bring the stretcher</label>
+<label><input type="checkbox" id="secureCot" required>Patient and equipment secured. Confirm crew ready.</label>
+<p class="muted">Four simulated minutes to Riverside ED. Loading times are for practice. A driver is assigned so both crew members can continue care.</p>
+<div class="row"><button type="button" id="cancelMove">Cancel</button><button class="primary" id="depart">Depart</button></div>
+</form></dialog>
+<section hidden id="trip" aria-label="Transport to Riverside emergency department">
+<div id="tripHeader"><img id="tripThumb" hidden src="ambulance.webp" alt=""><div>
+<div class="row"><span class="tag" id="phase">Transport</span><strong id="eta"></strong></div>
+<h2>Riverside ED</h2></div></div>
+<progress id="tripProgress" max="240" value="0" aria-label="Trip progress"></progress>
+<p id="tripStatus" role="status"></p>
+<div class="row"><button id="openRadio">Radio report</button><button id="ride">Observe • 30s</button><button hidden class="primary" id="toHandoff">Give bedside handoff</button></div>
+</section>
+<dialog id="radio" aria-labelledby="radioTitle"><form id="radioForm">
+<h2 id="radioTitle">Medic 2 → Riverside ED</h2>
+<p class="muted">Simulated radio only. Use fictional details. Report what you observed. Nothing is transmitted.</p>
+<label>Patient and concern<textarea required maxlength="400" rows="2" id="concern"></textarea></label>
+<label>Findings and trends<textarea required maxlength="500" rows="2" id="observed"></textarea></label>
+<label>Care, response and requests<textarea required maxlength="500" rows="2" id="careGiven"></textarea></label>
+<p id="radioEta" class="tag"></p>
+<div class="row"><button type="button" id="closeRadio">Back</button><button class="primary">Log report</button></div>
+</form></dialog>
 <section hidden id="stopCue" tabindex="-1" role="alert"><h2>Respiratory arrest</h2>
 <p>She is unresponsive with no spontaneous breaths. A pulse is present.</p>
 <button id="rescueBvm" class="primary">Begin bag-mask ventilation</button></section>
 <section hidden id="bvm" aria-labelledby="bvmTitle">
 <div class="row"><h2 id="bvmTitle" tabindex="-1">Bag-mask ventilation</h2><button id="bvmBack">Back to care</button></div>
 <p class="muted" id="bvmIntro">Adult asthma • Two-person drill. Your partner takes the mask when you start. This ends any unfinished partner task. Continue through handoff.</p>
+<button hidden id="bvmMove">Request transport crew</button>
 <div id="bvmSetup">
 <button id="bvmCheck">Check breathing and pulse</button>
 <button id="bvmAir">Open and position airway</button>
@@ -336,7 +390,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </section>
 <div class="split" id="careView">
 <article class="bedside">
-<div class="row"><h2>Patient contact</h2><button id="watch">▶︎ Watch patient</button></div>
+<div class="row"><h2 id="patientTitle">Patient contact</h2><button id="watch">▶︎ Watch patient</button></div>
 <div id="portrait">
 <video id="clip" playsinline muted preload="auto" aria-label="Patient seated on a park bench"></video>
 <div id="regions" role="group" aria-label="Examine a body region">
@@ -456,7 +510,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </section>
 </div>
 <section><button id="returnPark">Revisit scene</button><details><summary>Review field notes</summary><ol id="notes"></ol></details>
-<label for="handoff">Your handoff • fictional patient only</label>
+<label id="handoffTitle" for="handoff">Your handoff • fictional patient only</label>
 <textarea id="handoff" rows="3" maxlength="1600" placeholder="Complaint, findings, treatment, response and transport priority"></textarea>
 <div class="row"><button id="finish" class="primary">End call and debrief</button><button id="reset">Restart</button></div></section>
 </div>
@@ -473,6 +527,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section id="therapyReview" hidden><h2>Treatment and response</h2><p class="muted">Readings reflect all care and elapsed time. They cannot isolate the effect of one intervention.</p><div id="therapyEntries"></div></section>
 <section id="teamReview" hidden><h2>Partner assignments</h2><ul id="partnerReport"></ul></section>
 <section><h2>Interview review</h2><p id="missed"></p><div id="exchanges"></div></section>
+<section hidden id="tripReport"><h2>Transport and communication</h2><div id="tripSummary"></div><ol id="radioLog"></ol></section>
 <section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Review with your instructor. Text is ungraded.</p></section>
 <div class="row"><button id="retry" class="primary">Run again</button><button id="print">Print report</button></div>
 </div>
@@ -487,6 +542,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <script src="session.js"></script>
 <script src="physical.js"></script>
 <script src="bvm.js"></script>
+<script src="transport.js"></script>
 <script src="scene-audio.js"></script>
 <script>if (document.getElementById("arrive").onclick) document.getElementById("arrive").disabled = false;</script>
 </body>
