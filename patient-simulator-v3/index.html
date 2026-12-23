@@ -225,12 +225,19 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #physical{width:min(94vw,420px);max-height:92dvh;padding:14px}
 #physical h2{margin:0}
 #physical h3,#examMap p{margin:10px 0}
-#anatomy{position:relative;background:radial-gradient(ellipse,#183951,#071723);border-radius:12px}
-#anatomy svg{display:block;width:100%}
-#anatomy button{position:absolute;font-size:.85rem;min-width:28%;padding:5px;min-height:44px;background:#143448;border-color:#437289}
-#anatomy button:nth-of-type(odd){left:1%}
-#anatomy button:nth-of-type(even){right:1%}
-[data-zone=head]{top:0}[data-zone=neck]{top:10%}[data-zone=chest]{top:20%}[data-zone=abdomen]{top:34%}[data-zone=skin]{top:37%}[data-zone=limbs]{top:70%}
+#anatomy{position:relative;background:#071723;border-radius:14px;overflow:hidden;aspect-ratio:3/4;isolation:isolate}
+#anatomy img,#anatomy svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#anatomy::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#04142180,transparent 34% 66%,#04142180);z-index:0}
+#anatomy svg{z-index:1}
+#anatomy button{position:absolute;z-index:2;transform:translateY(-50%);font-size:clamp(.8rem,3.5vw,.92rem);min-width:24%;padding:5px 7px;min-height:44px;background:#061928f5;border-color:#72cfcb;color:white;box-shadow:0 2px 7px #0005}
+#anatomy button:nth-of-type(odd){left:2%}
+#anatomy button:nth-of-type(even){right:2%}
+#anatomy button:is(:hover,:focus-visible){background:#82f6dd;color:#041522}
+[data-zone=head]{top:10%}[data-zone=neck]{top:21%}[data-zone=chest]{top:33%}[data-zone=abdomen]{top:46%}[data-zone=skin]{top:56%}[data-zone=limbs]{top:75%}
+#anatomy .pins{pointer-events:none;filter:drop-shadow(0 1px 2px #042130)}
+#anatomy.fallback{display:grid;grid-template-columns:1fr 1fr;gap:8px;aspect-ratio:auto}
+#anatomy.fallback :is(svg,img),#anatomy.fallback::after{display:none}
+#anatomy.fallback button{position:static;transform:none}
 #examDetail{margin-top:10px}
 #examButtons,#examTask{display:grid;gap:6px}
 #examButtons button{text-align:left;font-size:.94rem}
@@ -345,27 +352,26 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <dialog id="physical" aria-labelledby="examTitle">
 <div class="row"><h2 id="examTitle">Physical exam</h2><button id="examClose">Done</button></div>
 <div id="examMap">
-<p class="muted">Select a region. Only performed checks advance the call.</p>
+<p class="muted">Tap the patient or a label. Only exams advance the clock.</p>
 <div id="anatomy">
-<svg viewBox="0 0 300 322" aria-hidden="true">
-<defs><linearGradient id="anatomyFill"><stop stop-color="#27647b"/><stop offset=".5" stop-color="#49889d"/><stop offset="1" stop-color="#28627a"/></linearGradient></defs>
-<g fill="url(#anatomyFill)" stroke="#85b8ca" stroke-width="1.4">
-<path d="M141 41L139 53Q135 58 112 62C95 67 103 98 96 112L80 162Q72 168 75 183L80 193Q86 196 84 182L90 175L91 162L111 124L119 93C126 110 125 126 118 143Q113 158 119 181L129 230Q125 246 133 286L123 304Q121 311 140 309L145 304L144 283Q149 260 146 231L150 174L154 231Q151 260 156 283L155 304L160 309Q179 311 177 304L167 286Q175 246 171 230L181 181Q187 158 182 143C175 126 174 110 181 93L189 124L209 162L210 175L216 182Q214 196 220 193L225 183Q228 168 220 162L204 112C197 98 205 67 188 62Q165 58 161 53L159 41Z"/>
-<path d="M132 26Q130 4 150 5Q170 4 168 26L164 39Q150 59 136 39Z"/>
-</g>
-<g stroke="#a3d6de" fill="none" opacity=".7"><path d="M138 28h7m10 0h7m-16 11h8M119 65L145 71M181 65L155 71M150 71V115M124 103Q135 108 145 102M176 103Q165 108 155 102M130 227q6 7 13 0M157 227q7 7 13 0"/></g>
-<path stroke="#529baf" fill="none" stroke-dasharray="3 2" d="M150 19H82M150 54H218M139 86H82M154 130H218M97 138H79M166 247H215"/>
-<g fill="#62e7cf" stroke="#0a2633" stroke-width="2"><circle cx="150" cy="19" r="5"/><circle cx="150" cy="54" r="5"/><circle cx="139" cy="86" r="5"/><circle cx="154" cy="130" r="5"/><circle cx="97" cy="138" r="5"/><circle cx="166" cy="247" r="5"/></g>
+<img id="examPatient" src="exam-patient.webp" width="1086" height="1448" alt="The asthma patient seated on the park bench. Select an exam region below.">
+<svg viewBox="0 0 300 400" aria-hidden="true">
+<g class="pins">
+<path fill="none" stroke="#9bf6e8" stroke-width="1.5" d="M63 40H124 M235 84H160 M64 132H133 M224 184H182L156 174 M60 224H72L87 182 M225 300H99"/>
+<g fill="#63ffdb" stroke="#092c36" stroke-width="2.5">
+<circle cx="124" cy="40" r="6"/><circle cx="160" cy="84" r="6"/>
+<circle cx="133" cy="132" r="6"/><circle cx="156" cy="174" r="6"/>
+<circle cx="87" cy="182" r="6"/><circle cx="99" cy="300" r="6"/>
+</g></g>
 <g fill="transparent" style="cursor:pointer">
-<rect data-site="head" x="125" y="0" width="50" height="42"/>
-<rect data-site="neck" x="121" y="42" width="58" height="26"/>
-<rect data-site="chest" x="110" y="68" width="80" height="43"/>
-<rect data-site="abdomen" x="116" y="111" width="68" height="53"/>
-<rect data-site="skin" x="81" y="88" width="29" height="82"/>
-<rect data-site="skin" x="190" y="88" width="29" height="82"/>
-<rect data-site="limbs" x="117" y="164" width="66" height="146"/>
-</g>
-</svg>
+<rect data-site="head" x="110" y="5" width="77" height="65"/>
+<rect data-site="neck" x="114" y="70" width="72" height="33"/>
+<rect data-site="chest" x="105" y="103" width="85" height="51"/>
+<rect data-site="abdomen" x="104" y="154" width="90" height="45"/>
+<path data-site="skin" d="M104 84H80L68 198H104Z"/>
+<path data-site="skin" d="M195 84H218L232 198H195Z"/>
+<path data-site="limbs" d="M72 199H228V388H179L170 253H130L121 388H72Z"/>
+</g></svg>
 <button data-zone="head">Head</button><button data-zone="neck">Neck</button>
 <button data-zone="chest">Chest</button><button data-zone="abdomen">Abdomen</button>
 <button data-zone="skin">Skin</button><button data-zone="limbs">Extremities</button>

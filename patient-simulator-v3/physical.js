@@ -37,6 +37,10 @@ const examRegions = {
   ]
 };
 const physical = byId('physical');
+const examPatient = byId('examPatient');
+function useExamLabels() { byId('anatomy').classList.add('fallback'); }
+examPatient.addEventListener('error',useExamLabels);
+if (examPatient.complete && !examPatient.naturalWidth) useExamLabels();
 const examTask = byId('examTask');
 const examFinding = byId('examFinding');
 let examFrame;

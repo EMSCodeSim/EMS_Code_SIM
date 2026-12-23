@@ -869,3 +869,35 @@ test('calibrated patient footage has one cycle per simulated breath at slow and 
   });
   for(const [rate,count] of counts) expect(count).toBe(rate);
 });
+
+test('the six patient photo pins open the corresponding exams without advancing time',async({page})=>{
+  await bvmCase(page,0);
+  await page.click('#openExam');
+  await expect(page.locator('#examPatient')).toBeVisible();
+  await page.locator('#examPatient').evaluate(img=>img.decode());
+  const pins=page.locator('#anatomy circle');
+  await expect(pins).toHaveCount(6);
+  for(const [index,region] of ['Head','Neck','Chest','Abdomen','Skin','Extremities'].entries()){
+    await page.locator('#anatomy').scrollIntoViewIfNeeded();
+    const box=await pins.nth(index).boundingBox();
+    const x=box.x+box.width/2, y=box.y+box.height/2;
+    const site=await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.dataset.site,[x,y]);
+    expect(site).toBe(region==='Extremities'?'limbs':region.toLowerCase());
+    await page.mouse.click(x,y);
+    await expect(page.locator('#regionTitle')).toHaveText(region);
+    await page.click('#allRegions');
+  }
+  await expect(page.locator('#clock')).toHaveText('+00:00');
+  expect(await page.locator('#physical').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+});
+
+test('physical exam labels remain usable without the patient photo',async({page})=>{
+  await page.route('**/exam-patient.webp',route=>route.abort());
+  await bvmCase(page,0);
+  await page.click('#openExam');
+  await expect(page.locator('#anatomy')).toHaveClass('fallback');
+  await expect(page.locator('#anatomy button:visible')).toHaveCount(6);
+  await page.click('[data-zone=neck]');
+  await page.click('[data-exam=trachea]');
+  await expect(page.locator('#examFinding')).toContainText('midline');
+});
