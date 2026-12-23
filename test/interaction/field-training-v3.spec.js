@@ -538,3 +538,91 @@ test('device mismatch and cancel cannot administer medication; repeat assessment
   await expect(page.locator('#therapyEntries')).toContainText('Mixed or unclear');
   await expect(page.locator('#therapyEntries')).toContainText('spacer');
 });
+
+async function observeMinutes(page,n) {
+  await page.click('[data-area=crew]');
+  for (let i=0;i<n;i++) await page.click('#action-wait');
+}
+
+test('declining effort interrupts care at arrest and resets on retry', async ({page})=>{
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await page.click('#contactNow');
+  await observeMinutes(page,6);
+  await expect(page.locator('#finding')).toContainText('Drowsy');
+  await expect(page.locator('#watch')).toBeHidden();
+  await page.click('[data-area=face]');
+  await page.click('#action-history');
+  await page.click('[data-topic=medical]');
+  await expect(page.locator('#dialogue')).toContainText('No verbal response');
+  await page.click('#leaveTalk');
+  await observeMinutes(page,1);
+  await page.click('[data-area=contact]');
+  await page.click('#action-reassess');
+  await expect(page.locator('#finding')).toContainText('Very shallow');
+  await expect(page.locator('#finding')).toContainText('RR 7/min');
+  await page.click('[data-area=bag]');
+  await expect(page.locator('#action-bronchodilator')).toBeDisabled();
+  await observeMinutes(page,2);
+  await expect(page.locator('#clock')).toHaveText('+09:00');
+  await expect(page.locator('#careView')).toBeHidden();
+  await expect(page.locator('#stopCue')).toBeVisible();
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#courseLog')).toContainText('Exhaustion');
+  await expect(page.locator('#courseLog')).toContainText('Respiratory failure');
+  await expect(page.locator('#courseLog')).toContainText('Respiratory arrest');
+  await expect(page.locator('#trend tr').last().locator('td').nth(2)).toHaveText('0');
+  await page.click('#retry');
+  await page.click('#arrive');
+  await page.click('#contactNow');
+  await expect(page.locator('#stopCue')).toBeHidden();
+  await expect(page.locator('#clock')).toHaveText('+00:00');
+});
+
+test('delayed treatment leaves fatigue at first, then restores conversation and air entry', async ({page})=>{
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await page.click('#contactNow');
+  await observeMinutes(page,5);
+  await page.click('[data-area=bag]');
+  await page.click('#action-bronchodilator');
+  await prepare(page,'nebulizer');
+  await observeMinutes(page,1);
+  await expect(page.locator('#appearance')).toContainText('Drowsy');
+  await observeMinutes(page,3);
+  await expect(page.locator('#watch')).toBeVisible();
+  await page.click('[data-area=contact]');
+  await page.click('#action-reassess');
+  await expect(page.locator('#finding')).toContainText('Air movement improved');
+  await expect(page.locator('#finding')).toContainText('longer sentences');
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#courseLog')).toContainText('Improving');
+  await expect(page.locator('#courseLog')).not.toContainText('Respiratory arrest');
+});
+
+test('oxygen alone does not prevent failure and a completed partner report survives takeover', async ({page})=>{
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await page.click('#contactNow');
+  await page.click('[data-area=bag]');
+  await page.click('#action-oxygen');
+  await prepare(page,'mask');
+  await observeMinutes(page,8);
+  await expect(page.locator('#appearance')).toContainText('Very shallow');
+  await page.click('#manage');
+  await page.click('#assign-monitor');
+  await page.click('#action-wait');
+  await expect(page.locator('#stopCue')).toBeVisible();
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#partnerReport')).toContainText('08:45');
+  await expect(page.locator('#trend tr').nth(-2)).toContainText('Partner');
+  await expect(page.locator('#trend tr').last()).toContainText('09:00');
+  await expect(page.locator('#courseLog')).toContainText('Respiratory arrest');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

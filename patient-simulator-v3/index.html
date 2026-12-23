@@ -194,6 +194,12 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #responsePanel select{width:100%;min-height:46px;font-size:1rem;margin:6px 0;padding:6px;border-radius:8px}
 #therapyReview article{break-inside:avoid;padding:12px}
 #therapyReview h3{margin:0 0 8px}
+#careView[hidden],#watch[hidden]{display:none}
+#changeCue,#stopCue{border-left:4px solid #ffcc71;padding:10px 12px;background:#322919;color:#fff3cf;border-radius:6px}
+#changeCue{margin:8px 0}
+#courseLog{padding-left:1.4rem}
+#courseLog li{margin:.55rem 0}
+#courseLog strong{display:block}
 </style>
 </head>
 <body>
@@ -209,7 +215,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <h1>Riverside Park</h1>
 <p id="message"></p>
 <button id="playDispatch">Play radio dispatch</button>
-<p class="muted">Lead the call through handoff. Each action advances the simulation by the time shown. Reading and replaying clips take no simulated time. Progress lasts until you reload.</p>
+<p class="muted">Lead the call through handoff. Each action advances the simulation by the time shown. Reading and replaying clips take no simulated time. This accelerated case pauses for instructor takeover at respiratory arrest. Progress lasts until you reload.</p>
 <button id="arrive" class="primary" disabled>Arrive and survey scene →</button>
 </section>
 <section id="survey" hidden aria-labelledby="surveyTitle">
@@ -235,7 +241,10 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </section>
 <div id="scene" hidden>
 <div class="row"><h1 id="locationLabel">South pavilion</h1><span id="clock"></span></div>
-<div class="split">
+<section hidden id="stopCue" tabindex="-1" role="alert"><h2>Respiratory arrest • Instructor takeover</h2>
+<p>She is unresponsive with no spontaneous breaths. A pulse is present. The simulation has paused. Tell your instructor how you would support ventilation and escalate care now.</p>
+<p>Assisted ventilation is outside this preview. Record your handoff below and open the debrief.</p></section>
+<div class="split" id="careView">
 <article class="bedside">
 <div class="row"><h2>Patient contact</h2><button id="watch">▶︎ Watch patient</button></div>
 <div id="portrait">
@@ -267,6 +276,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="busy" hidden><button id="waitForTask">Wait for report</button> <button id="cancelTask">Cancel task</button></div>
 <p class="muted">One task at a time. Continue your assessment while your partner works. Only actions and waiting advance the clock.</p>
 </dialog>
+<p id="changeCue" hidden role="status"></p>
 <div id="finding"  role="status"></div>
 <div class="row"><h2 id="areaTitle"></h2><button id="backToPatient">↑ Patient</button></div>
 <div id="controls" role="group" aria-labelledby="areaTitle"></div>
@@ -326,6 +336,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <p class="tag">Medic 2 • Adult asthma</p>
 <h1 tabindex="-1" id="reportTitle">After action report</h1>
 <section><h2 id="summary"></h2><p id="response"></p><div id="accuracy"></div><ul id="feedback"></ul></section>
+<section><h2>Changes during the call</h2><p class="muted">First observation of each change at an action or partner update. Timing and readings are fictional and accelerated for practice.</p><ol id="courseLog"></ol></section>
 <section><h2>Patient trend • simulated values</h2><p class="muted">Includes unmeasured values for debrief. Times mark action completion.</p>
 <table><thead><tr><th>Time</th><th>Action</th><th>RR</th><th>Pulse</th><th>SpO₂</th></tr></thead><tbody id="trend"></tbody></table></section>
 <section id="surveyReview"><h2>Scene assessment</h2><p id="approachTime"></p><ul id="surveyLog"></ul><p id="routeReview"></p></section>

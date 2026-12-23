@@ -48,7 +48,7 @@ function inspectScene(key,source,label) {
       clear:'The onlookers step onto the grass. The paved stretcher route is clear.'
     };
     const finding = extra[key] || clues.clues.find(c=>c.id===key).finding;
-    advance(call,call.time+5);
+    if (!advance(call,call.time+5)) return;
     event = {time:call.time,sceneLabel:label,finding,...condition(call)};
     discoveries.set(key,event);
     call.events.push(event);

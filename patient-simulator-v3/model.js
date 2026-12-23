@@ -24,7 +24,7 @@ const partnerTasks = {
 };
 
 function delegate(call,key) {
-  if (call.finished || call.pending || !Object.hasOwn(partnerTasks,key) || Object.hasOwn(call.started,key)) return;
+  if (call.stopped || call.finished || call.pending || !Object.hasOwn(partnerTasks,key) || Object.hasOwn(call.started,key)) return;
   const task = {key,assigned:call.time,due:call.time+partnerTasks[key][1]};
   call.assignments.push(task);
   call.pending = task;
@@ -38,55 +38,97 @@ function cancelTask(call) {
 }
 
 function advance(call,until) {
+  if (call.stopped || call.finished) return false;
+  const stop = arrestTime(call);
+  until = Math.min(until,stop);
   const task = call.pending;
-  if (task && task.due <= until) {
+  if (task && task.due <= until && task.due < stop) {
     call.time = task.due;
     call.pending = null;
     if (task.key === 'als' || task.key === 'oxygen') call.started[task.key] = call.time;
     task.result = {key:task.key,time:call.time,partner:true,...condition(call)};
+    if (task.plan) task.result.plan = task.plan;
     call.events.push(task.result);
   }
   call.time = until;
+  if (until === stop) {
+    call.stopped = true;
+    const event = {time:until,sceneLabel:'Respiratory arrest',...condition(call)};
+    call.events.push(event);
+    call.onStop?.(event);
+    return false;
+  }
+  return true;
 }
 
 function newCall() {
   return { time: 0, events: [], assignments: [], pending: null, started: {}, finished: false };
 }
 
+// Accelerated scenario pacing, in simulated seconds. These are authored
+// branch points for this case only, not treatment windows or predictions.
+const course = {fatigue:240, exhaustion:330, failure:420, arrest:540, lag:60};
+function arrestTime(call) {
+  const start = call.started.bronchodilator ?? Infinity;
+  return start + course.lag >= course.failure ? course.arrest : Infinity;
+}
+
 function condition(call) {
-  const {time, started} = call;
-  const elapsed = key => Math.max(0, time - (started[key] ?? time));
-  const relief = Math.min(1, elapsed('bronchodilator') / 180);
-  // Instruments preview the end of their action before the learner records it.
+  const {time,started} = call;
+  const start = started.bronchodilator ?? Infinity;
+  const unit = n => Math.max(0,Math.min(1,n));
+  // Work continues during the initial response. Accumulated fatigue clears
+  // gradually. The failure branch needs support beyond this scenario.
+  const peak = start + course.lag;
+  const reversible = peak < course.failure;
+  const load = reversible ? Math.min(time,peak) - 2*Math.max(0,time-peak) : time;
+  const fatigue = unit((load-course.fatigue)/(course.failure-course.fatigue));
+  const failure = unit((load-course.failure)/(course.arrest-course.failure));
+  const relief = reversible ? unit((time-start)/180) : 0;
+  const strain = unit(Math.min(time,start)/300);
+  const distress = (1-relief)*(1+strain);
+  // A partner can finish oxygen setup during a measurement.
   const oxygenStart = started.oxygen ?? (call.pending?.key === 'oxygen' ? call.pending.due : Infinity);
-  const oxygen = Math.min(1, Math.max(0,time-oxygenStart) / 60);
-  const strain = Math.min(1, (started.bronchodilator ?? time) / 300);
-  const distress = (1 - relief) * (1 + strain);
-  const critical = distress >= 1.8;
+  const oxygen = unit((time-oxygenStart)/60);
+  const arrest = time >= arrestTime(call);
+  const failing = load >= course.failure;
+  const exhausted = load >= course.exhaustion;
+  const critical = load >= course.fatigue;
+  const improved = !critical && distress < .6;
+  const stage = arrest ? 'Respiratory arrest' : failing ? 'Respiratory failure' :
+    exhausted ? 'Exhaustion' : critical ? 'Fatigue' : improved ? 'Improving' :
+    distress >= 1.4 ? 'Increasing distress' : relief > 0 ? 'Partial response' : 'Respiratory distress';
+  const appearance = arrest ? 'Unresponsive. No chest rise or spontaneous breaths. A pulse is present.' :
+    failing ? 'Barely responds to voice. Very shallow, irregular breaths. Unable to speak.' :
+    exhausted ? 'Drowsy. Chest rise is smaller and breaths are slowing. No verbal response.' :
+    critical ? 'Struggling for each breath. Increasingly tired, one word at a time.' :
+    distress >= 1.4 ? 'Leaning forward, visibly anxious. Only a few words at a time.' :
+    improved ? 'Speaking in longer sentences. Less effort, still short of breath.' :
+    'Upright, using accessory muscles. Speaking in short phrases.';
+  const rate = (22+10*distress)*(1-fatigue) + 10*fatigue;
   return {
-    sys: 120 + 2*Math.round(8*distress),
-    dia: 76 + 2*Math.round(4*distress),
-    co2: Math.round(37 - 7*Math.min(1,distress) + 19*Math.max(0,distress-1)),
-    obstructed: distress >= 0.6,
-    critical,
-    rr: Math.round(22 + 10 * distress),
-    pulse: Math.round(102 + 18 * distress),
-    sat: Math.round(92 - 3 * distress + oxygen * (3 + 2 * distress)),
-    appearance: critical ? 'Struggling for each breath. Increasingly tired, one word at a time.'
-      : distress >= 1.4 ? 'Leaning forward, visibly anxious. Only a few words at a time.'
-      : distress >= 0.6 ? 'Upright, using accessory muscles. Speaking in short phrases.'
-      : 'Speaking in longer sentences. Less effort, still short of breath.',
-    sounds: critical ? 'Markedly reduced air entry on both sides, faint wheezing.'
-      : distress >= 0.6 ? 'Bilateral expiratory wheezes with prolonged expiration.'
-      : 'Air movement improved, residual bilateral wheezes.',
-    clip: distress >= 1.4 ? 'worsening' : distress < 0.6 ? 'improved' : 'arrival'
+    stage, appearance, critical, exhausted, failing, arrest,
+    sys: 120 + 2*Math.round(8*distress-10*fatigue-9*failure),
+    dia: 76 + 2*Math.round(4*distress-6*fatigue-5*failure),
+    co2: arrest ? null : Math.round(37-7*Math.min(1,distress)+19*Math.max(0,distress-1)+16*fatigue+6*failure),
+    obstructed: !improved,
+    rr: arrest ? 0 : Math.max(2,Math.round(rate*(1-failure))),
+    pulse: Math.round(102+18*distress-8*fatigue-48*failure),
+    sat: Math.round(92-3*distress+oxygen*(3+2*distress)-8*fatigue-17*failure),
+    sounds: arrest ? 'No spontaneous breath sounds.' :
+      exhausted ? 'Almost no air entry on either side. Wheezing is barely audible.' :
+      critical ? 'Markedly reduced air entry on both sides, faint wheezing.' :
+      improved ? 'Air movement improved, residual bilateral wheezes.' :
+      'Bilateral expiratory wheezes with prolonged expiration.',
+    clip: critical || distress >= 1.4 ? 'worsening' : improved ? 'improved' : 'arrival'
   };
 }
 
 function act(call, key) {
-  if (call.finished || !Object.hasOwn(actions,key) || Object.hasOwn(call.started,key)) return;
+  if (call.stopped || call.finished || !Object.hasOwn(actions,key) || Object.hasOwn(call.started,key)) return;
   if (call.pending?.key === key) return;
-  advance(call,call.time + actions[key][1]);
+  if (key === 'bronchodilator' && condition(call).failing) return;
+  if (!advance(call,call.time + actions[key][1])) return;
   if (['als','oxygen','bronchodilator','transport'].includes(key)) call.started[key] = call.time;
   const event = {key, time:call.time, ...condition(call)};
   call.events.push(event);

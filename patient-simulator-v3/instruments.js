@@ -7,7 +7,7 @@ function examine(key) {
   const display = byId('display');
   const device = byId('device');
   const record = byId('record');
-  const state = condition({...call,time:call.time + actions[key][1]});
+  const state = condition({...call,time:Math.min(arrestTime(call)-1,call.time + actions[key][1])});
   let frame, timer, audio, context, result;
   byId('testName').textContent = actions[key][0];
   record.disabled = true;
@@ -28,6 +28,7 @@ function examine(key) {
     if (record.disabled) return;
     const [measurement,comparison] = result();
     const e = act(call,key);
+    if (!e) return;
     Object.assign(e,{measurement,comparison});
     dialog.close();
     show(e,measurement);
@@ -55,15 +56,15 @@ function examine(key) {
       byId(side).onclick = async () => {
         const label = side === 'left' ? 'Left' : 'Right';
         if (captions) {
-          description.textContent = label + (state.critical ? ' • Very little airflow, soft whistle.' :
+          description.textContent = label + (state.exhausted ? " • Almost no airflow, barely audible wheeze." : state.critical ? ' • Very little airflow, soft whistle.' :
             state.obstructed ? ' • Musical whistle on prolonged expiration.' : ' • More airflow with a soft whistle.');
         } else {
           try {
-            audio.volume = state.critical ? .18 : state.obstructed ? 1 : .48;
+            audio.volume = state.exhausted ? .06 : state.critical ? .18 : state.obstructed ? 1 : .48;
             audio.currentTime = 0;
             await audio.play();
             if (!dialog.open || !audio.isConnected) return;
-            description.textContent = label + (state.critical ? ' • Very weak airflow' : state.obstructed ? ' • Prolonged expiration' : ' • Better airflow');
+            description.textContent = label + (state.exhausted ? " • Almost no airflow, barely audible wheeze." : state.critical ? ' • Very weak airflow' : state.obstructed ? ' • Prolonged expiration' : ' • Better airflow');
           } catch {
             description.textContent = 'Audio unavailable. Use sound descriptions.';
             return;

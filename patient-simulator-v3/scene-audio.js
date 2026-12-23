@@ -41,7 +41,7 @@
     const patient = condition(call);
     for (const [key,track] of tracks) {
       if (!track.buffer) continue;
-      const wanted = !muted && (key === 'park' ? outdoors : key === 'air' ? bedside :
+      const wanted = !muted && (key === 'park' ? outdoors : key === 'air' ? bedside && !patient.exhausted :
         !byId('dispatch').hidden && performance.now()<radioUntil);
       if (!wanted) {
         if (track.source) {
@@ -160,6 +160,7 @@
   new MutationObserver(()=>{
     const reply = call.events.at(-1);
     if (!reply?.reply || reply === lastReply) return;
+    if (reply.exhausted && reply.speaker === 'Patient') { stopVoice(); lastReply = null; updateControls(); return; }
     lastReply = reply;
     updateControls();
     speak(reply.reply,reply.speaker);

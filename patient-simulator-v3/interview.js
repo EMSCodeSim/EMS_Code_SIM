@@ -52,6 +52,7 @@ function answerQuestion(topic,e) {
     if (index === undefined) return [null,friend.fallback.replace(/^Friend: /,'')];
     return [topic,friend.facts[index].answer.replace(/^Friend: /,'')];
   }
+  if (e.exhausted) return [null,"[No verbal response]"];
   if (e.critical) return [null,facts.severePhrase];
   const breathing = e.clip === 'improved' ? facts.improvingPhrase :
     e.clip === 'worsening' ? facts.worseningPhrase :

@@ -6,14 +6,14 @@ const stamp = seconds => [Math.floor(seconds/60), seconds%60].map(n => String(n)
 const call = newCall();
 const vitals = e => 'SpO₂ ' + e.sat + '% • Pulse ' + e.pulse + '/min';
 const findings = {
-  primary: e => 'Airway patent. ' + e.appearance + ' RR ' + e.rr + '/min. Rapid radial pulse.',
+  primary: e => airway(e) + e.appearance + ' RR ' + e.rr + '/min. ' + (e.failing ? 'Weak radial pulse.' : 'Rapid radial pulse.'),
   lungs: e => e.sounds,
   monitor: vitals,
   oxygen: () => 'Oxygen started under local protocol. Recheck oxygenation and breathing separately.',
   als: () => 'Dispatch confirms your ALS request.',
   bronchodilator: () => 'Authorized treatment started. Response may take time.',
   transport: () => 'En route. Continue assessing and treating the patient.',
-  reassess: e => 'Airway patent. ' + e.appearance + ' ' + e.sounds + ' RR ' + e.rr + '/min. ' + vitals(e),
+  reassess: e => airway(e) + e.appearance + ' ' + e.sounds + ' RR ' + e.rr + '/min. ' + vitals(e),
   wait: e => e.appearance
 };
 function item(parent, tag, text) {
@@ -84,7 +84,37 @@ function selectArea(area) {
   if (byId('areaTitle').getBoundingClientRect().bottom > innerHeight - 100)
     byId('toolbar').scrollIntoView({block:'start'});
 }
+function airway(e) {
+  return e.exhausted ? 'Airway protection uncertain. ' : 'Airway patent. ';
+}
+
+// Stop before crediting an unfinished action. Only handoff and review remain.
+call.onStop = e => {
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  stopViewing();
+  byId('survey').hidden = true;
+  byId('scene').hidden = false;
+  byId('careView').hidden = byId('returnPark').hidden = true;
+  byId('clock').textContent = '+' + stamp(e.time);
+  item(byId('notes'),'li',stamp(e.time) + ' • ' + e.appearance);
+  byId('stopCue').hidden = false;
+  byId('stopCue').focus();
+};
+
+let lastStage;
 function show(e, text) {
+  const cue = byId('changeCue');
+  cue.hidden = !e.critical && (!lastStage || lastStage === e.stage);
+  cue.textContent = e.appearance;
+  if (text.includes(e.appearance)) cue.hidden = true;
+  lastStage = e.stage;
+  watch.hidden = e.exhausted;
+  if (e.exhausted) clip.pause();
+  const drug = byId('action-bronchodilator');
+  if (e.failing && !call.started.bronchodilator) {
+    drug.disabled = true;
+    drug.querySelector('small').textContent = 'Unable to participate in this inhaled treatment';
+  }
   byId('clock').textContent = '+' + stamp(e.time);
   byId('appearance').textContent = e.appearance;
   if (byId('clip').dataset.state !== e.clip) {
@@ -172,7 +202,17 @@ byId('finish').onclick = () => {
     ' of ' + checks.length + ' actions observed';
   const end = condition(call);
   const initial = condition(newCall());
-  byId('response').textContent = (end.sat > initial.sat && end.rr >= initial.rr
+  let previous;
+  for (const snapshot of [{time:0,...initial},...call.events]) {
+    if (snapshot.stage === previous) continue;
+    const row = item(byId('courseLog'),'li','');
+    item(row,'strong',stamp(snapshot.time) + ' • ' + snapshot.stage);
+    item(row,'span',snapshot.appearance + ' ' + snapshot.sounds);
+    previous = snapshot.stage;
+  }
+  byId('response').textContent = (end.arrest ? 'Spontaneous breathing stopped. Discuss when declining effort became apparent and what you would do before arrest.'
+    : end.exhausted ? 'Breathing slowed as air entry and responsiveness declined. Discuss when to support ventilation and escalate care.'
+    : end.sat > initial.sat && end.rr >= initial.rr
     ? 'Saturation rose while respiratory rate stayed high. Compare effort and air movement before judging improvement.'
     : end.clip === 'worsening' ? 'Distress increased. Review escalation, transport and repeat assessments.'
     : end.clip === 'improved' ? 'Breathing effort eased in this simulation. Review residual symptoms and ongoing monitoring.'
@@ -240,6 +280,7 @@ byId('pulseForm').onsubmit = event => {
   event.preventDefault();
   if (byId('save').disabled) return;
   const e = act(call,'radial');
+  if (!e) return;
   e.sample = sample;
   e.estimate = byId('estimate').valueAsNumber;
   byId('pulseDialog').close();
@@ -260,7 +301,6 @@ function updatePartner() {
   const remaining = task.due - call.time;
   let message;
   if (task.result) {
-    if (task.plan) task.result.plan = task.plan;
     message = stamp(task.due) + ' • ' + partnerResult(task.result);
     if (!task.logged) {
       item(byId('notes'),'li','Partner • ' + message);
@@ -319,7 +359,7 @@ byId('cancelTask').onclick = () => {
 byId('waitForTask').onclick = () => {
   const task = call.pending;
   if (!task) return;
-  advance(call,task.due);
+  if (!advance(call,task.due)) return;
   teamDialog.close();
   show(task.result,'Waited for partner report.');
 };
