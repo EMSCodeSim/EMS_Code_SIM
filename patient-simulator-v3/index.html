@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Medic 2 • Virtual Field Training | EMSCodeSim V3</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a1623;color:#f4f8fc;font:16px/1.5 system-ui,sans-serif}
+main{max-width:950px;margin:auto;padding:18px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:8px 0 20px;font-weight:800}
+small,.muted,footer{color:#aec4d8;font-size:.9rem}
+.tag{font:700 .8rem monospace;color:#62e7cf;letter-spacing:.1em;text-transform:uppercase}
+h1,h2,p{margin:0 0 12px}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.14}
+h2{font-size:1.1rem}
+section,article{background:#112538;border:1px solid #2a4259;padding:18px;border-radius:16px;margin-bottom:14px;min-width:0}
+#dispatch{max-width:650px;margin:5vh auto;background:linear-gradient(135deg,#163a4b,#112538);padding:clamp(18px,5vw,42px)}
+button,textarea{font:inherit;color:inherit;background:#1d374e;border:1px solid #405d75;border-radius:10px;min-height:46px;padding:10px 14px}
+button{cursor:pointer;font-weight:650}
+button:hover{border-color:#60ecd4}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #ffcb67;outline-offset:2px}
+.primary{background:#65ebcf;color:#092532;border:none}
+#controls button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;text-align:left;margin-top:8px}
+#controls small{white-space:nowrap}
+#clock{font:700 1.35rem monospace;color:#ffcc71}
+video{width:100%;max-height:260px;background:#08131e;border-radius:10px;display:block;margin-bottom:10px}
+#finding{border-left:3px solid #65ebcf;background:#0d1e30;padding:10px;margin:12px 0 0;overflow-wrap:anywhere}
+textarea{width:100%;margin:10px 0;resize:vertical}
+ul,ol{padding-left:20px}
+li{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{border-bottom:1px solid #405d75;padding:7px 3px;text-align:left;overflow-wrap:anywhere}
+#note{white-space:pre-wrap;overflow-wrap:anywhere}
+footer{padding:10px 0 25px}
+a{color:#80dcff}
+summary{cursor:pointer;padding:12px 0}
+@media(min-width:740px){.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
+@media(max-width:739px){main{padding:12px}section,article{padding:13px}video{max-height:160px}header{font-size:.9rem}}
+@media print{body,section,article,small,footer,.tag,.muted{background:white;color:black}button,dialog{display:none}section,article{border:0;padding:0}tr,li{break-inside:avoid}}
+dialog{width:min(90vw,380px);background:#112538;color:white;border:1px solid #405d75;border-radius:14px}
+dialog::backdrop{background:#020915da}
+#beat{width:72px;height:72px;border-radius:50%;background:#234862;margin:18px auto}
+#beat.on{background:#65ebcf;box-shadow:0 0 18px #65ebcf77}
+input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
+</style>
+</head>
+<body>
+<main>
+<header><span>EMSCodeSim <small>/ Field training</small></span><span class="tag">V3 • Instructor preview</span></header>
+<section id="dispatch">
+<p class="tag">Dispatch • Medic 2 • 14:02</p>
+<h1>Riverside Park</h1>
+<p id="message"></p>
+<p class="muted">Lead the call through handoff. Each action advances the simulation by the time shown. Reading and replaying clips take no simulated time. Progress lasts until you reload.</p>
+<button id="arrive" class="primary">Arrive and survey scene →</button>
+</section>
+<div id="scene" hidden>
+<div class="row"><h1 id="locationLabel">South pavilion</h1><span id="clock"></span></div>
+<div class="split">
+<article>
+<h2>Patient contact</h2>
+<video id="clip" playsinline muted controls preload="metadata" aria-label="Illustrative patient clip"></video>
+<p id="appearance"></p>
+<small>Clips illustrate the scene. Use the written findings for assessment.</small>
+<div id="finding" role="status"></div>
+</article>
+<section><h2>What do you do next?</h2>
+<div id="controls"></div>
+<dialog id="pulseDialog" aria-labelledby="pulseTitle">
+<h2 id="pulseTitle">Radial pulse</h2>
+<p>Count the pulses for 15 seconds and multiply by four. The rhythm is regular in this exercise.</p>
+<div id="beat" aria-hidden="true"></div>
+<p id="countdown" role="status">Ready to count</p>
+<form id="pulseForm">
+<label>Pulse in beats/min<input type="number" required min="1" max="300" disabled id="estimate"></label>
+<div class="row"><button id="count" type="button">Start count</button><button id="save" disabled>Record</button><button type="button" id="cancel">Cancel</button></div>
+</form></dialog>
+</section>
+</div>
+<section><details><summary>Review field notes</summary><ol id="notes"></ol></details>
+<label for="handoff">Your handoff • fictional patient only</label>
+<textarea id="handoff" rows="3" maxlength="1600" placeholder="Complaint, findings, treatment, response and transport priority"></textarea>
+<div class="row"><button id="finish" class="primary">End call and debrief</button><button id="reset">Restart</button></div></section>
+</div>
+<div id="report" hidden>
+<p class="tag">Medic 2 • Adult asthma</p>
+<h1 tabindex="-1" id="reportTitle">After action report</h1>
+<section><h2 id="summary"></h2><p id="response"></p><div id="accuracy"></div><ul id="feedback"></ul></section>
+<section><h2>Patient trend • simulated values</h2><p class="muted">Includes unmeasured values for debrief. Times mark action completion.</p>
+<table><thead><tr><th>Time</th><th>Action</th><th>RR</th><th>Pulse</th><th>SpO₂</th></tr></thead><tbody id="trend"></tbody></table></section>
+<section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Review with your instructor. Text is ungraded.</p></section>
+<div class="row"><button id="retry" class="primary">Run again</button><button id="print">Print report</button></div>
+</div>
+<footer>Fictional training case awaiting clinical review. Follow local protocols and medical direction. Simulated changes are illustrative and unsuitable for patient care or certification. <a href="https://ginasthma.org/wp-content/uploads/2025/11/GINA-Summary-Guide-2025-WEB_FINAL-WMS.pdf#page=36">Instructor reference • GINA 2025, figure 9</a></footer>
+</main>
+<script src="../patient-simulator-v2/scenarios/adult-asthma.js"></script>
+<script src="model.js"></script>
+<script src="session.js"></script>
+</body>
+</html>
