@@ -57,6 +57,50 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #instrument progress{width:100%;height:22px;accent-color:#65ebcf}
 #instrument audio{display:none}
 #instrument button[aria-pressed=true]{border:2px solid #65ebcf}
+.bedside,.workspace{padding:12px}
+.bedside h2,#locationLabel{margin:0}
+#scene>.row{margin-bottom:12px}
+#watch{font-size:.86rem;padding:6px 10px;background:transparent;color:#80e9da}
+#portrait{position:relative;margin:10px 0 6px;background:#08131e;border-radius:12px}
+#clip{display:block;aspect-ratio:4/3;max-height:none;object-fit:cover;margin:0}
+#regions button{position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);background:transparent;border:none;padding:0;width:46px;height:46px;font-size:0}
+#regions button::before{content:"";position:absolute;inset:15px;border-radius:50%;background:#64f5d3;border:3px solid #092132;box-shadow:0 0 0 2px white,0 0 0 7px #0a223271}
+#regions button::after{content:attr(aria-label);position:absolute;top:50%;transform:translateY(-50%);left:38px;padding:4px 8px;border-radius:7px;font:700 13px system-ui;color:white;background:#061727e8;box-shadow:0 0 0 1px #ffffff88}
+#regions [data-area=face]{--x:55%;--y:30%}
+#regions [data-area=chest]{--x:32%;--y:76%}
+#regions [data-area=arm]{--x:19%;--y:50%}
+#regions [data-area=hand]{--x:46%;--y:60%}
+#regions [data-area=chest]::after{left:auto;right:38px}
+#regions button[aria-pressed=true]::after,#toolbar button[aria-pressed=true]{background:#65ebcf;color:#082335}
+#regions button[aria-pressed=true]::before{background:#ffbd56}
+#appearance{margin:8px 0 0;font-weight:600}
+#toolbar{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:6px;margin-bottom:14px}
+#toolbar button{padding:9px 3px;font-size:.84rem}
+.workspace svg{display:block;width:26px;height:26px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#toolbar svg{margin:0 auto 4px}
+#areaTitle{margin-bottom:6px}
+#backToPatient{display:none}
+
+#controls button[hidden]{display:none}
+#controls.bag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#controls.bag button{margin:0;flex-direction:column;text-align:center;font-size:.9rem;padding:10px 4px;gap:4px;background:#102032;border-color:#3e617e}
+#controls.bag button:hover{border-color:#65ebcf}
+#controls.bag svg{width:32px;height:32px;color:#76e8d2}
+#controls:not(.bag) svg{display:none}
+#controls button:disabled{opacity:1;background:#132a33;border-color:#356358}
+#controls button:disabled small{color:#76e8d2}
+#finding{margin:0 0 12px;font-size:.94rem;border-radius:0 8px 8px 0}
+@media(max-width:739px){
+  #backToPatient{display:block;color:#80e9da;background:none;padding:4px 8px;font-size:.86rem}
+  #areaTitle{flex:1;min-width:0;margin:0}
+  .bedside{padding:0;border:none;background:none;margin-bottom:10px}
+  #portrait{max-width:440px;margin:6px auto}
+  #scene>.row{margin-bottom:4px}
+  .workspace{padding:10px}
+  header{padding:0 0 10px;gap:6px}
+  #locationLabel{font-size:1.26rem}
+  #appearance,#prompt{font-size:.875rem}
+}
 </style>
 </head>
 <body>
@@ -72,15 +116,29 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="scene" hidden>
 <div class="row"><h1 id="locationLabel">South pavilion</h1><span id="clock"></span></div>
 <div class="split">
-<article>
-<h2>Patient contact</h2>
-<video id="clip" playsinline muted controls preload="metadata" aria-label="Illustrative patient clip"></video>
+<article class="bedside">
+<div class="row"><h2>Patient contact</h2><button id="watch">▶︎ Watch patient</button></div>
+<div id="portrait">
+<video id="clip" playsinline muted preload="auto" aria-label="Patient seated on a park bench"></video>
+<div id="regions" role="group" aria-label="Examine a body region">
+<button data-area="face">Face</button>
+<button data-area="chest">Chest</button>
+<button data-area="arm">Arm</button>
+<button data-area="hand">Hand</button>
+</div>
+</div>
+<small id="prompt">Select a body region. Use written findings for assessment.</small>
 <p id="appearance"></p>
-<small>Clips illustrate the scene. Use the written findings for assessment.</small>
-<div id="finding" role="status"></div>
 </article>
-<section><h2>What do you do next?</h2>
-<div id="controls"></div>
+<section class="workspace">
+<nav aria-label="Call tools" id="toolbar">
+<button data-area="contact"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Assess</button>
+<button data-area="bag"><svg viewBox="0 0 24 24"><path d="M8 7V4h8v3M3 7h18v14H3zM9 14h6m-3-3v6"/></svg>Equipment bag</button>
+<button data-area="crew"><svg viewBox="0 0 24 24"><path d="M6 6h12v16H6zM8 6V1m5 5V4h3v2M9 10h6M9 14h6m-6 4h2"/></svg>Crew</button>
+</nav>
+<div id="finding" role="status"></div>
+<div class="row"><h2 id="areaTitle"></h2><button id="backToPatient">↑ Patient</button></div>
+<div id="controls" role="group" aria-labelledby="areaTitle"></div>
 <dialog id="instrument" aria-labelledby="testName">
 <h2 id="testName"></h2>
 <form id="measurement">
