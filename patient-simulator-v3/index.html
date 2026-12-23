@@ -46,6 +46,17 @@ dialog::backdrop{background:#020915da}
 #beat{width:72px;height:72px;border-radius:50%;background:#234862;margin:18px auto}
 #beat.on{background:#65ebcf;box-shadow:0 0 18px #65ebcf77}
 input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
+#instrument{width:min(94vw,440px);max-height:92dvh;overflow:auto}
+#instrument canvas{display:block;width:100%;height:96px;background:#05121b;border-radius:8px;margin:10px 0}
+#display{color:#65ebcf;font:bold 1.12rem/1.5 monospace;min-height:2em}
+#instrument select{width:100%;min-height:46px;font:inherit;margin:8px 0 16px;padding:6px}
+#instrument input,#instrument select{background:#f1f7fb;color:#102239;border-radius:7px}
+#instrument button{margin:4px 0}
+#instrument .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#instrument .pair label{min-width:0}
+#instrument progress{width:100%;height:22px;accent-color:#65ebcf}
+#instrument audio{display:none}
+#instrument button[aria-pressed=true]{border:2px solid #65ebcf}
 </style>
 </head>
 <body>
@@ -70,7 +81,15 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </article>
 <section><h2>What do you do next?</h2>
 <div id="controls"></div>
-<dialog id="pulseDialog" aria-labelledby="pulseTitle">
+<dialog id="instrument" aria-labelledby="testName">
+<h2 id="testName"></h2>
+<form id="measurement">
+<div id="device"></div>
+<p id="display"></p>
+<div class="row"><button type="button" id="abandon">Cancel</button><button class="primary" id="record" disabled>Record</button></div>
+</form>
+</dialog>
+<dialog id="pulseDialog"  aria-labelledby="pulseTitle">
 <h2 id="pulseTitle">Radial pulse</h2>
 <p>Count the pulses for 15 seconds and multiply by four. The rhythm is regular in this exercise.</p>
 <div id="beat" aria-hidden="true"></div>
@@ -99,6 +118,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </main>
 <script src="../patient-simulator-v2/scenarios/adult-asthma.js"></script>
 <script src="model.js"></script>
+<script src="instruments.js"></script>
 <script src="session.js"></script>
 </body>
 </html>
