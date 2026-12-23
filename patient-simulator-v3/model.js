@@ -15,15 +15,51 @@ const actions = {
   wait: ['Observe for 1 minute', 60]
 };
 
+// Durations are simulation pacing. Partner work overlaps learner actions.
+const partnerTasks = {
+  monitor: ['Obtain vital signs',35],
+  lungs: ['Listen to both lungs',20],
+  oxygen: ['Start controlled oxygen',15],
+  als: ['Request ALS support',10]
+};
+
+function delegate(call,key) {
+  if (call.finished || call.pending || !Object.hasOwn(partnerTasks,key) || Object.hasOwn(call.started,key)) return;
+  const task = {key,assigned:call.time,due:call.time+partnerTasks[key][1]};
+  call.assignments.push(task);
+  call.pending = task;
+  return task;
+}
+
+function cancelTask(call) {
+  if (!call.pending || call.finished) return;
+  call.pending.canceled = call.time;
+  call.pending = null;
+}
+
+function advance(call,until) {
+  const task = call.pending;
+  if (task && task.due <= until) {
+    call.time = task.due;
+    call.pending = null;
+    if (task.key === 'als' || task.key === 'oxygen') call.started[task.key] = call.time;
+    task.result = {key:task.key,time:call.time,partner:true,...condition(call)};
+    call.events.push(task.result);
+  }
+  call.time = until;
+}
+
 function newCall() {
-  return { time: 0, events: [], started: {}, finished: false };
+  return { time: 0, events: [], assignments: [], pending: null, started: {}, finished: false };
 }
 
 function condition(call) {
   const {time, started} = call;
   const elapsed = key => Math.max(0, time - (started[key] ?? time));
   const relief = Math.min(1, elapsed('bronchodilator') / 180);
-  const oxygen = Math.min(1, elapsed('oxygen') / 60);
+  // Instruments preview the end of their action before the learner records it.
+  const oxygenStart = started.oxygen ?? (call.pending?.key === 'oxygen' ? call.pending.due : Infinity);
+  const oxygen = Math.min(1, Math.max(0,time-oxygenStart) / 60);
   const strain = Math.min(1, (started.bronchodilator ?? time) / 300);
   const distress = (1 - relief) * (1 + strain);
   const critical = distress >= 1.8;
@@ -49,7 +85,8 @@ function condition(call) {
 
 function act(call, key) {
   if (call.finished || !Object.hasOwn(actions,key) || Object.hasOwn(call.started,key)) return;
-  call.time += actions[key][1];
+  if (call.pending?.key === key) return;
+  advance(call,call.time + actions[key][1]);
   if (['als','oxygen','bronchodilator','transport'].includes(key)) call.started[key] = call.time;
   const event = {key, time:call.time, ...condition(call)};
   call.events.push(event);
