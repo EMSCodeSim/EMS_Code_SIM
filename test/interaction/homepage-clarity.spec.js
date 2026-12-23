@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await clearSiteStorage(page);
 });
 
-test('homepage keeps four distinct training starts at desktop and phone sizes', async ({ page }, testInfo) => {
+test('homepage keeps three training starts and seven shortcuts at desktop and phone sizes', async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   const assertNoPageErrors = watchPageErrors(page);
   const sizes = testInfo.project.name === 'mobile-chromium'
@@ -19,16 +19,6 @@ test('homepage keeps four distinct training starts at desktop and phone sizes', 
 
   await page.goto('/');
   await expect(page.locator('.site-header .brand')).toContainText('EMSCodeSim');
-  // Search is a desktop shortcut; phones keep Search in the mobile menu.
-  if (testInfo.project.name === 'desktop-chromium') {
-    await expect(page.locator('.header-cta')).toBeVisible();
-    await expect(page.locator('.header-cta')).toHaveAttribute('href', '/search.html');
-  } else {
-    await expect(page.locator('.header-cta')).toBeAttached();
-    await expect(page.locator('.header-cta')).toHaveAttribute('href', '/search.html');
-    await expect(page.locator('.header-cta')).toBeHidden();
-  }
-
   for (const size of sizes) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await expect(page.locator('.site-header')).toBeVisible();
@@ -38,15 +28,17 @@ test('homepage keeps four distinct training starts at desktop and phone sizes', 
     const brandRgb = brandColor.match(/\d+/g).map(Number);
     expect(brandRgb[0] + brandRgb[1] + brandRgb[2]).toBeLessThan(120);
 
-    // The same four starts remain available at every viewport.
-    if (size.width >= 981) await expect(page.locator('.header-cta')).toBeVisible();
+    await expect(page.locator('.header-cta')).toBeVisible();
+    await expect(page.locator('.header-cta')).toHaveAttribute('href', '/search.html');
     const starts = page.getByRole('navigation', { name: 'Start training' });
-    await expect(starts.getByRole('link')).toHaveCount(4);
+    await expect(starts.getByRole('link')).toHaveCount(3);
+    for (const action of await starts.getByRole('link').all()) {
+      expect((await action.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
     for (const [label, href] of [
-      ['Take a quiz', '/quiz/emt_quiz.html'],
       ['Practice a skill', '/vitals/'],
       ['Run a patient call', '/vitals/scenario-launcher.html'],
-      ['Train my crew', '/ems-drills.html']
+      ['Prepare for the NREMT', '/nremt-cognitive-prep.html']
     ]) {
       const link = starts.getByRole('link', { name: label });
       await expect(link).toBeVisible();
@@ -54,8 +46,10 @@ test('homepage keeps four distinct training starts at desktop and phone sizes', 
     }
 
     const quick = page.getByRole('navigation', { name: 'More ways to use EMSCodeSim' });
-    await expect(quick.getByRole('link')).toHaveCount(5);
+    await expect(quick.getByRole('link')).toHaveCount(7);
     for (const [label, href] of [
+      ['Take a quiz', '/quiz/emt_quiz.html'],
+      ['Train my crew', '/ems-drills.html'],
       ['Games', '/ems-training-tools.html'],
       ['Training Library', '/ems-training-library.html'],
       ['Station 24', '/stories/station-24/'],
@@ -91,13 +85,14 @@ test('homepage keeps four distinct training starts at desktop and phone sizes', 
     expect(pathCols).toBeGreaterThanOrEqual(3);
     await page.locator('.stage-button[data-stage="pre"]').click();
     await expect(page.locator('.stage-button[data-stage="pre"]')).toHaveClass(/active/);
+    await expect(page.locator('#heroPrimary')).toHaveAttribute('href', '/quiz/emt_quiz.html');
+    await expect(page.locator('#heroDrills')).toHaveAttribute('href', '/ems-drills.html');
     const starts = page.getByRole('navigation', { name: 'Start training' });
-    await expect(starts.getByRole('link')).toHaveCount(4);
+    await expect(starts.getByRole('link')).toHaveCount(3);
     for (const [label, href] of [
-      ['Take a quiz', '/quiz/emt_quiz.html'],
       ['Practice a skill', '/vitals/'],
       ['Run a patient call', '/vitals/scenario-launcher.html'],
-      ['Train my crew', '/ems-drills.html']
+      ['Prepare for the NREMT', '/nremt-cognitive-prep.html']
     ]) {
       const link = starts.getByRole('link', { name: label });
       await expect(link).toBeVisible();
@@ -105,12 +100,23 @@ test('homepage keeps four distinct training starts at desktop and phone sizes', 
     }
   } else {
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.locator('.mobile-menu-wrap')).toBeVisible();
-    // Search is still available in the phone’s native navigation menu.
+    const toggle = page.locator('#openSections');
+    await expect(toggle).toBeVisible();
+    expect((await toggle.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await expect(page.locator('#heroPrimary')).toBeVisible();
-    await expect(page.locator('.mobile-menu')).toBeVisible();
-    const mobileMenu = await page.locator('.mobile-menu').boundingBox();
-    expect(mobileMenu?.height || 0).toBeGreaterThanOrEqual(44);
+    await toggle.click();
+    const dialog = page.getByRole('dialog', { name: 'Explore EMSCodeSim' });
+    await expect(dialog).toBeVisible();
+    expect(await dialog.locator('a').evaluateAll(links => links.map(link => link.href)))
+      .toEqual(await page.locator('#mobileMenu option').evaluateAll(options =>
+        options.filter(o => o.value).map(o => new URL(o.value, document.baseURI).href)));
+    await dialog.getByText('Practice', { exact: true }).click();
+    await expect(dialog.getByRole('link', { name: 'Training Library' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+    await toggle.click();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toBeHidden();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
     expect(overflow, 'horizontal scroll at 390px').toBe(false);
     const pathCols = await page.locator('#pathCards').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(/\s+/).filter(Boolean).length);
