@@ -4,6 +4,8 @@ const actions = {
   lungs: ['Listen to both lungs', 15],
   radial: ['Count a radial pulse', 15],
   monitor: ['Measure SpO₂ and pulse', 15],
+  bp: ['Take a manual blood pressure', 60],
+  capno: ['Apply waveform capnography', 20],
   history: ['Ask about history and medications', 30],
   oxygen: ['Start controlled oxygen', 10],
   als: ['Request ALS support', 5],
@@ -26,6 +28,11 @@ function condition(call) {
   const distress = (1 - relief) * (1 + strain);
   const critical = distress >= 1.8;
   return {
+    sys: 120 + 2*Math.round(8*distress),
+    dia: 76 + 2*Math.round(4*distress),
+    co2: Math.round(37 - 7*Math.min(1,distress) + 19*Math.max(0,distress-1)),
+    obstructed: distress >= 0.6,
+    critical,
     rr: Math.round(22 + 10 * distress),
     pulse: Math.round(102 + 18 * distress),
     sat: Math.round(92 - 3 * distress + oxygen * (3 + 2 * distress)),
