@@ -1,0 +1,87 @@
+'use strict';
+
+// Scene checks use the same simulated clock as patient and partner actions.
+const discoveries = new Map();
+let contactTime;
+const followUps = {
+  bench:['backpack','Inspect open backpack'],
+  backpack:['inhaler_closeup','Read the inhaler label'],
+  access_route:['clear','Ask the crowd to clear the path'],
+  witness:['account','Ask what happened']
+};
+
+function openSurvey() {
+  if (call.finished || call.started.transport) return;
+  if (contactTime !== undefined) stopViewing();
+  byId('dispatch').hidden = true;
+  byId('scene').hidden = true;
+  byId('survey').hidden = false;
+  byId('surveyClock').textContent = '+' + stamp(call.time);
+  byId('contactNow').textContent = contactTime === undefined ? 'Approach patient →' : 'Return to patient →';
+  byId('surveyTitle').focus();
+  window.scrollTo(0,0);
+}
+
+function inspectScene(key,source,label) {
+  const clues = scenario.sceneExperience;
+  let event = discoveries.get(key);
+  if (!event) {
+    const extra = {
+      bench:'An open backpack, a water bottle, keys and a phone sit beside the patient.',
+      witness:'One person says she was walking with the patient. Other onlookers are near the path.',
+      account:clues.contacts.bystander.facts[0].answer,
+      clear:'The onlookers step onto the grass. The paved stretcher route is clear.'
+    };
+    const finding = extra[key] || clues.clues.find(c=>c.id===key).finding;
+    advance(call,call.time+5);
+    event = {time:call.time,sceneLabel:label,finding,...condition(call)};
+    discoveries.set(key,event);
+    call.events.push(event);
+    updatePartner();
+    item(byId('notes'),'li',stamp(event.time) + ' • ' + label + ' • ' + finding);
+    if (key === 'clear') byId('crowd').setAttribute('transform','translate(64 -18)');
+  }
+  for (const pin of document.querySelectorAll('[data-check]')) {
+    pin.setAttribute('aria-pressed',String(pin===source));
+  }
+  source.dataset.seen = 'true';
+  byId('surveyClock').textContent = '+' + stamp(call.time);
+  byId('surveyLabel').textContent = stamp(event.time) + ' • ' + event.sceneLabel;
+  byId('surveyResult').textContent = event.finding;
+  const next = followUps[key];
+  const more = byId('followClue');
+  more.hidden = !next;
+  if (next) {
+    const [id,title] = next;
+    more.textContent = title + (discoveries.has(id) ? ' • review' : ' • +5s');
+    more.onclick = () => inspectScene(id,source,title);
+  } else if (document.activeElement === more) source.focus({preventScroll:true});
+  if (byId('surveyInfo').getBoundingClientRect().bottom > innerHeight)
+    byId('surveyInfo').scrollIntoView({block:'nearest'});
+}
+
+for (const pin of document.querySelectorAll('[data-check]')) {
+  pin.onclick = () => inspectScene(pin.dataset.check,pin,pin.textContent);
+}
+
+function approachPatient() {
+  const first = contactTime === undefined;
+  if (first) contactTime = call.time;
+  byId('survey').hidden = true;
+  byId('scene').hidden = false;
+  show({time:call.time,...condition(call)},first ? 'Patient contact at the park bench.' : 'Returned to patient care.');
+  byId('locationLabel').tabIndex = -1;
+  byId('locationLabel').focus();
+  window.scrollTo(0,0);
+}
+
+function surveyReview() {
+  byId('approachTime').textContent = 'First patient contact at +' + stamp(contactTime) +
+    '. Discuss which checks were worth the time before contact.';
+  for (const e of discoveries.values()) {
+    item(byId('surveyLog'),'li',stamp(e.time) + ' • ' + e.sceneLabel + ' • ' + e.finding);
+  }
+  byId('routeReview').textContent = discoveries.has('clear') ? 'You cleared the stretcher route.' :
+    discoveries.has('access_route') ? 'You checked access. The crowd remained near the stretcher route.' :
+      'Stretcher access was not checked. How could the crowd affect transport?';
+}
