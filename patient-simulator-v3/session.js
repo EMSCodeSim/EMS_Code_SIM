@@ -102,12 +102,9 @@ function show(e, text) {
   });
 }
 byId('message').textContent = scenario.dispatch.text;
-byId('arrive').onclick = () => {
-  byId('dispatch').hidden = true;
-  byId('scene').hidden = false;
-  show({time:0,...condition(call)},'Scene clear. A friend is beside the patient. No other patients found.');
-  window.scrollTo(0,0);
-};
+byId('arrive').onclick = openSurvey;
+byId('returnPark').onclick = openSurvey;
+byId('contactNow').onclick = approachPatient;
 for (const [key,[label,seconds]] of Object.entries(actions)) {
   const button = item(byId('controls'),'button','');
   if (tools[key]) {
@@ -131,7 +128,10 @@ for (const [key,[label,seconds]] of Object.entries(actions)) {
     }
     const e = act(call,key);
     if (!e) return;
-    if (key === 'transport') byId('locationLabel').textContent = 'En route';
+    if (key === 'transport') {
+      byId('locationLabel').textContent = 'En route';
+      byId('returnPark').hidden = true;
+    }
     if (Object.hasOwn(call.started,key)) {
       button.disabled = true;
       status.textContent = '✓ ' + stamp(e.time);
@@ -159,6 +159,7 @@ byId('finish').onclick = () => {
   byId('report').hidden = false;
   const checks = review(call);
   interviewReview();
+  surveyReview();
   byId('teamReview').hidden = !call.assignments.length;
   for (const task of call.assignments) {
     const outcome = task.result ? stamp(task.due) + ' • ' + partnerResult(task.result)
@@ -187,7 +188,7 @@ byId('finish').onclick = () => {
   }
   for (const e of [{time:0,...initial}, ...call.events]) {
     const tr = item(byId('trend'),'tr','');
-    for (const value of [stamp(e.time),e.partner ? 'Partner • ' + partnerTasks[e.key][0] : e.key ? actions[e.key][0] : 'Arrival', e.rr, e.pulse, e.sat + '%']) item(tr,'td',value);
+    for (const value of [stamp(e.time),e.sceneLabel || (e.partner ? 'Partner • ' + partnerTasks[e.key][0] : e.key ? actions[e.key][0] : 'Arrival'), e.rr, e.pulse, e.sat + '%']) item(tr,'td',value);
   }
   byId('note').textContent = byId('handoff').value.trim() || 'No handoff recorded.';
   byId('reportTitle').focus();
