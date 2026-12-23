@@ -91,6 +91,7 @@ function show(e, text) {
     byId('clip').dataset.state = e.clip;
     byId('clip').src = '/vitals/assets/asthma-' + e.clip + '.mp4';
   }
+  updatePartner();
   const note = stamp(e.time) + ' • ' + text;
   byId('finding').textContent = note;
   item(byId('notes'),'li',note);
@@ -158,6 +159,12 @@ byId('finish').onclick = () => {
   byId('report').hidden = false;
   const checks = review(call);
   interviewReview();
+  byId('teamReview').hidden = !call.assignments.length;
+  for (const task of call.assignments) {
+    const outcome = task.result ? stamp(task.due) + ' • ' + partnerResult(task.result)
+      : task.canceled !== undefined ? 'Canceled at ' + stamp(task.canceled) : 'Unfinished at handoff';
+    item(byId('partnerReport'),'li',stamp(task.assigned) + ' • ' + partnerTasks[task.key][0] + ' — ' + outcome);
+  }
   byId('summary').textContent = stamp(call.time) + ' elapsed • ' + checks.filter(c => c[1]).length +
     ' of ' + checks.length + ' actions observed';
   const end = condition(call);
@@ -176,11 +183,11 @@ byId('finish').onclick = () => {
       ' bpm. Simulated rhythm: ' + e.sample + ' bpm. Difference: ' + Math.abs(e.sample-e.estimate) + ' bpm.');
   }
   for (const [label,event,prompt] of checks) {
-    item(byId('feedback'),'li',event ? stamp(event.time) + ' • ' + label : 'Review • ' + label + '. ' + prompt);
+    item(byId('feedback'),'li',event ? stamp(event.time) + (event.partner ? ' • Partner • ' : ' • ') + label : 'Review • ' + label + '. ' + prompt);
   }
   for (const e of [{time:0,...initial}, ...call.events]) {
     const tr = item(byId('trend'),'tr','');
-    for (const value of [stamp(e.time),e.key ? actions[e.key][0] : 'Arrival', e.rr, e.pulse, e.sat + '%']) item(tr,'td',value);
+    for (const value of [stamp(e.time),e.partner ? 'Partner • ' + partnerTasks[e.key][0] : e.key ? actions[e.key][0] : 'Arrival', e.rr, e.pulse, e.sat + '%']) item(tr,'td',value);
   }
   byId('note').textContent = byId('handoff').value.trim() || 'No handoff recorded.';
   byId('reportTitle').focus();
@@ -234,4 +241,77 @@ byId('pulseForm').onsubmit = event => {
   e.estimate = byId('estimate').valueAsNumber;
   byId('pulseDialog').close();
   show(e,'Your radial pulse estimate: ' + e.estimate + ' bpm.');
+};
+
+function partnerResult(event) {
+  if (event.key === 'monitor') {
+    return vitals(event) + ' • RR ' + event.rr + '/min • BP ' + event.sys + '/' + event.dia + ' mmHg';
+  }
+  return findings[event.key](event);
+}
+
+function updatePartner() {
+  const task = call.assignments.at(-1);
+  if (!task) return;
+  const label = partnerTasks[task.key][0];
+  const remaining = task.due - call.time;
+  let message;
+  if (task.result) {
+    message = stamp(task.due) + ' • ' + partnerResult(task.result);
+    if (!task.logged) {
+      item(byId('notes'),'li','Partner • ' + message);
+      task.logged = true;
+    }
+  } else if (task.canceled !== undefined) {
+    message = 'Available • Task canceled';
+  } else {
+    message = label + ' • ' + remaining + 's left';
+  }
+  byId('partnerStatus').textContent = message;
+  byId('partnerUpdate').textContent = 'Partner • ' + message;
+  byId('manage').textContent = call.pending ? 'Manage' : 'Assign task';
+  const button = byId('action-' + task.key);
+  button.disabled = Boolean(call.pending || call.started[task.key]);
+  button.querySelector('small').textContent = call.pending ? 'Partner' :
+    call.started[task.key] ? '✓ ' + stamp(call.started[task.key]) : '+' + actions[task.key][1] + 's';
+}
+
+const teamDialog = byId('teamDialog');
+byId('manage').onclick = () => {
+  if (byId('regions').hidden) stopViewing();
+  const task = call.pending;
+  byId('teamPrompt').textContent = task ? byId('partnerStatus').textContent : 'What should your partner do?';
+  byId('busy').hidden = !task;
+  byId('orders').hidden = Boolean(task);
+  if (task) byId('waitForTask').textContent = 'Wait ' + (task.due-call.time) + 's for report';
+  for (const key of Object.keys(partnerTasks)) {
+    byId('assign-' + key).disabled = Boolean(task || call.started[key]);
+  }
+  teamDialog.showModal();
+};
+byId('closeTeam').onclick = () => teamDialog.close();
+for (const [key,[label,duration]] of Object.entries(partnerTasks)) {
+  const order = item(byId('orders'),'button',label);
+  order.id = 'assign-' + key;
+  item(order,'small',duration + 's');
+  order.onclick = () => {
+    if (!delegate(call,key)) return;
+    item(byId('notes'),'li',stamp(call.time) + ' • Partner accepted: ' + label);
+    teamDialog.close();
+    updatePartner();
+  };
+}
+byId('cancelTask').onclick = () => {
+  if (!call.pending) return;
+  item(byId('notes'),'li',stamp(call.time) + ' • Canceled: ' + partnerTasks[call.pending.key][0]);
+  cancelTask(call);
+  teamDialog.close();
+  updatePartner();
+};
+byId('waitForTask').onclick = () => {
+  const task = call.pending;
+  if (!task) return;
+  advance(call,task.due);
+  teamDialog.close();
+  show(task.result,'Waited for partner report.');
 };
