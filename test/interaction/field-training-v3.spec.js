@@ -7,12 +7,14 @@ test('V3 keeps findings hidden and distinguishes oxygenation from breathing effo
   await expect(page.locator('#message')).toContainText('Riverside Park');
   await page.click('#arrive');
   await expect(page.locator('#scene')).not.toContainText('89%');
+  await page.click('[data-area=bag]');
   await page.click('#action-monitor');
   await page.click('#attach');
   await page.click('#record');
   await expect(page.locator('#finding')).toContainText('89%');
   await page.click('#action-oxygen');
   await expect(page.locator('#action-oxygen')).toBeDisabled();
+  await page.click('[data-area=crew]');
   for (let i=0;i<4;i++) await page.click('#action-wait');
   await expect(page.locator('#appearance')).toContainText('tired');
   await expect(page.locator('#finding')).not.toContainText('%');
@@ -27,7 +29,10 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
   await page.goto('/patient-simulator-v3/');
   page.on('dialog', d => d.accept());
   await page.click('#arrive');
+  const area = {primary:'face',monitor:'hand',lungs:'chest',als:'crew',oxygen:'bag',
+    transport:'crew',history:'face',reassess:'contact',bronchodilator:'bag',wait:'crew'};
   for (const key of ['primary','monitor','lungs','als','oxygen','transport','history','reassess','bronchodilator','wait','wait','wait','reassess']) {
+    await page.click('[data-area=' + area[key] + ']');
     await page.click('#action-' + key);
     if (key === 'monitor') {
       await page.click('#attach');
@@ -54,6 +59,7 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
   await page.click('#arrive');
   await expect(page.locator('#handoff')).toHaveValue('');
   await expect(page.locator('#clock')).toHaveText('+00:00');
+  await page.click('[data-area=bag]');
   await expect(page.locator('#action-oxygen')).toBeEnabled();
 });
 
@@ -62,6 +68,7 @@ test('radial pulse keeps the actual count hidden until debrief', async ({page}) 
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
   await page.clock.install();
+  await page.click('[data-area=hand]');
   await page.click('#action-radial');
   await page.click('#count');
   await expect(page.locator('#save')).toBeDisabled();
@@ -80,11 +87,13 @@ test('manual cuff and capnography share one timeline, cancel leaves no result', 
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
   await page.clock.install();
+  await page.click('[data-area=arm]');
   await page.click('#action-bp');
   await page.click('#pump');
   await page.click('#release');
   await page.click('#abandon');
   await expect(page.locator('#clock')).toHaveText('+00:00');
+  await page.click('[data-area=arm]');
   await page.click('#action-bp');
   await page.click('#pump');
   await page.click('#release');
@@ -96,6 +105,7 @@ test('manual cuff and capnography share one timeline, cancel leaves no result', 
   await page.click('#record');
   await expect(page.locator('#finding')).toContainText('140/84');
   await expect(page.locator('#clock')).toHaveText('+01:00');
+  await page.click('[data-area=bag]');
   await page.click('#action-capno');
   await page.click('#attach');
   await expect(page.locator('#record')).toBeDisabled();
@@ -109,4 +119,30 @@ test('manual cuff and capnography share one timeline, cancel leaves no result', 
   await expect(page.locator('#accuracy')).toContainText('Simulated BP: 140/86');
   await expect(page.locator('#accuracy')).toContainText('Simulated shape: sloping shark fin');
   await expect(page.locator('#trend tr')).toHaveCount(3);
+});
+
+test('V3 patient regions and equipment share actions and never advance time on navigation', async ({page}) => {
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  for (const [area,keys] of Object.entries({
+    face:['primary','history','oxygen','capno'], hand:['radial','monitor'],
+    arm:['radial','bp'], chest:['lungs','primary','bronchodilator','reassess'],
+    contact:['primary','history','reassess'], crew:['als','transport','wait'],
+    bag:['lungs','bp','monitor','capno','oxygen','bronchodilator']
+  })) {
+    const choice=page.locator('[data-area='+area+']');
+    expect((await choice.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await choice.click();
+    await expect(choice).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('#controls button:visible')).toHaveCount(keys.length);
+    for (const key of keys) await expect(page.locator('#action-'+key)).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await expect(page.locator('#clock')).toHaveText('+00:00');
+  await page.click('#action-oxygen');
+  await page.click('[data-area=face]');
+  await expect(page.locator('#action-oxygen')).toBeDisabled();
+  await expect(page.locator('#notes li')).toHaveCount(2);
+  await expect(page.locator('#clock')).toHaveText('+00:10');
 });
