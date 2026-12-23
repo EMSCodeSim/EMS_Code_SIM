@@ -24,6 +24,64 @@ function item(parent, tag, text) {
   parent.append(node);
   return node;
 }
+// Each action keeps a single button, time cost and handler across all views.
+const areas = {
+  contact: ['Initial and repeat assessment','primary','history','reassess'],
+  face: ['Face • airway and conversation','primary','history','oxygen','capno'],
+  chest: ['Chest • breathing','lungs','primary','bronchodilator','reassess'],
+  arm: ['Upper arm • circulation','bp','radial'],
+  hand: ['Hand and wrist','radial','monitor'],
+  bag: ['Equipment bag','lungs','bp','monitor','capno','oxygen','bronchodilator'],
+  crew: ['Crew and transport','als','transport','wait']
+};
+const tools = {
+  lungs:['Stethoscope','M4 3v6a5 5 0 0010 0V3M4 3h2m8 0h-2M9 14v2a5 5 0 0010 0v-4m0-5a2.5 2.5 0 100 5 2.5 2.5 0 100-5'],
+  bp:['BP cuff','M2 5h10v12H2zM6 5v12m2 0v2a5 3 0 0010 0v-5m0-8a4 4 0 100 8 4 4 0 100-8m0 4 2-2'],
+  monitor:['Pulse oximeter','M5 4h14v16H5zM5 14h14M8 9h2l2-3 2 6 1-3h1m-5 8h2'],
+  capno:['Capnography','M2 4h20v15H2zM4 15h3l2-4 6-4v8h5M9 22h6'],
+  oxygen:['Oxygen','M9 6V3h6v3M7 11h10M9 6h6l2 3v12H7V9zM11 3V1h7'],
+  bronchodilator:['Albuterol','M7 3h9v4H7zM6 7h11v9h4v5H6zM6 13h11']
+};
+const clip = byId('clip');
+const watch = byId('watch');
+function stopViewing() {
+  clip.pause();
+  clip.currentTime = 0;
+  byId('regions').hidden = false;
+  watch.textContent = '▶︎ Watch patient';
+}
+watch.onclick = async () => {
+  if (byId('regions').hidden) return stopViewing();
+  byId('regions').hidden = true;
+  watch.textContent = 'Back to exam';
+  try { await clip.play(); } catch { stopViewing(); }
+};
+clip.onended = stopViewing;
+clip.onerror = () => {
+  stopViewing();
+  watch.disabled = true;
+  byId('prompt').textContent = 'Clip unavailable. Select a labeled region or use the equipment bag.';
+};
+clip.onloadeddata = () => {
+  watch.disabled = false;
+  byId('prompt').textContent = 'Select a body region. Use written findings for assessment.';
+};
+function selectArea(area) {
+  if (byId('regions').hidden) stopViewing();
+  const [title,...keys] = areas[area];
+  byId('areaTitle').textContent = title;
+  byId('controls').classList.toggle('bag',area === 'bag');
+  for (const button of document.querySelectorAll('[data-area]')) {
+    button.setAttribute('aria-pressed',String(button.dataset.area === area));
+  }
+  for (const key of Object.keys(actions)) {
+    const button = byId('action-' + key);
+    button.hidden = !keys.includes(key);
+    button.querySelector('span').textContent = area === 'bag' && tools[key] ? tools[key][0] : actions[key][0];
+  }
+  if (byId('areaTitle').getBoundingClientRect().bottom > innerHeight - 100)
+    byId('toolbar').scrollIntoView({block:'start'});
+}
 function show(e, text) {
   byId('clock').textContent = '+' + stamp(e.time);
   byId('appearance').textContent = e.appearance;
@@ -34,6 +92,11 @@ function show(e, text) {
   const note = stamp(e.time) + ' • ' + text;
   byId('finding').textContent = note;
   item(byId('notes'),'li',note);
+  if (e.time) requestAnimationFrame(() => {
+    const bounds = byId('finding').getBoundingClientRect();
+    if (bounds.top < 0 || bounds.bottom > innerHeight)
+      byId('finding').scrollIntoView({block:'center'});
+  });
 }
 byId('message').textContent = scenario.dispatch.text;
 byId('arrive').onclick = () => {
@@ -43,10 +106,15 @@ byId('arrive').onclick = () => {
   window.scrollTo(0,0);
 };
 for (const [key,[label,seconds]] of Object.entries(actions)) {
-  const button = item(byId('controls'),'button',label);
+  const button = item(byId('controls'),'button','');
+  if (tools[key]) {
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + tools[key][1] + '"/></svg>';
+  }
+  item(button,'span',label);
   button.id = 'action-' + key;
   const status = item(button,'small','+' + seconds + 's');
   button.onclick = () => {
+    if (byId('regions').hidden) stopViewing();
     if (key === 'bronchodilator' && !confirm('For this fictional case, have you checked history, prior use, contraindications and authorization under your protocol?')) return;
     if (['bp','capno','monitor','lungs'].includes(key)) {
       byId('clip').pause();
@@ -62,12 +130,23 @@ for (const [key,[label,seconds]] of Object.entries(actions)) {
     if (key === 'transport') byId('locationLabel').textContent = 'En route';
     if (Object.hasOwn(call.started,key)) {
       button.disabled = true;
-      status.textContent = stamp(e.time);
+      status.textContent = '✓ ' + stamp(e.time);
     }
     show(e,findings[key](e));
-    if (byId('finding').getBoundingClientRect().top < 0) byId('finding').scrollIntoView({block:'center'});
+
   };
 }
+for (const button of document.querySelectorAll('[data-area]')) {
+  button.setAttribute('aria-label',button.textContent.trim());
+  button.onclick = () => selectArea(button.dataset.area);
+}
+selectArea('contact');
+byId("backToPatient").onclick = () => {
+  if (byId("regions").hidden) stopViewing();
+  const target = byId("regions").querySelector("[aria-pressed=true]") || byId("regions").querySelector("button");
+  target.focus({preventScroll:true});
+  byId("scene").scrollIntoView({block:"start"});
+};
 byId('finish').onclick = () => {
   if (!confirm('Finish this attempt and review your decisions?')) return;
   call.finished = true;
