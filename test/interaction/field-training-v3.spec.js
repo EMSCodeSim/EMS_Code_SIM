@@ -361,3 +361,39 @@ test('immediate patient contact allows later scene work while a partner is busy'
   await expect(page.locator('#approachTime')).toContainText('+00:00');
   await expect(page.locator('#routeReview')).toContainText('not checked');
 });
+
+test('arrival photo reflects cleared path and markers remain usable without labels', async ({page})=>{
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  const photo=page.locator('#parkPhoto');
+  await expect(photo).toHaveAttribute('src','park-arrival.webp');
+  await photo.evaluate(img=>img.decode());
+  await page.click('#toggleLabels');
+  await expect(page.locator('#toggleLabels')).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#surveyClock')).toHaveText('+00:00');
+  const path=page.getByRole('button',{name:'Path',exact:true});
+  await path.click();
+  await page.click('#followClue');
+  await expect(photo).toHaveAttribute('src','park-clear.webp');
+  await photo.evaluate(img=>img.decode());
+  await page.click('#contactNow');
+  await page.click('#returnPark');
+  await expect(photo).toHaveAttribute('src','park-clear.webp');
+  await path.click();
+  await expect(page.locator('#surveyResult')).toContainText('route is clear');
+  await expect(page.locator('#surveyClock')).toHaveText('+00:10');
+});
+
+test('arrival scene has usable controls if photos fail', async ({page})=>{
+  await clearSiteStorage(page);
+  await page.route('**/park-*.webp',route=>route.abort());
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await expect(page.locator('#toggleLabels')).toBeHidden();
+  await expect(page.locator('#park button:visible')).toHaveCount(6);
+  await page.click('[data-check=bench]');
+  await expect(page.locator('#surveyResult')).toContainText('backpack');
+  await page.click('#contactNow');
+  await expect(page.locator('#scene')).toBeVisible();
+});

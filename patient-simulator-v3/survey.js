@@ -10,6 +10,21 @@ const followUps = {
   witness:['account','Ask what happened']
 };
 
+const park = document.getElementById('park');
+const photo = document.getElementById('parkPhoto');
+const toggleLabels = document.getElementById('toggleLabels');
+toggleLabels.onclick = () => {
+  const plain = park.classList.toggle('plain');
+  toggleLabels.textContent = plain ? 'Show labels' : 'Hide labels';
+  toggleLabels.setAttribute('aria-pressed',String(!plain));
+};
+function sceneFallback() {
+  park.classList.add('fallback');
+  toggleLabels.hidden = true;
+}
+photo.onerror = sceneFallback;
+if (photo.complete && !photo.naturalWidth) sceneFallback();
+
 function openSurvey() {
   if (call.finished || call.started.transport) return;
   if (contactTime !== undefined) stopViewing();
@@ -28,7 +43,7 @@ function inspectScene(key,source,label) {
   if (!event) {
     const extra = {
       bench:'An open backpack, a water bottle, keys and a phone sit beside the patient.',
-      witness:'One person says she was walking with the patient. Other onlookers are near the path.',
+      witness:'One person says she was walking with the patient. Two other onlookers are nearby.',
       account:clues.contacts.bystander.facts[0].answer,
       clear:'The onlookers step onto the grass. The paved stretcher route is clear.'
     };
@@ -39,7 +54,11 @@ function inspectScene(key,source,label) {
     call.events.push(event);
     updatePartner();
     item(byId('notes'),'li',stamp(event.time) + ' • ' + label + ' • ' + finding);
-    if (key === 'clear') byId('crowd').setAttribute('transform','translate(64 -18)');
+    if (key === 'clear') {
+      park.classList.add('cleared');
+      photo.alt = 'The three bystanders are now on the grass. The path to the ambulance is open.';
+      photo.src = 'park-clear.webp';
+    }
   }
   for (const pin of document.querySelectorAll('[data-check]')) {
     pin.setAttribute('aria-pressed',String(pin===source));
@@ -47,7 +66,8 @@ function inspectScene(key,source,label) {
   source.dataset.seen = 'true';
   byId('surveyClock').textContent = '+' + stamp(call.time);
   byId('surveyLabel').textContent = stamp(event.time) + ' • ' + event.sceneLabel;
-  byId('surveyResult').textContent = event.finding;
+  byId('surveyResult').textContent = key === 'access_route' && discoveries.has('clear')
+    ? discoveries.get('clear').finding : event.finding;
   const next = followUps[key];
   const more = byId('followClue');
   more.hidden = !next;
@@ -61,6 +81,7 @@ function inspectScene(key,source,label) {
 }
 
 for (const pin of document.querySelectorAll('[data-check]')) {
+  pin.setAttribute('aria-label',pin.textContent);
   pin.onclick = () => inspectScene(pin.dataset.check,pin,pin.textContent);
 }
 
