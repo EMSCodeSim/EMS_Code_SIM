@@ -42,27 +42,49 @@ const tools = {
 };
 const clip = byId('clip');
 const watch = byId('watch');
+const examPrompt = 'Select a body region. Use written findings for assessment.';
+let playbackId = 0;
+let playbackTimer;
 function stopViewing() {
+  playbackId++;
+  clearTimeout(playbackTimer);
   clip.pause();
   clip.currentTime = 0;
   byId('regions').hidden = false;
   watch.textContent = '▶︎ Watch patient';
+  byId('prompt').textContent = clip.error
+    ? 'Clip unavailable. Select a labeled region or use the equipment bag.'
+    : examPrompt;
 }
-watch.onclick = async () => {
-  if (byId('regions').hidden) return stopViewing();
+async function playPatient(intro = false) {
+  if (watch.hidden || call.finished) return;
+  const id = ++playbackId;
+  clip.muted = true;
+  clip.playsInline = true;
   byId('regions').hidden = true;
-  watch.textContent = 'Back to exam';
-  try { await clip.play(); } catch { stopViewing(); }
-};
+  watch.disabled = false;
+  watch.textContent = intro ? 'Skip video' : 'Back to exam';
+  byId('prompt').textContent = 'Observe the patient. The call clock is paused.';
+  // Return control if the network stalls before playback starts.
+  playbackTimer = setTimeout(() => {
+    if (id === playbackId && clip.currentTime === 0) stopViewing();
+  }, 6000);
+  try {
+    await clip.play();
+  } catch {
+    // An interrupted play() can reject after the student has started a replay.
+    if (id === playbackId) stopViewing();
+  }
+}
+watch.onclick = () => byId('regions').hidden ? stopViewing() : playPatient();
 clip.onended = stopViewing;
 clip.onerror = () => {
   stopViewing();
   watch.disabled = true;
-  byId('prompt').textContent = 'Clip unavailable. Select a labeled region or use the equipment bag.';
 };
 clip.onloadeddata = () => {
   watch.disabled = false;
-  byId('prompt').textContent = 'Select a body region. Use written findings for assessment.';
+  if (!byId('regions').hidden) byId('prompt').textContent = examPrompt;
 };
 function selectArea(area) {
   if (byId('regions').hidden) stopViewing();
@@ -128,6 +150,7 @@ function show(e, text) {
   byId('finding').textContent = note;
   item(byId('notes'),'li',note);
   if (e.time && !byId('interview').open && !byId('physical').open) requestAnimationFrame(() => {
+    if (byId('regions').hidden) return;
     const bounds = byId('finding').getBoundingClientRect();
     if (bounds.top < 0 || bounds.bottom > innerHeight)
       byId('finding').scrollIntoView({block:'center'});
@@ -186,7 +209,7 @@ byId("backToPatient").onclick = () => {
 byId('finish').onclick = () => {
   if (!confirm('Finish this attempt and review your decisions?')) return;
   call.finished = true;
-  byId('clip').pause();
+  stopViewing();
   byId('scene').hidden = true;
   byId('report').hidden = false;
   const checks = review(call);

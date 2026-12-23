@@ -32,6 +32,7 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
   page.on('dialog', d => d.accept());
   await page.click('#arrive');
   await page.click('#contactNow');
+  await skipOpeningVideo(page);
   const area = {primary:'face',monitor:'hand',lungs:'chest',als:'crew',oxygen:'bag',
     transport:'crew',history:'face',reassess:'contact',bronchodilator:'bag',wait:'crew'};
   for (const key of ['primary','monitor','lungs','als','oxygen','transport','history','reassess','bronchodilator','wait','wait','wait','reassess']) {
@@ -82,6 +83,7 @@ test('radial pulse keeps the actual count hidden until debrief', async ({page}) 
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
   await page.click('#contactNow');
+  await skipOpeningVideo(page);
   await page.clock.install();
   await page.click('[data-area=hand]');
   await page.click('#action-radial');
@@ -102,6 +104,7 @@ test('manual cuff and capnography share one timeline, cancel leaves no result', 
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
   await page.click('#contactNow');
+  await skipOpeningVideo(page);
   await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') });
   await page.clock.pauseAt(new Date('2026-01-01T12:00:01Z'));
   await page.click('[data-area=arm]');
@@ -146,6 +149,7 @@ test('V3 patient regions and equipment share actions and never advance time on n
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
   await page.click('#contactNow');
+  await skipOpeningVideo(page);
   for (const [area,keys] of Object.entries({
     face:['primary','history','oxygen','capno'], hand:['radial','monitor'],
     arm:['radial','bp'], chest:['lungs','primary','bronchodilator','reassess'],
@@ -900,4 +904,64 @@ test('physical exam labels remain usable without the patient photo',async({page}
   await page.click('[data-zone=neck]');
   await page.click('[data-exam=trachea]');
   await expect(page.locator('#examFinding')).toContainText('midline');
+});
+
+async function skipOpeningVideo(page) {
+  // A browser without an MP4 decoder may already have returned to the exam.
+  await page.evaluate(()=>{
+    if (document.getElementById('regions').hidden) document.getElementById('watch').click();
+  });
+}
+
+test('approach starts one inline video, supports skip and replay, and keeps the clock paused',async({page})=>{
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await page.click('[data-check=environment]');
+  await expect(page.locator('#surveyClock')).toHaveText('+00:05');
+  await page.evaluate(()=>{
+    window.introStarts=0;
+    document.getElementById('clip').addEventListener('play',()=>window.introStarts++);
+  });
+  await page.click('#contactNow');
+  const video=page.locator('#clip');
+  await expect(video).toHaveJSProperty('muted',true);
+  await expect(video).toHaveJSProperty('playsInline',true);
+  await expect(video).toHaveAttribute('src',/asthma-arrival\.mp4$/);
+  if (!await video.evaluate(v=>v.canPlayType('video/mp4; codecs="avc1.640028"'))) {
+    await expect(page.locator('#regions [data-area=face]')).toBeVisible();
+    await expect(page.locator('#prompt')).toContainText('unavailable');
+    return;
+  }
+  await expect.poll(()=>video.evaluate(v=>!v.paused && v.currentTime>0)).toBe(true);
+  await expect(page.locator('#regions [data-area=face]')).toBeHidden();
+  await expect(page.locator('#watch')).toHaveText('Skip video');
+  await page.click('#watch');
+  await expect(page.locator('#regions [data-area=face]')).toBeVisible();
+  await expect(video).toHaveJSProperty('paused',true);
+  await page.click('#returnPark');
+  await page.click('#contactNow');
+  await expect(page.locator('#regions [data-area=face]')).toBeVisible();
+  expect(await page.evaluate(()=>window.introStarts)).toBe(1);
+  await page.click('#watch');
+  await expect.poll(()=>video.evaluate(v=>!v.paused && v.currentTime>0)).toBe(true);
+  await video.evaluate(v=>{v.playbackRate=3;});
+  await expect(page.locator('#regions [data-area=face]')).toBeVisible();
+  await expect(page.locator('#watch')).toContainText('Watch patient');
+  await expect(page.locator('#clock')).toHaveText('+00:05');
+  await expect(page.locator('#clip')).toHaveCount(1);
+});
+
+test('browser refusing the opening clip leaves the patient available immediately',async({page})=>{
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.evaluate(()=>{
+    document.getElementById('clip').play = ()=>Promise.reject(new DOMException('blocked','NotAllowedError'));
+  });
+  await page.click('#arrive');
+  await page.click('#contactNow');
+  await expect(page.locator('#regions [data-area=face]')).toBeVisible();
+  await page.click('[data-area=face]');
+  await expect(page.locator('#action-history')).toBeVisible();
+  await expect(page.locator('#clock')).toHaveText('+00:00');
 });
