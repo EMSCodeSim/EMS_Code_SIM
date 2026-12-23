@@ -130,6 +130,25 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #teamDialog p{margin:12px 0}
 #teamDialog button:disabled{opacity:.65}
 #partnerReport li{break-inside:avoid}
+#survey{padding:clamp(10px,2vw,20px)}
+#survey h1{font-size:1.55rem;margin:0}
+#surveyClock{color:#ffcc71;font:700 1.15rem monospace}
+#park{position:relative;aspect-ratio:5/4;margin:10px auto;max-width:520px}
+#park svg{display:block;width:100%;border-radius:14px}
+#park button{position:absolute;transform:translate(-50%,-50%);padding:5px 9px;min-height:44px;background:#091e30f5;font-size:clamp(.8rem,2vw,.95rem);white-space:nowrap;border:1px solid #d4fff5;border-radius:12px;box-shadow:0 3px 8px #08172755}
+#park button[data-seen]{border:2px solid #6ef5cc;color:#89ffe1}
+#park button[aria-pressed=true]{color:#092532;background:#75eed7;border-color:#062533}
+#park button:focus-visible{outline:4px solid #ffc453}
+#surveyInfo{background:#0b1b2b;border-radius:12px;padding:12px;align-self:center}
+#surveyInfo p{margin:6px 0;line-height:1.4}
+#surveyInfo button,#contactNow{width:100%;margin-top:8px}
+#surveyInfo button{color:#ffdb8b;border-color:#ab8647}
+#survey small{display:block;margin:10px 0}
+#survey .split{align-items:center}
+#survey .split>div{min-width:0}
+#surveyReview li{break-inside:avoid}
+#returnPark{font-size:.9rem;color:#9debdc}
+@media(min-width:740px){#park{width:100%}}
 </style>
 </head>
 <body>
@@ -141,6 +160,45 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <p id="message"></p>
 <p class="muted">Lead the call through handoff. Each action advances the simulation by the time shown. Reading and replaying clips take no simulated time. Progress lasts until you reload.</p>
 <button id="arrive" class="primary">Arrive and survey scene →</button>
+</section>
+<section id="survey" hidden aria-labelledby="surveyTitle">
+<div class="row"><h1 id="surveyTitle" tabindex="-1">South pavilion</h1><span id="surveyClock"></span></div>
+<small>Select a location to inspect it. Each new check takes 5 simulated seconds. Revisiting a finding takes no time.</small>
+<div class="split">
+<div id="park" role="group" aria-label="Riverside Park scene map">
+<svg viewBox="0 0 400 320" aria-hidden="true">
+<defs>
+<pattern id="turf" width="30" height="23" patternUnits="userSpaceOnUse"><path d="M5 6l2 3 2-4m13 13 2 2" fill="none" stroke="#bbdb8a" opacity=".23" stroke-width="2"/></pattern>
+<g id="tree"><circle cx="3" cy="6" r="21" fill="#183f3c" opacity=".45"/><circle r="21" fill="#225648"/><circle cx="-6" cy="-5" r="14" fill="#34765a"/><circle cx="8" cy="-1" r="10" fill="#418361"/></g>
+<g id="person"><ellipse rx="12" ry="7" fill="currentColor" stroke="#20323f" stroke-width="2"/><circle cy="-3" r="6" fill="#513e38" stroke="#eee4cf" stroke-width="1.5"/></g>
+</defs>
+<rect width="400" height="320" fill="#54835f"/><rect width="400" height="320" fill="url(#turf)"/>
+<path d="M0 300H400" stroke="#3d515c" stroke-width="58"/><path d="M0 300H400" stroke="#ffe2a5" stroke-dasharray="22 14" stroke-width="3"/>
+<path d="M-10 112Q146 139 201 122T414 80M201 121Q266 155 295 271" fill="none" stroke="#c9bea4" stroke-width="46"/>
+<path d="M295 267Q270 174 205 128L125 126" stroke="#685d52" stroke-width="3" fill="none" stroke-dasharray="7 6"/>
+<use href="#tree" x="12" y="27"/><use href="#tree" x="168" y="12"/><use href="#tree" x="375" y="35"/><use href="#tree" x="36" y="186"/><use href="#tree" x="179" y="244"/><use href="#tree" x="384" y="218"/>
+<g fill="#875534" stroke="#4a392a" stroke-width="2"><rect x="61" y="82" width="95" height="27" rx="3"/><path d="M61 91h95M61 100h95"/></g>
+<rect x="72" y="85" width="18" height="21" rx="5" fill="#293e52" stroke="#ffcd73" stroke-width="2"/>
+<use href="#person" x="122" y="105" color="#8889ac"/><use href="#person" x="175" y="97" color="#cb774e"/>
+<g id="crowd"><use href="#person" x="245" y="178" color="#5684bd"/><use href="#person" x="266" y="170" color="#ebc15b"/><use href="#person" x="269" y="191" color="#b45841"/></g>
+<g transform="translate(261 274)"><rect width="93" height="39" rx="8" fill="#f7f2df" stroke="#293e52" stroke-width="2"/><path d="M0 20h64" stroke="#d45745" stroke-width="8"/><rect x="66" y="4" width="16" height="30" rx="4" fill="#23425b"/><path d="M26 20h18m-9-9v18" stroke="#194598" stroke-width="5"/></g>
+</svg>
+<button data-check="environment" style="left:20%;top:13%">Field</button>
+<button data-check="position" style="left:50%;top:15%">Patient</button>
+<button data-check="witness" style="left:81%;top:31%">Bystanders</button>
+<button data-check="bench" style="left:21%;top:46%">Bench</button>
+<button data-check="access_route" style="left:49%;top:59%">Path</button>
+<button data-check="ambulance_resources" style="left:76%;top:75%">Ambulance</button>
+</div>
+<div>
+<div id="surveyInfo">
+<div role="status"><span id="surveyLabel" class="tag">First impression</span>
+<p id="surveyResult">A woman is sitting on a bench near the pavilion. Several people are nearby.</p></div>
+<button id="followClue" hidden></button>
+</div>
+<button id="contactNow" class="primary">Approach patient →</button>
+</div>
+</div>
 </section>
 <div id="scene" hidden>
 <div class="row"><h1 id="locationLabel">South pavilion</h1><span id="clock"></span></div>
@@ -214,7 +272,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </form></dialog>
 </section>
 </div>
-<section><details><summary>Review field notes</summary><ol id="notes"></ol></details>
+<section><button id="returnPark">Revisit scene</button><details><summary>Review field notes</summary><ol id="notes"></ol></details>
 <label for="handoff">Your handoff • fictional patient only</label>
 <textarea id="handoff" rows="3" maxlength="1600" placeholder="Complaint, findings, treatment, response and transport priority"></textarea>
 <div class="row"><button id="finish" class="primary">End call and debrief</button><button id="reset">Restart</button></div></section>
@@ -225,6 +283,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section><h2 id="summary"></h2><p id="response"></p><div id="accuracy"></div><ul id="feedback"></ul></section>
 <section><h2>Patient trend • simulated values</h2><p class="muted">Includes unmeasured values for debrief. Times mark action completion.</p>
 <table><thead><tr><th>Time</th><th>Action</th><th>RR</th><th>Pulse</th><th>SpO₂</th></tr></thead><tbody id="trend"></tbody></table></section>
+<section id="surveyReview"><h2>Scene assessment</h2><p id="approachTime"></p><ul id="surveyLog"></ul><p id="routeReview"></p></section>
 <section id="teamReview" hidden><h2>Partner assignments</h2><ul id="partnerReport"></ul></section>
 <section><h2>Interview review</h2><p id="missed"></p><div id="exchanges"></div></section>
 <section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Review with your instructor. Text is ungraded.</p></section>
@@ -236,6 +295,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <script src="model.js"></script>
 <script src="instruments.js"></script>
 <script src="interview.js"></script>
+<script src="survey.js"></script>
 <script src="session.js"></script>
 </body>
 </html>
