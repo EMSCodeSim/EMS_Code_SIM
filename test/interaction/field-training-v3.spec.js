@@ -34,6 +34,12 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
   for (const key of ['primary','monitor','lungs','als','oxygen','transport','history','reassess','bronchodilator','wait','wait','wait','reassess']) {
     await page.click('[data-area=' + area[key] + ']');
     await page.click('#action-' + key);
+    if (key === 'history') {
+      await expect(page.locator('#askFriend')).toBeDisabled();
+      await page.click('[data-topic=medical]');
+      await page.click('[data-topic=rescue]');
+      await page.click('#leaveTalk');
+    }
     if (key === 'monitor') {
       await page.click('#attach');
       await page.click('#record');
@@ -52,7 +58,7 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
   await page.click('#finish');
   await expect(page.locator('#summary')).toContainText('9 of 9');
   await expect(page.locator('#note')).toHaveText('<b>Improving effort</b>');
-  await expect(page.locator('#trend tr')).toHaveCount(14);
+  await expect(page.locator('#trend tr')).toHaveCount(15);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.click('#retry');
   await expect(page.locator('#arrive')).toBeVisible();
@@ -145,4 +151,60 @@ test('V3 patient regions and equipment share actions and never advance time on n
   await expect(page.locator('#action-oxygen')).toBeDisabled();
   await expect(page.locator('#notes li')).toHaveCount(2);
   await expect(page.locator('#clock')).toHaveText('+00:10');
+});
+
+test('V3 interview reveals one fact at a time and keeps witness replies distinct', async ({page}) => {
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await page.click('#action-history');
+  await expect(page.locator('#dialogue')).toBeEmpty();
+  await page.click('#leaveTalk');
+  await expect(page.locator('#clock')).toHaveText('+00:00');
+  await page.click('#action-history');
+  await page.fill('#question','Any medical problems?');
+  await page.press('#question','Enter');
+  await expect(page.locator('#dialogue')).toContainText('I have asthma');
+  await expect(page.locator('#dialogue')).not.toContainText('times today');
+  await page.click('#askFriend');
+  await page.click('[data-topic=rescue]');
+  await expect(page.locator('#dialogue')).toContainText('Friend: I saw her use');
+  await page.click('#leaveTalk');
+  await expect(page.locator('#clock')).toHaveText('+00:20');
+  await page.click('#action-history');
+  await expect(page.locator('#dialogue .friend')).toHaveCount(1);
+  await page.fill('#question','What medications do you take?');
+  await page.press('#question','Enter');
+  await expect(page.locator('#dialogue')).toContainText('albuterol inhaler');
+  await page.fill('#question','<b>unknown</b>');
+  await page.press('#question','Enter');
+  await expect(page.locator('#dialogue b')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#exchanges p')).toHaveCount(4);
+  await expect(page.locator('#exchanges')).toContainText('<b>unknown</b>');
+  await expect(page.locator('#missed')).toContainText('allergies');
+  await expect(page.locator('#feedback')).toContainText('00:20 • History and prior inhaler use');
+  await page.click('#retry');
+  await page.click('#arrive');
+  await page.click('#action-history');
+  await expect(page.locator('#dialogue')).toBeEmpty();
+});
+
+test('V3 severely distressed patient cannot supply history or earn credit',async ({page})=>{
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await page.click('[data-area=crew]');
+  for(let i=0;i<4;i++) await page.click('#action-wait');
+  await page.click('[data-area=face]');
+  await page.click('#action-history');
+  await page.click('[data-topic=medical]');
+  await page.click('[data-topic=rescue]');
+  await expect(page.locator('#dialogue')).toContainText("can't... get air");
+  await page.click('#leaveTalk');
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#feedback')).toContainText('Review • History and prior inhaler use');
 });
