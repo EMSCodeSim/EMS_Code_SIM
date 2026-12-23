@@ -1,0 +1,62 @@
+const {test,expect} = require('@playwright/test');
+const {clearSiteStorage} = require('./helpers');
+
+test('V3 keeps findings hidden and distinguishes oxygenation from breathing effort', async ({page}) => {
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await expect(page.locator('#message')).toContainText('Riverside Park');
+  await page.click('#arrive');
+  await expect(page.locator('#scene')).not.toContainText('89%');
+  await page.click('#action-monitor');
+  await expect(page.locator('#finding')).toContainText('89%');
+  await page.click('#action-oxygen');
+  await expect(page.locator('#action-oxygen')).toBeDisabled();
+  for (let i=0;i<4;i++) await page.click('#action-wait');
+  await expect(page.locator('#appearance')).toContainText('tired');
+  await expect(page.locator('#finding')).not.toContainText('%');
+  page.once('dialog', d => d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#response')).toContainText('Saturation rose');
+  await expect(page.locator('#feedback')).toContainText('Review • Repeat assessment');
+});
+
+test('V3 reassessment follows the latest treatment and retry clears findings', async ({page}) => {
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  page.on('dialog', d => d.accept());
+  await page.click('#arrive');
+  for (const key of ['primary','monitor','lungs','als','oxygen','transport','history','reassess','bronchodilator','wait','wait','wait','reassess']) {
+    await page.click('#action-' + key);
+  }
+  await expect(page.locator('#finding')).toContainText('Air movement improved');
+  await page.fill('#handoff','<b>Improving effort</b>');
+  await page.click('#finish');
+  await expect(page.locator('#summary')).toContainText('9 of 9');
+  await expect(page.locator('#note')).toHaveText('<b>Improving effort</b>');
+  await expect(page.locator('#trend tr')).toHaveCount(14);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.click('#retry');
+  await expect(page.locator('#arrive')).toBeVisible();
+  await page.click('#arrive');
+  await expect(page.locator('#handoff')).toHaveValue('');
+  await expect(page.locator('#clock')).toHaveText('+00:00');
+  await expect(page.locator('#action-oxygen')).toBeEnabled();
+});
+
+test('radial pulse keeps the actual count hidden until debrief', async ({page}) => {
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await page.clock.install();
+  await page.click('#action-radial');
+  await page.click('#count');
+  await expect(page.locator('#save')).toBeDisabled();
+  await page.clock.fastForward(15500);
+  await page.fill('#estimate','116');
+  await page.click('#save');
+  await expect(page.locator('#finding')).toContainText('116 bpm');
+  await expect(page.locator('#finding')).not.toContainText('120 bpm');
+  page.once('dialog', d => d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#accuracy')).toContainText('Difference: 4 bpm');
+});
