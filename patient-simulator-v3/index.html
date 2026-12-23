@@ -119,6 +119,17 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #interview summary{color:#92ddff}
 #interview small{line-height:1.35;display:block}
 #exchanges p{break-inside:avoid}
+#partnerBar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px;border:1px solid #366076;border-radius:12px;background:#102030}
+#partnerBar>div{flex:1;min-width:0}
+#partnerStatus,#partnerUpdate{font-size:.9rem;line-height:1.4;margin:4px 0 0}
+#partnerUpdate:empty{display:none}
+#partnerUpdate{padding:8px;background:#102030;color:#8bead6}
+#teamDialog{width:min(94vw,460px);max-height:92dvh;overflow:auto}
+#teamDialog h2{margin:0}
+#orders button{width:100%;margin:5px 0;display:flex;align-items:center;text-align:left;justify-content:space-between;gap:8px}
+#teamDialog p{margin:12px 0}
+#teamDialog button:disabled{opacity:.65}
+#partnerReport li{break-inside:avoid}
 </style>
 </head>
 <body>
@@ -154,7 +165,18 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <button data-area="bag"><svg viewBox="0 0 24 24"><path d="M8 7V4h8v3M3 7h18v14H3zM9 14h6m-3-3v6"/></svg>Equipment bag</button>
 <button data-area="crew"><svg viewBox="0 0 24 24"><path d="M6 6h12v16H6zM8 6V1m5 5V4h3v2M9 10h6M9 14h6m-6 4h2"/></svg>Crew</button>
 </nav>
-<div id="finding" role="status"></div>
+<div id="partnerBar">
+<div><span class="tag">EMT partner</span><p role="status" id="partnerStatus">Available</p></div>
+<button id="manage" aria-haspopup="dialog">Assign task</button>
+</div>
+<dialog id="teamDialog" aria-labelledby="teamTitle">
+<div class="row"><h2 id="teamTitle">EMT partner</h2><button id="closeTeam">Back to care</button></div>
+<p id="teamPrompt"></p>
+<div id="orders"></div>
+<div id="busy" hidden><button id="waitForTask">Wait for report</button> <button id="cancelTask">Cancel task</button></div>
+<p class="muted">One task at a time. Continue your assessment while your partner works. Only actions and waiting advance the clock.</p>
+</dialog>
+<div id="finding"  role="status"></div>
 <div class="row"><h2 id="areaTitle"></h2><button id="backToPatient">↑ Patient</button></div>
 <div id="controls" role="group" aria-labelledby="areaTitle"></div>
 <dialog id="interview" aria-labelledby="talkTitle">
@@ -164,7 +186,8 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <button id="askFriend" aria-pressed="false">Friend</button>
 </div>
 <small id="talkContext"></small>
-<div id="dialogue" role="log" aria-label="Interview transcript" tabindex="0"></div>
+<div role="status" id="partnerUpdate"></div>
+<div id="dialogue"  role="log" aria-label="Interview transcript" tabindex="0"></div>
 <form id="askForm">
 <input type="text" id="question" aria-label="Your question" placeholder="Ask one question…" maxlength="180" autocomplete="off" required>
 <button class="primary">Ask</button>
@@ -202,6 +225,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section><h2 id="summary"></h2><p id="response"></p><div id="accuracy"></div><ul id="feedback"></ul></section>
 <section><h2>Patient trend • simulated values</h2><p class="muted">Includes unmeasured values for debrief. Times mark action completion.</p>
 <table><thead><tr><th>Time</th><th>Action</th><th>RR</th><th>Pulse</th><th>SpO₂</th></tr></thead><tbody id="trend"></tbody></table></section>
+<section id="teamReview" hidden><h2>Partner assignments</h2><ul id="partnerReport"></ul></section>
 <section><h2>Interview review</h2><p id="missed"></p><div id="exchanges"></div></section>
 <section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Review with your instructor. Text is ungraded.</p></section>
 <div class="row"><button id="retry" class="primary">Run again</button><button id="print">Print report</button></div>
