@@ -8,6 +8,8 @@ test('V3 keeps findings hidden and distinguishes oxygenation from breathing effo
   await page.click('#arrive');
   await expect(page.locator('#scene')).not.toContainText('89%');
   await page.click('#action-monitor');
+  await page.click('#attach');
+  await page.click('#record');
   await expect(page.locator('#finding')).toContainText('89%');
   await page.click('#action-oxygen');
   await expect(page.locator('#action-oxygen')).toBeDisabled();
@@ -27,6 +29,18 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
   await page.click('#arrive');
   for (const key of ['primary','monitor','lungs','als','oxygen','transport','history','reassess','bronchodilator','wait','wait','wait','reassess']) {
     await page.click('#action-' + key);
+    if (key === 'monitor') {
+      await page.click('#attach');
+      await page.click('#record');
+    }
+    if (key === 'lungs') {
+      await page.click('#transcript');
+      await page.click('#left');
+      await expect(page.locator('#record')).toBeDisabled();
+      await page.click('#right');
+      await page.selectOption('#answer','Bilateral wheezing');
+      await page.click('#record');
+    }
   }
   await expect(page.locator('#finding')).toContainText('Air movement improved');
   await page.fill('#handoff','<b>Improving effort</b>');
@@ -59,4 +73,40 @@ test('radial pulse keeps the actual count hidden until debrief', async ({page}) 
   page.once('dialog', d => d.accept());
   await page.click('#finish');
   await expect(page.locator('#accuracy')).toContainText('Difference: 4 bpm');
+});
+
+test('manual cuff and capnography share one timeline, cancel leaves no result', async ({page}) => {
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await page.clock.install();
+  await page.click('#action-bp');
+  await page.click('#pump');
+  await page.click('#release');
+  await page.click('#abandon');
+  await expect(page.locator('#clock')).toHaveText('+00:00');
+  await page.click('#action-bp');
+  await page.click('#pump');
+  await page.click('#release');
+  await page.clock.fastForward(17000);
+  await expect(page.locator('#record')).toBeDisabled();
+  await page.clock.fastForward(28000);
+  await page.fill('#sys','140');
+  await page.fill('#dia','84');
+  await page.click('#record');
+  await expect(page.locator('#finding')).toContainText('140/84');
+  await expect(page.locator('#clock')).toHaveText('+01:00');
+  await page.click('#action-capno');
+  await page.click('#attach');
+  await expect(page.locator('#record')).toBeDisabled();
+  await page.clock.fastForward(2000);
+  await expect(page.locator('#display')).toContainText('EtCO₂');
+  await page.selectOption('#answer','Sloping shark fin');
+  await page.click('#record');
+  await expect(page.locator('#clock')).toHaveText('+01:20');
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#accuracy')).toContainText('Simulated BP: 140/86');
+  await expect(page.locator('#accuracy')).toContainText('Simulated shape: sloping shark fin');
+  await expect(page.locator('#trend tr')).toHaveCount(3);
 });
