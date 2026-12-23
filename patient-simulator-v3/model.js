@@ -6,7 +6,7 @@ const actions = {
   monitor: ['Measure SpO₂ and pulse', 15],
   bp: ['Take a manual blood pressure', 60],
   capno: ['Apply waveform capnography', 20],
-  history: ['Ask about history and medications', 30],
+  history: ['Talk to patient or friend', 10],
   oxygen: ['Start controlled oxygen', 10],
   als: ['Request ALS support', 5],
   bronchodilator: ['Start authorized albuterol', 20],
@@ -60,13 +60,18 @@ function review(call) {
   const after = Math.max(call.started.oxygen ?? -1, call.started.bronchodilator ?? -1);
   const first = key => call.events.find(e => e.key === key);
   const repeat = call.events.find(e => e.key === 'reassess' && after >= 0 && e.time > after);
+  const topics = new Set();
+  const history = call.events.find(event => {
+    if (event.topic) topics.add(event.topic);
+    return topics.has('medical') && topics.has('rescue');
+  });
   return [
     ['Initial ABC check',first('primary'),'Review immediate threats and describe respiratory effort.'],
     ['Baseline pulse and oxygen saturation',call.events.find(e => ['monitor','reassess'].includes(e.key) &&
       e.time < Math.min(call.started.oxygen ?? Infinity,call.started.bronchodilator ?? Infinity)),
       'Discuss what baseline information was available without delaying urgent care.'],
     ['Lung assessment',first('lungs') || first('reassess'),'Compare air entry on both sides.'],
-    ['History and prior inhaler use',first('history'),'Review prior attempts and response with the crew.'],
+    ['History and prior inhaler use',history,'Review prior attempts and response with the crew.'],
     ['Oxygen support',first('oxygen'),'Discuss hypoxemia and oxygen targets under local protocol.'],
     ['ALS request',first('als'),'Discuss early escalation for severe distress.'],
     ['Authorized bronchodilator',first('bronchodilator'),'Review eligibility and scope with your instructor.'],
