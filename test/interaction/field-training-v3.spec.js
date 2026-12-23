@@ -101,7 +101,8 @@ test('manual cuff and capnography share one timeline, cancel leaves no result', 
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
   await page.click('#contactNow');
-  await page.clock.install();
+  await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:01Z'));
   await page.click('[data-area=arm]');
   await page.click('#action-bp');
   await page.click('#pump');
