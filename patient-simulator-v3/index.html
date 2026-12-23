@@ -235,18 +235,15 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #examButtons,#examTask{display:grid;gap:6px}
 #examButtons button{text-align:left;font-size:.94rem}
 #examButtons small{float:right;margin-left:6px}
+#examTask{grid-template-columns:minmax(0,1fr)}
+#respVideo{width:100%;height:auto;border-radius:10px;background:#071723}
+#respClock{font:700 1rem monospace;color:#83efda;padding:6px;text-align:center}
+#examTask select{font:inherit;background:#0a1b2b;color:white;border:1px solid #49728c;border-radius:8px;min-height:46px;padding:8px;width:100%}
 #examTask input{width:100%;font:inherit;border-radius:8px;padding:10px}
 #examFinding:not(:empty){border-left:3px solid #62e7cf;padding:9px 12px;background:#081b2a;margin:12px 0}
 #examTask .target{margin:8px auto;border-radius:50%;width:76px;height:76px;border:4px solid #599eaf;background:#164159}
-#examTask .target.up{background:#62e7cf;transform:scale(1.13)}
 #examTask .target.nail{border-radius:36px 36px 20px 20px;background:#ffdcd2;border-color:#ce9587}
 #examTask .target.flushed{background:#d77770}
-@media(prefers-reduced-motion:reduce){#examTask .target.up{transform:none}}
-#examTask .thorax{height:112px;margin:8px auto;width:150px}
-#examTask .thorax path{stroke:#73bfce;stroke-width:2;fill:#27536a}
-#examTask .thorax .ribs{stroke:#a3dbea;fill:none}
-#examTask .thorax.up path:first-child{fill:#298377}
-#examTask .thorax svg{transform-origin:50% 85%}
 #examTask .nail{box-shadow:0 0 0 7px #af796a;position:relative}
 #examTask .nail::after{content:"";position:absolute;inset:5px 12px 14px;border:2px solid #fff7;border-radius:38%}
 #penlight{display:flex;gap:24px;justify-content:center;margin:14px auto}

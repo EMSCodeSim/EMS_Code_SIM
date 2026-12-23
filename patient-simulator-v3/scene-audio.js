@@ -33,7 +33,7 @@
   }
 
   function mix() {
-    const muted = !active() || !volume() || byId('instrument').open || byId('pulseDialog').open;
+    const muted = !active() || !volume() || byId('instrument').open || byId('pulseDialog').open || byId('physical').open;
     if (muted || (current && current.dispatch && byId('dispatch').hidden) ||
         (current && !current.dispatch && !byId('interview').open)) stopVoice();
     const bedside = !byId('scene').hidden;
@@ -166,7 +166,7 @@
     speak(reply.reply,reply.speaker);
   }).observe(byId('dialogue'),{childList:true});
   const observer = new MutationObserver(mix);
-  for (const id of ['scene','dispatch','survey','report','instrument','pulseDialog','interview']) {
+  for (const id of ['scene','dispatch','survey','report','instrument','pulseDialog','interview','physical']) {
     observer.observe(byId(id),{attributes:true,attributeFilter:['open','hidden']});
   }
   observer.observe(byId('clock'),{childList:true});

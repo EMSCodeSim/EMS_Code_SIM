@@ -751,7 +751,9 @@ test('timed count and capillary refill require observation and save only student
   await page.click('[data-exam=respirations]');
   await page.click('#startExam');
   await page.clock.fastForward(10000);
-  await expect(page.locator('#examAnswer')).toBeDisabled();
+  await expect(page.locator('#examAnswer')).toHaveCount(0);
+  await expect(page.locator('#respVideo')).toBeVisible();
+  await expect(page.locator('#examTask')).not.toContainText(/Rise|Fall|33\/min/);
   await page.click('#allRegions');
   await expect(page.locator('#clock')).toHaveText('+00:00');
   for(const [zone,id,time] of [['chest','respirations',30000],['limbs','refill',6500]]) {
@@ -762,7 +764,12 @@ test('timed count and capillary refill require observation and save only student
     await page.clock.runFor(100);
     await expect(page.locator('#saveExam')).toBeDisabled();
     if(id==='refill') await page.selectOption('#examAnswer','Under 2 seconds');
-    else await page.fill('#examAnswer','28');
+    else {
+      await page.fill('#examAnswer','28');
+      await expect(page.locator('#saveExam')).toBeDisabled();
+      await page.selectOption('#respRhythm','Regular');
+      await page.selectOption('#respEffort','Labored');
+    }
     await page.click('#saveExam');
     await expect(page.locator('#examFinding')).not.toContainText('Simulated');
     await page.click('#allRegions');
@@ -771,7 +778,7 @@ test('timed count and capillary refill require observation and save only student
   await expect(page.locator('#clock')).toHaveText('+00:40');
   page.once('dialog',d=>d.accept());
   await page.click('#finish');
-  await expect(page.locator('#examLog')).toContainText('28/min');
+  await expect(page.locator('#examLog')).toContainText('28/min • Regular • Labored');
   await expect(page.locator('#examLog')).toContainText('Simulated RR 33/min');
   await expect(page.locator('#examLog')).toContainText('1.4 seconds');
 });
@@ -805,4 +812,60 @@ test('primary surveys keep numbers and auscultation hidden until the student per
   await page.click('#finish');
   await expect(page.locator('#feedback')).toContainText('Review • Baseline pulse');
   await expect(page.locator('#feedback')).toContainText('01:00 • Lung assessment');
+});
+
+test('chest footage loads before counting, can retry and never loops through arrest',async({page})=>{
+  await bvmCase(page,0);
+  await page.route('**/breathing/arrival.webp',route=>route.abort(),{times:1});
+  await page.click('#openExam');
+  await page.click('[data-zone=chest]');
+  await page.click('[data-exam=respirations]');
+  await expect(page.locator('#respClock')).toContainText('unavailable');
+  await page.click('#startExam');
+  await expect(page.locator('#respClock')).toHaveText('00:00 / 00:30');
+  await expect(page.locator('#respVideo')).toBeVisible();
+  expect(await page.locator('#physical').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await page.click('#examClose');
+  await expect(page.locator('#clock')).toHaveText('+00:00');
+  await observeMinutes(page,8);
+  await page.click('[data-area=contact]');
+  await page.click('#action-reassess');
+  await page.clock.install({time:new Date('2026-01-01T12:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:01Z'));
+  await page.click('#openExam');
+  await page.click('[data-zone=chest]');
+  await page.click('[data-exam=respirations]');
+  await page.click('#startExam');
+  await page.clock.fastForward(30000);
+  await page.clock.runFor(100);
+  await expect(page.locator('#physical')).toBeHidden();
+  await expect(page.locator('#stopCue')).toBeVisible();
+  await expect(page.locator('#clock')).toHaveText('+09:00');
+});
+
+test('calibrated patient footage has one cycle per simulated breath at slow and rapid rates',async({page})=>{
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  const counts=await page.evaluate(async()=>{
+    const result=[];
+    for(const [name,peak,rates] of [
+      ['arrival',17,[2,5,10,26,33]],['improved',13,[22,24]],['worsening',21,[36,40]]
+    ]) {
+      const sheet=new Image();
+      sheet.src='breathing/'+name+'.webp';
+      await sheet.decode();
+      if(sheet.naturalWidth!==2160 || sheet.naturalHeight!==1440) throw Error(name);
+      for (const rr of rates) {
+        let count=0,prior=0;
+        for(let t=0;t<60000;t+=20) {
+          const frame=breathFrame(t,rr,rr<=10);
+          if(prior<peak && frame>=peak) count++;
+          prior=frame;
+        }
+        result.push([rr,count]);
+      }
+    }
+    return result;
+  });
+  for(const [rate,count] of counts) expect(count).toBe(rate);
 });
