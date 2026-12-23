@@ -14,6 +14,7 @@ test('V3 keeps findings hidden and distinguishes oxygenation from breathing effo
   await page.click('#record');
   await expect(page.locator('#finding')).toContainText('89%');
   await page.click('#action-oxygen');
+  await prepare(page,'cannula');
   await expect(page.locator('#action-oxygen')).toBeDisabled();
   await page.click('[data-area=crew]');
   for (let i=0;i<4;i++) await page.click('#action-wait');
@@ -36,6 +37,8 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
   for (const key of ['primary','monitor','lungs','als','oxygen','transport','history','reassess','bronchodilator','wait','wait','wait','reassess']) {
     await page.click('[data-area=' + area[key] + ']');
     await page.click('#action-' + key);
+    if (key === 'oxygen') await prepare(page,'mask');
+    if (key === 'bronchodilator') await prepare(page,'nebulizer');
     if (key === 'history') {
       await expect(page.locator('#askFriend')).toBeDisabled();
       await page.click('[data-topic=medical]');
@@ -61,6 +64,7 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
   await expect(page.locator('#summary')).toContainText('9 of 9');
   await expect(page.locator('#note')).toHaveText('<b>Improving effort</b>');
   await expect(page.locator('#trend tr')).toHaveCount(15);
+  await expect(page.locator('#therapyEntries')).toContainText('Nebulizer');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.click('#retry');
   await expect(page.locator('#arrive')).toBeVisible();
@@ -111,6 +115,9 @@ test('manual cuff and capnography share one timeline, cancel leaves no result', 
   await page.clock.fastForward(17000);
   await expect(page.locator('#record')).toBeDisabled();
   await page.clock.fastForward(28000);
+  // Let the cuff render the final animation frame after the simulated time jump.
+  await page.clock.runFor(100);
+  await expect(page.locator('#record')).toBeEnabled();
   await page.fill('#sys','140');
   await page.fill('#dia','84');
   await page.click('#record');
@@ -153,6 +160,7 @@ test('V3 patient regions and equipment share actions and never advance time on n
   }
   await expect(page.locator('#clock')).toHaveText('+00:00');
   await page.click('#action-oxygen');
+  await prepare(page,'cannula');
   await page.click('[data-area=face]');
   await expect(page.locator('#action-oxygen')).toBeDisabled();
   await expect(page.locator('#notes li')).toHaveCount(2);
@@ -259,12 +267,14 @@ test('partner cancellation, oxygen, ALS, unfinished assignment and restart', asy
   await page.click('[data-area=bag]');
   await page.click('#manage');
   await page.click('#assign-oxygen');
+  await prepare(page,'mask',true);
   await expect(page.locator('#action-oxygen')).toBeDisabled();
   await page.click('#manage');
   await page.click('#cancelTask');
   await expect(page.locator('#action-oxygen')).toBeEnabled();
   await page.click('#manage');
   await page.click('#assign-oxygen');
+  await prepare(page,'mask',true);
   await page.click('[data-area=crew]');
   await page.click('#action-wait');
   await expect(page.locator('#partnerStatus')).toContainText('00:15');
@@ -282,6 +292,9 @@ test('partner cancellation, oxygen, ALS, unfinished assignment and restart', asy
   await page.click('#finish');
   await expect(page.locator('#partnerReport')).toContainText('Canceled at 00:00');
   await expect(page.locator('#partnerReport')).toContainText('Unfinished at handoff');
+  await expect(page.locator('#therapyEntries')).toContainText('Partner • Oxygen • Non-rebreather mask');
+  await expect(page.locator('#therapyEntries')).toContainText('No baseline SpO₂');
+  await expect(page.locator('#therapyEntries')).toContainText('No repeat assessment recorded');
   await expect(page.locator('#feedback')).toContainText('Review • Lung assessment');
   await expect(page.locator('#trend tr').nth(2)).toContainText('92%');
   await page.click('#retry');
@@ -469,4 +482,58 @@ test('dispatch and interviews work without a speech reader',async ({page})=>{
   await page.click('#voiceControls [data-sound]');
   await page.click('#leaveTalk');
   await expect(page.locator('#sceneSound')).toHaveAttribute('aria-pressed','false');
+});
+
+async function prepare(page,device,partner=false) {
+  const product = {nebulizer:'vial',spacer:'inhaler'}[device];
+  if (product) await page.check('input[value='+product+']');
+  await page.check('input[value='+device+']');
+  await page.click('#nextTherapy');
+  if (partner) await page.check('input[value=brief]');
+  else {
+    await expect(page.locator('#nextTherapy')).toBeDisabled();
+    await page.click('#prepareDevice');
+    await page.click('#prepareDevice');
+  }
+  await page.click('#nextTherapy');
+  if (product) await page.check('input[value=verify]');
+  await page.check('input[value=order]');
+  await page.click('#nextTherapy');
+  await expect(page.locator('#therapy')).toBeHidden();
+}
+
+test('device mismatch and cancel cannot administer medication; repeat assessment reaches report', async ({page})=>{
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await page.click('#contactNow');
+  await page.click('[data-area=bag]');
+  await page.click('#action-bronchodilator');
+  await page.check('input[value=vial]');
+  await page.check('input[value=spacer]');
+  await page.click('#nextTherapy');
+  await expect(page.locator('#prepError')).toContainText('do not match');
+  await page.check('input[value=inhaler]');
+  await page.click('#nextTherapy');
+  await page.click('#prepareDevice');
+  await page.click('#prepareDevice');
+  await page.click('#nextTherapy');
+  await page.click('#nextTherapy');
+  await expect(page.locator('#therapy')).toBeVisible();
+  await page.click('#cancelTherapy');
+  await expect(page.locator('#clock')).toHaveText('+00:00');
+  await expect(page.locator('#responsePanel')).toBeHidden();
+  await page.click('#action-bronchodilator');
+  await prepare(page,'spacer');
+  await expect(page.locator('#clock')).toHaveText('+00:20');
+  await expect(page.locator('#action-bronchodilator')).toBeDisabled();
+  await expect(page.locator('#responsePanel')).toContainText('pending');
+  await page.click('[data-area=contact]');
+  await page.click('#action-reassess');
+  await expect(page.locator('#responsePanel')).toContainText('No baseline SpO₂');
+  await page.selectOption('#evaluateResponse','Mixed or unclear');
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#therapyEntries')).toContainText('Mixed or unclear');
+  await expect(page.locator('#therapyEntries')).toContainText('spacer');
 });

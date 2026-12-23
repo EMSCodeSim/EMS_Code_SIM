@@ -92,6 +92,7 @@ function show(e, text) {
     byId('clip').src = '/vitals/assets/asthma-' + e.clip + '.mp4';
   }
   updatePartner();
+  updateResponse();
   const note = stamp(e.time) + ' • ' + text;
   byId('finding').textContent = note;
   item(byId('notes'),'li',note);
@@ -116,7 +117,7 @@ for (const [key,[label,seconds]] of Object.entries(actions)) {
   button.onclick = () => {
     if (byId('regions').hidden) stopViewing();
     if (key === 'history') return openInterview();
-    if (key === 'bronchodilator' && !confirm('For this fictional case, have you checked history, prior use, contraindications and authorization under your protocol?')) return;
+    if (key === 'oxygen' || key === 'bronchodilator') return openTreatment(key);
     if (['bp','capno','monitor','lungs'].includes(key)) {
       byId('clip').pause();
       examine(key);
@@ -160,6 +161,7 @@ byId('finish').onclick = () => {
   const checks = review(call);
   interviewReview();
   surveyReview();
+  treatmentReview();
   byId('teamReview').hidden = !call.assignments.length;
   for (const task of call.assignments) {
     const outcome = task.result ? stamp(task.due) + ' • ' + partnerResult(task.result)
@@ -248,7 +250,7 @@ function partnerResult(event) {
   if (event.key === 'monitor') {
     return vitals(event) + ' • RR ' + event.rr + '/min • BP ' + event.sys + '/' + event.dia + ' mmHg';
   }
-  return findings[event.key](event);
+  return event.plan ? event.plan.label + ' • ' + findings[event.key](event) : findings[event.key](event);
 }
 
 function updatePartner() {
@@ -258,6 +260,7 @@ function updatePartner() {
   const remaining = task.due - call.time;
   let message;
   if (task.result) {
+    if (task.plan) task.result.plan = task.plan;
     message = stamp(task.due) + ' • ' + partnerResult(task.result);
     if (!task.logged) {
       item(byId('notes'),'li','Partner • ' + message);
@@ -296,6 +299,10 @@ for (const [key,[label,duration]] of Object.entries(partnerTasks)) {
   order.id = 'assign-' + key;
   item(order,'small',duration + 's');
   order.onclick = () => {
+    if (key === 'oxygen') {
+      teamDialog.close();
+      return openTreatment(key,true);
+    }
     if (!delegate(call,key)) return;
     item(byId('notes'),'li',stamp(call.time) + ' • Partner accepted: ' + label);
     teamDialog.close();

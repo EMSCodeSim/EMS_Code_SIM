@@ -177,6 +177,23 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #voiceControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
 #voiceControls button{font-size:.86rem;padding:5px 9px}
 @media print{#soundBar{display:none}}
+#therapy{width:min(94vw,470px);max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+#therapy h2{margin:4px 0}
+#therapy fieldset{min-width:0;border:0;margin:12px 0;padding:0}
+#therapy legend{font-weight:700;padding:0;margin-bottom:6px}
+#therapy label{display:flex;gap:9px;align-items:center;padding:9px;min-height:48px;background:#193349;border:1px solid #39516a;border-radius:9px;margin:5px 0}
+#therapy label:has(:checked){border-color:#65ebcf;background:#143f42}
+#therapy input{flex:none;margin:0;accent-color:#65ebcf;width:20px;height:20px;padding:0}
+#therapy .row{margin-top:12px;gap:6px}
+#therapy button{padding:10px}
+#prepError{color:#ffce76}
+#therapy summary{color:#80dcff}
+#therapy small{display:block}
+#responsePanel{padding:10px 12px;margin-bottom:12px;border:1px solid #397268;border-radius:10px;background:#0c222c}
+#responsePanel p{margin:5px 0;font-size:.92rem}
+#responsePanel select{width:100%;min-height:46px;font-size:1rem;margin:6px 0;padding:6px;border-radius:8px}
+#therapyReview article{break-inside:avoid;padding:12px}
+#therapyReview h3{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -253,6 +270,17 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="finding"  role="status"></div>
 <div class="row"><h2 id="areaTitle"></h2><button id="backToPatient">↑ Patient</button></div>
 <div id="controls" role="group" aria-labelledby="areaTitle"></div>
+<div id="responsePanel" hidden aria-live="polite"></div>
+<dialog id="therapy" aria-labelledby="therapyTitle">
+<div class="tag" id="therapyStep"></div>
+<h2 id="therapyTitle"></h2>
+<small>Simulation only. Follow your instructor’s order and local protocol. Device choice is recorded. The model does not compare device effectiveness.</small>
+<form id="therapyForm">
+<div id="therapyBody"></div>
+<div id="prepError" role="alert"></div>
+<div class="row"><button type="button" id="cancelTherapy">Cancel</button><button type="button" id="editTherapy">Back</button><button type="submit" id="nextTherapy" class="primary">Continue</button></div>
+</form>
+</dialog>
 <dialog id="interview" aria-labelledby="talkTitle">
 <div class="row"><h2 id="talkTitle">Interview</h2><button id="leaveTalk">Back to care</button></div>
 <div id="voiceControls"><button data-sound aria-pressed="false">Scene audio off</button><button id="repeatVoice" disabled>Replay reply</button></div>
@@ -301,6 +329,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section><h2>Patient trend • simulated values</h2><p class="muted">Includes unmeasured values for debrief. Times mark action completion.</p>
 <table><thead><tr><th>Time</th><th>Action</th><th>RR</th><th>Pulse</th><th>SpO₂</th></tr></thead><tbody id="trend"></tbody></table></section>
 <section id="surveyReview"><h2>Scene assessment</h2><p id="approachTime"></p><ul id="surveyLog"></ul><p id="routeReview"></p></section>
+<section id="therapyReview" hidden><h2>Treatment and response</h2><p class="muted">Readings reflect all care and elapsed time. They cannot isolate the effect of one intervention.</p><div id="therapyEntries"></div></section>
 <section id="teamReview" hidden><h2>Partner assignments</h2><ul id="partnerReport"></ul></section>
 <section><h2>Interview review</h2><p id="missed"></p><div id="exchanges"></div></section>
 <section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Review with your instructor. Text is ungraded.</p></section>
@@ -313,6 +342,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <script src="instruments.js"></script>
 <script src="interview.js"></script>
 <script src="survey.js"></script>
+<script src="treatment.js"></script>
 <script src="session.js"></script>
 <script src="scene-audio.js"></script>
 <script>if (document.getElementById("arrive").onclick) document.getElementById("arrive").disabled = false;</script>
