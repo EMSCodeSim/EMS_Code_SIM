@@ -200,6 +200,26 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #courseLog{padding-left:1.4rem}
 #courseLog li{margin:.55rem 0}
 #courseLog strong{display:block}
+#bvm{max-width:620px;margin:auto auto 16px}
+#bvmSetup{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#bvmSetup button{flex:1 1 145px;padding:7px;font-size:.92rem}
+#bvmSetup button[aria-pressed=true]{background:#123f3c;border-color:#62e7cf;color:#94f5e4}
+#bvmVisual{background:#071726;padding:8px 14px;border-radius:12px;margin:10px 0}
+#bvmVisual svg{display:block;width:100%;max-height:134px}
+#bagShape,#airEntry{transform-box:fill-box;transform-origin:center;transition:transform 1s,fill .6s}
+#bvmVisual.squeeze #bagShape{transform:scaleY(.52)}
+#bvmVisual.rise #airEntry{transform:scale(1.14);fill:#46cbb4}
+#bvmFeedback{color:#ffdc92;font-weight:600}
+#bvmTime{font:700 1rem monospace;color:#62e7cf}
+#bvmGuide,#bvmResult{margin-top:10px}
+#bvm .row button{flex:auto}
+#assistBvm{width:100%;margin-bottom:10px}
+@media(prefers-reduced-motion:reduce){#bagShape,#airEntry{transition:none}}
+#bvm.active #bvmIntro,#bvm.active #bvmSetup button[aria-pressed=true]{display:none}
+#bvm.active #bvmSetup:has(button:enabled:not([hidden])){margin-bottom:8px}
+#bvmVisual.squeeze + #bvmFeedback + .row #releaseBag{background:#62e7cf;color:#061727}
+#bvmVisual.squeeze + #bvmFeedback + .row #squeeze{background:#1d374e;color:white}
+#bvmFeedback{min-height:3em}
 </style>
 </head>
 <body>
@@ -215,7 +235,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <h1>Riverside Park</h1>
 <p id="message"></p>
 <button id="playDispatch">Play radio dispatch</button>
-<p class="muted">Lead the call through handoff. Each action advances the simulation by the time shown. Reading and replaying clips take no simulated time. This accelerated case pauses for instructor takeover at respiratory arrest. Progress lasts until you reload.</p>
+<p class="muted">Lead the call through handoff. Each action advances the simulation by the time shown. Reading and replaying clips take no simulated time. When breathing becomes inadequate, open the bag-mask drill from patient care. Progress lasts until you reload.</p>
 <button id="arrive" class="primary" disabled>Arrive and survey scene →</button>
 </section>
 <section id="survey" hidden aria-labelledby="surveyTitle">
@@ -241,9 +261,39 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </section>
 <div id="scene" hidden>
 <div class="row"><h1 id="locationLabel">South pavilion</h1><span id="clock"></span></div>
-<section hidden id="stopCue" tabindex="-1" role="alert"><h2>Respiratory arrest • Instructor takeover</h2>
-<p>She is unresponsive with no spontaneous breaths. A pulse is present. The simulation has paused. Tell your instructor how you would support ventilation and escalate care now.</p>
-<p>Assisted ventilation is outside this preview. Record your handoff below and open the debrief.</p></section>
+<section hidden id="stopCue" tabindex="-1" role="alert"><h2>Respiratory arrest</h2>
+<p>She is unresponsive with no spontaneous breaths. A pulse is present.</p>
+<button id="rescueBvm" class="primary">Begin bag-mask ventilation</button></section>
+<section hidden id="bvm" aria-labelledby="bvmTitle">
+<div class="row"><h2 id="bvmTitle" tabindex="-1">Bag-mask ventilation</h2><button id="bvmBack">Back to care</button></div>
+<p class="muted" id="bvmIntro">Adult asthma • Two-person drill. Your partner takes the mask when you start. This ends any unfinished partner task. Continue through handoff.</p>
+<div id="bvmSetup">
+<button id="bvmCheck">Check breathing and pulse</button>
+<button id="bvmAir">Open and position airway</button>
+<button id="bvmSeal">Partner • Two-hand mask seal</button>
+<button id="bvmOxygen">Connect oxygen and reservoir</button>
+<button id="bvmAls">Request ALS</button>
+</div>
+<p id="bvmState" role="status">Check breathing and pulse before assisting.</p>
+<div id="bvmVisual">
+<svg viewBox="0 0 310 110" aria-hidden="true">
+<defs><linearGradient id="vinyl" x2="0" y2="1"><stop stop-color="#73edda"/><stop offset="1" stop-color="#147c87"/></linearGradient></defs>
+<path d="M8 54H141Q157 54 157 40V15H235V38" stroke="#84a4be" stroke-width="9" fill="none"/>
+<rect x="24" y="43" width="106" height="22" rx="5" fill="#adc3d9"/>
+<g id="bagShape"><rect x="32" y="22" width="90" height="64" rx="30" fill="url(#vinyl)"/>
+<path d="M63 26V82M77 26V82M91 26V82" stroke="#085665" stroke-width="3" opacity=".5"/></g>
+<path d="M235 38V54M235 51L214 63M235 51L256 63" stroke="#a5c6d4" stroke-width="6" fill="none"/>
+<g id="airEntry" fill="#34647e" stroke="#9fc8da" stroke-width="2">
+<path d="M227 51Q220 29 205 44Q188 58 187 85Q188 99 224 84Q229 81 227 51Z"/>
+<path d="M243 51Q250 29 265 44Q282 58 283 85Q282 99 246 84Q241 81 243 51Z"/></g></svg>
+<div class="row"><strong id="breaths">0 effective breaths</strong><span id="bvmTime"></span></div>
+</div>
+<p role="status" id="bvmFeedback">Watch for chest rise. Allow full exhalation.</p>
+<div class="row"><button id="squeeze" class="primary" disabled>Squeeze bag</button><button id="releaseBag" disabled>Allow exhalation</button></div>
+<p class="muted" id="bvmGuide">Each tap advances a simulated step. Follow instructor guidance for ventilation. This drill does not measure real pressure or volume.</p>
+<button id="bvmRecheck" disabled>Reassess pulse, air entry and SpO₂</button>
+<p id="bvmResult" role="status"></p>
+</section>
 <div class="split" id="careView">
 <article class="bedside">
 <div class="row"><h2>Patient contact</h2><button id="watch">▶︎ Watch patient</button></div>
@@ -277,6 +327,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <p class="muted">One task at a time. Continue your assessment while your partner works. Only actions and waiting advance the clock.</p>
 </dialog>
 <p id="changeCue" hidden role="status"></p>
+<button hidden id="assistBvm" class="primary">Assist breathing • BVM</button>
 <div id="finding"  role="status"></div>
 <div class="row"><h2 id="areaTitle"></h2><button id="backToPatient">↑ Patient</button></div>
 <div id="controls" role="group" aria-labelledby="areaTitle"></div>
@@ -336,8 +387,9 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <p class="tag">Medic 2 • Adult asthma</p>
 <h1 tabindex="-1" id="reportTitle">After action report</h1>
 <section><h2 id="summary"></h2><p id="response"></p><div id="accuracy"></div><ul id="feedback"></ul></section>
+<section hidden id="bvmReport"><h2>Ventilation review</h2><p id="bvmTotals"></p><ul id="bvmLog"></ul></section>
 <section><h2>Changes during the call</h2><p class="muted">First observation of each change at an action or partner update. Timing and readings are fictional and accelerated for practice.</p><ol id="courseLog"></ol></section>
-<section><h2>Patient trend • simulated values</h2><p class="muted">Includes unmeasured values for debrief. Times mark action completion.</p>
+<section><h2>Patient trend • simulated values</h2><p class="muted">Includes unmeasured values for debrief. Times mark action completion. RR counts spontaneous breaths only.</p>
 <table><thead><tr><th>Time</th><th>Action</th><th>RR</th><th>Pulse</th><th>SpO₂</th></tr></thead><tbody id="trend"></tbody></table></section>
 <section id="surveyReview"><h2>Scene assessment</h2><p id="approachTime"></p><ul id="surveyLog"></ul><p id="routeReview"></p></section>
 <section id="therapyReview" hidden><h2>Treatment and response</h2><p class="muted">Readings reflect all care and elapsed time. They cannot isolate the effect of one intervention.</p><div id="therapyEntries"></div></section>
@@ -346,7 +398,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Review with your instructor. Text is ungraded.</p></section>
 <div class="row"><button id="retry" class="primary">Run again</button><button id="print">Print report</button></div>
 </div>
-<footer>Fictional training case awaiting clinical review. Follow local protocols and medical direction. Simulated changes are illustrative and unsuitable for patient care or certification. <a href="https://ginasthma.org/wp-content/uploads/2025/11/GINA-Summary-Guide-2025-WEB_FINAL-WMS.pdf#page=36">Instructor reference • GINA 2025, figure 9</a></footer>
+<footer>Fictional training case awaiting clinical review. Follow local protocols and medical direction. Simulated changes are illustrative and unsuitable for patient care or certification. <a href="https://ginasthma.org/wp-content/uploads/2025/11/GINA-Summary-Guide-2025-WEB_FINAL-WMS.pdf#page=36">Instructor reference • GINA 2025, figure 9</a> <a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-Healthcare-250701.pdf">Adult BLS • AHA 2025</a></footer>
 </main>
 <script src="../patient-simulator-v2/scenarios/adult-asthma.js"></script>
 <script src="model.js"></script>
@@ -355,6 +407,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <script src="survey.js"></script>
 <script src="treatment.js"></script>
 <script src="session.js"></script>
+<script src="bvm.js"></script>
 <script src="scene-audio.js"></script>
 <script>if (document.getElementById("arrive").onclick) document.getElementById("arrive").disabled = false;</script>
 </body>

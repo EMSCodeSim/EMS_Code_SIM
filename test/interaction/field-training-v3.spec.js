@@ -626,3 +626,83 @@ test('oxygen alone does not prevent failure and a completed partner report survi
   await expect(page.locator('#courseLog')).toContainText('Respiratory arrest');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+async function bvmCase(page,minutes) {
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await page.click('#contactNow');
+  await observeMinutes(page,minutes);
+}
+async function cycleBag(page) {
+  await page.click('#squeeze');
+  await page.click('#releaseBag');
+}
+
+test('BVM after apnea requires pulse check, positioning, seal, exhalation and reassessment',async({page})=>{
+  await bvmCase(page,9);
+  await page.click('#rescueBvm');
+  await expect(page.locator('#squeeze')).toBeDisabled();
+  await page.click('#bvmCheck');
+  await expect(page.locator('#bvmState')).toContainText('No spontaneous');
+  await cycleBag(page);
+  await expect(page.locator('#bvmFeedback')).toContainText('Reposition');
+  await page.click('#bvmAir');
+  await cycleBag(page);
+  await expect(page.locator('#bvmFeedback')).toContainText('Air leak');
+  await page.click('#bvmSeal');
+  await page.click('#bvmOxygen');
+  await page.click('#bvmAls');
+  await page.click('#squeeze');
+  await expect(page.locator('#bvmVisual')).toHaveClass('squeeze rise');
+  await expect(page.locator('#finish')).toBeDisabled();
+  await page.click('#squeeze');
+  await expect(page.locator('#bvmFeedback')).toContainText('Too soon');
+  await page.click('#releaseBag');
+  await page.click('#bvmRecheck');
+  await expect(page.locator('#bvmResult')).toContainText('Spontaneous RR 0/min');
+  const initial = await page.locator('#bvmResult').innerText();
+  await cycleBag(page);
+  await page.click('#bvmRecheck');
+  const sat = text=>Number(text.match(/(\d+)%/)[1]);
+  expect(sat(await page.locator('#bvmResult').innerText())).toBeGreaterThan(sat(initial));
+  await expect(page.locator('#clock')).toHaveText('+09:24');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#bvmTotals')).toContainText('2 effective breaths in 4 attempts');
+  await expect(page.locator('#bvmTotals')).toContainText('Early squeezes blocked • 1');
+  await expect(page.locator('#response')).toContainText('support is still needed');
+  await expect(page.locator('#bvmLog')).toContainText('Air leak');
+  await expect(page.locator('#courseLog')).toContainText('Assisted ventilation');
+  await page.click('#retry');
+  await page.click('#arrive');
+  await page.click('#contactNow');
+  await expect(page.locator('#assistBvm')).toBeHidden();
+  await expect(page.locator('#bvm')).toBeHidden();
+});
+
+test('BVM before arrest preserves breathing, cancels partner work only on commitment and prompts pulse check',async({page})=>{
+  await bvmCase(page,8);
+  await page.click('#manage');
+  await page.click('#assign-monitor');
+  await page.click('#assistBvm');
+  await page.click('#bvmAir');
+  await page.click('#bvmBack');
+  await expect(page.locator('#clock')).toHaveText('+08:00');
+  await page.click('#assistBvm');
+  await expect(page.locator('#bvmAir')).toBeEnabled();
+  await page.click('#bvmCheck');
+  await page.click('#bvmAir');
+  await page.click('#bvmSeal');
+  for(let i=0;i<20;i++) await cycleBag(page);
+  await expect(page.locator('#squeeze')).toBeDisabled();
+  await expect(page.locator('#bvmFeedback')).toContainText('Pulse recheck due');
+  await page.click('#bvmRecheck');
+  await expect(page.locator('#squeeze')).toBeEnabled();
+  await expect(page.locator('#bvmResult')).toContainText('Spontaneous RR 5/min');
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#partnerReport')).toContainText('Canceled at 08:00');
+  await expect(page.locator('#courseLog')).not.toContainText('Respiratory arrest');
+});

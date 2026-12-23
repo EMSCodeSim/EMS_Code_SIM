@@ -24,7 +24,7 @@ const partnerTasks = {
 };
 
 function delegate(call,key) {
-  if (call.stopped || call.finished || call.pending || !Object.hasOwn(partnerTasks,key) || Object.hasOwn(call.started,key)) return;
+  if (call.bvm || call.stopped || call.finished || call.pending || !Object.hasOwn(partnerTasks,key) || Object.hasOwn(call.started,key)) return;
   const task = {key,assigned:call.time,due:call.time+partnerTasks[key][1]};
   call.assignments.push(task);
   call.pending = task;
@@ -38,7 +38,7 @@ function cancelTask(call) {
 }
 
 function advance(call,until) {
-  if (call.stopped || call.finished) return false;
+  if (call.bvm || call.stopped || call.finished) return false;
   const stop = arrestTime(call);
   until = Math.min(until,stop);
   const task = call.pending;
@@ -74,7 +74,12 @@ function arrestTime(call) {
 }
 
 function condition(call) {
-  const {time,started} = call;
+  // Supported cycles slow this fictional decline without restoring spontaneous
+  // breaths. Keep the call clock and the underlying disease course separate.
+  const {started,bvm} = call;
+  const time = call.time - (bvm?.supportedSeconds || 0);
+  const supported = Boolean(bvm?.rise);
+  const gain = Math.min(1,(bvm?.effective || 0)/8);
   const start = started.bronchodilator ?? Infinity;
   const unit = n => Math.max(0,Math.min(1,n));
   // Work continues during the initial response. Accumulated fatigue clears
@@ -95,10 +100,11 @@ function condition(call) {
   const exhausted = load >= course.exhaustion;
   const critical = load >= course.fatigue;
   const improved = !critical && distress < .6;
-  const stage = arrest ? 'Respiratory arrest' : failing ? 'Respiratory failure' :
+  const stage = supported ? 'Assisted ventilation' : arrest ? 'Respiratory arrest' : failing ? 'Respiratory failure' :
     exhausted ? 'Exhaustion' : critical ? 'Fatigue' : improved ? 'Improving' :
     distress >= 1.4 ? 'Increasing distress' : relief > 0 ? 'Partial response' : 'Respiratory distress';
-  const appearance = arrest ? 'Unresponsive. No chest rise or spontaneous breaths. A pulse is present.' :
+  const appearance = supported ? (arrest ? 'No spontaneous breathing. Chest rises with assistance.' : 'Spontaneous effort remains inadequate. Chest rises with assistance.') :
+    arrest ? 'Unresponsive. No chest rise or spontaneous breaths. A pulse is present.' :
     failing ? 'Barely responds to voice. Very shallow, irregular breaths. Unable to speak.' :
     exhausted ? 'Drowsy. Chest rise is smaller and breaths are slowing. No verbal response.' :
     critical ? 'Struggling for each breath. Increasingly tired, one word at a time.' :
@@ -106,16 +112,17 @@ function condition(call) {
     improved ? 'Speaking in longer sentences. Less effort, still short of breath.' :
     'Upright, using accessory muscles. Speaking in short phrases.';
   const rate = (22+10*distress)*(1-fatigue) + 10*fatigue;
+  const baselineSat = 92-3*distress+oxygen*(3+2*distress)-8*fatigue-17*failure;
   return {
-    stage, appearance, critical, exhausted, failing, arrest,
+    supported, stage, appearance, critical, exhausted, failing, arrest,
     sys: 120 + 2*Math.round(8*distress-10*fatigue-9*failure),
     dia: 76 + 2*Math.round(4*distress-6*fatigue-5*failure),
     co2: arrest ? null : Math.round(37-7*Math.min(1,distress)+19*Math.max(0,distress-1)+16*fatigue+6*failure),
     obstructed: !improved,
     rr: arrest ? 0 : Math.max(2,Math.round(rate*(1-failure))),
     pulse: Math.round(102+18*distress-8*fatigue-48*failure),
-    sat: Math.round(92-3*distress+oxygen*(3+2*distress)-8*fatigue-17*failure),
-    sounds: arrest ? 'No spontaneous breath sounds.' :
+    sat: Math.round(baselineSat + gain*(89-baselineSat) + 5*unit((bvm?.oxygenBreaths || 0)/8)),
+    sounds: supported ? 'Air entry with bagging. Expiration remains prolonged.' : arrest ? 'No spontaneous breath sounds.' :
       exhausted ? 'Almost no air entry on either side. Wheezing is barely audible.' :
       critical ? 'Markedly reduced air entry on both sides, faint wheezing.' :
       improved ? 'Air movement improved, residual bilateral wheezes.' :
@@ -125,7 +132,7 @@ function condition(call) {
 }
 
 function act(call, key) {
-  if (call.stopped || call.finished || !Object.hasOwn(actions,key) || Object.hasOwn(call.started,key)) return;
+  if (call.bvm || call.stopped || call.finished || !Object.hasOwn(actions,key) || Object.hasOwn(call.started,key)) return;
   if (call.pending?.key === key) return;
   if (key === 'bronchodilator' && condition(call).failing) return;
   if (!advance(call,call.time + actions[key][1])) return;
@@ -138,7 +145,7 @@ function act(call, key) {
 function review(call) {
   const after = Math.max(call.started.oxygen ?? -1, call.started.bronchodilator ?? -1);
   const first = key => call.events.find(e => e.key === key);
-  const repeat = call.events.find(e => e.key === 'reassess' && after >= 0 && e.time > after);
+  const repeat = call.events.find(e => e.bvmRecheck || (!call.bvm && e.key === 'reassess' && after >= 0 && e.time > after));
   const topics = new Set();
   const history = call.events.find(event => {
     if (event.topic) topics.add(event.topic);
@@ -151,7 +158,7 @@ function review(call) {
       'Discuss what baseline information was available without delaying urgent care.'],
     ['Lung assessment',first('lungs') || first('reassess'),'Compare air entry on both sides.'],
     ['History and prior inhaler use',history,'Review prior attempts and response with the crew.'],
-    ['Oxygen support',first('oxygen'),'Discuss hypoxemia and oxygen targets under local protocol.'],
+    ['Oxygen support',first('oxygen') || call.events.find(e=>e.bvmOxygen),'Discuss hypoxemia and oxygen targets under local protocol.'],
     ['ALS request',first('als'),'Discuss early escalation for severe distress.'],
     ['Authorized bronchodilator',first('bronchodilator'),'Review eligibility and scope with your instructor.'],
     ['Urgent transport',first('transport'),'Discuss when to initiate transfer and continue care en route.'],

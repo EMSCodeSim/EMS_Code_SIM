@@ -88,7 +88,7 @@ function airway(e) {
   return e.exhausted ? 'Airway protection uncertain. ' : 'Airway patent. ';
 }
 
-// Stop before crediting an unfinished action. Only handoff and review remain.
+// Stop before crediting an unfinished action. The focused BVM drill remains available.
 call.onStop = e => {
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   stopViewing();
@@ -103,6 +103,7 @@ call.onStop = e => {
 
 let lastStage;
 function show(e, text) {
+  byId('assistBvm').hidden = !e.failing;
   const cue = byId('changeCue');
   cue.hidden = !e.critical && (!lastStage || lastStage === e.stage);
   cue.textContent = e.appearance;
@@ -192,6 +193,7 @@ byId('finish').onclick = () => {
   interviewReview();
   surveyReview();
   treatmentReview();
+  ventilationReview();
   byId('teamReview').hidden = !call.assignments.length;
   for (const task of call.assignments) {
     const outcome = task.result ? stamp(task.due) + ' • ' + partnerResult(task.result)
@@ -210,7 +212,8 @@ byId('finish').onclick = () => {
     item(row,'span',snapshot.appearance + ' ' + snapshot.sounds);
     previous = snapshot.stage;
   }
-  byId('response').textContent = (end.arrest ? 'Spontaneous breathing stopped. Discuss when declining effort became apparent and what you would do before arrest.'
+  byId('response').textContent = (end.supported ? 'Chest rise was achieved with assisted breaths. Ventilation support is still needed. Review the response and handoff.'
+    : end.arrest ? 'Spontaneous breathing stopped. Discuss when declining effort became apparent and what you would do before arrest.'
     : end.exhausted ? 'Breathing slowed as air entry and responsiveness declined. Discuss when to support ventilation and escalate care.'
     : end.sat > initial.sat && end.rr >= initial.rr
     ? 'Saturation rose while respiratory rate stayed high. Compare effort and air movement before judging improvement.'

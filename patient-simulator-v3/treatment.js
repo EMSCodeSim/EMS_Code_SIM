@@ -170,10 +170,10 @@ function treatmentReview() {
     item(row,'h3',stamp(e.time) + (e.partner?' • Partner • ':' • ') + e.plan.label);
     item(row,'p',measuredBefore(e));
     const until = treatments[index+1]?.time ?? Infinity;
-    const repeats = call.events.filter(r=>r.key==='reassess' && r.time>e.time && r.time<until);
+    const repeats = call.events.filter(r=>(r.key==='reassess' || r.bvmRecheck) && r.time>e.time && r.time<until);
     if (!repeats.length) item(row,'p',until===Infinity ? 'No repeat assessment recorded.' : 'Another treatment began before the next repeat assessment.');
     for (const r of repeats) {
-      item(row,'p',responseLine(r) + ' • Your impression: ' + (r.impression || 'not recorded'));
+      item(row,'p',responseLine(r) + (r.bvmRecheck ? ' • During BVM' : ' • Your impression: ' + (r.impression || 'not recorded')));
     }
   }
 }
