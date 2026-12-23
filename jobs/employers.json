@@ -150,16 +150,16 @@
       "nameVerification": "seed-unverified"
     },
     {
-      "name": "Larkspur",
+      "name": "Larkspur Fire Protection District",
       "region": "Denver metro",
       "state": "Colorado",
-      "officialRecruitmentUrl": null,
-      "lastSuccessfulCheck": null,
-      "accessStatus": "not-checked",
-      "verifiedOpeningCount": null,
+      "officialRecruitmentUrl": "https://www.larkspurfire.org/jobs-volunteers",
+      "lastSuccessfulCheck": "2026-12-23",
+      "accessStatus": "accessible",
+      "verifiedOpeningCount": 0,
       "instagramUrl": null,
       "facebookUrl": null,
-      "nameVerification": "seed-unverified"
+      "nameVerification": "official-source"
     },
     {
       "name": "Elizabeth",
@@ -442,7 +442,7 @@
       "region": "Southern Colorado",
       "state": "Colorado",
       "officialRecruitmentUrl": "https://www.securityfiredept.org/employment",
-      "lastSuccessfulCheck": "2026-12-19",
+      "lastSuccessfulCheck": "2026-12-23",
       "accessStatus": "accessible",
       "verifiedOpeningCount": null,
       "instagramUrl": null,
@@ -526,7 +526,7 @@
       "region": "Southern Colorado",
       "state": "Colorado",
       "officialRecruitmentUrl": "https://www.cimarronhillsfire.org/position-openings",
-      "lastSuccessfulCheck": "2026-12-17",
+      "lastSuccessfulCheck": "2026-12-23",
       "accessStatus": "accessible",
       "verifiedOpeningCount": 1,
       "instagramUrl": null,
@@ -670,7 +670,7 @@
       "region": "Mountain and Western Colorado",
       "state": "Colorado",
       "officialRecruitmentUrl": "https://cliftonfire.specialdistrict.org/current-openings",
-      "lastSuccessfulCheck": "2026-12-17",
+      "lastSuccessfulCheck": "2026-12-23",
       "accessStatus": "accessible",
       "verifiedOpeningCount": 0,
       "instagramUrl": null,
@@ -880,6 +880,30 @@
       "instagramUrl": null,
       "facebookUrl": null,
       "nameVerification": "seed-unverified"
+    },
+    {
+      "name": "Eagle County Paramedic Services",
+      "region": "Mountain and Western Colorado",
+      "state": "Colorado",
+      "officialRecruitmentUrl": "https://www.eaglecountyparamedics.com/careers",
+      "lastSuccessfulCheck": "2026-12-23",
+      "accessStatus": "accessible",
+      "verifiedOpeningCount": 1,
+      "instagramUrl": null,
+      "facebookUrl": null,
+      "nameVerification": "official-source"
+    },
+    {
+      "name": "Pagosa Fire Protection District",
+      "region": "Southern Colorado",
+      "state": "Colorado",
+      "officialRecruitmentUrl": "https://www.pagosafire.org/employment",
+      "lastSuccessfulCheck": null,
+      "accessStatus": "indexed-only",
+      "verifiedOpeningCount": null,
+      "instagramUrl": null,
+      "facebookUrl": null,
+      "nameVerification": "official-source"
     }
   ]
 }

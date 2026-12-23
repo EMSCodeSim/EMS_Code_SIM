@@ -308,7 +308,7 @@
     "category": "Leadership",
     "approved": true,
     "closes": "2026-12-30",
-    "verifiedOn": "2026-12-17",
+    "verifiedOn": "2026-12-23",
     "applyUrl": "https://www.cimarronhillsfire.org/full-time-lieutenant-announcement-closes-12-30-2026-0800-mst",
     "salary": "$123,068.40/year advertised; closes 8 a.m. MST",
     "closesAt": "2026-12-30T08:00:00-07:00"
@@ -471,5 +471,18 @@
     "closes": "2027-01-03",
     "closesAt": "2027-01-03T23:59:00-07:00",
     "verifiedOn": "2026-12-19"
+  },
+  {
+    "title": "Paramedic — Full-time (48/96)",
+    "city": "Edwards",
+    "category": "Paramedic",
+    "salary": "$89,209–$104,516 expected annual earnings, including scheduled overtime; $27.20–$31.86/hour base",
+    "applyUrl": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?ccId=19000101_000001&cid=0459128b-5894-428b-92f9-919dcf1d165e&jobId=607228&lang=en_US&source=CC2",
+    "employer": "Eagle County Paramedic Services",
+    "state": "Colorado",
+    "approved": true,
+    "closes": "2026-12-23",
+    "verifiedOn": "2026-12-23",
+    "deadlineSource": "https://www.eaglecountyparamedics.com/paramedic-48-96-hr-shift"
   }
 ]
