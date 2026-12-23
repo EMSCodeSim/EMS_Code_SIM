@@ -11,7 +11,7 @@ const actions = {
   als: ['Request ALS support', 5],
   bronchodilator: ['Start authorized albuterol', 20],
   transport: ['Begin urgent transport', 10],
-  reassess: ['Repeat ABCs, lungs and vital signs', 30],
+  reassess: ['Repeat primary survey', 30],
   wait: ['Observe for 1 minute', 60]
 };
 
@@ -153,10 +153,10 @@ function review(call) {
   });
   return [
     ['Initial ABC check',first('primary'),'Review immediate threats and describe respiratory effort.'],
-    ['Baseline pulse and oxygen saturation',call.events.find(e => ['monitor','reassess'].includes(e.key) &&
+    ['Baseline pulse and oxygen saturation',call.events.find(e => e.key === 'monitor' &&
       e.time < Math.min(call.started.oxygen ?? Infinity,call.started.bronchodilator ?? Infinity)),
       'Discuss what baseline information was available without delaying urgent care.'],
-    ['Lung assessment',first('lungs') || first('reassess'),'Compare air entry on both sides.'],
+    ['Lung assessment',first('lungs'),'Compare air entry on both sides.'],
     ['History and prior inhaler use',history,'Review prior attempts and response with the crew.'],
     ['Oxygen support',first('oxygen') || call.events.find(e=>e.bvmOxygen),'Discuss hypoxemia and oxygen targets under local protocol.'],
     ['ALS request',first('als'),'Discuss early escalation for severe distress.'],

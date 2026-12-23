@@ -127,14 +127,14 @@ function openTreatment(key,partner=false) {
 
 function measuredBefore(treatment) {
   const prior = call.events.filter(e=>e.time<treatment.time);
-  const oxygen = prior.filter(e=>['monitor','reassess'].includes(e.key)).at(-1);
-  const breathing = prior.filter(e=>['primary','reassess'].includes(e.key) || (e.partner && e.key==='monitor')).at(-1);
+  const oxygen = prior.filter(e=>e.key==='monitor').at(-1);
+  const breathing = prior.filter(e=>e.examId==='respirations' || (e.partner && e.key==='monitor')).at(-1);
   return 'Before • ' + (oxygen ? stamp(oxygen.time) + ' ' + vitals(oxygen) : 'No baseline SpO₂') +
-    ' • ' + (breathing ? stamp(breathing.time) + ' RR ' + breathing.rr + '/min' : 'No baseline RR');
+    ' • ' + (breathing ? stamp(breathing.time) + ' RR ' + (breathing.estimate ?? breathing.rr) + '/min' : 'No baseline RR');
 }
 
 function responseLine(e) {
-  return stamp(e.time) + ' • ' + vitals(e) + ' • RR ' + e.rr + '/min • ' + e.sounds;
+  return stamp(e.time) + ' • ' + (e.bvmRecheck ? e.bvmResult : e.appearance);
 }
 
 function updateResponse() {
@@ -146,11 +146,18 @@ function updateResponse() {
   item(panel,'strong',stamp(treatment.time) + ' • ' + treatment.plan.label);
   const repeat = call.events.filter(e=>e.key==='reassess' && e.time>treatment.time).at(-1);
   if (!repeat) {
-    item(panel,'p','Response pending. Use Assess → Repeat ABCs, lungs and vital signs.');
+    item(panel,'p','Response pending. Use Assess → Repeat primary survey. Check vitals and lungs individually.');
     return;
   }
   item(panel,'p',measuredBefore(treatment));
   item(panel,'p','After • ' + responseLine(repeat));
+  const recent = call.events.filter(e=>e.time>treatment.time);
+  for (const key of ['monitor','radial','respirations','bp','lungs']) {
+    const e = recent.filter(x=>x.key===key || x.examId===key).at(-1);
+    if (!e) continue;
+    const text = e.partner ? partnerResult(e) : e.examText || e.measurement || ('Your pulse estimate • '+e.estimate+' bpm');
+    item(panel,'p',stamp(e.time)+' • '+text);
+  }
   const label = item(panel,'label','How has the patient changed?');
   const select = item(label,'select','');
   select.id = 'evaluateResponse';

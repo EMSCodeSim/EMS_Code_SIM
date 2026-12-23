@@ -58,7 +58,8 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
       await page.click('#record');
     }
   }
-  await expect(page.locator('#finding')).toContainText('Air movement improved');
+  await expect(page.locator('#finding')).toContainText('longer sentences');
+  await expect(page.locator('#finding')).not.toContainText('SpO₂');
   await page.fill('#handoff','<b>Improving effort</b>');
   await page.click('#finish');
   await expect(page.locator('#summary')).toContainText('9 of 9');
@@ -561,7 +562,7 @@ test('declining effort interrupts care at arrest and resets on retry', async ({p
   await page.click('[data-area=contact]');
   await page.click('#action-reassess');
   await expect(page.locator('#finding')).toContainText('Very shallow');
-  await expect(page.locator('#finding')).toContainText('RR 7/min');
+  await expect(page.locator('#finding')).not.toContainText('RR');
   await page.click('[data-area=bag]');
   await expect(page.locator('#action-bronchodilator')).toBeDisabled();
   await observeMinutes(page,2);
@@ -596,7 +597,8 @@ test('delayed treatment leaves fatigue at first, then restores conversation and 
   await expect(page.locator('#watch')).toBeVisible();
   await page.click('[data-area=contact]');
   await page.click('#action-reassess');
-  await expect(page.locator('#finding')).toContainText('Air movement improved');
+  await expect(page.locator('#finding')).toContainText('longer sentences');
+  await expect(page.locator('#finding')).not.toContainText('SpO₂');
   await expect(page.locator('#finding')).toContainText('longer sentences');
   page.once('dialog',d=>d.accept());
   await page.click('#finish');
@@ -660,10 +662,13 @@ test('BVM after apnea requires pulse check, positioning, seal, exhalation and re
   await expect(page.locator('#bvmFeedback')).toContainText('Too soon');
   await page.click('#releaseBag');
   await page.click('#bvmRecheck');
-  await expect(page.locator('#bvmResult')).toContainText('Spontaneous RR 0/min');
+  await expect(page.locator('#bvmResult')).toContainText('No spontaneous breathing');
+  await expect(page.locator('#bvmResult')).not.toContainText('SpO₂');
+  await page.click('#bvmProbe');
   const initial = await page.locator('#bvmResult').innerText();
   await cycleBag(page);
   await page.click('#bvmRecheck');
+  await page.click('#bvmProbe');
   const sat = text=>Number(text.match(/(\d+)%/)[1]);
   expect(sat(await page.locator('#bvmResult').innerText())).toBeGreaterThan(sat(initial));
   await expect(page.locator('#clock')).toHaveText('+09:24');
@@ -700,9 +705,104 @@ test('BVM before arrest preserves breathing, cancels partner work only on commit
   await expect(page.locator('#bvmFeedback')).toContainText('Pulse recheck due');
   await page.click('#bvmRecheck');
   await expect(page.locator('#squeeze')).toBeEnabled();
-  await expect(page.locator('#bvmResult')).toContainText('Spontaneous RR 5/min');
+  await expect(page.locator('#bvmResult')).toContainText('Spontaneous effort remains inadequate');
   page.once('dialog',d=>d.accept());
   await page.click('#finish');
   await expect(page.locator('#partnerReport')).toContainText('Canceled at 08:00');
   await expect(page.locator('#courseLog')).not.toContainText('Respiratory arrest');
+});
+
+test('body map reveals only performed exams and records changing findings',async({page})=>{
+  await bvmCase(page,0);
+  await page.click('#openExam');
+  await expect(page.locator('#physical')).not.toContainText('midline');
+  for(const [region,action,finding] of [
+    ['head','eyeLeft','opposite pupil'],['head','airway','No visible foreign body'],
+    ['neck','trachea','midline'],['neck','veins','No visible jugular'],
+    ['chest','effort','Intercostal'],['abdomen','quadrant0','soft'],
+    ['limbs','edema','No swelling'],['skin','temperature','warm']
+  ]) {
+    await page.click('[data-zone='+region+']');
+    await page.click('[data-exam='+action+']');
+    await expect(page.locator('#examFinding')).toContainText(finding);
+    await page.click('#allRegions');
+  }
+  await page.click('#examClose');
+  await expect(page.locator('#clock')).toHaveText('+00:40');
+  await observeMinutes(page,5);
+  await page.click('#openExam');
+  await page.click('[data-zone=skin]');
+  await page.click('[data-exam=temperature]');
+  await expect(page.locator('#examFinding')).toContainText('cool');
+  await page.click('#examClose');
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#examLog li')).toHaveCount(9);
+  await expect(page.locator('#examLog')).toContainText('warm');
+  await expect(page.locator('#examLog')).toContainText('cool');
+});
+
+test('timed count and capillary refill require observation and save only student findings',async({page})=>{
+  await bvmCase(page,0);
+  await page.clock.install({time:new Date('2026-01-01T12:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:01Z'));
+  await page.click('#openExam');
+  await page.click('[data-zone=chest]');
+  await page.click('[data-exam=respirations]');
+  await page.click('#startExam');
+  await page.clock.fastForward(10000);
+  await expect(page.locator('#examAnswer')).toBeDisabled();
+  await page.click('#allRegions');
+  await expect(page.locator('#clock')).toHaveText('+00:00');
+  for(const [zone,id,time] of [['chest','respirations',30000],['limbs','refill',6500]]) {
+    await page.click('[data-zone='+zone+']');
+    await page.click('[data-exam='+id+']');
+    await page.click('#startExam');
+    await page.clock.fastForward(time);
+    await page.clock.runFor(100);
+    await expect(page.locator('#saveExam')).toBeDisabled();
+    if(id==='refill') await page.selectOption('#examAnswer','Under 2 seconds');
+    else await page.fill('#examAnswer','28');
+    await page.click('#saveExam');
+    await expect(page.locator('#examFinding')).not.toContainText('Simulated');
+    await page.click('#allRegions');
+  }
+  await page.click('#examClose');
+  await expect(page.locator('#clock')).toHaveText('+00:40');
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#examLog')).toContainText('28/min');
+  await expect(page.locator('#examLog')).toContainText('Simulated RR 33/min');
+  await expect(page.locator('#examLog')).toContainText('1.4 seconds');
+});
+
+test('primary surveys keep numbers and auscultation hidden until the student performs an exam',async({page})=>{
+  await bvmCase(page,0);
+  await page.click('[data-area=contact]');
+  for(const key of ['primary','reassess']) {
+    await page.click('#action-'+key);
+    await expect(page.locator('#finding')).not.toContainText(/SpO₂|RR |wheez|\/min|mmHg/i);
+  }
+  await page.click('#openExam');
+  await page.click('[data-site=chest]');
+  await page.click('[data-exam=lungs]');
+  await expect(page.locator('#physical')).toBeHidden();
+  await expect(page.locator('#instrument')).toBeVisible();
+  await page.click('#transcript');
+  await page.click('#left');
+  await page.click('#right');
+  await page.selectOption('#answer','Bilateral wheezing');
+  await page.click('#record');
+  await expect(page.locator('#finding')).toContainText('Your lung finding: Bilateral wheezing');
+  await expect(page.locator('#clock')).toHaveText('+01:00');
+  await page.click('#openExam');
+  await page.click('[data-site=head]');
+  await page.click('[data-exam=eyeRight]');
+  await expect(page.locator('#penlight span')).toHaveCount(2);
+  await expect(page.locator('#penlight .lit')).toHaveCount(1);
+  await page.click('#examClose');
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#feedback')).toContainText('Review • Baseline pulse');
+  await expect(page.locator('#feedback')).toContainText('01:00 • Lung assessment');
 });

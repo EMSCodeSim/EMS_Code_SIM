@@ -6,14 +6,14 @@ const stamp = seconds => [Math.floor(seconds/60), seconds%60].map(n => String(n)
 const call = newCall();
 const vitals = e => 'SpO₂ ' + e.sat + '% • Pulse ' + e.pulse + '/min';
 const findings = {
-  primary: e => airway(e) + e.appearance + ' RR ' + e.rr + '/min. ' + (e.failing ? 'Weak radial pulse.' : 'Rapid radial pulse.'),
+  primary: e => airway(e) + e.appearance + ' No major external bleeding.',
   lungs: e => e.sounds,
   monitor: vitals,
   oxygen: () => 'Oxygen started under local protocol. Recheck oxygenation and breathing separately.',
   als: () => 'Dispatch confirms your ALS request.',
   bronchodilator: () => 'Authorized treatment started. Response may take time.',
   transport: () => 'En route. Continue assessing and treating the patient.',
-  reassess: e => airway(e) + e.appearance + ' ' + e.sounds + ' RR ' + e.rr + '/min. ' + vitals(e),
+  reassess: e => airway(e) + e.appearance + ' Repeat individual measurements as needed.',
   wait: e => e.appearance
 };
 function item(parent, tag, text) {
@@ -127,7 +127,7 @@ function show(e, text) {
   const note = stamp(e.time) + ' • ' + text;
   byId('finding').textContent = note;
   item(byId('notes'),'li',note);
-  if (e.time && !byId('interview').open) requestAnimationFrame(() => {
+  if (e.time && !byId('interview').open && !byId('physical').open) requestAnimationFrame(() => {
     const bounds = byId('finding').getBoundingClientRect();
     if (bounds.top < 0 || bounds.bottom > innerHeight)
       byId('finding').scrollIntoView({block:'center'});
@@ -194,6 +194,7 @@ byId('finish').onclick = () => {
   surveyReview();
   treatmentReview();
   ventilationReview();
+  physicalReview();
   byId('teamReview').hidden = !call.assignments.length;
   for (const task of call.assignments) {
     const outcome = task.result ? stamp(task.due) + ' • ' + partnerResult(task.result)

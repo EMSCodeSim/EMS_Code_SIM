@@ -99,7 +99,7 @@ byId('squeeze').onclick = () => {
   byId('bvmVisual').className = drill.rise ? 'squeeze rise' : 'squeeze';
   byId('bvmFeedback').textContent = drill.feedback;
   byId('releaseBag').disabled = false;
-  byId('bvmRecheck').disabled = byId('finish').disabled = true;
+  byId('bvmProbe').disabled = byId('bvmRecheck').disabled = byId('finish').disabled = true;
   byId('bvmSetup').inert = true;
   if (drill.attempts === 1) byId('bvmVisual').scrollIntoView({block:'center'});
 };
@@ -122,6 +122,7 @@ byId('releaseBag').onclick = () => {
   byId('bvmSetup').inert = false;
   byId('releaseBag').disabled = true;
   byId('finish').disabled = byId('bvmRecheck').disabled = false;
+  byId('bvmProbe').disabled = false;
   byId('bvmResult').textContent = '';
   bvmStatus();
   const due = call.time - drill.checked >= 120;
@@ -136,9 +137,16 @@ byId('bvmRecheck').onclick = () => {
   drill.checks++;
   byId('squeeze').disabled = false;
   byId('bvmFeedback').textContent = 'Pulse present. Continue ventilation support.';
-  const result = vitals(e) + ' • Spontaneous RR ' + e.rr + '/min. ' + e.appearance + ' ' + e.sounds;
+  const result = 'Pulse present. ' + e.appearance + ' ' + e.sounds;
+  e.bvmResult = result;
   byId('bvmResult').textContent = result;
   bvmNote('Reassessment • ' + result);
+};
+byId('bvmProbe').onclick = () => {
+  const reading = vitals(bvmSnapshot('BVM • Pulse oximeter'));
+  byId('bvmResult').textContent = reading;
+  bvmNote(reading);
+  byId('bvmProbe').disabled = true;
 };
 function ventilationReview() {
   const d = call.bvm;
