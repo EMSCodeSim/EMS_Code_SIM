@@ -6,6 +6,7 @@ test('V3 keeps findings hidden and distinguishes oxygenation from breathing effo
   await page.goto('/patient-simulator-v3/');
   await expect(page.locator('#message')).toContainText('Riverside Park');
   await page.click('#arrive');
+  await page.click('#contactNow');
   await expect(page.locator('#scene')).not.toContainText('89%');
   await page.click('[data-area=bag]');
   await page.click('#action-monitor');
@@ -29,6 +30,7 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
   await page.goto('/patient-simulator-v3/');
   page.on('dialog', d => d.accept());
   await page.click('#arrive');
+  await page.click('#contactNow');
   const area = {primary:'face',monitor:'hand',lungs:'chest',als:'crew',oxygen:'bag',
     transport:'crew',history:'face',reassess:'contact',bronchodilator:'bag',wait:'crew'};
   for (const key of ['primary','monitor','lungs','als','oxygen','transport','history','reassess','bronchodilator','wait','wait','wait','reassess']) {
@@ -63,6 +65,7 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
   await page.click('#retry');
   await expect(page.locator('#arrive')).toBeVisible();
   await page.click('#arrive');
+  await page.click('#contactNow');
   await expect(page.locator('#handoff')).toHaveValue('');
   await expect(page.locator('#clock')).toHaveText('+00:00');
   await page.click('[data-area=bag]');
@@ -73,6 +76,7 @@ test('radial pulse keeps the actual count hidden until debrief', async ({page}) 
   await clearSiteStorage(page);
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
+  await page.click('#contactNow');
   await page.clock.install();
   await page.click('[data-area=hand]');
   await page.click('#action-radial');
@@ -92,6 +96,7 @@ test('manual cuff and capnography share one timeline, cancel leaves no result', 
   await clearSiteStorage(page);
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
+  await page.click('#contactNow');
   await page.clock.install();
   await page.click('[data-area=arm]');
   await page.click('#action-bp');
@@ -131,6 +136,7 @@ test('V3 patient regions and equipment share actions and never advance time on n
   await clearSiteStorage(page);
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
+  await page.click('#contactNow');
   for (const [area,keys] of Object.entries({
     face:['primary','history','oxygen','capno'], hand:['radial','monitor'],
     arm:['radial','bp'], chest:['lungs','primary','bronchodilator','reassess'],
@@ -157,6 +163,7 @@ test('V3 interview reveals one fact at a time and keeps witness replies distinct
   await clearSiteStorage(page);
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
+  await page.click('#contactNow');
   await page.click('#action-history');
   await expect(page.locator('#dialogue')).toBeEmpty();
   await page.click('#leaveTalk');
@@ -188,6 +195,7 @@ test('V3 interview reveals one fact at a time and keeps witness replies distinct
   await expect(page.locator('#feedback')).toContainText('00:20 • History and prior inhaler use');
   await page.click('#retry');
   await page.click('#arrive');
+  await page.click('#contactNow');
   await page.click('#action-history');
   await expect(page.locator('#dialogue')).toBeEmpty();
 });
@@ -196,6 +204,7 @@ test('V3 severely distressed patient cannot supply history or earn credit',async
   await clearSiteStorage(page);
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
+  await page.click('#contactNow');
   await page.click('[data-area=crew]');
   for(let i=0;i<4;i++) await page.click('#action-wait');
   await page.click('[data-area=face]');
@@ -213,6 +222,7 @@ test('partner obtains vitals during the interview and reports at the exact compl
   await clearSiteStorage(page);
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
+  await page.click('#contactNow');
   await page.click('#manage');
   await page.click('#assign-monitor');
   await expect(page.locator('#clock')).toHaveText('+00:00');
@@ -245,6 +255,7 @@ test('partner cancellation, oxygen, ALS, unfinished assignment and restart', asy
   await clearSiteStorage(page);
   await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');
+  await page.click('#contactNow');
   await page.click('[data-area=bag]');
   await page.click('#manage');
   await page.click('#assign-oxygen');
@@ -275,5 +286,78 @@ test('partner cancellation, oxygen, ALS, unfinished assignment and restart', asy
   await expect(page.locator('#trend tr').nth(2)).toContainText('92%');
   await page.click('#retry');
   await page.click('#arrive');
+  await page.click('#contactNow');
   await expect(page.locator('#partnerStatus')).toHaveText('Available');
+});
+
+test('park inspection reveals clues progressively, preserves clock and records the cleared route', async ({page})=>{
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await expect(page.locator('#scene')).toBeHidden();
+  await expect(page.locator('#survey')).not.toContainText(/albuterol/i);
+  const pins=page.locator('[data-check]');
+  await expect(pins).toHaveCount(6);
+  for (const pin of await pins.all()) {
+    const box=await pin.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x+box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  }
+  const inspect = key=>page.click('[data-check='+key+']');
+  await inspect('bench');
+  await expect(page.locator('#surveyResult')).toContainText('backpack');
+  await page.click('#followClue');
+  await expect(page.locator('#surveyResult')).toContainText('rescue inhaler');
+  await page.click('#followClue');
+  await expect(page.locator('#surveyResult')).toContainText('albuterol');
+  await inspect('bench');
+  await page.click('#followClue');
+  await page.click('#followClue');
+  await expect(page.locator('#surveyClock')).toHaveText('+00:15');
+  await inspect('environment');
+  await expect(page.locator('#surveyResult')).toContainText('dusty');
+  await inspect('witness');
+  await page.click('#followClue');
+  await expect(page.locator('#surveyResult')).toContainText('Friend:');
+  await inspect('position');
+  await inspect('ambulance_resources');
+  await inspect('access_route');
+  await page.click('#followClue');
+  await expect(page.locator('#surveyResult')).toContainText('route is clear');
+  await page.click('#contactNow');
+  await expect(page.locator('#clock')).toHaveText('+00:50');
+  await expect(page.locator('#notes li').filter({hasText:'albuterol'})).toHaveCount(1);
+  await page.click('[data-area=crew]');
+  await page.click('#action-transport');
+  await expect(page.locator('#returnPark')).toBeHidden();
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#approachTime')).toContainText('+00:50');
+  await expect(page.locator('#surveyLog li')).toHaveCount(10);
+  await expect(page.locator('#routeReview')).toContainText('cleared');
+  await expect(page.locator('#feedback')).toContainText('Review • History');
+  await page.click('#retry');
+  await page.click('#arrive');
+  await expect(page.locator('#surveyClock')).toHaveText('+00:00');
+  await expect(page.locator('[data-seen]')).toHaveCount(0);
+});
+
+test('immediate patient contact allows later scene work while a partner is busy', async ({page})=>{
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.click('#arrive');
+  await page.click('#contactNow');
+  await page.click('#manage');
+  await page.click('#assign-als');
+  await page.click('#returnPark');
+  await page.click('[data-check=position]');
+  await page.click('[data-check=environment]');
+  await page.click('#contactNow');
+  await expect(page.locator('#clock')).toHaveText('+00:10');
+  await expect(page.locator('#partnerStatus')).toContainText('Dispatch confirms');
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#approachTime')).toContainText('+00:00');
+  await expect(page.locator('#routeReview')).toContainText('not checked');
 });
