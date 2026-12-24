@@ -154,7 +154,6 @@ function updateTalkMode(){
   byId("talkLocalOnly").setAttribute("aria-pressed",String(scriptedOnly));
   byId("talkAiNotice").textContent=scriptedOnly?"Scripted replies only. Questions stay in this simulation; no conversation AI request is sent. Do not enter real patient details or identifiers.":"AI-assisted replies are on. Asking may send unmatched fictional question text and the selected role to AI. Do not enter real patient details or identifiers.";
 }
-byId("talkLocalOnly").onclick=()=>{scriptedOnly=!scriptedOnly;updateTalkMode();byId("talkAiStatus").hidden=true;};
 const topicAllowlist={
   Patient:Object.keys(prompts).filter(k=>k!=='baseline'),
   Friend:Object.keys(witness),Partner:['status'],Dispatch:['status'],'Fire crew':['status']
@@ -218,11 +217,12 @@ async function ask(question,topic) {
   byId('interview').scrollTop=0;
   byId('question').blur();
 }
-byId('cancelTalkAi').onclick=()=>aiPending?.abort();
-byId('interview').addEventListener('cancel',event=>{if(aiPending){event.preventDefault();aiPending.abort();}});
 
 function openInterview() {
   const dialog = byId('interview');
+  byId('talkLocalOnly').onclick=()=>{scriptedOnly=!scriptedOnly;updateTalkMode();byId('talkAiStatus').hidden=true;};
+  byId('cancelTalkAi').onclick=()=>aiPending?.abort();
+  dialog.oncancel=event=>{if(aiPending){event.preventDefault();aiPending.abort();}};
   byId('askFriend').disabled = Boolean(call.started.transport);
   for(const [name,id] of Object.entries(contacts)) byId(id).onclick=()=>chooseSpeaker(name);
   unread=0;updateTalkBadge();

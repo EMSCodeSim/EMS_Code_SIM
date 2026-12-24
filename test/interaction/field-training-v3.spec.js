@@ -1336,11 +1336,12 @@ test('AI report review requires explicit per-report consent, uses only earlier r
 });
 
 test('AI fallback is automatic for unmatched fictional questions, supports scripted-only mode and maps to authored facts',async({page})=>{
-  const sent=[];
+  const sent=[],errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.route('**/.netlify/functions/field-talk-fallback',route=>{
     const data=route.request().postDataJSON();sent.push(data);
     if(sent.length===1)return route.fulfill({json:{topic:'medical'}});
     if(sent.length===2)return route.fulfill({json:{topic:'invented clinical answer'}});
+    if(sent.length===4)return new Promise(resolve=>setTimeout(resolve,2000)).then(()=>route.fulfill({json:{topic:'medical'}})).catch(()=>{});
     return route.fulfill({status:503,body:'{}'});
   });
   await clearSiteStorage(page);await page.goto('/patient-simulator-v3/');
@@ -1373,6 +1374,16 @@ test('AI fallback is automatic for unmatched fictional questions, supports scrip
   expect(sent).toHaveLength(3);
   await page.click('#leaveTalk');
   await expect(page.locator('#clock')).toHaveText('+00:50');
+  await page.click('#openTalk');
+  await expect(page.locator('#talkLocalOnly')).toHaveAttribute('aria-pressed','true');
+  await page.click('#talkLocalOnly');
+  await page.fill('#question','Any chronic illness?');await page.press('#question','Enter');
+  await expect(page.locator('#cancelTalkAi')).toBeVisible();
+  await page.click('#cancelTalkAi');
+  await expect(page.locator('#talkAiStatus')).toContainText('local response');
+  await page.click('#leaveTalk');
+  await expect(page.locator('#clock')).toHaveText('+01:00');
+  expect(errors).toEqual([]);
 });
 
 test('reactive lab is optional, case seed reproducible and instructor scoring is separate from completion',async({page})=>{
