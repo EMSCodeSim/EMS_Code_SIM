@@ -1,7 +1,7 @@
 'use strict';
 // Fictional vehicle inventory, not a packing mandate or scope authorization.
 // Reuse the sole action button for each modeled device or medication. Other
-// items can be located and inspected but never administered or graded.
+// items with no live-case adapter open isolated skills stations when available.
 const bagCategories = [
   {id:'assessment',title:'Assessment & monitoring',icon:'M2 12h4l3-6 4 12 3-6h6',items:[
     ['Stethoscope','lungs','lung sounds auscultation'],['BP cuff','bp','manual blood pressure sphygmomanometer adult pediatric'],['Pulse oximeter','monitor','spo2 pulse ox probe'],['Capnography','capno','ETCO2 waveform'],
@@ -41,7 +41,9 @@ function bagIcon(parent,path){
 function inspectBagItem(name,group){
   byId('bagItemName').textContent=name;
   byId('bagItemCategory').textContent=group.title;
-  byId('bagItemInfo').textContent=(group.advanced?'Advanced or agency-specific stock. ':'')+'Interactive use of this item is not modeled here. No patient action recorded.';
+  const modeled=openEquipmentPractice(name);
+  if(!modeled)byId('equipmentPracticeBody').replaceChildren();
+  byId('bagItemInfo').textContent=modeled?'Independent equipment trainer • No patient action recorded.':(group.advanced?'Advanced or agency-specific stock. ':'')+'Interactive use of this item is not modeled here. No patient action recorded.';
   byId('bagItemDialog').showModal();
 }
 function useBagItem(name,group,special){

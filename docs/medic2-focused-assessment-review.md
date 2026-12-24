@@ -94,3 +94,16 @@ Ran the exact e37a98e build locally at desktop 1280 × 900, using visible contro
 ### Optional scene staging
 
 The arrival survey includes a second choice, Wait for scene safety (+30 simulated seconds). It records a single staging decision and the existing authored dispatch report that the caller reported no hazards. It does not imply that the scene has been guaranteed safe or automatically initiate patient contact. Learners can inspect markers and decide when to approach; the original immediate approach remains available. The wait is recorded in the same timeline and scene debrief, and is unavailable after first contact. Thirty seconds is scenario pacing only, not a recommended staging time. No clinical model, treatment or grading rules change.
+
+### Shared equipment skills library (39 new stations; oxygen existing)
+The 40 photographed airway/breathing (9), bleeding/wounds (11), splinting/transport (10), pediatric/childbirth (10) cards now all route to an interactive workflow. Live oxygen and the applicable existing adult BVM workflow remain unchanged. The remaining 39 have isolated device/manikin exercises, including fallback BVM when it is not modeled for the active patient. The registry names match the stable inventory keys. A future scenario can reuse the inventory and add clinically reviewed live-action adapters without replicating the practice UI. None of these stations changes call time, patient physiology, chart, treatment history, grade, or AI context. The exercise explicitly identifies a fictional trainer. No new medications, real dosing, ventilation rates, clinical pressure/force targets, obstetric timing, or transport lifting protocols are introduced. Trainer feedback is mechanical/visual, not an indication or effectiveness claim for real patients. Clinical review is required before publication.
+
+Review references (for instructors, not claims of certification):
+- Denver Metro EMS Medical Directors current protocols: https://dmemsmd.org/
+- NHTSA evidence-based prehospital airway management: https://www.ems.gov/assets/Evidence-Based-Guideline-for-Prehospital-Airway-Management.pdf
+- 2025 AHA Pediatric BLS: https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-basic-life-support/
+- 2025 AHA neonatal resuscitation: https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/neonatal-resuscitation/
+- ACS Stop the Bleed training (hands-on bleeding control): https://www.stopthebleed.org/get-trained/
+- EMS.gov safe pediatric transport and essential equipment: https://www.ems.gov/issues/pediatric-resources/
+
+Review the selection/target maps, equipment fit and operations against agency practice and device instructions. The pediatric tape uses a fictional band and does not estimate weight or dose; the cuff is a fit/function exercise, oximeter displays fictional values. Neonatal bulb suction is a bench function check, not routine newborn suction. Traction and pelvic restraint closures are trainer mount checks only, not force/traction instructions. Other inventory categories are unchanged.
