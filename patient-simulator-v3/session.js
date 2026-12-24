@@ -112,7 +112,7 @@ clip.onerror=()=>{
   videoRetryNeeded=true;watch.disabled=false;watch.textContent='↻ Retry video';
   if(!call.trip&&!byId('scene').hidden)byId('prompt').textContent='Clip unavailable. Retry video or continue your exam.';
 };
-clip.onplaying=()=>{if(!videoSession)return;videoRetryNeeded=false;armVideoWatchdog(playbackId);};
+clip.onplaying=()=>{if(!videoSession)return;videoRetryNeeded=false;armVideoWatchdog(playbackId);if(typeof acknowledgePatientView==='function')acknowledgePatientView();};
 clip.onloadeddata=()=>{
   if(!videoSession){watch.disabled=false;if(!videoRetryNeeded){watch.textContent='▶︎ Watch patient';if(!call.trip&&!byId('regions').hidden)byId('prompt').textContent=examPrompt;}}
 };
@@ -179,6 +179,7 @@ function showPose(e, stopped = false) {
 function show(e, text) {
   byId('assistBvm').hidden = !e.failing;
   showPose(e);
+  if(typeof trackPatientView==='function')trackPatientView(e);
   watch.hidden = e.exhausted || Boolean(call.trip);
   if (e.exhausted) stopViewing();
   const drug = byId('action-bronchodilator');
