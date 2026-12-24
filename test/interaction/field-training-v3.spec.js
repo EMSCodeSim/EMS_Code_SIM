@@ -202,6 +202,7 @@ test('V3 interview reveals one fact at a time and keeps witness replies distinct
   await page.fill('#question','<b>unknown</b>');
   await page.press('#question','Enter');
   await expect(page.locator('#dialogue b')).toHaveCount(0);
+  await expect(page.locator('#dialogue')).toContainText('Could you ask that another way?');
   await page.keyboard.press('Escape');
   page.once('dialog',d=>d.accept());
   await finishAttempt(page);
@@ -1174,6 +1175,7 @@ test('practice grade survives an AI outage and retry sends only structured evide
   await page.click('[data-area=face]');
   await page.click('#action-primary');
   await page.click('#openTalk');
+  await page.click('#talkLocalOnly');
   await page.fill('#question','PRIVATE TEXT');
   await page.press('#question','Enter');
   await page.click('#leaveTalk');
@@ -1333,21 +1335,20 @@ test('AI report review requires explicit per-report consent, uses only earlier r
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
 
-test('AI fallback only handles consented unmatched questions and maps to authored facts without extra time',async({page})=>{
-  const sent=[];
+test('AI fallback is automatic for unmatched fictional questions, supports scripted-only mode and maps to authored facts',async({page})=>{
+  const sent=[],errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.route('**/.netlify/functions/field-talk-fallback',route=>{
     const data=route.request().postDataJSON();sent.push(data);
     if(sent.length===1)return route.fulfill({json:{topic:'medical'}});
     if(sent.length===2)return route.fulfill({json:{topic:'invented clinical answer'}});
+    if(sent.length===4)return new Promise(resolve=>setTimeout(resolve,2000)).then(()=>route.fulfill({json:{topic:'medical'}})).catch(()=>{});
     return route.fulfill({status:503,body:'{}'});
   });
   await clearSiteStorage(page);await page.goto('/patient-simulator-v3/');
   await page.click('#arrive');await page.click('#contactNow');await skipOpeningVideo(page);
   await page.click('#openTalk');
-  await page.fill('#question','Do you have a long-term illness?');await page.press('#question','Enter');
-  await expect(page.locator('#dialogue')).toContainText('Could you ask that another way?');expect(sent).toHaveLength(0);
-  await page.locator('#talkAiSettings summary').click();
-  await page.locator('#talkAiOptIn').check();
+  await expect(page.locator('#talkAiNotice')).toContainText('AI-assisted replies are on');
+  await expect(page.locator('#talkLocalOnly')).toHaveAttribute('aria-pressed','false');
   await page.click('[data-topic=onset]');
   expect(sent).toHaveLength(0);
   await page.fill('#question','Do you have a long-term illness?');await page.press('#question','Enter');
@@ -1361,8 +1362,28 @@ test('AI fallback only handles consented unmatched questions and maps to authore
   await page.fill('#question','What is your favorite song?');await page.press('#question','Enter');
   await expect(page.locator('#talkAiStatus')).toContainText('local response');
   expect(sent).toHaveLength(3);
+  await page.fill('#question','Is your email example@example.com?');await page.press('#question','Enter');
+  await expect(page.locator('#talkAiStatus')).toContainText('Nothing was sent');
+  expect(sent).toHaveLength(3);
+  await expect(page.locator('#dialogue')).not.toContainText('example@example.com');
+  await page.click('#talkLocalOnly');
+  await expect(page.locator('#talkAiNotice')).toContainText('no conversation AI request');
+  await expect(page.locator('#talkLocalOnly')).toHaveAttribute('aria-pressed','true');
+  await page.fill('#question','Do you have a long-term illness?');await page.press('#question','Enter');
+  await expect(page.locator('#dialogue')).toContainText('Could you ask that another way?');
+  expect(sent).toHaveLength(3);
   await page.click('#leaveTalk');
   await expect(page.locator('#clock')).toHaveText('+00:50');
+  await page.click('#openTalk');
+  await expect(page.locator('#talkLocalOnly')).toHaveAttribute('aria-pressed','true');
+  await page.click('#talkLocalOnly');
+  await page.fill('#question','Any chronic illness?');await page.press('#question','Enter');
+  await expect(page.locator('#cancelTalkAi')).toBeVisible();
+  await page.click('#cancelTalkAi');
+  await expect(page.locator('#talkAiStatus')).toContainText('local response');
+  await page.click('#leaveTalk');
+  await expect(page.locator('#clock')).toHaveText('+01:00');
+  expect(errors).toEqual([]);
 });
 
 test('reactive lab is optional, case seed reproducible and instructor scoring is separate from completion',async({page})=>{
