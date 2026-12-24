@@ -102,7 +102,7 @@ byId('squeeze').onclick = () => {
   byId('bvmVisual').className = drill.rise ? 'squeeze rise' : 'squeeze';
   byId('bvmFeedback').textContent = drill.feedback;
   byId('releaseBag').disabled = false;
-  byId('bvmProbe').disabled = byId('bvmRecheck').disabled = byId('finish').disabled = true;
+  byId('bvmProbe').disabled = byId('bvmRecheck').disabled = byId('finish').disabled = byId('endIncomplete').disabled = byId('openTalk').disabled = true;
   byId('bvmSetup').inert = true;
   if (drill.attempts === 1) byId('bvmVisual').scrollIntoView({block:'center'});
 };
@@ -124,10 +124,11 @@ byId('releaseBag').onclick = () => {
   byId('bvmVisual').className = '';
   byId('bvmSetup').inert = false;
   byId('releaseBag').disabled = true;
-  byId('finish').disabled = byId('bvmRecheck').disabled = false;
+  byId('finish').disabled = byId('endIncomplete').disabled = byId('openTalk').disabled = byId('bvmRecheck').disabled = false;
   byId('bvmProbe').disabled = false;
   byId('bvmResult').textContent = '';
   updateTrip();
+  updateFieldChart();spontaneousTalk();
   bvmStatus();
   const due = call.time - drill.checked >= 120;
   byId('squeeze').disabled = due;
@@ -144,10 +145,11 @@ byId('bvmRecheck').onclick = () => {
   const result = 'Pulse present. ' + e.appearance + ' ' + e.sounds;
   e.bvmResult = result;
   byId('bvmResult').textContent = result;
-  bvmNote('Reassessment • ' + result);
+  bvmNote('Reassessment • ' + result);updateFieldChart();
 };
 byId('bvmProbe').onclick = () => {
-  const reading = vitals(bvmSnapshot('BVM • Pulse oximeter'));
+  const event=bvmSnapshot('BVM • Pulse oximeter');event.bvmProbe=true;
+  const reading = vitals(event);updateFieldChart();
   byId('bvmResult').textContent = reading;
   bvmNote(reading);
   byId('bvmProbe').disabled = true;

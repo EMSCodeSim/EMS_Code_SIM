@@ -43,6 +43,12 @@ function depart(method,loading) {
   call.trip = {start,due:start+tripSeconds,method,loading,reports:[]};
   const event = {key:'transport',time:start,sceneLabel:method+' • Departed',...condition(call)};
   call.events.push(event);
+  if(call.reactiveVariant==='B'&&call.started.oxygen!==undefined&&!call.bvm){
+    call.reactiveOxygenGaps=[{start}];
+    item(byId('notes'),'li',stamp(start)+' • Lab equipment cue: oxygen tubing connection disturbed during transfer.');
+    byId('equipmentWarning').hidden=false;
+    appendTalk('Partner','The oxygen tubing connection appears disturbed after loading. Please verify it.',start,'unprompted');
+  }
   stopViewing();
   byId('scene').classList.add('travel');
   byId('returnPark').hidden = true;
@@ -81,6 +87,7 @@ function updateTrip() {
     if (loading>=30 && !squeeze) return depart('Stretcher with transport crew during BVM',loading);
     move.textContent = 'Crew loading • '+(30-loading)+'s remaining';
   }
+  updateCallPhase();
   const trip = call.trip;
   if (!trip) return;
   const left = Math.max(0,trip.due-call.time);
@@ -102,8 +109,7 @@ function updateTrip() {
   byId('openRadio').textContent = last ? 'Radio update' : 'Radio report';
   byId('toHandoff').hidden = !arrived;
   byId('toHandoff').disabled = squeeze;
-  byId('finish').textContent = arrived ? 'Transfer care and debrief' : 'End early and debrief';
-  byId('handoffTitle').textContent = arrived ? 'Bedside report to the ED team' : 'Prepare your handoff';
+  byId('handoffTitle').textContent = 'Bedside report to the ED team';
   if (arrived && !trip.logged) {
     trip.logged = true;
     const photo = byId('handoffPhoto');
@@ -141,11 +147,22 @@ byId('radioForm').onsubmit = event=>{
     if (!field.value.trim()) { field.value=''; field.reportValidity(); return; }
     parts.push(field.value.trim());
   }
-  trip.reports.push({time:call.time,text:parts.join(' • ')});
+  trip.reports.push({time:call.time,text:parts.join(' • '),eventCount:call.events.length});
   item(byId('notes'),'li',stamp(call.time)+' • Radio report logged for Riverside ED.');
+  appendTalk('Dispatch','Riverside ED acknowledges your radio report.',call.time,'unprompted');
   byId('radio').close();
   event.currentTarget.reset();
   updateTrip();
+};
+byId('restoreOxygen').onclick=()=>{
+  const gap=call.reactiveOxygenGaps?.at(-1);
+  if(!gap||gap.end!==undefined||call.stopped||call.bvm||call.finished)return;
+  if(!advance(call,call.time+10))return;
+  gap.end=call.time;
+  const event={time:call.time,sceneLabel:'Oxygen connection restored',finding:'Simulated tubing connection verified.',...condition(call)};
+  call.events.push(event);
+  byId('equipmentWarning').hidden=true;
+  show(event,'Verified the simulated oxygen connection. Reassess to observe response.');
 };
 function reviewTrip() {
   const trip = call.trip;
@@ -154,7 +171,7 @@ function reviewTrip() {
   const summary = byId('tripSummary');
   const arrived = call.time>=trip.due;
   item(summary,'p',trip.method+' • '+trip.loading+'s loading. Departed '+stamp(trip.start)+
-    (arrived ? '. Arrived '+stamp(trip.due)+'. Care transferred '+stamp(call.time)+'.'
+    (arrived ? '. Arrived '+stamp(trip.due)+(call.handoffComplete?'. Care transferred '+stamp(call.time)+'.':'. Attempt ended without transfer of care.')
       : '. Attempt ended before arrival with '+stamp(trip.due-call.time)+' remaining.'));
   const transit = call.events.filter(e=>e.time>trip.start && e.time<=trip.due);
   const repeats = transit.filter(e=>e.key==='reassess'||e.bvmRecheck);
@@ -162,5 +179,5 @@ function reviewTrip() {
     'No repeat primary survey or BVM reassessment recorded in transit.');
   if (!trip.reports.length) item(summary,'p','No radio report recorded.');
   for (const report of trip.reports) item(byId('radioLog'),'li',stamp(report.time)+' • ETA '+stamp(trip.due-report.time)+' • '+report.text);
-  if (arrived && !byId('handoff').value.trim()) item(summary,'p','No written bedside report recorded.');
+  if (arrived && !call.handoffComplete) item(summary,'p','No written bedside report recorded.');
 }

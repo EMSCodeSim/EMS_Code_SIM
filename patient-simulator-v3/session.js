@@ -3,7 +3,8 @@ const byId = id => document.getElementById(id);
 const scenario = PSV2.Scenarios.adultAsthma;
 const profile = scenario.patientProfile;
 const stamp = seconds => [Math.floor(seconds/60), seconds%60].map(n => String(n).padStart(2,'0')).join(':');
-const call = newCall();
+const requestedVariant=new URLSearchParams(location.search).get('reactive');
+const call = newCall(requestedVariant);
 const vitals = e => 'SpO₂ ' + e.sat + '% • Pulse ' + e.pulse + '/min';
 const findings = {
   primary: e => airway(e) + e.appearance + ' No major external bleeding.',
@@ -123,6 +124,7 @@ call.onStop = e => {
   showPose(e,true);
   byId('stopCue').hidden = false;
   updateTrip();
+  updatePartner();updateFieldChart();spontaneousTalk();
   byId('stopCue').focus();
 };
 
@@ -160,6 +162,7 @@ function show(e, text) {
   updatePartner();
   updateResponse();
   updateTrip();
+  updateFieldChart();spontaneousTalk();
   const note = stamp(e.time) + ' • ' + text;
   byId('finding').textContent = note;
   item(byId('notes'),'li',note);
@@ -171,7 +174,24 @@ function show(e, text) {
   });
 }
 byId('message').textContent = scenario.dispatch.text;
-byId('arrive').onclick = openSurvey;
+const variantSelector=byId('reactiveVariant');
+variantSelector.value=call.reactiveVariant||'';
+function updateVariantNotice(){
+  byId('reactiveNotice').hidden=!call.reactiveVariant;
+  byId('labHeader').hidden=!call.reactiveVariant;
+  byId('labReviewLabel').hidden=!call.reactiveVariant;
+  byId('standardReviewLabel').hidden=Boolean(call.reactiveVariant);
+  byId('reactiveLab').open=Boolean(call.reactiveVariant);
+}
+variantSelector.onchange=()=>{
+  call.reactiveVariant=Object.hasOwn(reactiveCases,variantSelector.value)?variantSelector.value:null;
+  const url=new URL(location.href);
+  if(call.reactiveVariant)url.searchParams.set('reactive',call.reactiveVariant);else url.searchParams.delete('reactive');
+  history.replaceState(null,'',url);
+  updateVariantNotice();
+};
+updateVariantNotice();
+byId('arrive').onclick = ()=>{variantSelector.disabled=true;openSurvey();};
 byId('returnPark').onclick = openSurvey;
 byId('contactNow').onclick = approachPatient;
 for (const [key,[label,seconds]] of Object.entries(actions)) {
@@ -218,9 +238,21 @@ byId("backToPatient").onclick = () => {
   target.focus({preventScroll:true});
   byId("scene").scrollIntoView({block:"start"});
 };
-byId('finish').onclick = () => {
-  const early = call.trip && call.time < call.trip.due;
-  if (!confirm(early ? 'End before hospital arrival? The debrief will mark transport incomplete.' : 'Finish this attempt and review your decisions?')) return;
+byId('openTalk').onclick=()=>{if(call.bvm?.inhale)return;if(byId('regions').hidden)stopViewing();openInterview();};
+byId('finish').onclick = () => finishCall(false);
+byId('endIncomplete').onclick=()=>finishCall(true);
+function finishCall(incomplete) {
+  if(call.finished||call.bvm?.inhale)return;
+  const arrived=call.trip&&call.time>=call.trip.due;
+  if(!incomplete&&(!arrived||!byId('handoff').value.trim())){
+    byId('handoff').setCustomValidity('Record the bedside report before transferring care.');
+    byId('handoff').reportValidity();
+    return;
+  }
+  byId('handoff').setCustomValidity('');
+  if (!confirm(incomplete?'End incomplete attempt? Any unfinished actions will remain incomplete in the debrief.':'Transfer care and review your decisions?'))return;
+  call.handoffComplete=Boolean(!incomplete&&arrived);
+  byId('instructorRefs').hidden=false;
   call.finished = true;
   stopViewing();
   byId('scene').hidden = true;
@@ -241,7 +273,7 @@ byId('finish').onclick = () => {
   byId('summary').textContent = stamp(call.time) + ' elapsed • ' + checks.filter(c => c[1]).length +
     ' of ' + checks.length + ' core actions observed';
   const end = condition(call);
-  const initial = condition(newCall());
+  const initial = condition(newCall(call.reactiveVariant));
   let previous;
   for (const snapshot of [{time:0,...initial},...call.events]) {
     if (snapshot.stage === previous) continue;
@@ -275,9 +307,14 @@ byId('finish').onclick = () => {
   }
   byId('note').textContent = byId('handoff').value.trim() || 'No handoff recorded.';
   gradeAttempt(checks);
+  decisionReview(checks);
+  renderDecisionReplay();
+  renderModelReview();
+  renderReportCoaching();
   byId('reportTitle').focus();
   window.scrollTo(0,0);
-};
+}
+byId('handoff').oninput=()=>byId('handoff').setCustomValidity('');
 byId('print').onclick = () => window.print();
 byId('reset').onclick = () => { if (confirm('Discard this attempt?')) location.reload(); };
 byId('retry').onclick = () => location.reload();
@@ -347,6 +384,7 @@ function updatePartner() {
     if (!task.logged) {
       item(byId('notes'),'li','Partner • ' + message);
       task.logged = true;
+      appendTalk('Partner',partnerResult(task.result),task.result.time,'unprompted');
     }
   } else if (task.canceled !== undefined) {
     message = 'Available • Task canceled';
@@ -387,6 +425,7 @@ for (const [key,[label,duration]] of Object.entries(partnerTasks)) {
     }
     if (!delegate(call,key)) return;
     item(byId('notes'),'li',stamp(call.time) + ' • Partner accepted: ' + label);
+    appendTalk('Partner','Accepted: '+label,call.time,'unprompted');
     teamDialog.close();
     updatePartner();
   };

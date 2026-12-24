@@ -52,7 +52,7 @@ function inspectScene(key,source,label) {
     event = {time:call.time,sceneLabel:label,finding,...condition(call)};
     discoveries.set(key,event);
     call.events.push(event);
-    updatePartner();
+    updatePartner();updateFieldChart();
     item(byId('notes'),'li',stamp(event.time) + ' • ' + label + ' • ' + finding);
     if (key === 'clear') {
       park.classList.add('cleared');

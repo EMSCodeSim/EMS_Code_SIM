@@ -59,7 +59,18 @@ function choicesFor(input) {
   if(input.assistedBreaths.attempted) question.push('How did the chest rise observations compare with your attempted breaths?');
   if(input.objectives[7].seconds!==null) question.push('What changed between departure and your last recorded assessment?');
   for(const c of input.firstObserved) question.push('At '+stamp(c.seconds)+' the simulator showed “'+c.change+'”. What did you notice, and how did you check it?');
-  return {review,practice,question};
+  const strength=recorded.map(o=>'Recorded '+o.action+' at '+stamp(o.seconds)+(o.partner?' through your partner.':' yourself.')+' Review how this information informed the next action.');
+  if(!strength.length)strength.push('You ended the attempt without scored actions. Review the starting screen and try completing the opening assessment.');
+  const improvement=[];
+  const treatment=input.objectives.filter((o,i)=>[4,6].includes(i)&&o.seconds!==null).sort((a,b)=>a.seconds-b.seconds).at(-1);
+  const repeat=input.objectives[8];
+  if(treatment&&(repeat.seconds===null||repeat.seconds<=treatment.seconds))improvement.push('After '+treatment.action+' at '+stamp(treatment.seconds)+', no later scored reassessment is recorded. Practice checking and documenting response rather than assuming improvement.');
+  if(input.objectives[7].seconds!==null&&input.objectives[9].seconds===null)improvement.push('Transport was recorded, but a radio report was not. Practice a concise receiving-facility update during transport.');
+  if(input.objectives[10].seconds!==null&&input.objectives[11].seconds===null)improvement.push('Arrival was recorded without a completed bedside transfer. Practice stating current findings, care, response, and ongoing concerns.');
+  if(input.assistedBreaths.attempted>input.assistedBreaths.withRise)improvement.push(input.assistedBreaths.withRise+' of '+input.assistedBreaths.attempted+' assisted breaths had recorded chest rise. Review the observed technique and timing with your instructor.');
+  for(const o of input.objectives.filter(o=>o.seconds===null))improvement.push('The timeline has no recorded '+o.action+'. Discuss whether and when this objective was appropriate; do not add care or measurements that were not performed.');
+  if(!improvement.length)improvement.push('Compare your initial observations, interventions and later assessments side by side. Discuss whether the sequence and handoff were appropriate with your instructor.');
+  return {review,practice,question,strength,improvement};
 }
 
 exports.handler = async event=>{
@@ -88,8 +99,8 @@ exports.handler = async event=>{
       headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},
       body:JSON.stringify({
         model:env('EMSCODESIM_REVIEW_MODEL') || 'gpt-4.1-mini',store:false,
-        instructions:'Review this fictional EMS asthma training attempt. Select the most instructive recorded sequence, one relevant next practice task and one related reflection question. Return each zero-based choice index as a string. Prefer observations around changes, missed reassessment or the assisted breathing drill when relevant. Null means not recorded. Partner actions count. Never infer causality or clinical competence.',
-        input:JSON.stringify({record:input,choices}),max_output_tokens:120,
+        instructions:'Review this fictional EMS asthma training attempt. Select the most instructive recorded sequence, one documented strength, one concrete evidence-led improvement, one next practice task and one reflection question. Return each zero-based choice index as a string. Prefer observations around changes, missed reassessment or the assisted breathing drill when relevant. Null means not recorded. Partner actions count. Never infer causality or clinical competence.',
+        input:JSON.stringify({record:input,choices}),max_output_tokens:200,
         text:{format:{type:'json_schema',name:'call_review',strict:true,schema:{
           type:'object',properties,required:Object.keys(properties),additionalProperties:false
         }}}

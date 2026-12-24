@@ -39,7 +39,7 @@ function cancelTask(call) {
 
 function advance(call,until) {
   if (call.bvm || call.stopped || call.finished) return false;
-  const stop = arrestTime(call);
+  const stop = arrestTime(call,until);
   until = Math.min(until,stop);
   const task = call.pending;
   if (task && task.due <= until && task.due < stop) {
@@ -61,19 +61,21 @@ function advance(call,until) {
   return true;
 }
 
-function newCall() {
-  return { time: 0, events: [], assignments: [], pending: null, started: {}, finished: false };
+function newCall(reactiveVariant) {
+  return { time: 0, events: [], assignments: [], pending: null, started: {}, finished: false, reactiveVariant:typeof reactiveCases!=='undefined'&&Object.hasOwn(reactiveCases,reactiveVariant)?reactiveVariant:null };
 }
 
 // Accelerated scenario pacing, in simulated seconds. These are authored
 // branch points for this case only, not treatment windows or predictions.
 const course = {fatigue:240, exhaustion:330, failure:420, arrest:540, lag:60};
-function arrestTime(call) {
+function arrestTime(call,until) {
+  if(call.reactiveVariant)return reactiveArrestTime(call,until);
   const start = call.started.bronchodilator ?? Infinity;
   return start + course.lag >= course.failure ? course.arrest : Infinity;
 }
 
 function condition(call) {
+  if(call.reactiveVariant)return reactiveCondition(call);
   // Supported cycles slow this fictional decline without restoring spontaneous
   // breaths. Keep the call clock and the underlying disease course separate.
   const {started,bvm} = call;

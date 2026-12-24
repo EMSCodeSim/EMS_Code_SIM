@@ -16,7 +16,7 @@ test('limits submissions and returns coaching only, never an AI grade',async t=>
   const old=process.env.OPENAI_API_KEY;
   process.env.OPENAI_API_KEY='mock';
   t.after(()=>{if(old===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=old;});
-  const feedback={review:'1',practice:'0',question:'1'};
+  const feedback={review:'1',practice:'0',question:'1',strength:'0',improvement:'0'};
   let sent;
   const mock=t.mock.method(globalThis,'fetch',async(url,options)=>{
     sent=JSON.parse(options.body);
@@ -26,6 +26,8 @@ test('limits submissions and returns coaching only, never an AI grade',async t=>
   assert.equal(returned.review,'ABC check at 00:15 → Partner • Baseline pulse and saturation at 00:35.');
   assert.ok(!('grade' in returned));
   assert.match(returned.practice,/lung assessment/);
+  assert.match(returned.strength,/ABC check at 00:15/);
+  assert.match(returned.improvement,/no recorded Lung assessment/);
   assert.equal(sent.store,false);
   assert.deepEqual(JSON.parse(sent.input).record.objectives[1],{action:'Baseline pulse and saturation',seconds:35,partner:true});
   mock.mock.mockImplementation(async()=>({ok:true,json:async()=>({output_text:JSON.stringify({...feedback,practice:'unsupported advice'})})}));
