@@ -141,7 +141,7 @@ byId('radioForm').onsubmit = event=>{
     if (!field.value.trim()) { field.value=''; field.reportValidity(); return; }
     parts.push(field.value.trim());
   }
-  trip.reports.push({time:call.time,text:parts.join(' • ')});
+  trip.reports.push({time:call.time,text:parts.join(' • '),eventCount:call.events.length});
   item(byId('notes'),'li',stamp(call.time)+' • Radio report logged for Riverside ED.');
   appendTalk('Dispatch','Riverside ED acknowledges your radio report.',call.time,'unprompted');
   byId('radio').close();

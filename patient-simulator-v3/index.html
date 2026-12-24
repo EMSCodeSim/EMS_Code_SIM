@@ -333,6 +333,8 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 @media(min-width:1100px){main{max-width:1360px}#scene:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:12px;align-items:start}#scene> :not(#careView):not(#fieldChart):not(#bvm):not(#stopCue){grid-column:1/-1}#fieldChart{grid-column:2;grid-row:auto;position:sticky;top:12px;max-height:90dvh;overflow:auto}#careView{grid-column:1;gap:10px}#bvm:not([hidden]),#stopCue:not([hidden]){grid-column:1}#scene>#callCloseout{grid-column:1/-1}}
 @media(max-width:1099px){#fieldChart{margin-top:0}#chartLatest{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}}
 @media print{#decisionEvidence select{color:black;background:white}}
+
+.report-coach-card{background:#102638;border-color:#347b7e;margin:12px 0;overflow-wrap:anywhere}.report-coach-card h3,.report-coach-card h4{margin:10px 0}.report-source{white-space:pre-wrap;background:#081724;padding:12px;border-radius:10px;border-left:3px solid #65ebcf}.report-consent{display:flex;gap:10px;align-items:flex-start;padding:12px;background:#172e40;border-radius:10px;margin:10px 0;font-size:.9rem}.report-consent input{width:22px;height:22px;margin:0;flex:none;accent-color:#65ebcf}.report-coach-results h4{color:#86e7d3}.report-coach-results p{margin-bottom:8px}.report-coach-results{overflow-wrap:anywhere}@media print{.report-consent{display:none}.report-source{background:white;color:black}.report-coach-results h4{color:black}}
 </style>
 </head>
 <body>
@@ -386,7 +388,10 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <button id="askDispatch" aria-pressed="false">Dispatch</button>
 <button id="askFire" aria-pressed="false">Fire crew</button>
 </div>
-<small id="talkContext"></small><p id="talkPaused" hidden class="muted">During assisted ventilation, use the conversation log for review. Continue manual ventilation and use the radio report where available.</p>
+<small id="talkContext"></small>
+<details id="talkAiSettings"><summary>Optional AI conversation fallback</summary><label class="report-consent"><input id="talkAiOptIn" type="checkbox"><span>Enable AI matching for unmatched fictional questions. Only unmatched question text and selected role are sent; never type real patient or identifying information. Scripted responses are always used first.</span></label></details>
+<p id="talkAiStatus" role="status" hidden></p><button id="cancelTalkAi" type="button" hidden>Use local response now</button>
+<p id="talkPaused" hidden class="muted">During assisted ventilation, use the conversation log for review. Continue manual ventilation and use the radio report where available.</p>
 <div role="status" id="partnerUpdate"></div>
 <div id="dialogue"  role="log" aria-label="Call communication transcript" tabindex="0"></div>
 <form id="askForm">
@@ -415,7 +420,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </section>
 <dialog id="radio" aria-labelledby="radioTitle"><form id="radioForm">
 <h2 id="radioTitle">Medic 2 → Riverside ED</h2>
-<p class="muted">Simulated radio only. Use fictional details. Report what you observed. Nothing is transmitted.</p>
+<p class="muted">Simulated radio only. Use fictional details. Report what you observed. No message is sent to a real receiving facility.</p>
 <label>Patient and concern<textarea required maxlength="400" rows="2" id="concern"></textarea></label>
 <label>Findings and trends<textarea required maxlength="500" rows="2" id="observed"></textarea></label>
 <label>Care, response and requests<textarea required maxlength="500" rows="2" id="careGiven"></textarea></label>
@@ -596,7 +601,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <textarea id="handoff" rows="3" maxlength="1600" placeholder="Complaint, findings, treatment, response and transport priority"></textarea>
 <p class="muted">Transfer care after recording your bedside report.</p>
 <button id="finish" class="primary">Transfer care and debrief</button></div>
-<p class="muted">Finishing generates a practice grade and sends simulated action and timing data for AI feedback. Typed reports stay local.</p>
+<p class="muted">Finishing generates a practice grade and sends simulated action and timing data for AI feedback. Typed reports stay local unless you choose the optional AI report review.</p>
 <div class="row"><button id="endIncomplete">End incomplete attempt</button><button id="reset">Restart</button></div></section>
 </div>
 <div id="report" hidden>
@@ -611,7 +616,8 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section aria-labelledby="coachTitle"><h2 id="coachTitle">AI call review</h2>
 <div id="coachText"></div><p id="coachStatus" role="status" class="muted"></p>
 <button id="retryCoach" hidden>Retry AI review</button>
-<small>AI selects feedback from a fixed set using your simulated actions and timing. Your typed reports stay on this device. AI cannot change your score.</small></section>
+<small>AI selects feedback from a fixed set using your simulated actions and timing. This automatic review uses no report text. Optional report review below requires your consent. AI cannot change your score.</small></section>
+<section id="reportCoaching" hidden aria-labelledby="reportCoachTitle"><h2 id="reportCoachTitle">Radio &amp; bedside report coaching</h2><p class="muted">Review what you actually communicated. Use the private checklist, or optionally request AI feedback on a fictional report. AI reviews structure and consistency, not treatment or clinical competence.</p><div id="reportCards"></div></section>
 <section id="decisionReview"><h2>Decision review with instructor</h2><p class="muted">Evidence for a conversation, not a clinical pass/fail score. Instructor judgments are separate from the objective completion grade; no automatic threshold or certification.</p><div id="decisionEvidence"></div></section>
 <section><h2 id="summary"></h2><p id="response"></p><div id="accuracy"></div><ul id="feedback"></ul></section>
 <section hidden id="bvmReport"><h2>Ventilation review</h2><p id="bvmTotals"></p><ul id="bvmLog"></ul></section>
@@ -638,6 +644,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <script src="debrief.js"></script>
 <script src="session.js"></script>
 <script src="field-chart.js"></script>
+<script src="report-coach.js"></script>
 <script src="physical.js"></script>
 <script src="bvm.js"></script>
 <script src="transport.js"></script>

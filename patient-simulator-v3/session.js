@@ -290,6 +290,7 @@ function finishCall(incomplete) {
   byId('note').textContent = byId('handoff').value.trim() || 'No handoff recorded.';
   gradeAttempt(checks);
   decisionReview(checks);
+  renderReportCoaching();
   byId('reportTitle').focus();
   window.scrollTo(0,0);
 }

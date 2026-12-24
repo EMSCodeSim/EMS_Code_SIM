@@ -144,19 +144,69 @@ function chooseSpeaker(name) {
   }
 }
 
-function ask(question,topic) {
-  if(call.stopped||call.bvm||call.finished)return;
-  const e = act(call,'history');
-  if (!e) return;
-  const [answered,reply] = answerQuestion(topic,e);
-  Object.assign(e,{topic:answered,speaker,question,reply});
+let aiPending=null;
+const topicAllowlist={
+  Patient:Object.keys(prompts).filter(k=>k!=='baseline'),
+  Friend:Object.keys(witness),Partner:['status'],Dispatch:['status'],'Fire crew':['status']
+};
+const crewRole=role=>['Partner','Dispatch','Fire crew'].includes(role);
+const statusQuestion=q=>/status|available|help|resource|crew|als|coordinate|update|report|arriv/i.test(q);
+function lockTalk(locked){
+  for(const id of Object.values(contacts)){
+    byId(id).disabled=locked||(id==='askFriend'&&Boolean(call.started.transport));
+  }
+  byId('question').disabled=locked;
+  byId('askForm').querySelector('button').disabled=locked;
+  byId('leaveTalk').disabled=locked;
+  byId('talkAiOptIn').disabled=locked;
+  for(const button of byId('suggestions').querySelectorAll('button')) button.disabled=locked;
+  byId('cancelTalkAi').hidden=!locked;
+}
+async function ask(question,topic) {
+  if(call.stopped||call.bvm||call.finished||aiPending)return;
+  const e=act(call,'history');
+  if(!e)return;
+  const role=speaker;
+  const crew=crewRole(role);
+  let [answered,reply]=answerQuestion(topic,e);
+  const known=crew?statusQuestion(question):Boolean(answered)||(role==='Patient'&&(e.exhausted||e.critical));
+  if(crew&&!known)reply='I only have the information provided by this simulated call. Ask about my status.';
   appendTalk('You',question,e.time,'question');
-  appendTalk(speaker,reply,e.time,'reply');
-  show(e,speaker + ': ' + reply);
-  byId('talkContext').textContent = '+' + stamp(e.time) + ' • ' + speaker + ' • ' + e.appearance;
-  byId('interview').scrollTop = 0;
+  // AI is used only when an authored response could not answer, and only
+  // after clear opt-in. The provider returns a topic, never dialogue.
+  if(!known&&byId('talkAiOptIn').checked){
+    const controller=new AbortController();aiPending=controller;lockTalk(true);
+    const status=byId('talkAiStatus');status.hidden=false;status.textContent='Finding a response…';
+    const timer=setTimeout(()=>controller.abort(),12000);
+    let fallback=null;
+    try{
+      const response=await fetch('/.netlify/functions/field-talk-fallback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role,question,consent:true}),signal:controller.signal});
+      if(!response.ok)throw Error();
+      const data=await response.json();
+      if(![...topicAllowlist[role],'unknown','clarify'].includes(data.topic))throw Error();
+      fallback=data.topic;
+      if(topicAllowlist[role].includes(fallback)){
+        [answered,reply]=answerQuestion(fallback,e);
+        if(crew)answered=null;
+        status.textContent='AI matched your question to a scripted response.';
+      }else{
+        answered=null;
+        reply=fallback==='clarify'?'Could you ask that another way?':'I don’t have that information.';
+        status.textContent='No authored fact answered that question.';
+      }
+    }catch{
+      status.textContent='AI fallback unavailable or canceled. Using the local response.';
+    }finally{clearTimeout(timer);aiPending=null;lockTalk(false);}
+  }
+  Object.assign(e,{topic:answered,speaker:role,question,reply});
+  appendTalk(role,reply,e.time,'reply');
+  show(e,role+': '+reply);
+  byId('talkContext').textContent='+'+stamp(e.time)+' • '+role+' • '+e.appearance;
+  byId('interview').scrollTop=0;
   byId('question').blur();
 }
+byId('cancelTalkAi').onclick=()=>aiPending?.abort();
+byId('interview').addEventListener('cancel',event=>{if(aiPending){event.preventDefault();aiPending.abort();}});
 
 function openInterview() {
   const dialog = byId('interview');

@@ -46,6 +46,14 @@ function gradeAttempt(checks) {
     effective:call.bvm?.effective || 0
   };
   const status = byId('coachStatus');
+  // Give useful local feedback immediately and retain it if the AI service
+  // is unavailable. Recorded objectives reflect completion, not correctness.
+  const localDone=objectives.filter(o=>o.event).sort((a,b)=>a.event.time-b.event.time);
+  const localMissing=objectives.filter(o=>!o.event);
+  item(byId('coachText'),'strong','Recorded strength');
+  item(byId('coachText'),'p',localDone.length?localDone[0].label+' recorded at '+stamp(localDone[0].event.time)+'. Review how it informed later decisions.':'No objectives were recorded yet; practice the initial assessment.');
+  item(byId('coachText'),'strong','Local improvement to discuss');
+  item(byId('coachText'),'p',localMissing.length?localMissing[0].hint:'Compare the timing of recorded care and reassessment with your instructor.');
   const retry = byId('retryCoach');
   async function requestCoach(){
     retry.hidden = true;
@@ -59,7 +67,8 @@ function gradeAttempt(checks) {
       });
       if (!response.ok) throw Error();
       const result = await response.json();
-      const rows = [['Your decisions',result.review],['Next attempt',result.practice],['Discuss with your instructor',result.question]];
+      const rows = [['Your decisions',result.review],...(typeof result.strength==='string'?[['What went well',result.strength]]:[]),...(typeof result.improvement==='string'?[['Priority improvement',result.improvement]]:[]),['Next attempt',result.practice],['Discuss with your instructor',result.question]];
+      byId('coachText').replaceChildren();
       if (!rows.every(([,line])=>typeof line==='string' && line.trim() && line.length<=450)) throw Error();
       for (const [title,line] of rows){
         item(byId('coachText'),'strong',title);
@@ -67,7 +76,7 @@ function gradeAttempt(checks) {
       }
       status.textContent = 'AI feedback can be wrong. Check it against the timeline with your instructor.';
     } catch {
-      status.textContent = 'AI review unavailable. Your grade and recorded actions are still available.';
+      status.textContent = 'AI review unavailable. Local feedback, your grade and recorded actions are still available.';
       retry.hidden = false;
     } finally { clearTimeout(timer); }
   }
