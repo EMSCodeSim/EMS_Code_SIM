@@ -3,7 +3,8 @@ const byId = id => document.getElementById(id);
 const scenario = PSV2.Scenarios.adultAsthma;
 const profile = scenario.patientProfile;
 const stamp = seconds => [Math.floor(seconds/60), seconds%60].map(n => String(n).padStart(2,'0')).join(':');
-const call = newCall();
+const requestedVariant=new URLSearchParams(location.search).get('reactive');
+const call = newCall(requestedVariant);
 const vitals = e => 'SpO₂ ' + e.sat + '% • Pulse ' + e.pulse + '/min';
 const findings = {
   primary: e => airway(e) + e.appearance + ' No major external bleeding.',
@@ -173,7 +174,24 @@ function show(e, text) {
   });
 }
 byId('message').textContent = scenario.dispatch.text;
-byId('arrive').onclick = openSurvey;
+const variantSelector=byId('reactiveVariant');
+variantSelector.value=call.reactiveVariant||'';
+function updateVariantNotice(){
+  byId('reactiveNotice').hidden=!call.reactiveVariant;
+  byId('labHeader').hidden=!call.reactiveVariant;
+  byId('labReviewLabel').hidden=!call.reactiveVariant;
+  byId('standardReviewLabel').hidden=Boolean(call.reactiveVariant);
+  byId('reactiveLab').open=Boolean(call.reactiveVariant);
+}
+variantSelector.onchange=()=>{
+  call.reactiveVariant=Object.hasOwn(reactiveCases,variantSelector.value)?variantSelector.value:null;
+  const url=new URL(location.href);
+  if(call.reactiveVariant)url.searchParams.set('reactive',call.reactiveVariant);else url.searchParams.delete('reactive');
+  history.replaceState(null,'',url);
+  updateVariantNotice();
+};
+updateVariantNotice();
+byId('arrive').onclick = ()=>{variantSelector.disabled=true;openSurvey();};
 byId('returnPark').onclick = openSurvey;
 byId('contactNow').onclick = approachPatient;
 for (const [key,[label,seconds]] of Object.entries(actions)) {
@@ -255,7 +273,7 @@ function finishCall(incomplete) {
   byId('summary').textContent = stamp(call.time) + ' elapsed • ' + checks.filter(c => c[1]).length +
     ' of ' + checks.length + ' core actions observed';
   const end = condition(call);
-  const initial = condition(newCall());
+  const initial = condition(newCall(call.reactiveVariant));
   let previous;
   for (const snapshot of [{time:0,...initial},...call.events]) {
     if (snapshot.stage === previous) continue;
@@ -290,6 +308,8 @@ function finishCall(incomplete) {
   byId('note').textContent = byId('handoff').value.trim() || 'No handoff recorded.';
   gradeAttempt(checks);
   decisionReview(checks);
+  renderDecisionReplay();
+  renderModelReview();
   renderReportCoaching();
   byId('reportTitle').focus();
   window.scrollTo(0,0);

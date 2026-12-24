@@ -1364,3 +1364,57 @@ test('AI fallback only handles consented unmatched questions and maps to authore
   await page.click('#leaveTalk');
   await expect(page.locator('#clock')).toHaveText('+00:50');
 });
+
+test('reactive lab is optional, case seed reproducible and instructor scoring is separate from completion',async({page})=>{
+  await page.route('**/.netlify/functions/field-call-review',route=>route.fulfill({status:503,body:'{}'}));
+  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/');
+  await expect(page.locator('#reactiveVariant')).toHaveValue('');
+  await expect(page.locator('#standardReviewLabel')).toBeVisible();
+  await expect(page.locator('#labReviewLabel')).toBeHidden();
+  await expect(page.locator('#labHeader')).toBeHidden();
+  await page.locator('#reactiveLab summary').click();
+  await page.selectOption('#reactiveVariant','B');
+  await expect(page.locator('#reactiveNotice')).toBeVisible();
+  await expect(page.locator('#labReviewLabel')).toBeVisible();
+  await expect(page.locator('#labHeader')).toBeVisible();
+  await expect(page).toHaveURL(/reactive=B/);
+  await page.click('#arrive');await page.click('#contactNow');await skipOpeningVideo(page);
+  await expect(page.locator('#chartCount')).toHaveText('0 findings');
+  await page.click('[data-area=contact]');await page.click('#action-primary');
+  await expect(page.locator('#chartLatest')).not.toContainText(/SpO₂|mmHg|bpm/);
+  await page.click('[data-area=bag]');await page.click('#action-monitor');
+  await page.click('#attach');await page.click('#record');
+  await page.click('[data-area=crew]');await page.click('#action-als');
+  await page.click('#openTalk');await page.click('#askDispatch');
+  await page.fill('#question','Status update?');await page.press('#question','Enter');
+  await expect(page.locator('#dialogue')).toContainText('Simulated ALS ETA');
+  await page.click('#leaveTalk');
+  await expect(page.locator('#modelReview')).toBeHidden();
+  page.once('dialog',d=>d.accept());await page.click('#endIncomplete');
+  await expect(page.locator('#modelReview')).toBeVisible();await expect(page.locator('#reviewVariant')).toHaveText('B');
+  await expect(page.locator('#decisionReplay')).toContainText('Information recorded before this decision');
+  await expect(page.locator('#decisionReplay')).toContainText('Reveal simulated reference');
+  await expect(page.locator('#rubricScore')).toContainText('Not finalized');
+  const grade=await page.locator('#grade').innerText();
+  const rubric=page.locator('#rubricFields select');await expect(rubric).toHaveCount(5);
+  const judgments=['1','.5','0','na','1'];for(let i=0;i<5;i++)await rubric.nth(i).selectOption(judgments[i]);
+  await expect(page.locator('#rubricScore')).toContainText('56%');
+  await expect(page.locator('#grade')).toHaveText(grade);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.click('#retry');await expect(page.locator('#reactiveVariant')).toHaveValue('B');
+});
+
+test('reactive case B exposes a simulated oxygen connection problem during loading and lets the learner repair it',async({page})=>{
+  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/?reactive=B');
+  await page.click('#arrive');await page.click('#contactNow');await skipOpeningVideo(page);
+  await page.click('[data-area=bag]');await page.click('#action-oxygen');await prepare(page,'cannula');
+  await page.click('[data-area=crew]');await page.click('#action-transport');await loadAmbulance(page);
+  await expect(page.locator('#equipmentWarning')).toBeVisible();
+  await expect(page.locator('#talkBadge')).toContainText('new');
+  await expect(page.locator('#clock')).toHaveText('+00:30');
+  await page.click('#restoreOxygen');
+  await expect(page.locator('#clock')).toHaveText('+00:40');
+  await expect(page.locator('#equipmentWarning')).toBeHidden();
+  await expect(page.locator('#finding')).toContainText('Verified the simulated oxygen connection');
+  await expect(page.locator('#chartLatest')).not.toContainText(/SpO₂|mmHg/);
+});

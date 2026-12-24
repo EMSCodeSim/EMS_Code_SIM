@@ -43,6 +43,12 @@ function depart(method,loading) {
   call.trip = {start,due:start+tripSeconds,method,loading,reports:[]};
   const event = {key:'transport',time:start,sceneLabel:method+' • Departed',...condition(call)};
   call.events.push(event);
+  if(call.reactiveVariant==='B'&&call.started.oxygen!==undefined&&!call.bvm){
+    call.reactiveOxygenGaps=[{start}];
+    item(byId('notes'),'li',stamp(start)+' • Lab equipment cue: oxygen tubing connection disturbed during transfer.');
+    byId('equipmentWarning').hidden=false;
+    appendTalk('Partner','The oxygen tubing connection appears disturbed after loading. Please verify it.',start,'unprompted');
+  }
   stopViewing();
   byId('scene').classList.add('travel');
   byId('returnPark').hidden = true;
@@ -147,6 +153,16 @@ byId('radioForm').onsubmit = event=>{
   byId('radio').close();
   event.currentTarget.reset();
   updateTrip();
+};
+byId('restoreOxygen').onclick=()=>{
+  const gap=call.reactiveOxygenGaps?.at(-1);
+  if(!gap||gap.end!==undefined||call.stopped||call.bvm||call.finished)return;
+  if(!advance(call,call.time+10))return;
+  gap.end=call.time;
+  const event={time:call.time,sceneLabel:'Oxygen connection restored',finding:'Simulated tubing connection verified.',...condition(call)};
+  call.events.push(event);
+  byId('equipmentWarning').hidden=true;
+  show(event,'Verified the simulated oxygen connection. Reassess to observe response.');
 };
 function reviewTrip() {
   const trip = call.trip;

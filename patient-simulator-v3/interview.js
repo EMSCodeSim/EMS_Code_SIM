@@ -75,12 +75,13 @@ function spontaneousTalk(){
   const e=condition(call);
   once('patientConcern',call.time>=90&&!e.critical&&!e.exhausted,'Patient','I’m worried. Is someone coming to help?');
   once('crowd',call.time>=120&&!call.trip,'Friend','A few people are stopping to watch. Do you want more space?');
-  once('dispatchUpdate',call.started.als!==undefined,'Dispatch','ALS request received. No arrival time confirmed.');
+  once('dispatchUpdate',call.started.als!==undefined,'Dispatch',call.reactiveVariant?'ALS request acknowledged. Simulated resource ETA '+stamp(reactiveCases[call.reactiveVariant].alsEta)+'.':'ALS request received. No arrival time confirmed.');
+  if(call.reactiveVariant&&call.started.als!==undefined)once('dispatchResource',call.time>=call.started.als+reactiveCases[call.reactiveVariant].alsEta,'Dispatch','ALS resource available for coordination. Confirm the location or rendezvous; no automatic treatment is provided.');
   once('fireCheck',call.time>=180&&!call.trip,'Fire crew','Available over the radio for coordination if needed.');
 }
 function crewReply(role){
   if(role==='Partner') return call.pending ? 'Still working on the assigned task. I will report when it is complete.' : call.assignments.at(-1)?.result ? 'My latest completed report is in the patient chart and conversation.' : 'Available. Use Assign task to delegate a specific action.';
-  if(role==='Dispatch')return call.started.als!==undefined?'ALS request is logged. No arrival time confirmed.':'Medic 2, dispatch copies. Request resources using Crew.';
+  if(role==='Dispatch'){const left=call.reactiveVariant&&call.started.als!==undefined?call.started.als+reactiveCases[call.reactiveVariant].alsEta-call.time:null;return left!==null?(left>0?'Simulated ALS ETA '+stamp(left)+'.':'ALS resource available for coordination.'):(call.started.als!==undefined?'ALS request is logged. No arrival time confirmed.':'Medic 2, dispatch copies. Request resources using Crew.');}
   return call.trip?'Your transport has departed; we remain on scene.':'Copy. Use Crew and scene controls to arrange assistance and access.';
 }
 
