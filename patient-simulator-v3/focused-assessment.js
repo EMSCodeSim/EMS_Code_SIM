@@ -89,7 +89,7 @@ const focusStrokeTests=[
 const focusMentalTests=[
   {key:'responsiveness',title:'Observe and speak to patient',options:['A • Alert','V • Responds to voice','No response to voice; P/U not established','Unable to establish'],cue:e=>e.failing?'The patient barely opens her eyes when spoken to and cannot reliably answer. Further stimulus response is not modeled.':e.exhausted?'The patient briefly opens her eyes when you speak. There is no verbal answer.':e.critical?'The patient looks toward you and answers one word at a time; severe respiratory effort limits conversation.':'The patient is awake, notices your arrival and turns toward your voice. Speech is limited by breathing difficulty.'}
 ];
-const focusPending=new Map();
+const focusPending=new Map(),focusPickDrafts=new Map();
 function renderStrokeScreen(){renderFocusChecks('stroke',focusStrokeTests);}
 function renderMentalScreen(){renderFocusChecks('mental',focusMentalTests);}
 function renderFocusChecks(kind,defs){
@@ -103,17 +103,15 @@ function renderFocusChecks(kind,defs){
     const pendingKey=kind+':'+def.key,pending=focusPending.get(pendingKey);
     if(pending){
       item(card,'p',stamp(pending.time)+' • Observation: '+pending.focusCue);
-      const label=item(card,'label','Record what you observed');
-      const select=item(label,'select','');select.setAttribute('aria-label',def.title+' interpretation');
-      item(select,'option','Choose observation').value='';
-      for(const option of def.options)item(select,'option',option).value=option;
-      const save=item(card,'button','Record observation');save.disabled=true;save.type='button';
-      select.onchange=()=>save.disabled=!select.value;
+      item(card,'small','Choose what you observed');const picks=item(card,'div','');picks.className='quick-picks';picks.setAttribute('role','group');picks.setAttribute('aria-label',def.title+' interpretation');
+      let selected=focusPickDrafts.get(pendingKey)||'';
+      const save=item(card,'button','Record observation');save.disabled=!selected;save.type='button';save.className='primary record-quick-finding';
+      for(const option of def.options){const choice=item(picks,'button',option);choice.type='button';choice.setAttribute('aria-label',option);choice.setAttribute('aria-pressed',String(selected===option));choice.onclick=()=>{if(call.finished||call.stopped||call.bvm)return;selected=selected===option?'':option;focusPickDrafts.set(pendingKey,selected);for(const b of picks.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent===selected));save.disabled=!selected;};}card.insertBefore(picks,save);
       save.onclick=()=>{
-        if(!select.value||call.finished||call.stopped||call.bvm||focusPending.get(pendingKey)!==pending)return;
-        pending.examId=kind+'-'+def.key;pending.examText=select.value;pending.focusInterpretation=select.value;
-        focusPending.delete(pendingKey);updateFieldChart();
-        item(byId('notes'),'li',stamp(pending.time)+' • '+def.title+' — recorded: '+select.value);
+        if(!selected||call.finished||call.stopped||call.bvm||focusPending.get(pendingKey)!==pending)return;
+        pending.examId=kind+'-'+def.key;pending.examText=selected;pending.focusInterpretation=selected;
+        focusPending.delete(pendingKey);focusPickDrafts.delete(pendingKey);updateFieldChart();
+        item(byId('notes'),'li',stamp(pending.time)+' • '+def.title+' — recorded: '+selected);
         renderFocusChecks(kind,defs);
       };
     }else{

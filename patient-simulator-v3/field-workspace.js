@@ -60,7 +60,32 @@ updateWorkspace();
 // Repeatable manual primary assessment. Existing authored cues only; the
 // student's own notes are stored locally and are not transmitted to AI.
 const fieldParts=[['airway','Airway','head','airway'],['breathing','Breathing effort','chest','effort'],['circulation','Circulation • pulse quality','limbs','quality']];
-const fieldPending=new Map(),fieldDrafts=new Map();
+const fieldPending=new Map(),fieldDrafts=new Map(),fieldPickDrafts=new Map();
+// The same non-answer-key choices are available at every patient state.
+// These are the learner's impressions only, not authored clinical findings.
+const fieldPickGroups={
+  airway:[{key:'airway',title:'Airway impression',choices:['Appears patent','Possible compromise','Obstructed','Unable to establish']}],
+  breathing:[{key:'effort',title:'Breathing effort',choices:['Unlabored','Increased effort','Weak / shallow','No spontaneous breathing','Unable to assess']},{key:'rise',title:'Chest rise (optional)',optional:true,choices:['Equal rise','Unequal rise','Unable to assess']}],
+  circulation:[{key:'pulse',title:'Radial pulse quality',choices:['Palpable — strong','Palpable — weak','Palpable — quality unclear','Not palpable','Unable to assess']}]
+};
+function fieldHasDraft(key){return Boolean(fieldDrafts.get(key)?.trim()||fieldPickDrafts.get(key)?.size);}
+function fieldRecordedText(key,picks,notes){
+  return [...fieldPickGroups[key].flatMap(group=>picks.has(group.key)?[picks.get(group.key)]:[]),...(notes.trim()?[notes.trim()]:[])].join(' • ');
+}
+function renderQuickPicks(card,key,picks,onChange){
+  const root=item(card,'div','');root.className='quick-finding-picker';item(root,'strong','Choose your findings');
+  for(const group of fieldPickGroups[key]){
+    const wrap=group.optional?item(root,'details',''):item(root,'div','');wrap.className='quick-group';
+    if(group.optional){wrap.open=picks.has(group.key);item(wrap,'summary',group.title);}else item(wrap,'small',group.title);
+    const buttons=item(wrap,'div','');buttons.className='quick-picks';buttons.setAttribute('role','group');buttons.setAttribute('aria-label',group.title);
+    for(const choice of group.choices){const button=item(buttons,'button',choice);button.type='button';button.dataset.quickPick=group.key;button.setAttribute('aria-label',choice);button.setAttribute('aria-pressed',String(picks.get(group.key)===choice));button.onclick=()=>{
+      if(call.finished||call.stopped||call.bvm)return;
+      if(picks.get(group.key)===choice)picks.delete(group.key);else picks.set(group.key,choice);
+      for(const b of buttons.querySelectorAll('button'))b.setAttribute('aria-pressed',String(picks.get(group.key)===b.textContent));onChange();
+    };}
+  }
+}
+
 let fieldActive=null,fieldMedia=null,fieldMediaTimer;
 function stopFieldMedia(){clearTimeout(fieldMediaTimer);if(fieldMedia){const v=fieldMedia;fieldMedia=null;v.pause();v.removeAttribute('src');v.load();}}
 function currentFieldVisual(state){
@@ -110,13 +135,20 @@ function renderFieldObservations(autoplay=false){
     if(pending.fieldVisual){
       renderObservationMedia(card,pending,autoplay);item(card,'small','Use Talk or direct examination for findings the video cannot show.');
       if(lastPatientView&&(pending.time<lastPatientView.at||viewKey(pending.fieldVisual)!==lastPatientView.key)){
-        const refresh=item(card,'button','Observe current patient • +5s');refresh.type='button';refresh.onclick=()=>{if(call.finished||call.stopped||call.bvm)return;if(fieldDrafts.get(pending.fieldPart)?.trim()&&!confirm('Start a fresh observation? Unsaved finding text will be cleared.'))return;fieldPending.delete(pending.fieldPart);fieldDrafts.delete(pending.fieldPart);zone.querySelector('[data-field-part='+pending.fieldPart+']').click();};
+        const refresh=item(card,'button','Observe current patient • +5s');refresh.type='button';refresh.onclick=()=>{if(call.finished||call.stopped||call.bvm)return;if(fieldHasDraft(pending.fieldPart)&&!confirm('Start a fresh observation? Unsaved choices and notes will be cleared.'))return;fieldPending.delete(pending.fieldPart);fieldDrafts.delete(pending.fieldPart);fieldPickDrafts.delete(pending.fieldPart);zone.querySelector('[data-field-part='+pending.fieldPart+']').click();};
       }
     }
     else item(card,'p',pending.fieldCue).className='evidence-cue'; // palpation cannot be seen in a video
-    const label=item(card,'label','Your finding');const input=item(label,'textarea','');input.maxLength=240;input.placeholder='Describe the observation';input.setAttribute('aria-label',title+' finding');input.value=fieldDrafts.get(fieldActive)||'';
-    const save=item(card,'button','Record finding');save.type='button';const validate=()=>{save.disabled=!input.value.trim()||identifyingText(input.value);fieldDrafts.set(pending.fieldPart,input.value);};input.oninput=validate;validate();
-    save.onclick=()=>{if(call.finished||call.stopped||call.bvm||!input.value.trim()||identifyingText(input.value)||fieldPending.get(pending.fieldPart)!==pending)return;pending.examId='field-'+pending.fieldPart;pending.examText=input.value.trim();fieldPending.delete(pending.fieldPart);fieldDrafts.delete(pending.fieldPart);fieldActive=null;updateFieldChart();updateResponse();const note=stamp(pending.time)+' • Your '+pending.sceneLabel.toLowerCase()+' finding: '+pending.examText;byId('finding').textContent=note;item(byId('notes'),'li',note);renderFieldObservations();};
+    const picks=fieldPickDrafts.get(pending.fieldPart)||new Map();fieldPickDrafts.set(pending.fieldPart,picks);
+    // No choice is selected by the simulator. Changing a choice does not
+    // advance time, grade the learner, or add a chart finding until Record.
+    let validate=()=>{};renderQuickPicks(card,pending.fieldPart,picks,()=>validate());
+    const noteEntry=item(card,'details','');noteEntry.className='field-note-entry';noteEntry.open=Boolean(fieldDrafts.get(fieldActive));item(noteEntry,'summary','Add optional note');
+    const label=item(noteEntry,'label','Your finding (optional detail)');const input=item(label,'textarea','');input.maxLength=240;input.placeholder='Optional detail';input.setAttribute('aria-label',title+' finding');input.value=fieldDrafts.get(fieldActive)||'';
+    const save=item(card,'button','Record finding');save.type='button';save.className='primary record-quick-finding';
+    const chosen=item(card,'small','');chosen.className='quick-selection-status';chosen.setAttribute('role','status');
+    validate=()=>{fieldDrafts.set(pending.fieldPart,input.value);save.disabled=!fieldRecordedText(pending.fieldPart,picks,input.value)||identifyingText(input.value);chosen.textContent=picks.size?picks.size+' '+(picks.size===1?'choice selected':'choices selected'):'No quick picks selected';};input.oninput=validate;validate();
+    save.onclick=()=>{const finding=fieldRecordedText(pending.fieldPart,picks,input.value);if(call.finished||call.stopped||call.bvm||!finding||identifyingText(input.value)||fieldPending.get(pending.fieldPart)!==pending)return;pending.examId='field-'+pending.fieldPart;pending.examText=finding;fieldPending.delete(pending.fieldPart);fieldDrafts.delete(pending.fieldPart);fieldPickDrafts.delete(pending.fieldPart);fieldActive=null;updateFieldChart();updateResponse();const note=stamp(pending.time)+' • Your '+pending.sceneLabel.toLowerCase()+' finding: '+pending.examText;byId('finding').textContent=note;item(byId('notes'),'li',note);renderFieldObservations();};
     if(pending.fieldPart==='breathing'){
       const measure=item(card,'div','');measure.className='context-measure';const count=item(measure,'button','Count respirations');count.type='button';count.onclick=()=>{byId('fieldAssessment').close();byId('openExam').click();byId('physical').querySelector('[data-zone=chest]').click();byId('examButtons').querySelector('[data-exam=respirations]').click();};
       const lungs=item(measure,'button','Listen to lungs');lungs.type='button';lungs.disabled=byId('action-lungs').disabled;lungs.onclick=()=>{byId('fieldAssessment').close();selectArea('chest');byId('action-lungs').click();};
