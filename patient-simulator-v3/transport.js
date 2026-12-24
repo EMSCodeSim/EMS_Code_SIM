@@ -4,11 +4,8 @@
 // Action completion and ventilation cycles use the original call clock.
 const tripSeconds = 240;
 const cotPhoto = byId('tripThumb');
-function cotLoaded() {
-  byId('portrait').classList.add('loaded');
-}
-cotPhoto.onload = cotLoaded;
-if (cotPhoto.complete && cotPhoto.naturalWidth) cotLoaded();
+cotPhoto.onload = () => { cotPhoto.hidden = byId('bvm').hidden; };
+cotPhoto.onerror = () => { cotPhoto.hidden = true; };
 
 function planMove() {
   if (call.trip || call.finished || call.stopped || call.bvm) return;
@@ -56,7 +53,7 @@ function depart(method,loading) {
   byId('anatomy').querySelector('svg').replaceWith(byId('cotMap').content.cloneNode(true));
   byId('anatomy').classList.remove('fallback');
   byId('examPatient').alt = 'Patient reclined on the ambulance stretcher with her legs extended. Select a numbered exam region below.';
-  byId('examPatient').src = 'ambulance.webp';
+
   byId('trip').hidden = false;
   byId('action-history').querySelector('span').textContent = 'Talk to patient';
   if (!call.bvm) selectArea('contact');

@@ -1115,3 +1115,48 @@ test('deterioration during travel keeps the same trip through ventilation and ho
   await expect(page.locator('#tripSummary')).toContainText('No radio report');
   await expect(page.locator('#bvmTotals')).toContainText('19 effective');
 });
+
+async function checkPose(page,name,id='#patientStill'){
+  const photo=page.locator(id);
+  await expect(photo).toHaveAttribute('src','poses/'+name+'.webp');
+  await photo.evaluate(img=>img.decode());
+  await expect(photo).toBeVisible();
+  if(id==='#patientStill'){
+    for(const area of ['face','arm','hand','chest']){
+      await page.locator('#regions [data-area='+area+']').click({trial:true});
+    }
+  }
+}
+
+test('visible decline follows the call across loading, exhaustion, failure and arrest',async({page})=>{
+  await bvmCase(page,0);
+  await checkPose(page,'park-initial');
+  await observeMinutes(page,2);
+  await checkPose(page,'park-strained');
+  await page.click('#action-transport');
+  await loadAmbulance(page);
+  await checkPose(page,'cot-strained');
+  await observeMinutes(page,4);
+  await checkPose(page,'cot-tired');
+  await observeMinutes(page,1);
+  await checkPose(page,'cot-slumped');
+  await observeMinutes(page,2);
+  await checkPose(page,'cot-slumped','#stopPhoto');
+});
+
+test('resting portraits follow gradual response without replacing the original replay',async({page})=>{
+  await bvmCase(page,0);
+  await page.click('[data-area=bag]');
+  await page.click('#action-bronchodilator');
+  await prepare(page,'nebulizer');
+  await checkPose(page,'park-initial');
+  await observeMinutes(page,2);
+  await checkPose(page,'park-easing');
+  await expect(page.locator('#clip')).toHaveAttribute('src','/vitals/assets/asthma-improved.mp4');
+  await observeMinutes(page,1);
+  await checkPose(page,'park-calmer');
+  await page.click('#action-transport');
+  await loadAmbulance(page);
+  await checkPose(page,'cot-calmer');
+  await expect(page.locator('#examPatient')).toHaveAttribute('src','poses/cot-calmer.webp');
+});

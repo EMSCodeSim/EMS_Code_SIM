@@ -120,21 +120,32 @@ call.onStop = e => {
   byId('careView').hidden = byId('returnPark').hidden = true;
   byId('clock').textContent = '+' + stamp(e.time);
   item(byId('notes'),'li',stamp(e.time) + ' • ' + e.appearance);
+  showPose(e,true);
   byId('stopCue').hidden = false;
   updateTrip();
   byId('stopCue').focus();
 };
 
-let lastStage;
+function showPose(e, stopped = false) {
+  const photo = byId(stopped ? 'stopPhoto' : 'patientStill');
+  const location = call.trip ? 'cot' : 'park';
+  const src = call.trip && e.pose === 'initial' ? 'ambulance.webp' : 'poses/'+location+'-'+e.pose+'.webp';
+  byId('portrait').dataset.pose = e.pose;
+  if (photo.getAttribute('src') === src) return;
+  photo.hidden = true;
+  photo.onload = () => { photo.hidden = false; };
+  photo.onerror = () => { photo.hidden = true; };
+  photo.src = src;
+  if (call.trip) {
+    byId('tripThumb').src = src;
+    byId('examPatient').src = src;
+  }
+}
 function show(e, text) {
   byId('assistBvm').hidden = !e.failing;
-  const cue = byId('changeCue');
-  cue.hidden = !e.critical && (!lastStage || lastStage === e.stage);
-  cue.textContent = e.appearance;
-  if (text.includes(e.appearance)) cue.hidden = true;
-  lastStage = e.stage;
+  showPose(e);
   watch.hidden = e.exhausted || Boolean(call.trip);
-  if (e.exhausted) clip.pause();
+  if (e.exhausted) stopViewing();
   const drug = byId('action-bronchodilator');
   if (e.failing && !call.started.bronchodilator) {
     drug.disabled = true;

@@ -40,6 +40,7 @@ const physical = byId('physical');
 const examPatient = byId('examPatient');
 function useExamLabels() { byId('anatomy').classList.add('fallback'); }
 examPatient.addEventListener('error',useExamLabels);
+examPatient.addEventListener('load',()=>byId('anatomy').classList.remove('fallback'));
 if (examPatient.complete && !examPatient.naturalWidth) useExamLabels();
 const examTask = byId('examTask');
 const examFinding = byId('examFinding');

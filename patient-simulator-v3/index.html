@@ -66,7 +66,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #regions button{position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);background:transparent;border:none;padding:0;width:46px;height:46px;font-size:0}
 #regions button::before{content:"";position:absolute;inset:15px;border-radius:50%;background:#64f5d3;border:3px solid #092132;box-shadow:0 0 0 2px white,0 0 0 7px #0a223271}
 #regions button::after{content:attr(aria-label);position:absolute;top:50%;transform:translateY(-50%);left:38px;padding:4px 8px;border-radius:7px;font:700 13px system-ui;color:white;background:#061727e8;box-shadow:0 0 0 1px #ffffff88}
-#regions [data-area=face]{--x:55%;--y:30%}
+#regions [data-area=face]{--x:49%;--y:13%}
 #regions [data-area=chest]{--x:32%;--y:76%}
 #regions [data-area=arm]{--x:19%;--y:50%}
 #regions [data-area=hand]{--x:46%;--y:60%}
@@ -195,8 +195,17 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #therapyReview article{break-inside:avoid;padding:12px}
 #therapyReview h3{margin:0 0 8px}
 #careView[hidden],#watch[hidden]{display:none}
-#changeCue,#stopCue{border-left:4px solid #ffcc71;padding:10px 12px;background:#322919;color:#fff3cf;border-radius:6px}
-#changeCue{margin:8px 0}
+#stopCue{border-left:4px solid #ffcc71;padding:10px 12px;background:#322919;color:#fff3cf;border-radius:6px}
+#patientStill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none}
+#portrait:has(#regions[hidden]) #patientStill{display:none}
+#stopPhoto{width:min(100%,310px);border-radius:10px}
+#scene:not(.travel) #portrait[data-pose=slumped] [data-area=face]{--x:22%;--y:11%}
+#scene:not(.travel) #portrait[data-pose=slumped] [data-area=arm]{--x:23%;--y:51%}
+#scene:not(.travel) #portrait:is([data-pose=slumped],[data-pose=calmer]) [data-area=hand]{--x:61%;--y:91%}
+#scene:not(.travel) #portrait:is([data-pose=slumped],[data-pose=calmer]) [data-area=chest]{--x:44%;--y:62%}
+#scene:not(.travel) #portrait:not([data-pose=initial],[data-pose=slumped]) [data-area=face]{--x:51%;--y:13%}
+#scene:not(.travel) #portrait:is([data-pose=slumped],[data-pose=calmer]) [data-area=chest]::after{left:38px;right:auto}
+#scene:not(.travel) #portrait[data-pose=calmer] [data-area=arm]{--x:30%;--y:48%}
 #courseLog{padding-left:1.4rem}
 #courseLog li{margin:.55rem 0}
 #courseLog strong{display:block}
@@ -274,7 +283,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #tripReport li,#tripReport p{overflow-wrap:anywhere}
 #scene.travel #clip,#scene.travel #watch{display:none}
 #scene.travel #portrait{aspect-ratio:4/3;background:linear-gradient(#102739,#17384b) center/cover}
-#scene.travel #portrait.loaded{background:url('ambulance.webp') center/cover}
+
 #scene.travel [data-area=face]{--x:20%;--y:10%}
 #scene.travel [data-area=chest]{--x:36%;--y:42%}
 #scene.travel [data-area=arm]{--x:15%;--y:57%}
@@ -359,6 +368,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div class="row"><button type="button" id="closeRadio">Back</button><button class="primary">Log report</button></div>
 </form></dialog>
 <section hidden id="stopCue" tabindex="-1" role="alert"><h2>Respiratory arrest</h2>
+<img id="stopPhoto" hidden alt="">
 <p>She is unresponsive with no spontaneous breaths. A pulse is present.</p>
 <button id="rescueBvm" class="primary">Begin bag-mask ventilation</button></section>
 <section hidden id="bvm" aria-labelledby="bvmTitle">
@@ -398,6 +408,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div class="row"><h2 id="patientTitle">Patient contact</h2><button id="watch">▶︎ Watch patient</button></div>
 <div id="portrait">
 <video id="clip" playsinline muted preload="auto" aria-label="Patient seated on a park bench"></video>
+<img id="patientStill" alt="">
 <div id="regions" role="group" aria-label="Examine a body region">
 <button data-area="face">Face</button>
 <button data-area="chest">Chest</button>
@@ -482,7 +493,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="busy" hidden><button id="waitForTask">Wait for report</button> <button id="cancelTask">Cancel task</button></div>
 <p class="muted">One task at a time. Continue your assessment while your partner works. Only actions and waiting advance the clock.</p>
 </dialog>
-<p id="changeCue" hidden role="status"></p>
+
 <button hidden id="assistBvm" class="primary">Assist breathing • BVM</button>
 <div id="finding"  role="status"></div>
 <div class="row"><h2 id="areaTitle"></h2><button id="backToPatient">↑ Patient</button></div>

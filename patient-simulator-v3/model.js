@@ -115,6 +115,9 @@ function condition(call) {
   const rate = (22+10*distress)*(1-fatigue) + 10*fatigue;
   const baselineSat = 92-3*distress+oxygen*(3+2*distress)-8*fatigue-17*failure;
   return {
+    // A calmer pose represents the end of the scripted response, not a cure.
+    pose: failing ? 'slumped' : exhausted ? 'tired' : critical || distress >= 1.4 ? 'strained' :
+      improved ? (relief === 1 ? 'calmer' : 'easing') : 'initial',
     supported, stage, appearance, critical, exhausted, failing, arrest,
     sys: 120 + 2*Math.round(8*distress-10*fatigue-9*failure),
     dia: 76 + 2*Math.round(4*distress-6*fatigue-5*failure),
