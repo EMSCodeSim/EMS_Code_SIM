@@ -300,6 +300,15 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #tripHeader{display:flex;align-items:center;gap:12px}
 #tripHeader>div{flex:1}
 #transfer,#radio{max-height:90dvh;overflow:auto}
+#gradeCard{border-color:#32847f}
+#grade{font:800 2.8rem/1.2 system-ui;color:#62e7cf}
+#scoreBar{display:block;width:100%;accent-color:#62e7cf;height:10px;margin:12px 0}
+#breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:5px 22px;margin:14px 0}
+#breakdown div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #38546b;padding:5px 0}
+#breakdown strong{white-space:nowrap}
+#coachText{overflow-wrap:anywhere}
+#coachText strong{color:#86e7d3}
+@media print{#grade,#coachText strong{color:black}#scoreBar{display:none}}
 </style>
 </head>
 <body>
@@ -549,11 +558,22 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <img id="handoffPhoto" hidden width="1200" height="675" alt="A Riverside ED nurse listens beside the patient on the EMS stretcher while a colleague prepares the bed.">
 <label id="handoffTitle" for="handoff">Your handoff • fictional patient only</label>
 <textarea id="handoff" rows="3" maxlength="1600" placeholder="Complaint, findings, treatment, response and transport priority"></textarea>
+<p class="muted">Finishing generates a practice grade and sends simulated action and timing data for AI feedback. Typed reports stay local.</p>
 <div class="row"><button id="finish" class="primary">End call and debrief</button><button id="reset">Restart</button></div></section>
 </div>
 <div id="report" hidden>
 <p class="tag">Medic 2 • Adult asthma</p>
 <h1 tabindex="-1" id="reportTitle">After action report</h1>
+<section id="gradeCard" aria-labelledby="gradeTitle">
+<div class="row"><div><h2 id="gradeTitle">Practice grade</h2><strong id="gradeCount"></strong></div><strong id="grade"></strong></div>
+<progress id="scoreBar" max="100" aria-label="Objectives completed"></progress>
+<div id="breakdown"></div><p id="practiceTip"></p>
+<small>One point per objective, including partner work. Ventilation is scored if respiratory failure occurs. Completion only. Review clinical decisions and report quality with your instructor.</small>
+</section>
+<section aria-labelledby="coachTitle"><h2 id="coachTitle">AI call review</h2>
+<div id="coachText"></div><p id="coachStatus" role="status" class="muted"></p>
+<button id="retryCoach" hidden>Retry AI review</button>
+<small>AI reviews simulated actions and timing. Your typed reports stay on this device. AI cannot change your score.</small></section>
 <section><h2 id="summary"></h2><p id="response"></p><div id="accuracy"></div><ul id="feedback"></ul></section>
 <section hidden id="bvmReport"><h2>Ventilation review</h2><p id="bvmTotals"></p><ul id="bvmLog"></ul></section>
 <section id="examReport" hidden><h2>Physical exam findings</h2><ol id="examLog"></ol></section>
@@ -565,7 +585,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section id="teamReview" hidden><h2>Partner assignments</h2><ul id="partnerReport"></ul></section>
 <section><h2>Interview review</h2><p id="missed"></p><div id="exchanges"></div></section>
 <section hidden id="tripReport"><h2>Transport and communication</h2><div id="tripSummary"></div><ol id="radioLog"></ol></section>
-<section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Review with your instructor. Text is ungraded.</p></section>
+<section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Review with your instructor. Only entry of a bedside report at arrival counts toward completion.</p></section>
 <div class="row"><button id="retry" class="primary">Run again</button><button id="print">Print report</button></div>
 </div>
 <footer>Fictional training case awaiting clinical review. Follow local protocols and medical direction. Simulated changes are illustrative and unsuitable for patient care or certification. <a href="https://ginasthma.org/wp-content/uploads/2025/11/GINA-Summary-Guide-2025-WEB_FINAL-WMS.pdf#page=36">Instructor reference • GINA 2025, figure 9</a> <a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-Healthcare-250701.pdf">Adult BLS • AHA 2025</a></footer>
@@ -576,6 +596,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <script src="interview.js"></script>
 <script src="survey.js"></script>
 <script src="treatment.js"></script>
+<script src="debrief.js"></script>
 <script src="session.js"></script>
 <script src="physical.js"></script>
 <script src="bvm.js"></script>

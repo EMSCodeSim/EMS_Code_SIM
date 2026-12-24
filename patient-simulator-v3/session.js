@@ -239,7 +239,7 @@ byId('finish').onclick = () => {
     item(byId('partnerReport'),'li',stamp(task.assigned) + ' • ' + partnerTasks[task.key][0] + ' — ' + outcome);
   }
   byId('summary').textContent = stamp(call.time) + ' elapsed • ' + checks.filter(c => c[1]).length +
-    ' of ' + checks.length + ' actions observed';
+    ' of ' + checks.length + ' core actions observed';
   const end = condition(call);
   const initial = condition(newCall());
   let previous;
@@ -274,6 +274,7 @@ byId('finish').onclick = () => {
     for (const value of [stamp(e.time),e.sceneLabel || (e.partner ? 'Partner • ' + partnerTasks[e.key][0] : e.key ? actions[e.key][0] : 'Arrival'), e.rr, e.pulse, e.sat + '%']) item(tr,'td',value);
   }
   byId('note').textContent = byId('handoff').value.trim() || 'No handoff recorded.';
+  gradeAttempt(checks);
   byId('reportTitle').focus();
   window.scrollTo(0,0);
 };

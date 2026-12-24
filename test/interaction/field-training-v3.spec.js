@@ -65,6 +65,7 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
   await page.fill('#handoff','<b>Improving effort</b>');
   await page.click('#finish');
   await expect(page.locator('#summary')).toContainText('9 of 9');
+  await expect(page.locator('#gradeCount')).toContainText('11 of 12');
   await expect(page.locator('#note')).toHaveText('<b>Improving effort</b>');
   await expect(page.locator('#trend tr')).toHaveCount(15);
   await expect(page.locator('#therapyEntries')).toContainText('Nebulizer');
@@ -685,6 +686,7 @@ test('BVM after apnea requires pulse check, positioning, seal, exhalation and re
   await expect(page.locator('#bvmTotals')).toContainText('2 effective breaths in 4 attempts');
   await expect(page.locator('#bvmTotals')).toContainText('Early squeezes blocked • 1');
   await expect(page.locator('#response')).toContainText('support is still needed');
+  await expect(page.locator('#breakdown')).toContainText('Ventilation1 / 1');
   await expect(page.locator('#bvmLog')).toContainText('Air leak');
   await expect(page.locator('#courseLog')).toContainText('Assisted ventilation');
   await page.click('#retry');
@@ -1159,4 +1161,43 @@ test('resting portraits follow gradual response without replacing the original r
   await loadAmbulance(page);
   await checkPose(page,'cot-calmer');
   await expect(page.locator('#examPatient')).toHaveAttribute('src','poses/cot-calmer.webp');
+});
+
+test('practice grade survives an AI outage and retry sends only structured evidence',async({page})=>{
+  const sent=[];
+  await page.route('**/.netlify/functions/field-call-review',route=>{
+    sent.push(route.request().postDataJSON());
+    return sent.length===1 ? route.fulfill({status:503,body:'{}'}) :
+      route.fulfill({json:{review:'<b>You checked ABCs.</b>',practice:'Review your sequence.',question:'What did you notice?'}});
+  });
+  await bvmCase(page,0);
+  await page.click('[data-area=face]');
+  await page.click('#action-primary');
+  await page.fill('#handoff','PRIVATE TEXT');
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#grade')).toHaveText('8%');
+  await expect(page.locator('#gradeCount')).toContainText('1 of 12');
+  await expect(page.locator('#coachStatus')).toContainText('unavailable');
+  await page.click('#retryCoach');
+  await expect(page.locator('#coachText')).toContainText('<b>You checked ABCs.</b>');
+  await expect(page.locator('#coachText b')).toHaveCount(0);
+  await expect(page.locator('#grade')).toHaveText('8%');
+  expect(sent).toHaveLength(2);
+  expect(sent[1]).toEqual(sent[0]);
+  expect(JSON.stringify(sent)).not.toContain('PRIVATE TEXT');
+  expect(sent[0].times[0]).toBe(15);
+  expect(sent[0].times[11]).toBeNull();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('unmanaged failure adds a ventilation objective and no free credit',async({page})=>{
+  await page.route('**/.netlify/functions/field-call-review',r=>r.abort());
+  await bvmCase(page,9);
+  page.once('dialog',d=>d.accept());
+  await page.click('#finish');
+  await expect(page.locator('#gradeCount')).toContainText('0 of 13');
+  await expect(page.locator('#practiceTip')).toContainText('bag-mask');
+  await expect(page.locator('#coachStatus')).toContainText('unavailable');
+  await expect(page.locator('#retry')).toBeEnabled();
 });
