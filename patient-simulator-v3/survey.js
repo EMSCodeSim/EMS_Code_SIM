@@ -87,7 +87,7 @@ for (const pin of document.querySelectorAll('[data-check]')) {
 
 function approachPatient() {
   const first = contactTime === undefined;
-  if (first) contactTime = call.time;
+  if (first) {contactTime = call.time;call.reportContact={time:call.time,...condition(call)};}
   byId('survey').hidden = true;
   byId('scene').hidden = false;
   show({time:call.time,...condition(call)},first ? 'Patient contact at the park bench.' : 'Returned to patient care.');

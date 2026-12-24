@@ -2,6 +2,66 @@
 
 // Each objective counts once, including completed partner work. Never send
 // typed text, names, recorded audio, or raw events to the review endpoint.
+// Evaluation-only snapshots; never imply a measured value from the model.
+const reportVitals=[['rr','Respiratory rate'],['pulse','Pulse'],['spo2','SpO₂'],['bp','Blood pressure']];
+function recordedTrend(){
+  const rows=observedFindings(call.events);
+  return reportVitals.map(([key,label])=>{const found=rows.filter(r=>r.key===key);return {label,first:found[0],last:found.length>1?found.at(-1):null};});
+}
+function renderCallOutcome(){
+  const arrived=Boolean(call.trip && call.time>=call.trip.due);
+  const disposition=call.handoffComplete?'Transferred to ED':arrived?'Arrived • transfer incomplete':call.trip?'Ended before arrival':'Ended before transport';
+  const status=byId('outcomeStatus');status.replaceChildren();
+  item(status,'span',disposition);item(status,'span','+'+stamp(call.time)+' elapsed');
+  const stages=byId('outcomeStages');stages.replaceChildren();
+  const add=(label,snapshot)=>{const card=item(stages,'article','');item(card,'h3',label);if(!snapshot){item(card,'p','Not reached');return;}item(card,'strong',snapshot.stage);item(card,'p','+'+stamp(snapshot.time)+' • simulated reference, not measured');item(card,'p',snapshot.appearance);};
+  add('Patient contact',call.reportContact);
+  add(arrived&&call.reportArrival?'First arrival update':arrived?'Attempt ended at ED':'Attempt ended',arrived&&call.reportArrival?call.reportArrival:{time:call.time,...condition(call)});
+  const zone=byId('measuredTrend');zone.replaceChildren();
+  for(const row of recordedTrend()){
+    const card=item(zone,'div','');card.className='eval-vital';item(card,'h4',row.label);
+    if(!row.first){item(card,'p','Not recorded');continue;}
+    const line=item(card,'p','First • '+row.first.value);item(line,'small','  +'+stamp(row.first.time)+' · '+row.first.source).className='recorded-trend';
+    if(row.last){const last=item(card,'p','Last • '+row.last.value);item(last,'small','  +'+stamp(row.last.time)+' · '+row.last.source).className='recorded-trend';}
+    else item(card,'small','No repeat reading recorded.').className='recorded-trend';
+  }
+}
+function renderCoachSummary(strengths,improvements,question,review,practice){
+  const target=byId('coachText');target.replaceChildren();
+  const grid=item(target,'div','');grid.className='eval-coach-grid';
+  const card=(title,lines,empty)=>{const box=item(grid,'article','');item(box,'h3',title);if(lines.length){const ul=item(box,'ul','');for(const line of lines)item(ul,'li',line);}else item(box,'p',empty);};
+  card('What went well • recorded actions',strengths,'No scored objectives recorded yet. Start with the opening assessment.');
+  card('Priority improvements',improvements,'Review the recorded decision sequence with your instructor.');
+  if(review){item(target,'h3','Decision to reconsider');item(target,'p',review);}
+  if(practice){item(target,'h3','Next practice task');item(target,'p',practice);}
+  item(target,'h3','Discuss with your instructor');item(target,'p',question);
+}
+function renderPrintSummary(objectives,score,credit){
+  const box=byId('printSummary');box.replaceChildren();
+  item(box,'h1','Medic 2 | Field training evaluation');
+  item(box,'p','Fictional adult breathing difficulty • '+(call.reactiveVariant?'Instructor lab '+call.reactiveVariant+' (experimental)':'Standard scenario')+' • '+stamp(call.time)+' simulated elapsed');
+  item(box,'p',(call.handoffComplete?'Care transferred at ED':call.trip&&call.time>=call.trip.due?'Arrived, transfer incomplete':call.trip?'Ended before arrival':'Ended before transport')+' • Objective completion: '+score+'% ('+credit+'/'+objectives.length+')');
+  item(box,'small','Completion only, not a clinical competency or certification score. No real patient information or original report text included.');
+  item(box,'h2','Recorded vital trends');
+  const table=item(box,'table',''),head=item(item(table,'thead',''),'tr','');
+  for(const col of ['Finding','First recorded','Last recorded'])item(head,'th',col);
+  const body=item(table,'tbody','');
+  const value=r=>r.value+' (+'+stamp(r.time)+' · '+r.source+')';
+  for(const r of recordedTrend()){const tr=item(body,'tr','');for(const v of [r.label,r.first?value(r.first):'Not recorded',r.last?value(r.last):r.first?'Not repeated':'Not recorded'])item(tr,'td',v);}
+  const cols=item(box,'div','');cols.className='print-columns';
+  const left=item(cols,'div',''),right=item(cols,'div','');
+  item(left,'h2','Recorded objectives');const done=item(left,'ul','');for(const o of objectives.filter(o=>o.event))item(done,'li',stamp(o.event.time)+' · '+o.label+(o.event.partner?' (partner)':''));
+  if(!done.children.length)item(done,'li','None recorded.');
+  item(right,'h2','Objectives not recorded');const missing=item(right,'ul','');for(const o of objectives.filter(o=>!o.event))item(missing,'li',o.label);
+  if(!missing.children.length)item(missing,'li','All completion objectives recorded.');
+  item(box,'h2','Communication & next practice');
+  item(box,'p','Radio reports: '+(call.trip?.reports.length||0)+' • Bedside transfer: '+(call.handoffComplete?'Recorded':'Not completed'));
+  item(box,'p',byId('practiceTip').textContent);
+  const ai=item(box,'p','');ai.id='printAiPriority';ai.hidden=true;
+  item(box,'h2','Instructor notes / discussion');item(box,'p','Name / date: _________________________');
+  item(box,'div','').className='print-notes';
+  item(box,'small','Educational simulation only. Review local protocols, timing, findings and clinical judgment with an instructor.');
+}
 function gradeAttempt(checks) {
   const trip = call.trip;
   const arrived = trip && call.time >= trip.due;
@@ -22,9 +82,9 @@ function gradeAttempt(checks) {
   byId('grade').textContent = score+'%';
   byId('gradeCount').textContent = credit+' of '+objectives.length+' objectives recorded';
   byId('scoreBar').value = score;
-  const groups = [['Assessment',0,4],['Care and escalation',4,8],['Reassessment',8,9],['Communication and arrival',9,12],['Ventilation',12,13]];
-  for (const [label,start,end] of groups) {
-    const group = objectives.slice(start,end);
+  const groups = [['Assessment & history',[0,1,2,3]],['Clinical decisions & escalation',[5]],['Treatment',[4,6]],['Reassessment',[8]],['Communication',[9,11]],['Transport',[7,10]],['Ventilation',[12]]];
+  for (const [label,indices] of groups) {
+    const group = indices.map(i=>objectives[i]).filter(Boolean);
     if (!group.length) continue;
     const row = item(byId('breakdown'),'div','');
     item(row,'span',label);
@@ -46,42 +106,39 @@ function gradeAttempt(checks) {
     effective:call.bvm?.effective || 0
   };
   const status = byId('coachStatus');
-  // Give useful local feedback immediately and retain it if the AI service
-  // is unavailable. Recorded objectives reflect completion, not correctness.
+  // The scorecard is always available, even before an optional AI request.
   const localDone=objectives.filter(o=>o.event).sort((a,b)=>a.event.time-b.event.time);
   const localMissing=objectives.filter(o=>!o.event);
-  item(byId('coachText'),'strong','Recorded strength');
-  item(byId('coachText'),'p',localDone.length?localDone[0].label+' recorded at '+stamp(localDone[0].event.time)+'. Review how it informed later decisions.':'No objectives were recorded yet; practice the initial assessment.');
-  item(byId('coachText'),'strong','Local improvement to discuss');
-  item(byId('coachText'),'p',localMissing.length?localMissing[0].hint:'Compare the timing of recorded care and reassessment with your instructor.');
-  const retry = byId('retryCoach');
+  const strengths=localDone.slice(0,3).map(o=>stamp(o.event.time)+' • '+o.label+(o.event.partner?' (partner)':'')+' recorded.');
+  const improvements=localMissing.slice(0,3).map(o=>o.label+' not recorded. '+o.hint);
+  if(!improvements.length)improvements.push('Compare the recorded sequence and timing with your instructor; completion does not establish correctness.');
+  renderCoachSummary(strengths,improvements,'Choose one decision in the replay. What did you know then, and what would you check on a repeat attempt?');
+  renderPrintSummary(objectives,score,credit);
+  const retry=byId('retryCoach');
+  status.textContent='Local evaluation ready. No AI request has been sent.';
+  retry.hidden=false;retry.textContent='Request AI coaching';
   async function requestCoach(){
-    retry.hidden = true;
-    status.textContent = 'Reviewing your simulated call…';
-    const controller = new AbortController();
-    const timer = setTimeout(()=>controller.abort(),20000);
-    try {
-      const response = await fetch('/.netlify/functions/field-call-review',{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(evidence),signal:controller.signal
-      });
-      if (!response.ok) throw Error();
-      const result = await response.json();
-      const rows = [['Your decisions',result.review],...(typeof result.strength==='string'?[['What went well',result.strength]]:[]),...(typeof result.improvement==='string'?[['Priority improvement',result.improvement]]:[]),['Next attempt',result.practice],['Discuss with your instructor',result.question]];
-      byId('coachText').replaceChildren();
-      if (!rows.every(([,line])=>typeof line==='string' && line.trim() && line.length<=450)) throw Error();
-      for (const [title,line] of rows){
-        item(byId('coachText'),'strong',title);
-        item(byId('coachText'),'p',line);
-      }
-      status.textContent = 'AI feedback can be wrong. Check it against the timeline with your instructor.';
-    } catch {
-      status.textContent = 'AI review unavailable. Local feedback, your grade and recorded actions are still available.';
-      retry.hidden = false;
-    } finally { clearTimeout(timer); }
+    if(retry.disabled)return;
+    retry.disabled=true;status.textContent='Reviewing your simulated call…';
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+    try{
+      const response=await fetch('/.netlify/functions/field-call-review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(evidence),signal:controller.signal});
+      if(!response.ok)throw Error();
+      const result=await response.json();
+      const valid=v=>typeof v==='string'&&v.trim()&&v.length<=450;
+      const strong=Array.isArray(result.strengths)?result.strengths:(valid(result.strength)?[result.strength]:[]);
+      const improve=Array.isArray(result.improvements)?result.improvements:(valid(result.improvement)?[result.improvement]:[]);
+      if(strong.length>3||improve.length>3||![result.review,result.practice,result.question,...strong,...improve].every(valid))throw Error();
+      renderCoachSummary(strong.length?strong:strengths,improve.length?improve:improvements,result.question,result.review,result.practice);
+      const printAI=byId('printAiPriority');printAI.hidden=false;printAI.textContent='AI-prioritized discussion: '+(improve[0]||result.practice).slice(0,210);
+      status.textContent='AI coaching can be wrong; verify against the timeline. Your objective completion score is unchanged.';
+      retry.textContent='Review again';
+    }catch{
+      status.textContent='AI review unavailable. Local feedback, your score and recorded actions are still available.';
+      retry.textContent='Retry AI review';
+    }finally{clearTimeout(timer);retry.disabled=false;}
   }
-  retry.onclick = requestCoach;
-  requestCoach();
+  retry.onclick=requestCoach;
 }
 
 // Evidence-led instructor review. No algorithm declares clinical competence;

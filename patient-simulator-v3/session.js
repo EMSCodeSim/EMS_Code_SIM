@@ -306,6 +306,7 @@ function finishCall(incomplete) {
     for (const value of [stamp(e.time),e.sceneLabel || (e.partner ? 'Partner • ' + partnerTasks[e.key][0] : e.key ? actions[e.key][0] : 'Arrival'), e.rr, e.pulse, e.sat + '%']) item(tr,'td',value);
   }
   byId('note').textContent = byId('handoff').value.trim() || 'No handoff recorded.';
+  renderCallOutcome();
   gradeAttempt(checks);
   decisionReview(checks);
   renderDecisionReplay();

@@ -1181,6 +1181,9 @@ test('practice grade survives an AI outage and retry sends only structured evide
   await finishAttempt(page);
   await expect(page.locator('#grade')).toHaveText('8%');
   await expect(page.locator('#gradeCount')).toContainText('1 of 12');
+  await expect(page.locator('#coachStatus')).toContainText('No AI request has been sent');
+  expect(sent).toHaveLength(0);
+  await page.click('#retryCoach');
   await expect(page.locator('#coachStatus')).toContainText('unavailable');
   await page.click('#retryCoach');
   await expect(page.locator('#coachText')).toContainText('<b>You checked ABCs.</b>');
@@ -1201,6 +1204,7 @@ test('unmanaged failure adds a ventilation objective and no free credit',async({
   await finishAttempt(page);
   await expect(page.locator('#gradeCount')).toContainText('0 of 13');
   await expect(page.locator('#practiceTip')).toContainText('bag-mask');
+  await page.click('#retryCoach');
   await expect(page.locator('#coachStatus')).toContainText('unavailable');
   await expect(page.locator('#retry')).toBeEnabled();
 });
@@ -1303,9 +1307,15 @@ test('AI report review requires explicit per-report consent, uses only earlier r
   await page.fill('#handoff','Fictional bedside report: effort improved.');
   page.once('dialog',d=>d.accept());
   await page.click('#finish');
+  expect(calls).toHaveLength(0);
+  await page.click('#retryCoach');
   await expect(page.locator('#coachText')).toContainText('Priority improvement');
   await expect(page.locator('#reportCoaching')).toBeVisible();
   const cards=page.locator('.report-coach-card');await expect(cards).toHaveCount(2);
+  await expect(cards.first().locator('.eval-example')).not.toContainText('SpO₂');
+  await expect(cards.last().locator('.eval-example')).toContainText('SpO₂');
+  await expect(page.locator('#outcomeStatus')).toContainText('Transferred to ED');
+  await expect(page.locator('#measuredTrend')).toContainText('No repeat reading recorded');
   await expect(cards.first().getByRole('button',{name:'Review this report with AI'})).toBeDisabled();
   await expect(cards.last().getByRole('button',{name:'Review this report with AI'})).toBeDisabled();
   expect(reportCalls).toHaveLength(0);
@@ -1331,6 +1341,15 @@ test('AI report review requires explicit per-report consent, uses only earlier r
   expect(reportCalls[1].report).not.toContain('Fictional adult breathing difficulty');
   await expect(page.locator('#grade')).toHaveText(grade);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await expect(page.locator('#printSummary')).toBeHidden();
+  await page.emulateMedia({media:'print'});
+  await expect(page.locator('#printSummary')).toBeVisible();
+  await expect(page.locator('#printSummary')).toContainText('Objective completion:');
+  await expect(page.locator('#printSummary')).not.toContainText('Fictional bedside report: effort improved.');
+  await expect(page.locator('#gradeCard')).toBeHidden();
+  const printed=await page.pdf({preferCSSPageSize:true,printBackground:false});
+  expect(printed.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  await page.emulateMedia({media:'screen'});
 });
 
 test('AI fallback only handles consented unmatched questions and maps to authored facts without extra time',async({page})=>{

@@ -338,6 +338,23 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 .report-coach-card{background:#102638;border-color:#347b7e;margin:12px 0;overflow-wrap:anywhere}.report-coach-card h3,.report-coach-card h4{margin:10px 0}.report-source{white-space:pre-wrap;background:#081724;padding:12px;border-radius:10px;border-left:3px solid #65ebcf}.report-consent{display:flex;gap:10px;align-items:flex-start;padding:12px;background:#172e40;border-radius:10px;margin:10px 0;font-size:.9rem}.report-consent input{width:22px;height:22px;margin:0;flex:none;accent-color:#65ebcf}.report-coach-results h4{color:#86e7d3}.report-coach-results p{margin-bottom:8px}.report-coach-results{overflow-wrap:anywhere}@media print{.report-consent{display:none}.report-source{background:white;color:black}.report-coach-results h4{color:black}}
 
 #reactiveLab{margin:14px 0}#reactiveLab select,.rubric-select{display:block;width:100%;min-height:44px;background:#173c4d;color:white;border:1px solid #52758d;border-radius:8px;padding:8px;font:inherit} .lab-notice{padding:9px;border:1px solid #ffcb67;border-radius:9px;color:#ffdc93;font-size:.9rem} #reactiveNotice[hidden],#labHeader[hidden],#labReviewLabel[hidden],#standardReviewLabel[hidden],#instructorRubric[hidden]{display:none!important} #decisionReplay article{border-left:3px solid #65ebcf;background:#0e2233;margin:10px 0;padding:12px} #decisionReplay h3{margin:0 0 8px}#decisionReplay li{font-size:.9rem}#modelCourse table{font-size:.8rem}#rubricFields label{display:block;padding:8px 0}#rubricFields select{max-width:400px}#rubricScore{font-weight:bold;color:#86e7d3}
+
+.eval-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px 0 12px}
+.eval-heading .tag{margin:0 0 6px;color:#84edda}.eval-heading h1{color:white}.eval-heading-actions{flex-shrink:0}
+.eval-nav{display:flex;gap:8px;flex-wrap:wrap;border:1px solid #2a4259;background:#0d2232;border-radius:12px;padding:10px;margin:0 0 16px}.eval-nav a{color:#b7e9ec;border:1px solid #345a73;border-radius:8px;padding:9px 12px;text-decoration:none;font-size:.9rem}.eval-nav a:focus-visible{outline:2px solid #65ebcf}
+.eval-overview{display:grid;gap:14px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.eval-overview section{margin:0 0 14px;min-width:0}
+#outcomeStatus{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}#outcomeStatus span{padding:7px 10px;background:#163b4c;border:1px solid #37627a;border-radius:8px;font-weight:700}
+#outcomeStages{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+#outcomeStages article,.eval-vital{padding:10px;background:#0b1e2d;border:1px solid #36536a;border-radius:9px;margin:0}
+#outcomeStages h3,.eval-vital h4{font-size:.9rem;color:#82e7d3;margin:0 0 5px}
+#outcomeStages strong{display:block;font-size:1.05rem}#outcomeStages p,.eval-vital p{font-size:.87rem;margin:3px 0}
+#measuredTrend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.eval-vital .recorded-trend{display:block;font-size:.76rem;color:#c4d6e2}
+.eval-coach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.eval-coach-grid article{background:#0c2232;margin:0;padding:13px}.eval-coach-grid h3{color:#86e7d3;font-size:1rem;margin:0 0 8px}.eval-coach-grid li{padding:3px 0}
+.eval-example{border:1px solid #387b7e;border-radius:8px;background:#0c2431;padding:12px;margin:12px 0}.eval-example h4{margin:0 0 6px;color:#86e7d3}.eval-example p{margin:4px 0;font-size:.88rem}
+.eval-print-note{font-size:.85rem}.print-only{display:none!important}
+@media(max-width:760px){.eval-overview,.eval-coach-grid{grid-template-columns:1fr}.eval-heading-actions,.eval-heading-actions button{width:100%}.eval-nav a{flex:1 1 42%;text-align:center}.eval-vital{overflow-wrap:anywhere}}
+@media print{@page{size:letter;margin:0.5in}main{max-width:none;padding:0}body{font-size:10pt;line-height:1.25;background:white;color:#111}main> :not(#report){display:none!important}#report> :not(#printSummary){display:none!important}#printSummary{display:block!important;background:white!important;color:#111!important;margin:0;padding:0;border:0}.print-only h1{font-size:20pt;margin:0 0 6pt}.print-only h2{font-size:12pt;border-bottom:1px solid #bbb;margin:8pt 0 4pt;padding-bottom:3pt}.print-only p{margin:3pt 0}.print-only table{font-size:9pt;width:100%;border-collapse:collapse}.print-only th,.print-only td{padding:3pt;border-bottom:1px solid #ccc;text-align:left}.print-only ul{margin:3pt 0 5pt;padding-left:18pt}.print-only small{font-size:8pt}.print-only .print-columns{display:grid;grid-template-columns:1fr 1fr;gap:12pt}.print-only .print-notes{border-bottom:1px solid #bbb;height:24pt}}
+
 </style>
 </head>
 <body>
@@ -607,27 +624,30 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <textarea id="handoff" rows="3" maxlength="1600" placeholder="Complaint, findings, treatment, response and transport priority"></textarea>
 <p class="muted">Transfer care after recording your bedside report.</p>
 <button id="finish" class="primary">Transfer care and debrief</button></div>
-<p class="muted">Finishing generates a practice grade and sends simulated action and timing data for AI feedback. Typed reports stay local unless you choose the optional AI report review.</p>
+<p class="muted">Finishing generates an evidence-based practice evaluation. AI coaching is optional. Typed reports stay local unless you choose AI report review.</p>
 <div class="row"><button id="endIncomplete">End incomplete attempt</button><button id="reset">Restart</button></div></section>
 </div>
 <div id="report" hidden>
 <p class="tag">Medic 2 • Adult asthma</p>
-<h1 tabindex="-1" id="reportTitle">After action report</h1>
+<div class="eval-heading"><div><p class="tag">FIELD TRAINING • AFTER ACTION</p><h1 tabindex="-1" id="reportTitle">Field training evaluation</h1><p class="muted">Review the call you actually ran, then decide what to practice next.</p></div><div class="eval-heading-actions"><button id="print" class="primary">Print / save evaluation</button></div></div>
+<nav class="eval-nav" aria-label="Evaluation sections"><a href="#outcomeCard">Call outcome</a><a href="#gradeCard">Performance</a><a href="#callCoach">AI coaching</a><a href="#reportCoaching">Communication</a><a href="#decisionReplay">Decision replay</a><a href="#decisionReview">Instructor review</a><a href="#detailedReview">Detailed record</a></nav>
+<div class="eval-overview">
+<section id="outcomeCard" aria-labelledby="outcomeTitle"><p class="tag">01 • CALL OUTCOME</p><h2 id="outcomeTitle">Patient &amp; disposition</h2><div id="outcomeStatus"></div><div id="outcomeStages"></div><h3>Recorded vital trends</h3><p class="muted">First and last recorded readings, not assumed contact or arrival vitals. Nothing unmeasured is filled in.</p><div id="measuredTrend"></div></section>
 <section id="gradeCard" aria-labelledby="gradeTitle">
-<div class="row"><div><h2 id="gradeTitle">Practice grade</h2><strong id="gradeCount"></strong></div><strong id="grade"></strong></div>
+<p class="tag">02 • PERFORMANCE</p><div class="row"><div><h2 id="gradeTitle">Objective completion</h2><strong id="gradeCount"></strong></div><strong id="grade"></strong></div>
 <progress id="scoreBar" max="100" aria-label="Objectives completed"></progress>
 <div id="breakdown"></div><p id="practiceTip"></p>
 <small>One point per objective, including partner work. Ventilation is scored if respiratory failure occurs. Completion only. Review clinical decisions and report quality with your instructor.</small>
-</section>
-<section aria-labelledby="coachTitle"><h2 id="coachTitle">AI call review</h2>
+</section></div>
+<section id="callCoach" aria-labelledby="coachTitle"><p class="tag">03 • PRECEPTOR REVIEW</p><h2 id="coachTitle">Coaching &amp; next attempt</h2><p class="muted">Local evidence is ready now. Request AI coaching to prioritize your documented actions and improvements.</p>
 <div id="coachText"></div><p id="coachStatus" role="status" class="muted"></p>
-<button id="retryCoach" hidden>Retry AI review</button>
-<small>AI selects feedback from a fixed set using your simulated actions and timing. This automatic review uses no report text. Optional report review below requires your consent. AI cannot change your score.</small></section>
-<section id="reportCoaching" hidden aria-labelledby="reportCoachTitle"><h2 id="reportCoachTitle">Radio &amp; bedside report coaching</h2><p class="muted">Review what you actually communicated. Use the private checklist, or optionally request AI feedback on a fictional report. AI reviews structure and consistency, not treatment or clinical competence.</p><div id="reportCards"></div></section>
+<button id="retryCoach" class="primary">Request AI coaching</button>
+<small>Optional AI coaching sends only structured simulated actions and timing, not report text or questions. It selects authored feedback and cannot change your score or determine certification. Report-text review has separate consent.</small></section>
+<section id="reportCoaching" hidden aria-labelledby="reportCoachTitle"><p class="tag">04 • COMMUNICATION</p><h2 id="reportCoachTitle">Radio &amp; bedside report coaching</h2><p class="muted">Review what you actually communicated. Use the private checklist, or optionally request AI feedback on a fictional report. AI reviews structure and consistency, not treatment or clinical competence.</p><div id="reportCards"></div></section>
 <section id="modelReview" hidden><h2>Instructor model lab • case <span id="reviewVariant"></span></h2><p class="muted">Illustrative internal model variables, not clinical measurements. Review the scenario trajectories before training use.</p><div id="modelCourse"></div></section>
-<section id="decisionReplay"><h2>Decision replay</h2><p class="muted">Review what you had actually observed at selected decisions. Expand the simulated reference separately; it was not necessarily measured.</p><div id="replayMoments"></div></section>
-<section id="decisionReview"><h2>Decision review with instructor</h2><p class="muted">Evidence for a conversation, not a clinical pass/fail score. Instructor judgments are separate from the objective completion grade; no automatic threshold or certification.</p><div id="decisionEvidence"></div><div id="instructorRubric" hidden><h3>Instructor-assigned practice score</h3><p class="muted">Requires all applicable domains to be reviewed. Separate from automated completion and never a certification score.</p><div id="rubricFields"></div><p id="rubricScore" role="status">Not finalized</p></div></section>
-<section><h2 id="summary"></h2><p id="response"></p><div id="accuracy"></div><ul id="feedback"></ul></section>
+<section id="decisionReplay"><p class="tag">05 • CALL REPLAY</p><h2>Decision replay</h2><p class="muted">Review what you had actually observed at selected decisions. Expand the simulated reference separately; it was not necessarily measured.</p><div id="replayMoments"></div></section>
+<section id="decisionReview"><p class="tag">06 • INSTRUCTOR REVIEW</p><h2>Decision review with instructor</h2><p class="muted">Evidence for a conversation, not a clinical pass/fail score. Instructor judgments are separate from the objective completion grade; no automatic threshold or certification.</p><div id="decisionEvidence"></div><div id="instructorRubric" hidden><h3>Instructor-assigned practice score</h3><p class="muted">Requires all applicable domains to be reviewed. Separate from automated completion and never a certification score.</p><div id="rubricFields"></div><p id="rubricScore" role="status">Not finalized</p></div></section>
+<section id="detailedReview"><p class="tag">07 • DETAILED RECORD</p><h2 id="summary"></h2><p id="response"></p><div id="accuracy"></div><ul id="feedback"></ul></section>
 <section hidden id="bvmReport"><h2>Ventilation review</h2><p id="bvmTotals"></p><ul id="bvmLog"></ul></section>
 <section id="examReport" hidden><h2>Physical exam findings</h2><ol id="examLog"></ol></section>
 <section><h2>Changes during the call</h2><p class="muted">First observation of each change at an action or partner update. Timing and readings are fictional and accelerated for practice.</p><ol id="courseLog"></ol></section>
@@ -639,7 +659,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section><h2>Interview review</h2><p id="missed"></p><div id="exchanges"></div></section>
 <section hidden id="tripReport"><h2>Transport and communication</h2><div id="tripSummary"></div><ol id="radioLog"></ol></section>
 <section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Review with your instructor. Only entry of a bedside report at arrival counts toward completion.</p></section>
-<div class="row"><button id="retry" class="primary">Run again</button><button id="print">Print report</button></div>
+<div class="row"><button id="retry" class="primary">Run again</button><a href="#reportTitle" style="color:#65ebcf">Back to evaluation overview ↑</a></div><section id="printSummary" class="print-only" aria-label="Printable one-page evaluation"></section>
 </div>
 <footer><span id="standardReviewLabel">This fictional standard scenario has been reviewed for training use.</span> <span id="labReviewLabel" hidden>Experimental instructor model; clinical review required.</span> Follow local protocols and medical direction. Simulated changes are illustrative and unsuitable for patient care or certification. <span id="instructorRefs" hidden><a href="https://ginasthma.org/wp-content/uploads/2025/11/GINA-Summary-Guide-2025-WEB_FINAL-WMS.pdf#page=36">Instructor reference • GINA 2025, figure 9</a> <a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-Healthcare-250701.pdf">Adult BLS • AHA 2025</a></span></footer>
 </main>
