@@ -25,6 +25,9 @@ test('limits submissions and returns coaching only, never an AI grade',async t=>
   const returned=JSON.parse((await post(payload)).body);
   assert.equal(returned.review,'ABC check at 00:15 → Partner • Baseline pulse and saturation at 00:35.');
   assert.ok(!('grade' in returned));
+  assert.equal(returned.strengths.length,2);
+  assert.equal(returned.improvements.length,3);
+  assert.equal(returned.improvements[0],returned.improvement);
   assert.match(returned.practice,/lung assessment/);
   assert.match(returned.strength,/ABC check at 00:15/);
   assert.match(returned.improvement,/no recorded Lung assessment/);

@@ -1,6 +1,6 @@
 'use strict';
 // Every report remains local until its own affirmative fictional-data opt-in.
-// Automatic call review continues to send only structured timing evidence.
+// Optional call review sends only structured timing evidence.
 const reportCriteria={
   concern:['Patient & concern','Lead with the fictional patient context and main concern.'],
   findings:['Assessment findings','Include specific readings or observations that you actually recorded; identify unmeasured findings as unknown.'],
@@ -23,6 +23,26 @@ function buildReportRequest(kind,text,time,count=call.events.length){
   const findings=observedFindings(events.filter(e=>e.time<=time)).slice(-24).map(f=>({label:f.label.slice(0,80),source:f.source,time:f.time,value:f.value.slice(0,260)}));
   return {kind,report:text,time,actions,findings,consent:true};
 }
+function addRecordedReportExample(card,r){
+  const events=call.events.slice(0,r.count??call.events.length).filter(e=>e.time<=r.time);
+  const rows=observedFindings(events);
+  const example=item(card,'div','');example.className='eval-example';
+  item(example,'h4','Example using your recorded evidence');
+  item(example,'p','This is a structured practice example, not a completed PCR. Verify every statement before sharing.');
+  item(example,'p','Concern: Medic 2, dispatched for breathing difficulty at Riverside Park.');
+  const latest=new Map();for(const row of rows)latest.set(row.key,row);
+  const chosen=['rr','pulse','spo2','bp','lungs','survey','capno','bvmRecheck'].flatMap(k=>latest.has(k)?[latest.get(k)]:[]);
+  item(example,'p','Findings: '+(chosen.length?chosen.map(f=>f.label+' '+f.value+' at +'+stamp(f.time)+' ('+f.source.toLowerCase()+')').join('; '):'No assessment findings recorded at this report time.'));
+  const interventions=events.filter(e=>['oxygen','bronchodilator','als','transport'].includes(e.key));
+  const care=interventions.map(e=>({'oxygen':'oxygen support recorded','bronchodilator':'bronchodilator recorded','als':'ALS requested','transport':'transport departure recorded'})[e.key]+' at +'+stamp(e.time)+(e.partner?' (partner)':''));
+  if(events.some(e=>e.bvmOxygen!==undefined&&e.supported))care.push('assisted breath with chest rise recorded');
+  item(example,'p','Care: '+(care.length?care.join('; '):'No listed intervention or transport action recorded.'));
+  const lastCare=interventions.filter(e=>['oxygen','bronchodilator'].includes(e.key)).at(-1);
+  const repeat=lastCare?rows.filter(f=>f.time>lastCare.time):[];
+  const repeatLast=repeat.at(-1);
+  item(example,'p','Response: '+(repeatLast?'Later recorded observation: '+repeatLast.label+' '+repeatLast.value+' at +'+stamp(repeatLast.time)+'. Review the trend; does not establish effect of a single treatment.':lastCare?'No later findings recorded after the most recent listed treatment.':'No recorded treatment response available.'));
+  item(example,'p',r.kind==='radio'&&call.trip?'ETA at report: '+stamp(Math.max(0,call.trip.due-r.time))+'. Receiving team needs: state only what you identified.':'Transfer: '+(call.handoffComplete?'Bedside report entered.':'Draft only; transfer incomplete.')+' State actual ongoing concerns and support needs; if unknown, say so.');
+}
 function renderReportCoaching(){
   const panel=byId('reportCoaching'),zone=byId('reportCards');
   zone.replaceChildren();
@@ -37,6 +57,7 @@ function renderReportCoaching(){
     item(card,'h3',r.title+' • '+stamp(r.time));
     const source=item(card,'p',r.text);source.className='report-source';
     const fields=[...['concern','findings','trend','care','response'],r.kind==='radio'?'etaNeeds':'ongoingNeeds'];
+    addRecordedReportExample(card,r);
     const checklist=item(card,'details','');item(checklist,'summary','Private self-review checklist');
     for(const key of fields)item(checklist,'p',reportCriteria[key][0]+' — '+reportCriteria[key][1]);
     const consentLabel=item(card,'label','');consentLabel.className='report-consent';

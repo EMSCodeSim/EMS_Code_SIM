@@ -27,7 +27,8 @@ if (photo.complete && !photo.naturalWidth) sceneFallback();
 
 function openSurvey() {
   if (call.finished || call.started.transport) return;
-  if (contactTime !== undefined) stopViewing();
+  if(contactTime!==undefined) stopViewing();
+  else preparePatientClip(condition(call).clip);
   byId('dispatch').hidden = true;
   byId('scene').hidden = true;
   byId('survey').hidden = false;
@@ -87,7 +88,7 @@ for (const pin of document.querySelectorAll('[data-check]')) {
 
 function approachPatient() {
   const first = contactTime === undefined;
-  if (first) contactTime = call.time;
+  if (first) {contactTime = call.time;call.reportContact={time:call.time,...condition(call)};}
   byId('survey').hidden = true;
   byId('scene').hidden = false;
   show({time:call.time,...condition(call)},first ? 'Patient contact at the park bench.' : 'Returned to patient care.');

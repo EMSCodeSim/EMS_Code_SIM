@@ -826,13 +826,12 @@ test('primary surveys keep numbers and auscultation hidden until the student per
 
 test('chest footage loads before counting, can retry and never loops through arrest',async({page})=>{
   await bvmCase(page,0);
-  await page.route('**/breathing/arrival.webp',route=>route.abort(),{times:1});
+  let loads=0;await page.route('**/breathing/arrival.webp*',route=>{loads++;return loads===1?route.abort():route.continue();});
   await page.click('#openExam');
   await page.click('[data-zone=chest]');
   await page.click('[data-exam=respirations]');
-  await expect(page.locator('#respClock')).toContainText('unavailable');
-  await page.click('#startExam');
   await expect(page.locator('#respClock')).toHaveText('00:00 / 00:30');
+  expect(loads).toBeGreaterThanOrEqual(2);
   await expect(page.locator('#respVideo')).toBeVisible();
   expect(await page.locator('#physical').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   await page.click('#examClose');
@@ -968,6 +967,55 @@ test('approach starts one inline video, supports skip and replay, and keeps the 
   await expect(page.locator('#clip')).toHaveCount(1);
 });
 
+test('patient video retries a transient start failure and permits manual recovery without resetting the call',async({page})=>{
+  await clearSiteStorage(page);
+  await page.goto('/patient-simulator-v3/');
+  await page.evaluate(()=>{
+    const v=document.getElementById('clip');window.videoAttempts=0;window.failVideo=true;
+    v.play=()=>{window.videoAttempts++;return window.failVideo?Promise.reject(new DOMException('transient network error','NetworkError')):Promise.resolve();};
+  });
+  await page.click('#arrive');await page.click('#contactNow');
+  await expect.poll(()=>page.evaluate(()=>window.videoAttempts)).toBe(2);
+  await expect(page.locator('#regions [data-area=face]')).toBeVisible();
+  await expect(page.locator('#watch')).toBeEnabled();
+  await expect(page.locator('#watch')).toContainText('Retry video');
+  await page.evaluate(()=>{window.failVideo=false;});
+  await page.click('#watch');
+  await expect.poll(()=>page.evaluate(()=>window.videoAttempts)).toBeGreaterThanOrEqual(3);
+  await expect(page.locator('#regions [data-area=face]')).toBeHidden();
+  await page.click('#watch');
+  await expect(page.locator('#regions [data-area=face]')).toBeVisible();
+  await expect(page.locator('#clock')).toHaveText('+00:00');
+  await expect(page.locator('#clip')).toHaveCount(1);
+});
+
+test('chest animation load errors offer retry without charging simulated time',async({page})=>{
+  await bvmCase(page,0);
+  await page.route('**/breathing/arrival.webp*',route=>route.abort());
+  await page.click('#openExam');await page.click('[data-zone=chest]');await page.click('[data-exam=respirations]');
+  await expect(page.locator('#respClock')).toContainText('unavailable');
+  await expect(page.locator('#startExam')).toHaveText('Retry loading');
+  await page.unroute('**/breathing/arrival.webp*');
+  await page.click('#startExam');
+  await expect(page.locator('#respClock')).toHaveText('00:00 / 00:30');
+  await expect(page.locator('#respVideo')).toBeVisible();
+  await page.click('#examClose');
+  await expect(page.locator('#clock')).toHaveText('+00:00');
+});
+
+test('a stalled opening video retries once then returns control with clock unchanged',async({page})=>{
+  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/');
+  await page.evaluate(()=>{const v=document.getElementById('clip');window.stalledAttempts=0;v.play=()=>{window.stalledAttempts++;return new Promise(()=>{});};});
+  await page.clock.install();
+  await page.click('#arrive');await page.click('#contactNow');
+  await page.clock.fastForward(6100);
+  await expect.poll(()=>page.evaluate(()=>window.stalledAttempts)).toBe(2);
+  await page.clock.fastForward(6100);
+  await expect(page.locator('#regions [data-area=face]')).toBeVisible();
+  await expect(page.locator('#watch')).toContainText('Retry video');
+  await expect(page.locator('#clock')).toHaveText('+00:00');
+});
+
 test('browser refusing the opening clip leaves the patient available immediately',async({page})=>{
   await clearSiteStorage(page);
   await page.goto('/patient-simulator-v3/');
@@ -977,6 +1025,7 @@ test('browser refusing the opening clip leaves the patient available immediately
   await page.click('#arrive');
   await page.click('#contactNow');
   await expect(page.locator('#regions [data-area=face]')).toBeVisible();
+  await expect(page.locator('#watch')).toBeEnabled();
   await page.click('[data-area=face]');
   await expect(page.locator('#action-history')).toBeVisible();
   await expect(page.locator('#clock')).toHaveText('+00:00');
@@ -1183,6 +1232,9 @@ test('practice grade survives an AI outage and retry sends only structured evide
   await finishAttempt(page);
   await expect(page.locator('#grade')).toHaveText('8%');
   await expect(page.locator('#gradeCount')).toContainText('1 of 12');
+  await expect(page.locator('#coachStatus')).toContainText('No AI request has been sent');
+  expect(sent).toHaveLength(0);
+  await page.click('#retryCoach');
   await expect(page.locator('#coachStatus')).toContainText('unavailable');
   await page.click('#retryCoach');
   await expect(page.locator('#coachText')).toContainText('<b>You checked ABCs.</b>');
@@ -1203,6 +1255,7 @@ test('unmanaged failure adds a ventilation objective and no free credit',async({
   await finishAttempt(page);
   await expect(page.locator('#gradeCount')).toContainText('0 of 13');
   await expect(page.locator('#practiceTip')).toContainText('bag-mask');
+  await page.click('#retryCoach');
   await expect(page.locator('#coachStatus')).toContainText('unavailable');
   await expect(page.locator('#retry')).toBeEnabled();
 });
@@ -1305,9 +1358,15 @@ test('AI report review requires explicit per-report consent, uses only earlier r
   await page.fill('#handoff','Fictional bedside report: effort improved.');
   page.once('dialog',d=>d.accept());
   await page.click('#finish');
+  expect(calls).toHaveLength(0);
+  await page.click('#retryCoach');
   await expect(page.locator('#coachText')).toContainText('Priority improvement');
   await expect(page.locator('#reportCoaching')).toBeVisible();
   const cards=page.locator('.report-coach-card');await expect(cards).toHaveCount(2);
+  await expect(cards.first().locator('.eval-example')).not.toContainText('SpO₂');
+  await expect(cards.last().locator('.eval-example')).toContainText('SpO₂');
+  await expect(page.locator('#outcomeStatus')).toContainText('Transferred to ED');
+  await expect(page.locator('#measuredTrend')).toContainText('No repeat reading recorded');
   await expect(cards.first().getByRole('button',{name:'Review this report with AI'})).toBeDisabled();
   await expect(cards.last().getByRole('button',{name:'Review this report with AI'})).toBeDisabled();
   expect(reportCalls).toHaveLength(0);
@@ -1333,6 +1392,15 @@ test('AI report review requires explicit per-report consent, uses only earlier r
   expect(reportCalls[1].report).not.toContain('Fictional adult breathing difficulty');
   await expect(page.locator('#grade')).toHaveText(grade);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await expect(page.locator('#printSummary')).toBeHidden();
+  await page.emulateMedia({media:'print'});
+  await expect(page.locator('#printSummary')).toBeVisible();
+  await expect(page.locator('#printSummary')).toContainText('Objective completion:');
+  await expect(page.locator('#printSummary')).not.toContainText('Fictional bedside report: effort improved.');
+  await expect(page.locator('#gradeCard')).toBeHidden();
+  const printed=await page.pdf({preferCSSPageSize:true,printBackground:false});
+  expect(printed.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  await page.emulateMedia({media:'screen'});
 });
 
 test('AI fallback is automatic for unmatched fictional questions, supports scripted-only mode and maps to authored facts',async({page})=>{
