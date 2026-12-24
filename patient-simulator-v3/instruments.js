@@ -148,6 +148,50 @@ function examine(key) {
     };
     result = () => ['Your BP: ' + byId('sys').value + '/' + byId('dia').value + ' mmHg',
       'Simulated BP: ' + state.sys + '/' + state.dia + ' mmHg'];
+  } else if(key==='glucose'||key==='bodytemp'){
+    const glucose=key==='glucose';
+    // Use the already-authored case baseline, not random new physiology.
+    const authored=glucose?String(scenario.assessmentFindings?.blood_glucose?.default||'').match(/^(\d+) mg\/dL$/)?.[1]:scenario.initialState?.temperature;
+    const sample=authored===undefined||authored===null?NaN:Number(authored);
+    const units=glucose?'mg/dL':'°F',route=glucose?'Capillary fingertip':'Forehead • infrared';
+    device.innerHTML='<div class="extra-meter-stage"><div class="extra-device '+(glucose?'glucose-device':'temp-device')+'" role="group" aria-label="Simulated '+(glucose?'blood glucose meter':'forehead infrared thermometer')+'">'+
+      '<div class="extra-device-label">'+(glucose?'GLUCOSE':'TEMPERATURE')+'</div><div id="extraMeterLCD" class="extra-lcd"><span id="extraMeterDigits">—</span> <small>'+units+'</small></div>'+
+      '<div class="extra-device-route">'+route+'</div><div class="extra-device-button" aria-hidden="true"></div>'+
+      (glucose?'<div class="meter-strip" id="meterStrip" hidden></div><div class="meter-finger" id="meterFinger" hidden><span id="fingerSample" hidden></span></div>':'<div class="temp-probe" aria-hidden="true"></div><div class="temp-site" id="temperatureSite" aria-hidden="true"></div>')+
+      '</div><p id="extraMeterStatus" role="status"></p><button id="extraMeterStep" type="button" class="primary"></button></div>'+
+      '<label id="extraMeterEntry" hidden>Record your '+(glucose?'blood glucose':'temperature')+' ('+units+')<input id="extraMeterValue" type="number" inputmode="'+(glucose?'numeric':'decimal')+'" step="'+(glucose?'1':'0.1')+'" min="'+(glucose?'1':'50')+'" max="'+(glucose?'999':'120')+'" required></label>';
+    // Timing is simulated pacing, not an assertion about a particular device.
+    const steps=glucose?[
+      ['Prepare professional meter, compatible strip, gloves and single-use lancet','Supplies ready.'],
+      ['Insert test strip','Strip inserted.'],
+      ['Prepare clean, dry fingertip','Fingertip prepared.'],
+      ['Collect sample with single-use lancet','Sample obtained.'],
+      ['Apply sample to strip','Reading sample…'],
+      ['Discard lancet safely and clean equipment','Read the display and document the result.']
+    ]:[
+      ['Prepare infrared thermometer and a dry, unobstructed forehead in shade','Meter and site ready.'],
+      ['Position at the manufacturer-specified distance','Positioned at forehead.'],
+      ['Measure temperature','Measuring…']
+    ];
+    const button=byId('extraMeterStep'),status=byId('extraMeterStatus'),digits=byId('extraMeterDigits'),entry=byId('extraMeterEntry'),value=byId('extraMeterValue');
+    let step=0,complete=false;
+    const validate=()=>{record.disabled=!(complete&&value.validity.valid);};
+    value.oninput=validate;
+    const next=()=>{if(step<steps.length){button.textContent=steps[step][0];button.disabled=false;}else{button.hidden=true;entry.hidden=false;complete=true;validate();value.focus();}};
+    status.textContent=Number.isFinite(sample)?'Ready.':'No case-specific value is authored for this tool.';button.disabled=!Number.isFinite(sample);
+    if(Number.isFinite(sample))next();else button.hidden=true;
+    button.onclick=()=>{if(button.disabled||!dialog.open)return;const idx=step++;status.textContent=steps[idx][1];
+      if(glucose&&idx===1)byId('meterStrip').hidden=false;
+      if(glucose&&idx===2)byId('meterFinger').hidden=false;
+      if(glucose&&idx===3)byId('fingerSample').hidden=false;
+      if(!glucose&&idx===1)byId('temperatureSite').classList.add('positioned');
+      if((glucose&&idx===4)||(!glucose&&idx===2)){
+        button.disabled=true;digits.textContent='…';
+        timer=setTimeout(()=>{if(!dialog.open||!digits.isConnected)return;digits.textContent=glucose?String(sample):sample.toFixed(1);status.textContent='Reading available.';next();},1400);
+      }else if(glucose&&idx===5){byId('fingerSample').hidden=true;next();}else next();
+    };
+    result=()=>['Your '+(glucose?'blood glucose':'temperature')+': '+value.value+' '+units+(glucose?'':' • Forehead infrared'),
+      'Simulated '+(glucose?'blood glucose':'temperature')+': '+(glucose?sample:sample.toFixed(1))+' '+units+(glucose?'':' • Forehead infrared')];
   } else {
     const cap = key === 'capno';
     device.innerHTML = `

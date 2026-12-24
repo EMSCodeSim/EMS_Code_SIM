@@ -8,7 +8,7 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
   const fmt=t=>Number.isFinite(t)?String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'):'not recorded';
   const interval=(later,earlier)=>Number.isFinite(later)&&Number.isFinite(earlier)&&later>=earlier?fmt(later-earlier):null;
   const first=key=>events.find(e=>e.key===key);
-  const assessment=e=>Boolean(e.examId||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.key==='monitor'||e.key==='bp'||e.key==='radial'||e.key==='capno'||e.bvmRecheck);
+  const assessment=e=>Boolean(e.examId||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.key==='monitor'||e.key==='bp'||e.key==='radial'||e.key==='capno'||e.key==='glucose'||e.key==='bodytemp'||e.bvmRecheck);
   const breathing=e=>Boolean(e.fieldPart==='breathing'&&e.examId||e.fieldFindings?.breathing||e.examId==='respirations'||e.examId==='effort'||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.bvmRecheck);
   const measured=new Set(['rr','pulse','spo2','bp']);
   const add=(key,title,status,evidence,feedback)=>rows.push({key,title,status,evidence,feedback});

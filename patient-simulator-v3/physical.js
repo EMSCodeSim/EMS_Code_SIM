@@ -5,6 +5,7 @@ const examRegions = {
   head:[
     ['voice','Speak to the patient',e=>e.failing?'Barely responds to voice.':e.exhausted?'Opens eyes briefly. No verbal response.':e.critical?'Looks at you and answers one word at a time.':e.clip==='improved'?'Alert, calmer and responding in sentences.':'Alert and anxious. Turns toward your voice.'],
     ['airway','Inspect mouth and airway',e=>airway(e)+'No visible foreign body or tongue swelling.'],
+    ['bodytemp','Measure forehead temperature'],
     ...['Left','Right'].map(side=>['eye'+side,side+' eye • Apply penlight',()=>side+' pupil constricts. The opposite pupil constricts with it. Pupils appear equal.'])
   ],
   neck:[
@@ -28,7 +29,8 @@ const examRegions = {
     ['edema','Check both ankles for edema',()=> 'No swelling or pitting at either ankle.'],
     ['refill','Test capillary refill',null,10],
     ['bp','Take manual blood pressure'],
-    ['monitor','Apply pulse oximeter']
+    ['monitor','Apply pulse oximeter'],
+    ['glucose','Measure blood glucose']
   ],
   skin:[
     ['color','Inspect skin color',e=>e.clip==='worsening'?'Pale compared with her arrival appearance.':'Skin appears pink.'],
@@ -151,6 +153,7 @@ function pupilExam(check){
   const [id,label]=check,side=id==='eyeLeft'?'Left':'Right';
   clearExamTask();byId('backExamRegion').hidden=false;byId('examButtons').style.display='none';examFinding.textContent='';
   item(examTask,'h3','Pupil examination');
+  const switchEye=item(examTask,'button','Examine '+(side==='Left'?'right':'left')+' eye instead');switchEye.type='button';switchEye.onclick=()=>pupilExam(examRegions.head.find(e=>e[0]===(side==='Left'?'eyeRight':'eyeLeft')));
   item(examTask,'p','Compare both pupils before, during and after shining the penlight.');
   const eyes=item(examTask,'div','');eyes.id='penlight';eyes.setAttribute('role','img');eyes.setAttribute('aria-label','Simulated left and right pupils; text alternative below');
   for(const name of ['Right','Left']){

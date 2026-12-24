@@ -6,6 +6,8 @@ const actions = {
   monitor: ['Measure SpO₂ and pulse', 15],
   bp: ['Take a manual blood pressure', 60],
   capno: ['Apply waveform capnography', 20],
+  glucose: ['Measure blood glucose', 30],
+  bodytemp: ['Measure forehead temperature', 10],
   history: ['Talk to patient or friend', 10],
   oxygen: ['Start controlled oxygen', 10],
   als: ['Request ALS support', 5],

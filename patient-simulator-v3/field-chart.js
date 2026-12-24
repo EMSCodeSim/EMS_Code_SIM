@@ -23,6 +23,8 @@ function observedFindings(events) {
     }
     if(e.key==='radial'&&Number.isFinite(e.estimate)) add(e,'pulse','Pulse',e.estimate+' /min (manual)'+(e.pulseRhythm?' • '+e.pulseRhythm+' rhythm':''));
     if(e.key==='bp'&&e.measurement) add(e,'bp','Blood pressure',e.measurement.replace(/^Your BP: /,''));
+    if(e.key==='glucose'&&e.measurement)add(e,'glucose','Blood glucose',e.measurement.replace(/^Your blood glucose: /,''));
+    if(e.key==='bodytemp'&&e.measurement)add(e,'bodytemp','Body temperature',e.measurement.replace(/^Your temperature: /,''));
     if(e.key==='lungs'&&(e.measurement||e.partner)) add(e,'lungs','Lung sounds',e.partner?e.sounds:e.measurement.replace(/^Your lung finding: /,''));
     if(e.key==='capno'&&e.measurement){add(e,'capno','Capnography',e.measurement);const match=e.measurement.match(/RR (\d+)\/min/);if(match)add(e,'rr','Respiratory rate',match[1]+'/min (capnography)');}
     if(e.examId&&e.fieldFindings){
@@ -52,7 +54,7 @@ function updateFieldChart(){
   for(const row of rows){
     const g=groups.get(row.key)||[];g.push(row);groups.set(row.key,g);
   }
-  const pinned=['rr','pulse','spo2','bp','lungs','capno','survey','bvmRecheck'];
+  const pinned=['rr','pulse','spo2','bp','glucose','bodytemp','lungs','capno','survey','bvmRecheck'];
   const rank=key=>pinned.includes(key)?pinned.indexOf(key):pinned.length;
   for(const [,group] of [...groups.entries()].sort((a,b)=>rank(a[0])-rank(b[0]))){
     const next=group.at(-1),prior=group.at(-2),card=item(latest,'div','');card.className='chart-entry';card.dataset.findingKey=next.key;

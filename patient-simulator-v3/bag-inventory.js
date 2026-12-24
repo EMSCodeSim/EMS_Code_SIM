@@ -5,8 +5,8 @@
 const bagCategories = [
   {id:'assessment',title:'Assessment & monitoring',icon:'M2 12h4l3-6 4 12 3-6h6',items:[
     ['Stethoscope','lungs','lung sounds auscultation'],['BP cuff','bp','manual blood pressure sphygmomanometer adult pediatric'],['Pulse oximeter','monitor','spo2 pulse ox probe'],['Capnography','capno','ETCO2 waveform'],
-    ['Penlight',null,'pupils eyes','exam:head:'],['Glucometer & supplies',null,'blood glucose lancets test strips'],['Thermometer',null,'temperature'],['Radial pulse timer',null,'watch pulse respiration timing','radial'],
-    ['Capillary refill',null,'fingertip perfusion','exam:limbs:refill'],['AED & pads',null,'defibrillator adult pediatric electrodes']
+    ['Penlight',null,'pupils eyes','exam:head:eyeLeft'],['Glucometer & supplies','glucose','blood glucose lancets test strips'],['Thermometer','bodytemp','temperature forehead infrared'],['Radial pulse timer',null,'watch pulse respiration timing','radial'],
+    ['Capillary refill',null,'fingertip perfusion','exam:limbs:refill'],['AED & pads',null,'defibrillator adult pediatric electrodes','aed']
   ]},
   {id:'airway',title:'Airway & breathing',icon:'M12 3v8m0 0 5-3m-5 3-5-3M9 6C4 6 2 13 3 19c4 2 8 0 8-5M15 6c5 0 7 7 6 13-4 2-8 0-8-5',items:[
     ['Oxygen','oxygen','tank regulator nasal cannula non rebreather mask tubing'],['Bag-valve-mask (BVM)',null,'bag mask ventilation adult pediatric infant','bvm'],
@@ -46,6 +46,7 @@ function inspectBagItem(name,group){
 }
 function useBagItem(name,group,special){
   if(call.finished||call.stopped||call.bvm)return;
+  if(special==='aed'){openAedPractice();return;}
   if(special==='bvm'&&!byId('assistBvm').hidden&&!byId('assistBvm').disabled){byId('assistBvm').click();return;}
   if(special==='radial'&&!byId('action-radial').disabled){byId('action-radial').click();return;}
   if(special?.startsWith('exam:')){

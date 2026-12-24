@@ -155,10 +155,10 @@ test('V3 patient regions and equipment share actions and never advance time on n
   await page.click('#contactNow');
   await skipOpeningVideo(page);
   for (const [area,keys] of Object.entries({
-    face:['primary','history','oxygen','capno'], hand:['radial','monitor'],
+    face:['primary','history','oxygen','capno','bodytemp'], hand:['radial','monitor','glucose'],
     arm:['radial','bp'], chest:['lungs','primary','bronchodilator','reassess'],
     contact:['primary','history','reassess'], crew:['als','transport','wait'],
-    bag:['lungs','bp','monitor','capno','oxygen','bronchodilator']
+    bag:['lungs','bp','monitor','capno','glucose','bodytemp','oxygen','bronchodilator']
   })) {
     const choice=page.locator('[data-area='+area+']');
     expect((await choice.boundingBox()).height).toBeGreaterThanOrEqual(44);
