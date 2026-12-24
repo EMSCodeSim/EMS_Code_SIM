@@ -56,4 +56,7 @@ test('complete independent call still produces actionable decision-quality evide
  await expect(page.locator('#coachText')).toContainText('no response impression');await expect(page.locator('#decisionQuality')).toContainText('no automatic clinical pass/fail');
  await expect(page.locator('#therapyEntries')).toContainText('Completed individual ABC observations');
  await expect(page.locator('#coachStatus')).toContainText('No AI request has been sent');
+ await expect(page.locator('#caseLessonCard')).toBeVisible();await expect(page.locator('#caseLessonDialog')).toBeHidden();await page.click('#openCaseLesson');
+ await expect(page.locator('#caseLessonBody')).toContainText('Inside the airway');await page.click('#closeCaseLesson');
+ await expect(page.locator('#grade')).toHaveText('100%');await expect(page.locator('#gradeCount')).toHaveText('12 of 12 objectives recorded');
 });

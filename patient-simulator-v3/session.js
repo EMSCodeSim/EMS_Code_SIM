@@ -348,6 +348,7 @@ function finishCall(incomplete) {
   renderDecisionReplay();
   renderModelReview();
   renderReportCoaching();
+  prepareCaseLesson(scenario.scenarioMetadata.id);
   byId('reportTitle').focus();
   window.scrollTo(0,0);
 }
