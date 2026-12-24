@@ -1095,6 +1095,13 @@ test('transport preserves care, requires a manual exam and records a simulated r
   await photo.evaluate(img=>img.decode());
   await expect(photo).toBeInViewport({ratio:0.9});
   await expect(page.locator('#handoff')).toBeInViewport();
+  if(page.viewportSize().width>=1100){
+    const chart=await page.locator('#fieldChart').boundingBox(),box=await page.locator('#handoff').boundingBox(),image=await photo.boundingBox(),dock=await page.locator('#workspaceDock').boundingBox();
+    expect(box.x+box.width).toBeLessThanOrEqual(chart.x+1);
+    expect(image.x+image.width).toBeLessThanOrEqual(chart.x+1);
+    expect(chart.y).toBeGreaterThanOrEqual(dock.y+dock.height-1);
+    expect(await page.locator('#handoff').evaluate(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.right-12,r.top+r.height/2)===e;})).toBe(true);
+  }
   await page.fill('#handoff','Effort improved after treatment');
   page.once('dialog',d=>d.accept());
   await finishAttempt(page);
