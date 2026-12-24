@@ -67,9 +67,10 @@ byId('allRegions').onclick = examMap;
 document.addEventListener('visibilitychange',()=>{
   if (document.hidden && physical.open) physical.close();
 });
-for (const site of physical.querySelectorAll('[data-site]')) {
-  site.onclick = () => physical.querySelector('[data-zone="'+site.dataset.site+'"]').click();
-}
+byId('anatomy').addEventListener('click',event=>{
+  const site = event.target.closest('[data-site]');
+  if (site) physical.querySelector('[data-zone="'+site.dataset.site+'"]').click();
+});
 for (const zone of physical.querySelectorAll('[data-zone]')) {
   zone.onclick = () => {
     byId('examMap').hidden = true;

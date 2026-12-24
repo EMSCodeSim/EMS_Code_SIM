@@ -53,7 +53,9 @@ function depart(method,loading) {
   byId('action-transport').querySelector('small').textContent = '✓ '+stamp(start);
   byId('patientTitle').textContent = 'On the stretcher';
   byId('prompt').textContent = 'Select a region or open the physical exam. Use your findings to assess change.';
-  byId('examPatient').alt = 'Patient on the ambulance stretcher. Select an exam region below.';
+  byId('anatomy').querySelector('svg').replaceWith(byId('cotMap').content.cloneNode(true));
+  byId('anatomy').classList.remove('fallback');
+  byId('examPatient').alt = 'Patient reclined on the ambulance stretcher with her legs extended. Select a numbered exam region below.';
   byId('examPatient').src = 'ambulance.webp';
   byId('trip').hidden = false;
   byId('action-history').querySelector('span').textContent = 'Talk to patient';

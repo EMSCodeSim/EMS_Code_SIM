@@ -877,8 +877,18 @@ test('calibrated patient footage has one cycle per simulated breath at slow and 
   for(const [rate,count] of counts) expect(count).toBe(rate);
 });
 
-test('the six patient photo pins open the corresponding exams without advancing time',async({page})=>{
+for (const inTransit of [false,true]) test((inTransit?'Ambulance ':'Park ')+'the six patient photo pins open the corresponding exams without advancing time',async({page})=>{
   await bvmCase(page,0);
+  if(inTransit){
+    await page.click('#action-transport');
+    await loadAmbulance(page);
+    await expect(page.locator('#appearance')).toContainText('Reclined');
+    for(const area of ['face','arm','chest','hand']){
+      const target=page.locator('[data-area='+area+']');
+      await target.click();
+      await expect(target).toHaveAttribute('aria-pressed','true');
+    }
+  }
   await page.click('#openExam');
   await expect(page.locator('#examPatient')).toBeVisible();
   await page.locator('#examPatient').evaluate(img=>img.decode());
@@ -894,7 +904,7 @@ test('the six patient photo pins open the corresponding exams without advancing 
     await expect(page.locator('#regionTitle')).toHaveText(region);
     await page.click('#allRegions');
   }
-  await expect(page.locator('#clock')).toHaveText('+00:00');
+  await expect(page.locator('#clock')).toHaveText(inTransit?'+00:20':'+00:00');
   expect(await page.locator('#physical').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
 });
 

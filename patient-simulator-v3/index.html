@@ -274,15 +274,19 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #tripReport li,#tripReport p{overflow-wrap:anywhere}
 #scene.travel #clip,#scene.travel #watch{display:none}
 #scene.travel #portrait{aspect-ratio:4/3;background:linear-gradient(#102739,#17384b) center/cover}
-#scene.travel #portrait.loaded{background:url('ambulance.webp') center 3%/cover}
-#scene.travel [data-area=face]{--x:57%;--y:15%}
-#scene.travel [data-area=chest]{--x:52%;--y:60%}
-#scene.travel [data-area=arm]{--x:31%;--y:40%}
-#scene.travel [data-area=hand]{--x:68%;--y:90%}
-#scene.travel [data-area=hand]::after{left:auto;right:38px}
-#scene.travel #regions [data-area=arm]::after{left:auto;right:38px}
-
-#tripThumb{width:64px;height:74px;object-fit:cover;object-position:center top;border-radius:8px}
+#scene.travel #portrait.loaded{background:url('ambulance.webp') center/cover}
+#scene.travel [data-area=face]{--x:20%;--y:10%}
+#scene.travel [data-area=chest]{--x:36%;--y:42%}
+#scene.travel [data-area=arm]{--x:15%;--y:57%}
+#scene.travel [data-area=hand]{--x:48%;--y:86%}
+#scene.travel #regions [data-area=chest]::after{left:38px;right:auto}
+#scene.travel #anatomy:not(.fallback){display:grid;grid-template-columns:1fr 1fr;gap:7px;aspect-ratio:auto;background:transparent}
+#scene.travel #anatomy::after{display:none}
+#scene.travel #anatomy button{position:static;transform:none;text-align:left;counter-increment:examZone}
+#scene.travel #anatomy{counter-reset:examZone}
+#scene.travel #anatomy button::before{content:counter(examZone);display:inline-grid;place-items:center;width:1.45em;height:1.45em;margin-right:5px;border-radius:50%;background:#63ffdb;color:#062133}
+#scene.travel #anatomy:not(.fallback) :is(img,svg){position:static;grid-area:1/1/2/3;aspect-ratio:4/3;height:auto;border-radius:12px}
+#tripThumb{width:84px;height:64px;object-fit:cover;border-radius:8px}
 #tripHeader{display:flex;align-items:center;gap:12px}
 #tripHeader>div{flex:1}
 #transfer,#radio{max-height:90dvh;overflow:auto}
@@ -407,6 +411,26 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div class="row"><h2 id="examTitle">Physical exam</h2><button id="examClose">Done</button></div>
 <div id="examMap">
 <p class="muted">Tap the patient or a label. Only exams advance the clock.</p>
+<template id="cotMap">
+<svg viewBox="0 0 400 300" aria-hidden="true">
+<g class="pins" fill="#63ffdb" stroke="#092c36" stroke-width="2">
+<circle cx="67" cy="31" r="13"/><circle cx="87" cy="96" r="13"/>
+<circle cx="143" cy="129" r="13"/><circle cx="157" cy="171" r="13"/>
+<circle cx="54" cy="154" r="13"/><circle cx="285" cy="235" r="13"/>
+<g fill="#062133" text-anchor="middle" stroke="none" style="font:bold 17px system-ui">
+<text x="67" y="37">1</text><text x="87" y="102">2</text>
+<text x="143" y="135">3</text><text x="157" y="177">4</text>
+<text x="54" y="160">5</text><text x="285" y="241">6</text>
+</g></g>
+<g fill="transparent" style="cursor:pointer">
+<path data-site="head" d="M14 4H115V81H51L14 68Z"/>
+<path data-site="neck" d="M54 81H119L124 111H90L54 99Z"/>
+<path data-site="chest" d="M86 111H125L128 96L169 112L180 144L92 156Z"/>
+<path data-site="abdomen" d="M92 156L180 144L212 186L152 226L98 190Z"/>
+<path data-site="skin" d="M26 103H85L95 190L148 226L133 249L54 212L21 154Z"/>
+<path data-site="limbs" d="M135 251L155 226L213 188L400 206V300L169 279Z"/>
+</g></svg>
+</template>
 <div id="anatomy">
 <img id="examPatient" src="exam-patient.webp" width="1086" height="1448" alt="The asthma patient seated on the park bench. Select an exam region below.">
 <svg viewBox="0 0 300 400" aria-hidden="true">

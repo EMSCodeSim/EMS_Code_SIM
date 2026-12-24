@@ -108,9 +108,10 @@ function condition(call) {
     failing ? 'Barely responds to voice. Very shallow, irregular breaths. Unable to speak.' :
     exhausted ? 'Drowsy. Chest rise is smaller and breaths are slowing. No verbal response.' :
     critical ? 'Struggling for each breath. Increasingly tired, one word at a time.' :
-    distress >= 1.4 ? 'Leaning forward, visibly anxious. Only a few words at a time.' :
+    distress >= 1.4 ? (started.transport ? 'Visibly anxious on the stretcher. Only a few words at a time.' : 'Leaning forward, visibly anxious. Only a few words at a time.') :
     improved ? 'Speaking in longer sentences. Less effort, still short of breath.' :
-    'Upright, using accessory muscles. Speaking in short phrases.';
+    (started.transport ? 'Reclined on the stretcher, using accessory muscles. Speaking in short phrases.' :
+      'Upright, using accessory muscles. Speaking in short phrases.');
   const rate = (22+10*distress)*(1-fatigue) + 10*fatigue;
   const baselineSat = 92-3*distress+oxygen*(3+2*distress)-8*fatigue-17*failure;
   return {
