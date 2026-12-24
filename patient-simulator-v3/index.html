@@ -157,7 +157,11 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #surveyTools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
 #toggleLabels{padding:5px 9px;white-space:nowrap;font-size:.85rem}
 #survey .surveyResponse{display:grid;grid-template-columns:1fr minmax(180px,28%);gap:12px;align-items:start}
-#survey .surveyResponse #contactNow{margin:0}
+#survey .surveyActions{display:grid;gap:8px}
+#survey .surveyResponse #contactNow,#waitSceneSafety{margin:0;width:100%;min-height:48px}
+#waitSceneSafety{border-color:#c6a05c;color:#ffda99}
+#waitSceneSafety small{display:inline;margin:0 0 0 5px;font-size:.8rem;opacity:.8}
+#waitSceneSafety:disabled{opacity:.65}
 @media(max-width:650px){#survey .surveyResponse{grid-template-columns:1fr;gap:8px}}
 #surveyInfo{background:#0b1b2b;border-radius:12px;padding:12px;align-self:center}
 #surveyInfo p{margin:6px 0;line-height:1.4}
@@ -525,7 +529,8 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <p id="surveyResult">A woman is sitting on a bench near the pavilion. Several people are nearby.</p></div>
 <button id="followClue" hidden></button>
 </div>
-<button id="contactNow" class="primary">Approach patient →</button>
+<div class="surveyActions"><button id="contactNow" class="primary">Approach patient →</button>
+<button id="waitSceneSafety" type="button">Wait for scene safety <small>+30s</small></button></div>
 </div>
 </section>
 <div id="scene" hidden>
