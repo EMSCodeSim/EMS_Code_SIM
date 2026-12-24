@@ -37,7 +37,7 @@ test('homepage keeps three training starts and seven shortcuts at desktop and ph
     }
     for (const [label, href] of [
       ['Practice a skill', '/vitals/'],
-      ['Run a patient call', '/vitals/scenario-launcher.html'],
+      ['Run a patient call', '/patient-simulator-v3/'],
       ['Prepare for the NREMT', '/nremt-cognitive-prep.html']
     ]) {
       const link = starts.getByRole('link', { name: label });
@@ -91,7 +91,7 @@ test('homepage keeps three training starts and seven shortcuts at desktop and ph
     await expect(starts.getByRole('link')).toHaveCount(3);
     for (const [label, href] of [
       ['Practice a skill', '/vitals/'],
-      ['Run a patient call', '/vitals/scenario-launcher.html'],
+      ['Run a patient call', '/patient-simulator-v3/'],
       ['Prepare for the NREMT', '/nremt-cognitive-prep.html']
     ]) {
       const link = starts.getByRole('link', { name: label });
