@@ -142,7 +142,7 @@ function renderFocusedAssessmentReview(){
   const stroke=item(zone,'details','');item(stroke,'summary','Stroke screening • observed vs recorded');
   if(!checks.length)item(stroke,'p','No stroke screen performed.');
   for(const e of checks)item(stroke,'p',stamp(e.time)+' • '+e.sceneLabel+' — observation: '+e.focusCue+' Your interpretation: '+(e.focusInterpretation||'Not recorded')+'.');
-  item(stroke,'p','This limited screen is not a stroke diagnosis or exclusion. Breathing distress may limit participation. Review with your instructor.');
+  item(stroke,'p','Breathing distress may limit participation; this screen does not establish or exclude stroke.');
   const mental=item(zone,'details','');item(mental,'summary','Responsiveness • observed vs recorded');
   const mentalChecks=call.events.filter(e=>e.focusMentalKey);
   if(!mentalChecks.length)item(mental,'p','No responsiveness check performed.');

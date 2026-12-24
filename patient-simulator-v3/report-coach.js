@@ -87,13 +87,13 @@ function renderReportCoaching(){
         item(results,'h4','What to improve');
         const improvements=fields.filter(key=>data[key]!=='present');
         for(const key of improvements)item(results,'p',reportCriteria[key][0]+' ('+data[key]+'): '+reportCriteria[key][1]);
-        if(!improvements.length)item(results,'p','All six communication elements were classified as present. Check accuracy and conciseness with your instructor.');
+        if(!improvements.length)item(results,'p','All six communication elements were classified as present. Check accuracy and conciseness.');
         item(results,'h4','Compare with recorded findings');
         item(results,'p',data.evidenceMatch==='possible_mismatch'?'Possible mismatch in '+reportCriteria[data.evidenceDetail][0]+'. '+reportCriteria.evidence[1]:data.evidenceMatch==='consistent'?'Comparable statements appear consistent with the recorded simulated evidence; confirm with the chart.':'There was insufficient recorded evidence for a reliable comparison. Do not assume missing measurements.');
         item(results,'p',data.clarity==='clear'?'The report appears organized and concise.':data.clarity==='could_be_clearer'?'Try putting the main concern first, followed by observations, care, response and the receiving-team request.':'The report is too limited to assess clarity confidently.');
         item(results,'h4','Try this next');
-        item(results,'p',data.priority==='none'?'Repeat the report using the checklist above and instructor feedback.':reportCriteria[data.priority][1]);
-        status.textContent='AI communication feedback only. Verify with your instructor; this does not change your practice score.';
+        item(results,'p',data.priority==='none'?'Repeat the report using the checklist above.':reportCriteria[data.priority][1]);
+        status.textContent='AI communication feedback • verify against your chart. Score unchanged.';
         request.textContent='Review again';
       }catch{
         status.textContent='AI report review unavailable. Your report and private checklist are still available.';

@@ -31,10 +31,10 @@ function renderCoachSummary(strengths,improvements,question,review,practice){
   const grid=item(target,'div','');grid.className='eval-coach-grid';
   const card=(title,lines,empty)=>{const box=item(grid,'article','');item(box,'h3',title);if(lines.length){const ul=item(box,'ul','');for(const line of lines)item(ul,'li',line);}else item(box,'p',empty);};
   card('What went well • recorded actions',strengths,'No scored objectives recorded yet. Start with the opening assessment.');
-  card('Priority improvements',improvements,'Review the recorded decision sequence with your instructor.');
+  card('Priority improvements',improvements,'Review the recorded decision sequence.');
   if(review){item(target,'h3','Decision to reconsider');item(target,'p',review);}
   if(practice){item(target,'h3','Next practice task');item(target,'p',practice);}
-  item(target,'h3','Discuss with your instructor');item(target,'p',question);
+  item(target,'h3','Reflection question');item(target,'p',question);
 }
 function renderPrintSummary(objectives,score,credit){
   const box=byId('printSummary');box.replaceChildren();
@@ -58,9 +58,9 @@ function renderPrintSummary(objectives,score,credit){
   item(box,'p','Radio reports: '+(call.trip?.reports.length||0)+' • Bedside transfer: '+(call.handoffComplete?'Recorded':'Not completed'));
   item(box,'p',byId('practiceTip').textContent);
   const ai=item(box,'p','');ai.id='printAiPriority';ai.hidden=true;
-  item(box,'h2','Instructor notes / discussion');item(box,'p','Name / date: _________________________');
+  item(box,'h2','Practice notes');item(box,'p','Name / date: _________________________');
   item(box,'div','').className='print-notes';
-  item(box,'small','Educational simulation only. Review local protocols, timing, findings and clinical judgment with an instructor.');
+  item(box,'small','Training simulation • not for patient care or certification.');
 }
 function gradeAttempt(checks) {
   const trip = call.trip;
@@ -75,7 +75,7 @@ function gradeAttempt(checks) {
   if (condition(call).failing || call.bvm) {
     objectives.push({label:'Completed assisted breath with chest rise',
       event:call.events.find(e=>e.bvmOxygen !== undefined && e.supported),
-      hint:'Review the bag-mask station and the recorded chest rise with your instructor.'});
+      hint:'Review the bag-mask station and recorded chest rise.'});
   }
   const credit = objectives.filter(o=>o.event).length;
   const score = Math.round(100*credit/objectives.length);
@@ -96,7 +96,7 @@ function gradeAttempt(checks) {
   const missing = objectives.filter(o=>!o.event);
   byId('practiceTip').textContent = missing.length
     ? 'Practice next • '+(objectives[12] && !objectives[12].event ? objectives[12] : missing[0]).hint
-    : 'All objectives recorded. Review the sequence and timing of your actions with your instructor.';
+    : 'All objectives recorded. Review the sequence and timing of your actions.';
   const evidence = {
     elapsed:call.time,
     times:objectives.map(o=>o.event ? o.event.time : null),
@@ -111,7 +111,7 @@ function gradeAttempt(checks) {
   const localMissing=objectives.filter(o=>!o.event);
   const strengths=localDone.slice(0,3).map(o=>stamp(o.event.time)+' • '+o.label+(o.event.partner?' (partner)':'')+' recorded.');
   const improvements=localMissing.slice(0,3).map(o=>o.label+' not recorded. '+o.hint);
-  if(!improvements.length)improvements.push('Compare the recorded sequence and timing with your instructor; completion does not establish correctness.');
+  if(!improvements.length)improvements.push('Compare the recorded sequence and timing; completion does not establish correctness.');
   renderCoachSummary(strengths,improvements,'Choose one decision in the replay. What did you know then, and what would you check on a repeat attempt?');
   renderPrintSummary(objectives,score,credit);
   const retry=byId('retryCoach');
@@ -200,7 +200,7 @@ function renderDecisionReplay(){
     const later=observedFindings(events.slice(index+1)).slice(0,4);
     item(card,'strong','What was documented next');
     if(later.length){const list=item(card,'ul','');for(const row of later)item(list,'li',stamp(row.time)+' • '+row.label+': '+row.value);}
-    else item(card,'p','No subsequent findings recorded; review why with your instructor.');
+    else item(card,'p','No subsequent findings recorded; consider why.');
     const reference=item(card,'details','');item(reference,'summary','Reveal simulated reference at this time (may include unmeasured values)');
     item(reference,'p',event.stage+' • RR '+event.rr+'/min • Pulse '+event.pulse+'/min • SpO₂ '+event.sat+'%. '+event.appearance+' '+event.sounds);
     item(card,'p','Reflect: What did you know at this moment? What would you check or change on a repeat attempt?');

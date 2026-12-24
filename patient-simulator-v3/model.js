@@ -167,7 +167,7 @@ function review(call) {
     ['History and prior inhaler use',history,'Review prior attempts and response with the crew.'],
     ['Oxygen support',first('oxygen') || call.events.find(e=>e.bvmOxygen),'Discuss hypoxemia and oxygen targets under local protocol.'],
     ['ALS request',first('als'),'Discuss early escalation for severe distress.'],
-    ['Authorized bronchodilator',first('bronchodilator'),'Review eligibility and scope with your instructor.'],
+    ['Authorized bronchodilator',first('bronchodilator'),'Review eligibility and scope.'],
     ['Urgent transport',first('transport'),'Discuss when to initiate transfer and continue care en route.'],
     ['Repeat assessment after latest treatment',repeat,'Recheck effort and air entry alongside SpO₂ after interventions.']
   ];

@@ -18,7 +18,7 @@ test('compact workspace and independent assessment record only learner findings'
   await page.click('[data-field-part=circulation]');await fillFinding(page,'Circulation • pulse quality finding','Radial pulse palpable');await page.getByRole('button',{name:'Record finding'}).click();
   await page.click('#closeFieldAssessment');await expect(page.locator('#clock')).toHaveText('+00:15');await expect(page.locator('#chartCount')).toHaveText('3 findings');
   await page.click('#openTalk');await expect(page.locator('#talkQuestionIdeas')).toBeHidden();await page.click('#leaveTalk');
-  page.once('dialog',d=>d.accept());await page.click('#endIncomplete');await expect(page.locator('#fieldModeReview')).toContainText('Airway open');await expect(page.locator('#fieldModeReview')).toContainText('Simulated reference');await expect(page.locator('#feedback')).toContainText('Initial ABC check');await expect(page.locator('#qualityRubric')).toContainText('Recognition & assessment');await page.locator('#qualityRubric select').first().selectOption('Needs coaching');await expect(page.locator('#qualityRubric .rating-print').first()).toHaveText('Needs coaching');expect(errors).toEqual([]);
+  page.once('dialog',d=>d.accept());await page.click('#endIncomplete');await expect(page.locator('#fieldModeReview')).toContainText('Airway open');await expect(page.locator('#fieldModeReview')).toContainText('Simulated reference');await expect(page.locator('#feedback')).toContainText('Initial ABC check');await expect(page.locator('#qualityRubric')).toContainText('Recognition & assessment');await expect(page.locator('#qualityRubric select').first()).toBeHidden();await page.locator('#qualityReviewTools > summary').click();await page.locator('#qualityRubric select').first().selectOption('Needs coaching');await expect(page.locator('#qualityRubric .rating-print').first()).toHaveText('Needs coaching');expect(errors).toEqual([]);
 });
 test('partner text task needs confirmation and runs concurrently; multiple patient questions preserve time and evidence',async({page})=>{
   await start(page);await page.click('#openTalk');await page.click('#askPartner');await page.fill('#question','Please obtain vital signs');await page.press('#question','Enter');
@@ -84,4 +84,30 @@ test('quick-pick draft survives tool switching, and fresh observation resets it 
  await page.click('#closeFieldAssessment');await page.click('[data-workspace=crew]');for(let i=0;i<4;i++){if(await page.locator('#patientViewNotice').isVisible())break;await page.click('#action-wait');}await page.click('[data-workspace=assess]');await expect(page.getByRole('button',{name:'Increased effort',exact:true})).toHaveAttribute('aria-pressed','true');
  page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Observe current patient • +5s'}).click();await expect(page.getByRole('button',{name:'Increased effort',exact:true})).toHaveAttribute('aria-pressed','true');
  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Observe current patient • +5s'}).click();await expect(page.locator('.quick-picks button[aria-pressed=true]')).toHaveCount(0);await expect(page.getByRole('button',{name:'Record finding',exact:true})).toBeDisabled();await expect(page.locator('#chartCount')).toHaveText('0 findings');
+});
+
+test('learner screens are uncluttered, optional review tools remain available',async({page})=>{
+ await page.goto('/patient-simulator-v3/');
+ await expect(page.locator('#reactiveLab')).toHaveJSProperty('open',false);
+ await expect(page.locator('#reactiveVariant')).toBeHidden();
+ await expect(page.locator('#copyCaseLink')).toBeHidden();
+ await expect(page.locator('#standardReviewLabel')).toHaveText('Training simulation • not for patient care or certification.');
+ await expect(page.locator('#reactiveNotice')).toBeHidden();
+ await page.click('#arrive');await page.click('#contactNow');
+ if((await page.locator('#watch').innerText()).includes('Skip'))await page.click('#watch');
+ await page.click('[data-workspace=assess]');await page.getByRole('button',{name:'Focused assessments',exact:true}).click();
+ await page.click('#showStrokeExam');await expect(page.locator('#focusStrokePanel')).not.toContainText(/instructor review/i);
+ await page.click('#showMentalExam');await expect(page.locator('#focusMentalPanel')).not.toContainText(/instructor review/i);
+ await page.click('#closeFocusedAssessment');await page.click('#openTalk');
+ await expect(page.locator('#talkAiNotice')).toContainText('Do not enter real patient details');
+ await page.click('#leaveTalk');
+ page.once('dialog',d=>d.accept());await page.click('#endIncomplete');
+ await expect(page.locator('#decisionReviewTools')).toHaveJSProperty('open',false);
+ await expect(page.locator('#decisionEvidence')).toBeHidden();
+ await expect(page.locator('#qualityReviewTools')).toHaveJSProperty('open',false);
+ await expect(page.locator('#qualityRubric')).toBeHidden();
+ await expect(page.locator('#fieldModeRows')).toBeVisible();
+ await expect(page.locator('#coachText')).toBeVisible();
+ await page.locator('#decisionReviewTools > summary').click();
+ await expect(page.locator('#decisionEvidence')).toBeVisible();
 });

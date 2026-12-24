@@ -1321,6 +1321,10 @@ test('V3 blind case, chart, unread communication and instructor review remain ev
   page.once('dialog',d=>d.accept());
   await page.click('#endIncomplete');
   await expect(page.locator('#instructorRefs')).toBeVisible();
+  await expect(page.locator('#instructorRefs')).toHaveJSProperty('open',false);
+  await expect(page.locator('#decisionReviewTools')).toHaveJSProperty('open',false);
+  await expect(page.locator('#decisionEvidence select').first()).toBeHidden();
+  await page.locator('#decisionReviewTools > summary').click();
   await expect(page.locator('#decisionReview')).toContainText('Not reviewed');
   await expect(page.locator('#decisionReview')).toContainText('Bedside transfer Not completed');
   await page.locator('#decisionEvidence select').first().selectOption('Needs coaching');
@@ -1492,6 +1496,7 @@ test('reactive lab is optional, case seed reproducible and instructor scoring is
   await expect(page.locator('#decisionReplay')).toContainText('Reveal simulated reference');
   await expect(page.locator('#rubricScore')).toContainText('Not finalized');
   const grade=await page.locator('#grade').innerText();
+  await page.locator('#decisionReviewTools > summary').click();
   const rubric=page.locator('#rubricFields select');await expect(rubric).toHaveCount(5);
   const judgments=['1','.5','0','na','1'];for(let i=0;i<5;i++)await rubric.nth(i).selectOption(judgments[i]);
   await expect(page.locator('#rubricScore')).toContainText('56%');

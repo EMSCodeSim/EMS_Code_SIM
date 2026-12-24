@@ -21,7 +21,7 @@ function openBvm() {
   byId('bvm').hidden = false;
   updateTrip();
   byId('bvmTitle').focus();
-  byId('bvmGuide').textContent = 'Follow instructor guidance. Volume and pressure are not measured.';
+  byId('bvmGuide').textContent = 'Volume and pressure are not measured.';
   byId('bvmState').textContent = 'Check breathing and pulse before assisting.';
   byId('bvmFeedback').textContent = 'Watch for chest rise. Allow full exhalation.';
   byId('bvmTime').textContent = '+' + stamp(call.time);
@@ -64,7 +64,7 @@ function bvmStatus() {
   byId('bvmState').textContent = 'Pulse present • ' + (e.arrest ? 'No spontaneous breaths.' : 'Shallow, inadequate breathing.');
   byId('bvmGuide').textContent = (e.arrest ?
     'Adult with pulse and apnea • One breath every 6 seconds. Recheck pulse every 2 minutes.' :
-    'Assist with the patient’s effort. Follow instructor guidance for timing.') +
+    'Assist with the patient’s effort.') +
     ' Each cycle advances six simulated seconds. Allow full exhalation. Volume and pressure are not measured.';
 }
 byId('bvmCheck').onclick = () => {
