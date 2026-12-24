@@ -15,7 +15,7 @@ test('compact workspace and independent assessment record only learner findings'
   await expect(page.locator('#clock')).toHaveText('+00:05');await expect(page.locator('#fieldObservationRows .observation-visual details')).toHaveJSProperty('open',false);await expect(page.locator('#fieldObservationRows .evidence-cue')).toHaveCount(0);await expect(page.locator('#finding')).not.toContainText('No visible foreign body');await expect(page.locator('#chartCount')).toHaveText('0 findings');
   await fillFinding(page,'Airway finding','Airway open');await page.getByRole('button',{name:'Record finding'}).click();await expect(page.locator('#chartCount')).toHaveText('1 finding');
   await page.click('[data-field-part=breathing]');await expect(page.locator('#fieldObservationRows video')).toHaveCount(1);await expect(page.locator('#fieldObservationRows .observation-visual details')).toHaveJSProperty('open',false);await expect(page.locator('#fieldObservationRows .evidence-cue')).toHaveCount(0);await fillFinding(page,'Breathing effort finding','Increased effort');await page.getByRole('button',{name:'Record finding'}).click();
-  await page.click('[data-field-part=circulation]');await fillFinding(page,'Circulation • pulse quality finding','Radial pulse palpable');await page.getByRole('button',{name:'Record finding'}).click();
+  await page.click('[data-field-part=circulation]');await fillFinding(page,'Circulation • skin & pulse finding','Radial pulse palpable');await page.getByRole('button',{name:'Record finding'}).click();
   await page.click('#closeFieldAssessment');await expect(page.locator('#clock')).toHaveText('+00:15');await expect(page.locator('#chartCount')).toHaveText('3 findings');
   await page.click('#openTalk');await expect(page.locator('#talkQuestionIdeas')).toBeHidden();await page.click('#leaveTalk');
   page.once('dialog',d=>d.accept());await page.click('#endIncomplete');await expect(page.locator('#fieldModeReview')).toContainText('Airway open');await expect(page.locator('#fieldModeReview')).toContainText('Simulated reference');await expect(page.locator('#feedback')).toContainText('Initial ABC check');await expect(page.locator('#qualityRubric')).toContainText('Recognition & assessment');await expect(page.locator('#qualityRubric select').first()).toBeHidden();await page.locator('#qualityReviewTools > summary').click();await page.locator('#qualityRubric select').first().selectOption('Needs coaching');await expect(page.locator('#qualityRubric .rating-print').first()).toHaveText('Needs coaching');expect(errors).toEqual([]);
@@ -110,4 +110,36 @@ test('learner screens are uncluttered, optional review tools remain available',a
  await expect(page.locator('#coachText')).toBeVisible();
  await page.locator('#decisionReviewTools > summary').click();
  await expect(page.locator('#decisionEvidence')).toBeVisible();
+});
+
+test('circulation still and manual tools preserve findings, time and draft picks',async({page})=>{
+ await start(page,null);await page.click('[data-workspace=assess]');await page.click('[data-field-part=circulation]');
+ const photo=page.locator('#fieldObservationRows .observation-visual img');
+ await expect(photo).toBeVisible();await expect(photo).toHaveAttribute('src',/poses\/park-initial\.webp/);await expect.poll(()=>photo.evaluate(i=>i.complete&&i.naturalWidth>0)).toBe(true);
+ await expect(page.locator('#fieldObservationRows video')).toHaveCount(0);
+ await expect(page.locator('#fieldObservationRows .observation-visual details')).toHaveJSProperty('open',false);
+ await expect(page.locator('#fieldObservationRows .quick-picks button[aria-pressed=true]')).toHaveCount(0);
+ await page.getByRole('button',{name:'Pale',exact:true}).click();await page.getByRole('button',{name:'Palpable — strong',exact:true}).click();
+ await expect(page.locator('#chartCount')).toHaveText('0 findings');await expect(page.locator('#clock')).toHaveText('+00:05');
+ await page.getByRole('button',{name:'Manual blood pressure',exact:true}).click();
+ await expect(page.locator('#instrument')).toBeVisible();await page.click('#abandon');await expect(page.locator('#fieldAssessment')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Pale',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Count radial pulse',exact:true}).click();await expect(page.locator('#pulseDialog')).toBeVisible();await page.click('#cancel');await expect(page.locator('#fieldAssessment')).toBeVisible();
+ await page.getByRole('button',{name:'Pulse oximeter',exact:true}).click();await expect(page.locator('#instrument')).toBeVisible();await page.click('#abandon');await expect(page.locator('#fieldAssessment')).toBeVisible();
+ await expect(page.locator('#clock')).toHaveText('+00:05');await expect(page.locator('#chartCount')).toHaveText('0 findings');
+ await page.getByRole('button',{name:'Capillary refill',exact:true}).click();await expect(page.locator('#physical')).toBeVisible();await expect(page.locator('#startExam')).toBeVisible();await page.clock.install();await page.click('#startExam');await page.clock.fastForward(8500);await page.selectOption('#examAnswer','Under 2 seconds');await page.click('#saveExam');
+ await expect(page.locator('#clock')).toHaveText('+00:15');await page.click('#examClose');await expect(page.locator('#fieldAssessment')).toBeVisible();await expect(page.locator('#chartCount')).toHaveText('1 finding');
+ await page.getByRole('button',{name:'Feel skin temperature',exact:true}).click();await expect(page.locator('#examFinding')).toContainText('warm');await page.click('#examClose');await expect(page.locator('#fieldAssessment')).toBeVisible();
+ await page.getByRole('button',{name:'Check skin moisture',exact:true}).click();await expect(page.locator('#examFinding')).toContainText('damp');await page.click('#examClose');await expect(page.locator('#fieldAssessment')).toBeVisible();
+ await expect(page.locator('#clock')).toHaveText('+00:25');await expect(page.locator('#chartCount')).toHaveText('3 findings');
+ await expect(page.getByRole('button',{name:'Pale',exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.getByRole('button',{name:'Palpable — strong',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Record finding',exact:true}).click();await expect(page.locator('#chartCount')).toHaveText('4 findings');await expect(page.locator('#chartLatest')).toContainText('Pale • Palpable — strong');
+ await expect(page.locator('#clock')).toHaveText('+00:25');
+});
+test('circulation during transport shows cot still, not park footage',async({page})=>{
+ await start(page,null);await page.click('[data-workspace=transport]');await page.check('#transferForm input[value=crew]');await page.check('#secureCot');await page.click('#depart');
+ await page.click('[data-workspace=assess]');await page.click('[data-field-part=circulation]');
+ await expect(page.locator('#fieldObservationRows .observation-visual img')).toHaveAttribute('src',/ambulance\.webp|poses\/cot-/);
+ await expect(page.locator('#fieldObservationRows video')).toHaveCount(0);
+ await expect(page.locator('#fieldObservationRows .observation-visual details')).toHaveJSProperty('open',false);
 });
