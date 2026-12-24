@@ -93,6 +93,8 @@ for (const zone of physical.querySelectorAll('[data-zone]')) {
       item(control,'span',independent&&id==='effort'?'Observe chest movement and effort':label);
       control.onclick = () => {
         if(typeof fieldMode==='function'&&fieldMode()==='independent'&&['expansion','effort','neckEffort'].includes(id)){physical.close();openFieldAssessment();byId('fieldObservationRows').querySelector('[data-field-part=breathing]')?.click();return;}
+        if(independent&&id==='color'){physical.close();openFieldAssessment();byId('fieldObservationRows').querySelector('[data-field-part=circulation]')?.click();return;}
+        if(id.startsWith('eye')){pupilExam(check);return;}
         if (action) {
           physical.close();
           selectArea(id==='lungs'?'chest':id==='bp'?'arm':'hand');
@@ -114,22 +116,50 @@ function recordExam([id,label,read,seconds=5],estimate,observations) {
     e.examText = 'Your respiratory rate • '+estimate+'/min • '+observations.join(' • ');
   } else if (id==='refill') {
     e.examText = 'Your refill finding • '+estimate;
+  } else if(id.startsWith('eye')) {
+    e.examText='Your pupil finding • '+estimate;
+    e.eyeReference=read(e);
   } else e.examText = typeof fieldMode==='function'&&fieldMode()==='independent'&&id==='airway'?read(e).replace(/^(?:Airway patent\. |Airway protection uncertain\. )/,''):read(e);
   call.events.push(e);
   show(e,label+' • '+e.examText);
   byId('examClock').textContent = '+'+stamp(e.time);
-  if (id.startsWith('eye')) {
-    const eyes = item(examTask,'div','');
-    eyes.id = 'penlight';
-    eyes.setAttribute('aria-hidden','true');
-    for (const side of ['Right','Left']) {
-      const eye = item(eyes,'span','');
-      if (id==='eye'+side) eye.className='lit';
-    }
-  }
   examFinding.textContent = e.examText;
   examFinding.scrollIntoView({block:'nearest'});
   if (e.failing) physical.close();
+}
+// Present the existing bilateral response as an interactive visual rather than
+// announcing the answer. No new neurologic state or scored clinical rule.
+function pupilExam(check){
+  const [id,label]=check,side=id==='eyeLeft'?'Left':'Right';
+  clearExamTask();byId('examButtons').style.display='none';examFinding.textContent='';
+  item(examTask,'h3','Pupil examination');
+  item(examTask,'p','Compare both pupils before, during and after shining the penlight.');
+  const eyes=item(examTask,'div','');eyes.id='penlight';eyes.setAttribute('role','img');eyes.setAttribute('aria-label','Simulated left and right pupils; text alternative below');
+  for(const name of ['Right','Left']){
+    const eye=item(eyes,'div','');eye.className='pupil-eye';
+    const iris=item(eye,'span','');iris.dataset.eye=name;iris.setAttribute('aria-hidden','true');
+    item(eye,'small','Patient '+name.toLowerCase());
+  }
+  const light=item(examTask,'button','Shine penlight on '+side.toLowerCase()+' eye');light.id='pupilLight';light.type='button';light.setAttribute('aria-pressed','false');
+  const alt=item(examTask,'details','');item(alt,'summary','Text alternative (if visual observation is unavailable)');
+  const cue=item(alt,'p','Both pupils appear equal before the light is applied.');cue.setAttribute('role','status');
+  const group=item(examTask,'div','');group.className='quick-picks';group.setAttribute('role','group');group.setAttribute('aria-label','Pupil response finding');
+  let lit=false,observed=false,selected='';
+  const options=['Both pupils constrict','Only the illuminated pupil constricts','Neither pupil constricts','Unable to assess'];
+  const save=item(examTask,'button','Record finding');save.id='saveExam';save.type='button';save.disabled=true;
+  const validate=()=>{save.disabled=!(observed&&!lit&&selected);};
+  for(const option of options){
+    const button=item(group,'button',option);button.type='button';button.setAttribute('aria-pressed','false');
+    button.onclick=()=>{selected=selected===option?'':option;for(const b of group.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent===selected));validate();};
+  }
+  light.onclick=()=>{
+    lit=!lit;observed=true;eyes.classList.toggle('illuminated',lit);
+    eyes.querySelector('[data-eye='+side+']').classList.toggle('lit',lit);
+    light.setAttribute('aria-pressed',String(lit));light.textContent=lit?'Remove penlight':'Shine penlight on '+side.toLowerCase()+' eye';
+    cue.textContent=lit?'Both pupils constrict while the light is applied.':'Both pupils return toward their resting size.';
+    validate();
+  };
+  save.onclick=()=>{if(!save.disabled&&physical.open&&!call.finished&&!call.stopped&&!call.bvm)recordExam(check,selected);};
 }
 // Each 6 x 6 sheet holds one stabilized chest rise and return cropped from
 // the existing 24 fps asthma video. Source windows (zero-based, inclusive):
@@ -297,7 +327,7 @@ function physicalReview() {
   for (const e of call.events.filter(x=>x.examId)) {
     byId('examReport').hidden = false;
     const comparison = e.examId==='respirations' ? ' • Simulated RR '+e.rr+'/min'+(e.rr%2 ? ' (a 30-second count can differ by one breath/min)' : '') :
-      e.examId==='refill' ? ' • Simulated refill '+(e.exhausted?'3.2':'1.4')+' seconds' : '';
+      e.examId==='refill' ? ' • Simulated refill '+(e.exhausted?'3.2':'1.4')+' seconds' : e.eyeReference?' • Simulated exam: '+e.eyeReference:'';
     item(byId('examLog'),'li',stamp(e.time)+' • '+e.sceneLabel+' • '+e.examText+comparison);
   }
 }

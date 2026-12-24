@@ -734,13 +734,14 @@ test('body map reveals only performed exams and records changing findings',async
   await page.click('#openExam');
   await expect(page.locator('#physical')).not.toContainText('midline');
   for(const [region,action,finding] of [
-    ['head','eyeLeft','opposite pupil'],['head','airway','No visible foreign body'],
+    ['head','eyeLeft','Your pupil finding'],['head','airway','No visible foreign body'],
     ['neck','trachea','midline'],['neck','veins','No visible jugular'],
     ['chest','effort','Intercostal'],['abdomen','quadrant0','soft'],
     ['limbs','edema','No swelling'],['skin','temperature','warm']
   ]) {
     await page.click('[data-zone='+region+']');
     await page.click('[data-exam='+action+']');
+    if(action==='eyeLeft'){await page.click('#pupilLight');await page.click('#pupilLight');await page.getByRole('button',{name:'Both pupils constrict',exact:true}).click();await page.click('#saveExam');}
     await expect(page.locator('#examFinding')).toContainText(finding);
     await page.click('#allRegions');
   }
@@ -823,6 +824,8 @@ test('primary surveys keep numbers and auscultation hidden until the student per
   await page.click('[data-site=head]');
   await page.click('[data-exam=eyeRight]');
   await expect(page.locator('#penlight span')).toHaveCount(2);
+  await expect(page.locator('#penlight .lit')).toHaveCount(0);
+  await page.click('#pupilLight');
   await expect(page.locator('#penlight .lit')).toHaveCount(1);
   await page.click('#examClose');
   page.once('dialog',d=>d.accept());

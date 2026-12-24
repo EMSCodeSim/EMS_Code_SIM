@@ -266,12 +266,13 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #examTask .target.flushed{background:#d77770}
 #examTask .nail{box-shadow:0 0 0 7px #af796a;position:relative}
 #examTask .nail::after{content:"";position:absolute;inset:5px 12px 14px;border:2px solid #fff7;border-radius:38%}
-#penlight{display:flex;gap:24px;justify-content:center;margin:14px auto}
-#penlight span{width:64px;height:36px;border-radius:65% 12%;transform:rotate(18deg);background:radial-gradient(circle,#5e8496 40%,#2d5062 41%,#e9edf1 46%);display:grid;place-items:center}
-#penlight span::before{content:"";border-radius:50%;background:#05121a;width:11px;height:11px;animation:pupilFlash 1.8s ease-out forwards}
-#penlight .lit{box-shadow:0 0 15px #ffda83}
-@keyframes pupilFlash{0%,100%{transform:scale(1.85)}20%,60%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){#penlight span::before{animation:none}}
+#penlight{display:flex;gap:24px;justify-content:center;margin:14px auto;padding:18px 10px;background:#211b25;border-radius:12px}
+#penlight .pupil-eye{display:grid;justify-items:center;gap:8px;flex:1;max-width:160px;color:#e5ced0}
+#penlight span{width:100%;max-width:126px;aspect-ratio:1.9;border-radius:68% 68% 60% 60% / 90% 90% 90% 90%;background:radial-gradient(circle,#5d8290 0 27%,#294858 28% 30%,#f2e9e4 31%);display:grid;place-items:center;border:3px solid #b38173;box-shadow:inset 0 3px 8px #845b5266}
+#penlight span::before{content:"";border-radius:50%;background:#05121a;width:25%;aspect-ratio:1;transform:scale(1.18);transition:transform .22s ease-out}
+#penlight.illuminated span::before{transform:scale(.48)}
+#penlight .lit{box-shadow:0 0 20px 4px #ffda83,inset 0 0 12px #fff7d3}
+@media(prefers-reduced-motion:reduce){#penlight span::before{transition:none}}
 
 #trip{padding:14px;background:linear-gradient(120deg,#103344,#112538);border-color:#387780}
 #trip h2{margin:0}#trip progress{width:100%;height:10px;accent-color:#62e7cf;margin:9px 0}
