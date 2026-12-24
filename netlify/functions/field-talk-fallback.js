@@ -4,6 +4,8 @@
 const recent=new Map();
 const env=k=>globalThis.Netlify?.env?.get?.(k)||process.env[k];
 const response=(statusCode,data={})=>({statusCode,headers:{'Content-Type':'application/json','Cache-Control':'no-store'},body:JSON.stringify(data)});
+// Reject obvious identifying values defensively; no claim of full de-identification.
+const identifyingText=q=>/[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b\d{3}-\d{2}-\d{4}\b|(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b|\b(?:mrn|medical record number|ssn|social security number|dob|date of birth)\s*(?:[:=#]|is)?\s*\d/i.test(q);
 const roleTopics={
   Patient:['complaint','breathing','onset','trigger','medical','meds','rescue','allergies','hospital','tube','pain','food','fever','name'],
   Friend:['trigger','rescue','baseline'],
@@ -17,7 +19,7 @@ exports.handler=async event=>{
   let b;
   try{b=JSON.parse(event.body);}catch{return response(400);}
   if(!b||typeof b!=='object'||Object.keys(b).sort().join()!=='consent,question,role'||b.consent!==true||
-    !Object.hasOwn(roleTopics,b.role)||typeof b.question!=='string'||!b.question.trim()||b.question.length>180)return response(400);
+    !Object.hasOwn(roleTopics,b.role)||typeof b.question!=='string'||!b.question.trim()||b.question.length>180||identifyingText(b.question))return response(400);
   const key=env('OPENAI_API_KEY'),base=env('OPENAI_BASE_URL');
   if(!key&&!base)return response(503);
   const now=Date.now(),ip=headers['x-nf-client-connection-ip']||'unknown';

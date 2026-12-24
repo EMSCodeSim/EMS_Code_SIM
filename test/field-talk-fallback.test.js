@@ -4,7 +4,7 @@ const {handler}=require('../netlify/functions/field-talk-fallback');
 const post=(data,headers={})=>handler({httpMethod:'POST',body:JSON.stringify(data),headers:{'content-type':'application/json','x-nf-client-connection-ip':'talk-test',...headers}});
 const payload={role:'Patient',question:'Do you have a long-term illness?',consent:true};
 test('fallback rejects unconsented, unsupported, oversized or injected extra fields',async()=>{
- for(const patch of [{consent:false},{role:'doctor'},{question:'x'.repeat(181)},{text:'extra'}])assert.equal((await post({...payload,...patch})).statusCode,400);
+ for(const patch of [{consent:false},{role:'doctor'},{question:'x'.repeat(181)},{question:'email example@example.com'},{question:'MRN: 12345'},{question:'Call 303-555-0100'},{text:'extra'}])assert.equal((await post({...payload,...patch})).statusCode,400);
  assert.equal((await post(payload,{'sec-fetch-site':'cross-site'})).statusCode,403);
 });
 test('fallback accepts only role-authorized topic selection, never generated facts',async t=>{

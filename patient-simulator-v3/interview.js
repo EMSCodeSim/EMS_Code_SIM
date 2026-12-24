@@ -1,7 +1,7 @@
 'use strict';
 
-// Keep the interview deterministic and local. A topic counts only if the speaker
-// actually provided the information. Prompts bypass free-text matching.
+// Authored responses are always used first. AI may classify unmatched fictional
+// questions; only an authored response can establish a scenario fact.
 const prompts = {
   complaint: 'What’s going on?',
   breathing: 'How is your breathing now?',
@@ -146,6 +146,15 @@ function chooseSpeaker(name) {
 }
 
 let aiPending=null;
+let scriptedOnly=false;
+// Guard obvious direct identifiers before even recording or transmitting a question.
+// This is not de-identification; the visible fictional-data warning still applies.
+const identifyingText = q => /[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b\d{3}-\d{2}-\d{4}\b|(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b|\b(?:mrn|medical record number|ssn|social security number|dob|date of birth)\s*(?:[:=#]|is)?\s*\d/i.test(q);
+function updateTalkMode(){
+  byId("talkLocalOnly").setAttribute("aria-pressed",String(scriptedOnly));
+  byId("talkAiNotice").textContent=scriptedOnly?"Scripted replies only. Questions stay in this simulation; no conversation AI request is sent. Do not enter real patient details or identifiers.":"AI-assisted replies are on. Asking may send unmatched fictional question text and the selected role to AI. Do not enter real patient details or identifiers.";
+}
+byId("talkLocalOnly").onclick=()=>{scriptedOnly=!scriptedOnly;updateTalkMode();byId("talkAiStatus").hidden=true;};
 const topicAllowlist={
   Patient:Object.keys(prompts).filter(k=>k!=='baseline'),
   Friend:Object.keys(witness),Partner:['status'],Dispatch:['status'],'Fire crew':['status']
@@ -159,12 +168,14 @@ function lockTalk(locked){
   byId('question').disabled=locked;
   byId('askForm').querySelector('button').disabled=locked;
   byId('leaveTalk').disabled=locked;
-  byId('talkAiOptIn').disabled=locked;
+  byId('talkLocalOnly').disabled=locked;
   for(const button of byId('suggestions').querySelectorAll('button')) button.disabled=locked;
   byId('cancelTalkAi').hidden=!locked;
 }
 async function ask(question,topic) {
   if(call.stopped||call.bvm||call.finished||aiPending)return;
+  const status=byId('talkAiStatus');status.hidden=true;
+  if(identifyingText(question)){status.hidden=false;status.textContent='Please remove identifying details and ask a fictional question. Nothing was sent.';return;}
   const e=act(call,'history');
   if(!e)return;
   const role=speaker;
@@ -174,10 +185,11 @@ async function ask(question,topic) {
   if(crew&&!known)reply='I only have the information provided by this simulated call. Ask about my status.';
   appendTalk('You',question,e.time,'question');
   // AI is used only when an authored response could not answer, and only
-  // after clear opt-in. The provider returns a topic, never dialogue.
-  if(!known&&byId('talkAiOptIn').checked){
+  // unless the learner selects scripted-only mode. The visible notice
+  // explains the submission; the provider returns a topic, never dialogue.
+  if(!known&&!scriptedOnly){
     const controller=new AbortController();aiPending=controller;lockTalk(true);
-    const status=byId('talkAiStatus');status.hidden=false;status.textContent='Finding a response…';
+    status.hidden=false;status.textContent='Finding a response…';
     const timer=setTimeout(()=>controller.abort(),12000);
     let fallback=null;
     try{
@@ -217,6 +229,8 @@ function openInterview() {
   const locked=Boolean(call.stopped||call.bvm||call.finished);
   byId('talkPaused').hidden=!locked;
   byId('askForm').hidden=locked;
+  byId('talkAiControls').hidden=locked;
+  updateTalkMode();
   byId('suggestions').hidden=locked;
   byId('leaveTalk').onclick = () => dialog.close();
   byId('askForm').onsubmit = event => {
