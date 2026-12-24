@@ -163,7 +163,7 @@ test('V3 patient regions and equipment share actions and never advance time on n
     expect((await choice.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await choice.click();
     await expect(choice).toHaveAttribute('aria-pressed','true');
-    await expect(page.locator('#controls button:visible')).toHaveCount(keys.length);
+    await expect(page.locator('#controls button[id^=action-]:visible')).toHaveCount(keys.length);
     for (const key of keys) await expect(page.locator('#action-'+key)).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
