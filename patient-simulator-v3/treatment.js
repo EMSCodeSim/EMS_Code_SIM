@@ -144,13 +144,13 @@ function updateResponse() {
   panel.hidden = false;
   panel.replaceChildren();
   item(panel,'strong',stamp(treatment.time) + ' • ' + treatment.plan.label);
-  const repeat = call.events.filter(e=>e.key==='reassess' && e.time>treatment.time).at(-1);
+  const repeat = call.events.filter(e=>e.key==='reassess' && e.time>treatment.time).at(-1) || (typeof completedIndependentSurvey==='function' ? completedIndependentSurvey(call.events,treatment.time) : null);
   if (!repeat) {
-    item(panel,'p','Response pending. Use Assess → Repeat primary survey. Check vitals and lungs individually.');
+    item(panel,'p',typeof fieldMode==='function'&&fieldMode()==='independent'?'Response pending. Repeat relevant observations and measurements; record your findings.':'Response pending. Use Assess → Repeat primary survey. Check vitals and lungs individually.');
     return;
   }
   item(panel,'p',measuredBefore(treatment));
-  item(panel,'p','After • ' + responseLine(repeat));
+  item(panel,'p','After • ' + (repeat.fieldPart?'Recorded individual observations; see patient chart.':responseLine(repeat)));
   const recent = call.events.filter(e=>e.time>treatment.time);
   for (const key of ['monitor','radial','respirations','bp','lungs']) {
     const e = recent.filter(x=>x.key===key || x.examId===key).at(-1);

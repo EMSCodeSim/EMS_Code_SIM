@@ -116,6 +116,9 @@ exports.handler = async event=>{
       if(!properties[field].enum.includes(value)) return response(502);
       output[field]=choices[field][Number(value)];
     }
+    const prioritize=(items,selected)=>[...new Set([selected,...items])].slice(0,3);
+    output.strengths=input.objectives.some(o=>o.seconds!==null)?prioritize(choices.strength,output.strength):[];
+    output.improvements=prioritize(choices.improvement,output.improvement);
     return response(200,output);
   } catch { return response(502); }
 };

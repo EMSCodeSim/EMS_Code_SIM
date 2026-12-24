@@ -2,7 +2,7 @@
 const {test,expect}=require('@playwright/test');
 const {clearSiteStorage}=require('./helpers');
 async function contact(page){
-  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/');
+  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/?mode=learning');
   await expect(page.locator('#openFocusedAssessment')).toBeHidden();
   await page.click('#arrive');await page.click('#contactNow');
   await page.evaluate(()=>{if(document.getElementById('regions').hidden)document.getElementById('watch').click();});

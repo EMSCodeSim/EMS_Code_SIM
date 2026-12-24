@@ -86,7 +86,7 @@ function spontaneousTalk(){
   once('fireCheck',call.time>=180&&!call.trip,'Fire crew','Available over the radio for coordination if needed.');
 }
 function crewReply(role){
-  if(role==='Partner') return call.pending ? 'Still working on the assigned task. I will report when it is complete.' : call.assignments.at(-1)?.result ? 'My latest completed report is in the patient chart and conversation.' : 'Available. Use Assign task to delegate a specific action.';
+  if(role==='Partner') return call.pending ? 'Still working on the assigned task. I will report when it is complete.' : call.assignments.at(-1)?.result ? 'My latest completed report is in the patient chart and conversation.' : 'Available. Tell me which task you want, or use Assign task.';
   if(role==='Dispatch'){const left=call.reactiveVariant&&call.started.als!==undefined?call.started.als+reactiveCases[call.reactiveVariant].alsEta-call.time:null;return left!==null?(left>0?'Simulated ALS ETA '+stamp(left)+'.':'ALS resource available for coordination.'):(call.started.als!==undefined?'ALS request is logged. No arrival time confirmed.':'Medic 2, dispatch copies. Request resources using Crew.');}
   return call.trip?'Your transport has departed; we remain on scene.':'Copy. Use Crew and scene controls to arrange assistance and access.';
 }
@@ -135,6 +135,7 @@ function draftConversationQuestion(question,topic){
   const input=byId('question');input.value=question;input.dataset.draftText=question;input.dataset.draftTopic=topic||'';input.focus();
 }
 function chooseSpeaker(name) {
+  clearTalkOrder();
   speaker = name;
   delete byId('question').dataset.draftText;delete byId('question').dataset.draftTopic;
   const friend = speaker === 'Friend';
@@ -185,6 +186,37 @@ function lockTalk(locked){
   for(const button of byId('suggestions').querySelectorAll('button')) button.disabled=locked;
   byId('cancelTalkAi').hidden=!locked;
 }
+let pendingTalkOrder=null;
+function clearTalkOrder(){pendingTalkOrder=null;byId('talkOrder').hidden=true;}
+function partnerInstruction(text){
+  const q=text.trim().toLowerCase();
+  if(/\b(?:not|never|stop|cancel|don't|do not|if|unless|whether|did you|have you|are you|when|what|how|why)\b/.test(q))return null;
+  if(!/^(?:(?:please|partner|can you|could you|would you)\s+|(?:hey|emt)[, ]+)*(?:get|take|obtain|check|measure|listen|request|call|ask|start|apply|give|put|place|administer)\b/.test(q))return null;
+  const found=[];
+  if(/vital signs|\bvitals\b|pulse ox|spo₂|spo2|oxygen saturation/.test(q))found.push('monitor');
+  if(/lung sounds|listen to (?:both |the )?lungs|auscultat/.test(q))found.push('lungs');
+  if(/\bals\b|advanced life support/.test(q))found.push('als');
+  if(/\boxygen\b|non.rebreather|nasal cannula/.test(q)&&!found.includes('monitor'))found.push('oxygen');
+  return found.length===1?found[0]:null;
+}
+function proposeTalkOrder(question){
+  if(speaker!=='Partner'||identifyingText(question))return false;
+  const key=partnerInstruction(question);if(!key)return false;
+  if(call.pending||call.started[key]!==undefined||call.stopped||call.bvm||call.finished){
+    appendTalk('You',question,call.time,'question');appendTalk('Partner',call.pending?'I am already on an assignment. Cancel it or wait for my report.':'That task is unavailable or already started.',call.time,'reply');return true;
+  }
+  pendingTalkOrder={question,key};byId('talkOrderText').textContent='Confirm partner task: '+partnerTasks[key][0]+(key==='oxygen'?' (choose and verify equipment next)':' • '+partnerTasks[key][1]+' simulated seconds, concurrent with your actions.');byId('talkOrder').hidden=false;return true;
+}
+document.getElementById('confirmTalkOrder').onclick=()=>{
+  const order=pendingTalkOrder;clearTalkOrder();if(!order||call.pending||call.started[order.key]!==undefined||call.stopped||call.bvm||call.finished)return;
+  appendTalk('You',order.question,call.time,'question');
+  if(order.key==='oxygen'){appendTalk('Partner','Which oxygen device should I prepare?',call.time,'reply');byId('interview').close();openTreatment('oxygen',true);return;}
+  const task=delegate(call,order.key);if(!task)return;
+  const label=partnerTasks[order.key][0];appendTalk('Partner','Accepted: '+label,call.time,'reply');item(byId('notes'),'li',stamp(call.time)+' • Partner accepted: '+label);updatePartner();updateFieldChart();
+};
+document.getElementById('cancelTalkOrder').onclick=clearTalkOrder;
+document.getElementById('interview').addEventListener('close',clearTalkOrder);
+function topicFor(question,role){let topic=patterns.find(([,rule])=>rule.test(question.toLowerCase()))?.[0];if(role==='Friend'&&topic==='complaint')topic='trigger';if(role==='Friend'&&topic==='meds')topic='rescue';return topic;}
 async function ask(question,topic) {
   if(call.stopped||call.bvm||call.finished||aiPending)return;
   const status=byId('talkAiStatus');status.hidden=true;
@@ -246,18 +278,22 @@ function openInterview() {
   updateTalkMode();
   byId('suggestions').hidden=locked;
   byId('leaveTalk').onclick = () => dialog.close();
-  byId('askForm').onsubmit = event => {
+  byId('askForm').onsubmit = async event => {
     event.preventDefault();
     const question = byId('question').value.trim();
     if (!question) return;
-    const text = question.toLowerCase();
-    const input=byId('question');
-    let topic=input.dataset.draftText===question&&input.dataset.draftTopic?input.dataset.draftTopic:patterns.find(([,rule])=>rule.test(text))?.[0];
+    if(aiPending||call.finished||call.stopped||call.bvm)return;
+    const input=byId('question');const draftTopic=input.dataset.draftText===question?input.dataset.draftTopic:null;
     delete input.dataset.draftText;delete input.dataset.draftTopic;
-    if (speaker === 'Friend' && topic === 'complaint') topic = 'trigger';
-    if (speaker === 'Friend' && topic === 'meds') topic = 'rescue';
-    ask(question,topic);
-    byId('question').value = '';
+    if(identifyingText(question)){await ask(question,null);input.value='';return;}
+    clearTalkOrder();
+    if(proposeTalkOrder(question)){input.value='';return;}
+    const role=speaker;
+    const parts=crewRole(role)?[question]:question.match(/[^?]+(?:\?|$)/g)?.map(p=>p.trim()).filter(Boolean)||[question];
+    if(parts.length>3){byId('talkAiStatus').hidden=false;byId('talkAiStatus').textContent='Ask up to three questions at a time.';return;}
+    input.value='';
+    for(const part of parts){if(!dialog.open||call.stopped||call.bvm||call.finished||speaker!==role)break;await ask(part,parts.length===1&&draftTopic?draftTopic:topicFor(part,role));}
+
   };
   chooseSpeaker('Patient');
   byId('question').value = '';

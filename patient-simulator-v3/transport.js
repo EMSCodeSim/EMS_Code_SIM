@@ -112,6 +112,7 @@ function updateTrip() {
   byId('handoffTitle').textContent = 'Bedside report to the ED team';
   if (arrived && !trip.logged) {
     trip.logged = true;
+    call.reportArrival={time:call.time,...condition(call)};
     const photo = byId('handoffPhoto');
     photo.onerror = ()=>{photo.hidden = true;};
     photo.hidden = false;

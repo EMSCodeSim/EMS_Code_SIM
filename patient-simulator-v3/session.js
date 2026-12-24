@@ -44,49 +44,77 @@ const tools = {
 const clip = byId('clip');
 const watch = byId('watch');
 const examPrompt = 'Select a body region. Use written findings for assessment.';
-let playbackId = 0;
-let playbackTimer;
-function stopViewing() {
-  playbackId++;
-  clearTimeout(playbackTimer);
-  clip.pause();
-  clip.currentTime = 0;
-  byId('regions').hidden = false;
-  watch.textContent = '▶︎ Watch patient';
-  if (call.trip) return;
-  byId('prompt').textContent = clip.error
-    ? 'Clip unavailable. Select a labeled region or use the equipment bag.'
-    : examPrompt;
-}
-async function playPatient(intro = false) {
-  if (watch.hidden || call.finished) return;
-  const id = ++playbackId;
-  clip.muted = true;
-  clip.playsInline = true;
-  byId('regions').hidden = true;
-  watch.disabled = false;
-  watch.textContent = intro ? 'Skip video' : 'Back to exam';
-  byId('prompt').textContent = 'Observe the patient. The call clock is paused.';
-  // Return control if the network stalls before playback starts.
-  playbackTimer = setTimeout(() => {
-    if (id === playbackId && clip.currentTime === 0) stopViewing();
-  }, 6000);
-  try {
-    await clip.play();
-  } catch {
-    // An interrupted play() can reject after the student has started a replay.
-    if (id === playbackId) stopViewing();
-  }
-}
-watch.onclick = () => byId('regions').hidden ? stopViewing() : playPatient();
-clip.onended = stopViewing;
-clip.onerror = () => {
+let playbackId=0,playbackTimer,videoSession=null,videoRetryNeeded=false;
+const clearVideoTimer=()=>clearTimeout(playbackTimer);
+function preparePatientClip(state){
+  if(clip.dataset.state===state)return;
   stopViewing();
-  watch.disabled = true;
+  videoRetryNeeded=false;
+  clip.dataset.state=state;
+  clip.src='/vitals/assets/asthma-'+state+'.mp4';
+  watch.disabled=false;watch.textContent='▶︎ Watch patient';
+}
+function stopViewing(message){
+  playbackId++;videoSession=null;clearVideoTimer();
+  clip.pause();
+  if(clip.readyState>0&&!clip.error){try{clip.currentTime=0;}catch{}}
+  byId('regions').hidden=false;
+  watch.disabled=false;
+  watch.textContent=videoRetryNeeded?'↻ Retry video':'▶︎ Watch patient';
+  if(call.trip)return;
+  byId('prompt').textContent=message||(videoRetryNeeded?'Clip unavailable. Retry video or continue your exam.':examPrompt);
+}
+function videoFailed(id,reason){
+  if(id!==playbackId||!videoSession)return;
+  clearVideoTimer();
+  // Autoplay/codec refusal needs a fresh user tap, not an invisible retry loop.
+  const codecUnavailable=reason==='NotSupportedError'&&!clip.canPlayType('video/mp4; codecs="avc1.640028"');
+  if(videoSession.retries===0&&reason!=='NotAllowedError'&&!codecUnavailable){
+    videoSession.retries++;
+    byId('prompt').textContent='Still loading patient video… retrying once. You can skip and continue care.';
+    attemptPlayback(true);
+    return;
+  }
+  videoRetryNeeded=true;
+  stopViewing('Clip unavailable or interrupted. Tap Retry video, or continue your exam.');
+}
+function armVideoWatchdog(id){
+  clearVideoTimer();
+  const current=clip.currentTime;
+  playbackTimer=setTimeout(()=>{
+    if(id!==playbackId||!videoSession)return;
+    if(!clip.ended&&(clip.paused||clip.currentTime<=current+0.05))videoFailed(id,'timeout');
+    else if(!clip.ended)armVideoWatchdog(id);
+  },6000);
+}
+async function attemptPlayback(reload){
+  const id=++playbackId;clearVideoTimer();
+  if(reload){try{clip.src='/vitals/assets/asthma-'+clip.dataset.state+'.mp4?retry='+Date.now();clip.load();}catch{}}
+  clip.muted=true;clip.playsInline=true;
+  armVideoWatchdog(id);
+  try{await clip.play();}
+  catch(error){videoFailed(id,error?.name);}
+}
+function playPatient(intro=false){
+  if(watch.hidden||call.finished||call.stopped||call.trip)return;
+  const reload=videoRetryNeeded||Boolean(clip.error);
+  videoSession={retries:0};
+  byId('regions').hidden=true;watch.disabled=false;
+  watch.textContent=intro?'Skip video':'Back to exam';
+  byId('prompt').textContent='Observe the patient. The call clock is paused.';
+  attemptPlayback(reload);
+}
+watch.onclick=()=>videoSession?stopViewing():playPatient();
+clip.onended=()=>{videoRetryNeeded=false;stopViewing();};
+clip.onerror=()=>{
+  if(videoSession){videoFailed(playbackId,clip.error?.code===4?'NotSupportedError':'network');return;}
+  // A failed preload must never disable the replay control.
+  videoRetryNeeded=true;watch.disabled=false;watch.textContent='↻ Retry video';
+  if(!call.trip&&!byId('scene').hidden)byId('prompt').textContent='Clip unavailable. Retry video or continue your exam.';
 };
-clip.onloadeddata = () => {
-  watch.disabled = false;
-  if (!call.trip && !byId('regions').hidden) byId('prompt').textContent = examPrompt;
+clip.onplaying=()=>{if(!videoSession)return;videoRetryNeeded=false;armVideoWatchdog(playbackId);};
+clip.onloadeddata=()=>{
+  if(!videoSession){watch.disabled=false;if(!videoRetryNeeded){watch.textContent='▶︎ Watch patient';if(!call.trip&&!byId('regions').hidden)byId('prompt').textContent=examPrompt;}}
 };
 function selectArea(area) {
   if (byId('regions').hidden) stopViewing();
@@ -103,7 +131,7 @@ function selectArea(area) {
       button.querySelector('span').textContent = 'Talk to patient';
       continue;
     }
-    button.querySelector('span').textContent = area === 'bag' && tools[key] ? tools[key][0] : actions[key][0];
+    button.querySelector('span').textContent = typeof fieldMode==='function'&&fieldMode()==='independent'&&key==='primary'?'Inspect airway, breathing and circulation':typeof fieldMode==='function'&&fieldMode()==='independent'&&key==='reassess'?'Repeat individual observations':area === 'bag' && tools[key] ? tools[key][0] : actions[key][0];
   }
   if (byId('areaTitle').getBoundingClientRect().bottom > innerHeight - 100)
     byId('toolbar').scrollIntoView({block:'start'});
@@ -124,7 +152,7 @@ call.onStop = e => {
   showPose(e,true);
   byId('stopCue').hidden = false;
   updateTrip();
-  updatePartner();updateFieldChart();spontaneousTalk();
+  updatePartner();updateFieldChart();spontaneousTalk();if(typeof updateWorkspace==='function')updateWorkspace();
   byId('stopCue').focus();
 };
 
@@ -155,18 +183,15 @@ function show(e, text) {
   }
   byId('clock').textContent = '+' + stamp(e.time);
   byId('appearance').textContent = e.appearance;
-  if (!call.trip && byId('clip').dataset.state !== e.clip) {
-    byId('clip').dataset.state = e.clip;
-    byId('clip').src = '/vitals/assets/asthma-' + e.clip + '.mp4';
-  }
+  if(!call.trip)preparePatientClip(e.clip);
   updatePartner();
   updateResponse();
   updateTrip();
-  updateFieldChart();spontaneousTalk();
+  updateFieldChart();spontaneousTalk();if(typeof updateWorkspace==='function')updateWorkspace();
   const note = stamp(e.time) + ' • ' + text;
   byId('finding').textContent = note;
   item(byId('notes'),'li',note);
-  if (!e.observeRide && e.time && !byId('interview').open && !byId('physical').open) requestAnimationFrame(() => {
+  if (!e.observeRide && e.time && !byId('interview').open && !byId('physical').open && !byId('fieldAssessment').open && !byId('focusAssessment').open) requestAnimationFrame(() => {
     if (byId('regions').hidden || byId('careView').hidden || call.finished) return;
     const bounds = byId('finding').getBoundingClientRect();
     if (bounds.top < 0 || bounds.bottom > innerHeight)
@@ -261,6 +286,7 @@ function finishCall(incomplete) {
   const checks = review(call);
   interviewReview();
   renderFocusedAssessmentReview();
+  renderFieldModeReview();
   surveyReview();
   treatmentReview();
   ventilationReview();
@@ -307,6 +333,7 @@ function finishCall(incomplete) {
     for (const value of [stamp(e.time),e.sceneLabel || (e.partner ? 'Partner • ' + partnerTasks[e.key][0] : e.key ? actions[e.key][0] : 'Arrival'), e.rr, e.pulse, e.sat + '%']) item(tr,'td',value);
   }
   byId('note').textContent = byId('handoff').value.trim() || 'No handoff recorded.';
+  renderCallOutcome();
   gradeAttempt(checks);
   decisionReview(checks);
   renderDecisionReplay();

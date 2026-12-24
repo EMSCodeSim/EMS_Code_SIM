@@ -151,14 +151,15 @@ function act(call, key) {
 function review(call) {
   const after = Math.max(call.started.oxygen ?? -1, call.started.bronchodilator ?? -1);
   const first = key => call.events.find(e => e.key === key);
-  const repeat = call.events.find(e => e.bvmRecheck || (!call.bvm && e.key === 'reassess' && after >= 0 && e.time > after));
+  const independent = typeof completedIndependentSurvey==='function' ? completedIndependentSurvey(call.events) : null;
+  const repeat = call.events.find(e => e.bvmRecheck || (!call.bvm && e.key === 'reassess' && after >= 0 && e.time > after)) || (!call.bvm && after>=0 && typeof completedIndependentSurvey==='function' ? completedIndependentSurvey(call.events,after) : null);
   const topics = new Set();
   const history = call.events.find(event => {
     if (event.topic) topics.add(event.topic);
     return topics.has('medical') && topics.has('rescue');
   });
   return [
-    ['Initial ABC check',first('primary'),'Review immediate threats and describe respiratory effort.'],
+    ['Initial ABC check',first('primary') || independent,'Review immediate threats and describe respiratory effort.'],
     ['Baseline pulse and oxygen saturation',call.events.find(e => e.key === 'monitor' &&
       e.time < Math.min(call.started.oxygen ?? Infinity,call.started.bronchodilator ?? Infinity)),
       'Discuss what baseline information was available without delaying urgent care.'],
