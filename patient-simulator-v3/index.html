@@ -384,10 +384,56 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 @media(max-width:739px){.quick-picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.quick-picks button{font-size:.8rem;min-height:44px;padding:5px 6px}.quick-finding-picker{padding:7px}.record-quick-finding{min-height:44px}}@media print{.quick-finding-picker,.field-note-entry{display:none!important}}
 #decisionReviewTools>summary,#qualityReviewTools>summary,#reactiveLab>summary,#instructorRefs>summary{cursor:pointer;padding:8px 0;color:#92ddff}#instructorRefs[hidden]{display:none!important}#reactiveLab{margin:8px 0}#reactiveLab #copyCaseStatus:empty{display:none}#reactiveLab #copyCaseLink{margin:6px 0}footer{font-size:.78rem}footer a{color:#92ddff}
 #fieldObservationRows .circulation-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}#fieldObservationRows .circulation-tools strong{grid-column:1/-1;font-size:.9rem;color:#c7deed}#fieldObservationRows .circulation-tools button{min-height:44px;font-size:.84rem;padding:6px 8px;overflow-wrap:anywhere}
-@media(min-width:1000px){#fieldAssessment:has(.circulation-tools){width:min(94vw,940px)}#fieldObservationRows .field-active:has(.circulation-tools){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;align-items:start}#fieldObservationRows .field-active:has(.circulation-tools)>*{grid-column:1/-1}#fieldObservationRows .field-active:has(.circulation-tools)>.observation-visual{grid-column:1;grid-row:2;margin:0}#fieldObservationRows .field-active:has(.circulation-tools)>.evidence-cue{grid-column:1;grid-row:3;margin:0}#fieldObservationRows .field-active:has(.circulation-tools)>.circulation-tools{grid-column:2;grid-row:2 / span 2;margin:0}#fieldObservationRows .field-active:has(.circulation-tools)>.quick-finding-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;margin:0}#fieldObservationRows .field-active:has(.circulation-tools)>.quick-finding-picker>strong{grid-column:1/-1;margin:0}#fieldObservationRows .field-active:has(.circulation-tools)>.quick-finding-picker .quick-group{margin:0}}
+/* The assessment work area can scroll, but the tools, recorded vitals and save controls stay visible. */
+#fieldAssessment[open]{display:flex;flex-direction:column;width:min(95vw,1000px);max-height:93dvh;overflow:hidden;gap:4px}
+#fieldAssessment>.row{flex:none;margin:0}#fieldAssessment>.muted{flex:none;margin:1px 0;font-size:.82rem}
+#fieldObservationRows{display:flex;flex-direction:column;min-height:0;gap:5px;max-width:100%}
+#fieldObservationRows .field-choices{flex:none;margin:0}
+.assessment-vitals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:none}
+.assessment-vitals>div{min-width:0;padding:5px 7px;border:1px solid #38546b;border-radius:8px;background:#0a1e2d;overflow-wrap:anywhere}
+.assessment-vitals small{display:block;color:#aec4d8;font-size:.68rem;line-height:1.15}.assessment-vitals strong{display:block;font-size:.95rem;color:#8fead8;line-height:1.25}
+#fieldObservationRows .context-measure,#fieldObservationRows .circulation-tools{flex:none;margin:0;gap:5px}
+#fieldObservationRows .circulation-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+#fieldObservationRows .circulation-tools strong{display:none}
+#fieldObservationRows .context-measure button,#fieldObservationRows .circulation-tools button{min-height:42px;padding:5px 7px}
+.field-content{overflow:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain}
+#fieldObservationRows .field-active{margin:0;padding:8px;min-width:0}
+.field-visual-col,.field-entry-col{min-width:0}
+#fieldObservationRows .observation-visual{margin:0 0 5px;padding:6px}
+#fieldObservationRows .field-active h3{font-size:1rem;margin:0 0 4px}
+#fieldObservationRows .quick-finding-picker{margin:0;padding:7px}
+#fieldObservationRows .field-savebar{flex:none;display:flex;align-items:center;gap:10px;background:#0d2232;border-top:1px solid #38546b;padding:5px 0 0}
+#fieldObservationRows .field-savebar .record-quick-finding{flex:1;margin:0;min-width:0}
+#fieldObservationRows .field-savebar small{flex:0 1 auto;max-width:40%;font-size:.72rem}
+#fieldObservationRows .field-more{flex:none;margin:0;gap:5px}
+#fieldObservationRows .field-more button{min-height:40px;font-size:.8rem;padding:5px 7px}
+@media(min-width:900px){
+ #fieldObservationRows .field-active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:start}
+ #fieldObservationRows .field-active h3{grid-column:1/-1}
+ #fieldObservationRows .observation-visual img,#fieldObservationRows .observation-visual video{max-height:min(31dvh,280px)}
+ #fieldObservationRows .circulation-tools{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:739px){
+ #fieldAssessment[open]{padding:9px;gap:3px}
+ #fieldAssessment>.muted{display:none}
+ #fieldObservationRows{gap:4px}
+ #fieldObservationRows .field-choices button{min-height:40px;padding:4px}
+ .assessment-vitals>div{padding:4px 3px}.assessment-vitals strong{font-size:.8rem}.assessment-vitals small{font-size:.61rem}
+ #fieldObservationRows .circulation-tools button,#fieldObservationRows .context-measure button{min-height:40px;font-size:.72rem;padding:4px 3px}
+ #fieldObservationRows .field-more button{min-height:38px;font-size:.73rem}
+ #fieldObservationRows .observation-visual img,#fieldObservationRows .observation-visual video{max-height:185px}
+}
+
 #bagInventory[hidden],#bagEmpty[hidden]{display:none!important}#bagInventory{grid-column:1/-1;min-width:0;width:100%}.bag-top{padding:9px;border:1px solid #38546b;border-radius:10px;background:#102334}.bag-top label{font-size:.85rem;font-weight:700}.bag-search-row{display:flex;gap:5px;align-items:center;margin:5px 0 8px}.bag-search-row input{min-width:0;flex:1;width:100%;height:44px;background:#183547;color:white;border:1px solid #52758d;border-radius:8px;padding:7px;font:inherit}.bag-search-row button{flex:0 0 auto!important;padding:7px!important;min-height:44px}#bagCategories{display:flex;flex-wrap:wrap;gap:5px}#controls.bag #bagCategories button{min-height:44px;padding:6px 8px;font-size:.78rem;flex:1 1 auto;max-width:100%;overflow-wrap:anywhere}#controls.bag #bagCategories button[aria-pressed=true]{background:#65ebcf;color:#082335;border-color:#65ebcf}#bagCount{font-size:.8rem;color:#9bd4ca;margin:7px 0 0}.bag-section{padding:8px;margin:8px 0;border:1px solid #38546b;border-radius:10px}.bag-section h3{display:flex;gap:6px;align-items:center;margin:0 0 7px;font-size:.95rem}.bag-section h3 span{flex:1}.bag-section h3 small{margin-left:auto}#controls.bag .bag-section h3 svg{width:20px;height:20px;flex-shrink:0}.bag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#controls.bag .bag-grid button{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;min-height:58px;padding:7px;gap:6px;min-width:0;overflow-wrap:anywhere}#controls.bag .bag-grid button[hidden]{display:none!important}#controls.bag .bag-grid svg{width:25px;height:25px;flex-shrink:0}#controls.bag .bag-grid button span{min-width:0;flex:1;font-size:.83rem}#controls.bag .bag-grid small{font-size:.7rem;flex:0 1 auto;max-width:35%;white-space:normal;overflow-wrap:anywhere}#bagItemDialog{max-width:440px}#bagInventory .bag-section button:focus-visible,#bagCategories button:focus-visible{outline:3px solid #ffcc71;outline-offset:2px}@media(max-width:500px){#controls.bag .bag-grid button{flex-direction:column;align-items:flex-start;text-align:left;min-height:76px}#controls.bag .bag-grid small{max-width:100%}#controls.bag .bag-grid svg{width:21px;height:21px}#controls.bag #bagCategories button{font-size:.75rem}}
 #controls.bag .bag-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}#controls.bag .bag-search-row input{width:100%;min-width:0;margin:0}#controls.bag .bag-search-row button{width:auto!important;min-width:58px;max-width:80px}#controls.bag #bagCategories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#controls.bag #bagCategories button{box-sizing:border-box;width:100%;min-width:0;max-width:none;justify-content:center;text-align:center;padding:5px 3px;line-height:1.15;font-size:.77rem}#bagInventory,#bagSearch{scroll-margin-top:78px}#controls.bag .bag-grid button{width:100%}
 #controls.bag .bag-grid button:not(:disabled)>small{display:none} /* Show costs inside the selected tool, not as a clue in the bag. */
+#decisionQualityRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#decisionQualityRows article{margin:0;padding:12px;min-width:0;background:#0c2232;border:1px solid #38546b;border-radius:10px;overflow-wrap:anywhere}
+.decision-quality-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.decision-quality-heading h3{font-size:1rem;margin:0}
+.quality-status{padding:3px 7px;border-radius:6px;font-size:.75rem;background:#25465a;color:#d5eafa}
+[data-quality=gap] .quality-status{background:#4b3522;color:#ffe1a3}[data-quality=recorded] .quality-status{background:#153e3e;color:#9cf3dc}
+#decisionQualityRows p{font-size:.89rem;margin:8px 0 0}.quality-evidence{color:#a5d8e6}
+@media(max-width:760px){#decisionQualityRows{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -669,7 +715,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="report" hidden>
 <p class="tag">Medic 2 • Adult asthma</p>
 <div class="eval-heading"><div><p class="tag">FIELD TRAINING • AFTER ACTION</p><h1 tabindex="-1" id="reportTitle">Field training evaluation</h1><p class="muted">Review the call you actually ran, then decide what to practice next.</p></div><div class="eval-heading-actions"><button id="print" class="primary">Print / save evaluation</button></div></div>
-<nav class="eval-nav" aria-label="Evaluation sections"><a href="#outcomeCard">Call outcome</a><a href="#gradeCard">Performance</a><a href="#callCoach">AI coaching</a><a href="#reportCoaching">Communication</a><a href="#decisionReplay">Decision replay</a><a href="#detailedReview">Detailed record</a></nav>
+<nav class="eval-nav" aria-label="Evaluation sections"><a href="#outcomeCard">Call outcome</a><a href="#gradeCard">Completion</a><a href="#decisionQuality">Decision quality</a><a href="#callCoach">AI coaching</a><a href="#reportCoaching">Communication</a><a href="#decisionReplay">Decision replay</a><a href="#detailedReview">Detailed record</a></nav>
 <div class="eval-overview">
 <section id="outcomeCard" aria-labelledby="outcomeTitle"><p class="tag">01 • CALL OUTCOME</p><h2 id="outcomeTitle">Patient &amp; disposition</h2><div id="outcomeStatus"></div><div id="outcomeStages"></div><h3>Recorded vital trends</h3><p class="muted">First and last recorded readings, not assumed contact or arrival vitals. Nothing unmeasured is filled in.</p><div id="measuredTrend"></div></section>
 <section id="gradeCard" aria-labelledby="gradeTitle">
@@ -678,6 +724,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="breakdown"></div><p id="practiceTip"></p>
 <small>One point per completed objective, including partner work. Completion is not a competency grade.</small>
 </section></div>
+<section id="decisionQuality" aria-labelledby="decisionQualityTitle"><p class="tag">DECISIONS &amp; TIMING</p><h2 id="decisionQualityTitle">Decision quality review</h2><p id="decisionQualitySummary"></p><p class="muted">Evidence-based coaching from recorded simulation actions; no automatic clinical pass/fail thresholds. Missing documentation does not always mean care was omitted.</p><div id="decisionQualityRows"></div></section>
 <section id="callCoach" aria-labelledby="coachTitle"><p class="tag">03 • PRECEPTOR REVIEW</p><h2 id="coachTitle">Coaching &amp; next attempt</h2><p class="muted">Local evidence is ready now. Request AI coaching to prioritize your documented actions and improvements.</p>
 <div id="coachText"></div><p id="coachStatus" role="status" class="muted"></p>
 <button id="retryCoach" class="primary">Request AI coaching</button>
@@ -711,6 +758,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <script src="interview.js"></script>
 <script src="survey.js"></script>
 <script src="treatment.js"></script>
+<script src="decision-quality.js"></script>
 <script src="debrief.js"></script>
 <script src="session.js"></script>
 <script src="field-chart.js"></script>

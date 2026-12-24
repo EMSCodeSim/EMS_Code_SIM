@@ -50,7 +50,7 @@
     "test:critical-thinking-lab": "node tools/test-critical-thinking-lab.js",
     "test:roadmap-learning": "node tools/test-roadmap-learning-hub.js",
     "test:reactive-model": "node --test test/reactive-field-model.test.js",
-    "test:field-review": "node --test test/field-call-review.test.js test/field-report-review.test.js test/field-talk-fallback.test.js"
+    "test:field-review": "node --test test/field-call-review.test.js test/field-report-review.test.js test/field-talk-fallback.test.js test/decision-quality.test.js"
   },
   "engines": {
     "node": ">=18 <23"

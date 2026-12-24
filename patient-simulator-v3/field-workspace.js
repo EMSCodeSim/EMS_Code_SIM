@@ -109,6 +109,36 @@ function renderObservationMedia(card,event,autoplay){
   }else {if(event.fieldPart!=='circulation')item(visual,'small','Current patient still; moving footage is not available for this phase. Use other assessment tools for findings the image cannot establish.');if(photo.complete&&photo.naturalWidth)seen();}
   const alt=item(visual,'details','');item(alt,'summary','Text alternative (if visual observation is unavailable)');item(alt,'p',event.fieldVisualText);alt.addEventListener('toggle',()=>{if(alt.open)seen();});
 }
+function renderFieldVitals(zone){
+  const strip=item(zone,'div','');strip.className='assessment-vitals';strip.setAttribute('aria-label','Latest recorded vitals');
+  const measurements=observedFindings(call.events);
+  for(const [key,label] of [['rr','RR'],['pulse','Pulse'],['spo2','SpO₂'],['bp','BP']]){
+    const latest=measurements.filter(row=>row.key===key).at(-1);
+    const cell=item(strip,'div','');cell.dataset.vital=key;
+    item(cell,'small',label);
+    const value=latest?.value;
+    // Compact only existing chart text; never expose a model value.
+    const compact=key==='rr'&&value?value.match(/\d+\s*\/min/)?.[0]||value:value;
+    item(cell,'strong',compact||'—');
+    item(cell,'small',latest?stamp(latest.time)+' • '+latest.source:'Not recorded');
+    if(value)cell.title=value;
+  }
+}
+function returnToFieldAssessment(target){
+  target.addEventListener('close',()=>{
+    requestAnimationFrame(()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!document.querySelector('dialog[open]'))openFieldAssessment();});
+  },{once:true});
+}
+function renderBreathingTools(zone){
+  const measure=item(zone,'div','');measure.className='context-measure';measure.setAttribute('role','group');measure.setAttribute('aria-label','Breathing assessment tools');
+  const count=item(measure,'button','Count respirations');count.type='button';count.onclick=()=>{
+    byId('fieldAssessment').close();const target=byId('physical');returnToFieldAssessment(target);
+    byId('openExam').click();target.querySelector('[data-zone=chest]').click();byId('examButtons').querySelector('[data-exam=respirations]').click();
+  };
+  const lungs=item(measure,'button','Listen to lungs');lungs.type='button';lungs.disabled=byId('action-lungs').disabled;lungs.onclick=()=>{
+    if(lungs.disabled)return;byId('fieldAssessment').close();returnToFieldAssessment(byId('instrument'));selectArea('chest');byId('action-lungs').click();
+  };
+}
 function renderCirculationTools(card){
   const tools=item(card,'div','');tools.className='circulation-tools';tools.setAttribute('role','group');tools.setAttribute('aria-label','Circulation assessment tools');
   item(tools,'strong','Additional assessments');
@@ -126,9 +156,7 @@ function renderCirculationTools(card){
       // Reuse the existing instrument and exam controllers; no extra time
       // or evidence is recorded merely for opening or closing a tool.
       const target=action?byId(id==='radial'?'pulseDialog':'instrument'):byId('physical');
-      target.addEventListener('close',()=>{
-        requestAnimationFrame(()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!document.querySelector('dialog[open]'))openFieldAssessment();});
-      },{once:true});
+      returnToFieldAssessment(target);
       if(action){selectArea(id==='bp'?'arm':'hand');action.click();}
       else{byId('openExam').click();target.querySelector('[data-zone='+region+']').click();byId('examButtons').querySelector('[data-exam='+id+']').click();}
     };
@@ -156,37 +184,40 @@ function renderFieldObservations(autoplay=false){
       renderFieldObservations(true);
     };
   }
+  renderFieldVitals(zone);
   const pending=fieldPending.get(fieldActive);
+  if(pending?.fieldPart==='breathing')renderBreathingTools(zone);
+  if(pending?.fieldPart==='circulation')renderCirculationTools(zone);
+  const content=item(zone,'div','');content.className='field-content';
   if(pending){
-    const title=fieldParts.find(([k])=>k===fieldActive)[1],card=item(zone,'article','');card.className='field-active';item(card,'h3',title+' • '+stamp(pending.time));
+    const title=fieldParts.find(([k])=>k===fieldActive)[1],card=item(content,'article','');card.className='field-active';item(card,'h3',title+' • '+stamp(pending.time));
+    const visualCol=item(card,'div','');visualCol.className='field-visual-col';
+    const entryCol=item(card,'div','');entryCol.className='field-entry-col';
     if(pending.fieldVisual){
-      renderObservationMedia(card,pending,autoplay);
-      if(pending.fieldPart==='circulation'){item(card,'p','Radial palpation: '+pending.fieldPulseCue).className='evidence-cue';renderCirculationTools(card);}
-      else item(card,'small','Use Talk or direct examination for findings the video cannot show.');
+      renderObservationMedia(visualCol,pending,autoplay);
+      if(pending.fieldPart==='circulation'){item(visualCol,'p','Radial palpation: '+pending.fieldPulseCue).className='evidence-cue';}
+      else item(visualCol,'small','Use Talk or direct examination for findings the video cannot show.');
       if(lastPatientView&&(pending.time<lastPatientView.at||viewKey(pending.fieldVisual)!==lastPatientView.key)){
-        const refresh=item(card,'button','Observe current patient • +5s');refresh.type='button';refresh.onclick=()=>{if(call.finished||call.stopped||call.bvm)return;if(fieldHasDraft(pending.fieldPart)&&!confirm('Start a fresh observation? Unsaved choices and notes will be cleared.'))return;fieldPending.delete(pending.fieldPart);fieldDrafts.delete(pending.fieldPart);fieldPickDrafts.delete(pending.fieldPart);zone.querySelector('[data-field-part='+pending.fieldPart+']').click();};
+        const refresh=item(visualCol,'button','Observe current patient • +5s');refresh.type='button';refresh.onclick=()=>{if(call.finished||call.stopped||call.bvm)return;if(fieldHasDraft(pending.fieldPart)&&!confirm('Start a fresh observation? Unsaved choices and notes will be cleared.'))return;fieldPending.delete(pending.fieldPart);fieldDrafts.delete(pending.fieldPart);fieldPickDrafts.delete(pending.fieldPart);zone.querySelector('[data-field-part='+pending.fieldPart+']').click();};
       }
     }
-    else item(card,'p',pending.fieldCue).className='evidence-cue'; // palpation cannot be seen in a video
+    else item(visualCol,'p',pending.fieldCue).className='evidence-cue'; // palpation cannot be seen in a video
     const picks=fieldPickDrafts.get(pending.fieldPart)||new Map();fieldPickDrafts.set(pending.fieldPart,picks);
     // No choice is selected by the simulator. Changing a choice does not
     // advance time, grade the learner, or add a chart finding until Record.
-    let validate=()=>{};renderQuickPicks(card,pending.fieldPart,picks,()=>validate());
-    const noteEntry=item(card,'details','');noteEntry.className='field-note-entry';noteEntry.open=Boolean(fieldDrafts.get(fieldActive));item(noteEntry,'summary','Add optional note');
+    let validate=()=>{};renderQuickPicks(entryCol,pending.fieldPart,picks,()=>validate());
+    const noteEntry=item(entryCol,'details','');noteEntry.className='field-note-entry';noteEntry.open=Boolean(fieldDrafts.get(fieldActive));item(noteEntry,'summary','Add optional note');
     const label=item(noteEntry,'label','Your finding (optional detail)');const input=item(label,'textarea','');input.maxLength=240;input.placeholder='Optional detail';input.setAttribute('aria-label',title+' finding');input.value=fieldDrafts.get(fieldActive)||'';
-    const save=item(card,'button','Record finding');save.type='button';save.className='primary record-quick-finding';
-    const chosen=item(card,'small','');chosen.className='quick-selection-status';chosen.setAttribute('role','status');
+    const saveBar=item(zone,'div','');saveBar.className='field-savebar';
+    const save=item(saveBar,'button','Record finding');save.type='button';save.className='primary record-quick-finding';
+    const chosen=item(saveBar,'small','');chosen.className='quick-selection-status';chosen.setAttribute('role','status');
     validate=()=>{fieldDrafts.set(pending.fieldPart,input.value);save.disabled=!fieldRecordedText(pending.fieldPart,picks,input.value)||identifyingText(input.value);chosen.textContent=picks.size?picks.size+' '+(picks.size===1?'choice selected':'choices selected'):'No quick picks selected';};input.oninput=validate;validate();
     save.onclick=()=>{const finding=fieldRecordedText(pending.fieldPart,picks,input.value);if(call.finished||call.stopped||call.bvm||!finding||identifyingText(input.value)||fieldPending.get(pending.fieldPart)!==pending)return;pending.examId='field-'+pending.fieldPart;pending.examText=finding;fieldPending.delete(pending.fieldPart);fieldDrafts.delete(pending.fieldPart);fieldPickDrafts.delete(pending.fieldPart);fieldActive=null;updateFieldChart();updateResponse();const note=stamp(pending.time)+' • Your '+pending.sceneLabel.toLowerCase()+' finding: '+pending.examText;byId('finding').textContent=note;item(byId('notes'),'li',note);renderFieldObservations();};
-    if(pending.fieldPart==='breathing'){
-      const measure=item(card,'div','');measure.className='context-measure';const count=item(measure,'button','Count respirations');count.type='button';count.onclick=()=>{byId('fieldAssessment').close();byId('openExam').click();byId('physical').querySelector('[data-zone=chest]').click();byId('examButtons').querySelector('[data-exam=respirations]').click();};
-      const lungs=item(measure,'button','Listen to lungs');lungs.type='button';lungs.disabled=byId('action-lungs').disabled;lungs.onclick=()=>{byId('fieldAssessment').close();selectArea('chest');byId('action-lungs').click();};
-    }
-  }else item(zone,'p','Choose what to observe. Nothing is added to your chart until you record a finding.').className='muted';
+  }else item(content,'p','Choose what to observe. Nothing is added to your chart until you record a finding.').className='muted';
   const other=item(zone,'div','');other.className='field-more';
   const more=item(other,'button','Physical exam / manual vitals');more.onclick=()=>{byId('fieldAssessment').close();byId('openExam').click();};
   const focused=item(other,'button','Focused assessments');focused.onclick=()=>{byId('fieldAssessment').close();byId('openFocusedAssessment').click();};
-  const saved=call.events.filter(e=>e.fieldPart&&e.examId);if(saved.length){const summary=item(zone,'details','');summary.className='recorded-summary';item(summary,'summary','Your recorded observations ('+saved.length+')');for(const e of saved)item(summary,'p',stamp(e.time)+' • '+e.sceneLabel+': '+e.examText);}
+  const saved=call.events.filter(e=>e.fieldPart&&e.examId);if(saved.length){const summary=item(content,'details','');summary.className='recorded-summary';item(summary,'summary','Your recorded observations ('+saved.length+')');for(const e of saved)item(summary,'p',stamp(e.time)+' • '+e.sceneLabel+': '+e.examText);}
 }
 function openFieldAssessment(){if(call.finished||call.stopped||call.bvm)return;stopViewing();renderFieldObservations();byId('fieldAssessment').showModal();}
 byId('closeFieldAssessment').onclick=()=>byId('fieldAssessment').close();

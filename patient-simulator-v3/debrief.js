@@ -26,6 +26,19 @@ function renderCallOutcome(){
     else item(card,'small','No repeat reading recorded.').className='recorded-trend';
   }
 }
+function renderDecisionQuality(checks){
+  const result=buildDecisionQuality({events:call.events,readings:observedFindings(call.events),assignments:call.assignments,contact:call.reportContact,ended:call.time,trip:call.trip,transferred:call.handoffComplete,checks});
+  const root=byId('decisionQualityRows');root.replaceChildren();
+  byId('decisionQualitySummary').textContent=result.gaps?result.gaps+' evidence gap'+(result.gaps===1?'':'s')+' to review. Objective completion is a separate measure.':'No missing evidence flagged by these checks. Review timing, observations and decisions before judging performance.';
+  for(const row of result.rows){
+    const card=item(root,'article','');card.dataset.quality=row.status;card.dataset.domain=row.key;
+    const head=item(card,'div','');head.className='decision-quality-heading';item(head,'h3',row.title);
+    item(head,'span',({gap:'Evidence gap',review:'Review decision',recorded:'Evidence recorded',unobserved:'Not evaluated'})[row.status]).className='quality-status';
+    item(card,'p',row.evidence).className='quality-evidence';
+    item(card,'p',row.feedback);
+  }
+  return result;
+}
 function renderCoachSummary(strengths,improvements,question,review,practice){
   const target=byId('coachText');target.replaceChildren();
   const grid=item(target,'div','');grid.className='eval-coach-grid';
@@ -36,7 +49,7 @@ function renderCoachSummary(strengths,improvements,question,review,practice){
   if(practice){item(target,'h3','Next practice task');item(target,'p',practice);}
   item(target,'h3','Reflection question');item(target,'p',question);
 }
-function renderPrintSummary(objectives,score,credit){
+function renderPrintSummary(objectives,score,credit,quality){
   const box=byId('printSummary');box.replaceChildren();
   item(box,'h1','Medic 2 | Field training evaluation');
   item(box,'p','Fictional adult breathing difficulty • '+(call.reactiveVariant?'Instructor lab '+call.reactiveVariant+' (experimental)':'Standard scenario')+' • '+stamp(call.time)+' simulated elapsed');
@@ -56,7 +69,8 @@ function renderPrintSummary(objectives,score,credit){
   if(!missing.children.length)item(missing,'li','All completion objectives recorded.');
   item(box,'h2','Communication & next practice');
   item(box,'p','Radio reports: '+(call.trip?.reports.length||0)+' • Bedside transfer: '+(call.handoffComplete?'Recorded':'Not completed'));
-  item(box,'p',byId('practiceTip').textContent);
+  const priority=quality.priorities[0];
+  item(box,'p',credit===objectives.length&&priority?'Decision to review: '+priority.title+' — '+priority.feedback.slice(0,190):byId('practiceTip').textContent);
   const ai=item(box,'p','');ai.id='printAiPriority';ai.hidden=true;
   item(box,'h2','Practice notes');item(box,'p','Name / date: _________________________');
   item(box,'div','').className='print-notes';
@@ -94,6 +108,7 @@ function gradeAttempt(checks) {
     item(byId('feedback'),'li',event ? stamp(event.time)+' • '+label : 'Review • '+label+'. '+hint);
   }
   const missing = objectives.filter(o=>!o.event);
+  const quality=renderDecisionQuality(checks);
   byId('practiceTip').textContent = missing.length
     ? 'Practice next • '+(objectives[12] && !objectives[12].event ? objectives[12] : missing[0]).hint
     : 'All objectives recorded. Review the sequence and timing of your actions.';
@@ -111,9 +126,10 @@ function gradeAttempt(checks) {
   const localMissing=objectives.filter(o=>!o.event);
   const strengths=localDone.slice(0,3).map(o=>stamp(o.event.time)+' • '+o.label+(o.event.partner?' (partner)':'')+' recorded.');
   const improvements=localMissing.slice(0,3).map(o=>o.label+' not recorded. '+o.hint);
-  if(!improvements.length)improvements.push('Compare the recorded sequence and timing; completion does not establish correctness.');
-  renderCoachSummary(strengths,improvements,'Choose one decision in the replay. What did you know then, and what would you check on a repeat attempt?');
-  renderPrintSummary(objectives,score,credit);
+  for(const row of quality.priorities){if(improvements.length>=3)break;improvements.push(row.title+' — '+row.feedback);}
+  if(!improvements.length)improvements.push('Review the sequence and timing; completion does not establish correctness.');
+  renderCoachSummary(strengths,improvements,'Choose one decision in the replay. What did you know then, and what would you check on a repeat attempt?',quality.priorities[0]?.evidence,quality.priorities[0]?.feedback);
+  renderPrintSummary(objectives,score,credit,quality);
   const retry=byId('retryCoach');
   status.textContent='Local evaluation ready. No AI request has been sent.';
   retry.hidden=false;retry.textContent='Request AI coaching';
@@ -148,7 +164,8 @@ function decisionReview(checks){
   const time=e=>e?stamp(e.time):'Not recorded';
   const objective=i=>checks[i]?.[1];
   const firstCare=events.find(e=>['oxygen','bronchodilator','als','transport'].includes(e.key));
-  const after=events.filter(e=>e.key==='reassess'||e.bvmRecheck);
+  const firstSurvey=objective(0);
+  const after=events.filter(e=>e.key==='reassess'||e.bvmRecheck||(e.fieldPart&&e.examId&&firstSurvey&&e.time>firstSurvey.time));
   const readings=observedFindings(events);
   const studentMeasures=events.filter(e=>e.measurement||e.examId==='respirations'||(e.key==='radial'&&Number.isFinite(e.estimate)));
   const rows=[
@@ -176,10 +193,11 @@ function renderDecisionReplay(){
   container.replaceChildren();
   const targets=new Map();
   const add=(index,label)=>{if(index>=0&&!targets.has(index))targets.set(index,label);};
-  add(events.findIndex(e=>e.key==='primary'),'First primary assessment');
+  add(events.findIndex(e=>e.key==='primary'||e.fieldPart&&e.examId),'First assessment');
   add(events.findIndex(e=>['oxygen','bronchodilator','als'].includes(e.key)),'First recorded intervention or escalation');
   add(events.findIndex((e,i)=>i>0&&e.stage!==events[i-1].stage&&(e.critical||e.exhausted||e.failing||e.stage==='Improving'||e.stage==='Increasing distress')),'Patient condition changed');
-  add(events.findIndex(e=>e.key==='reassess'||e.bvmRecheck),'Repeat assessment');
+  const treatmentAt=events.filter(e=>e.key==='oxygen'||e.key==='bronchodilator').at(-1)?.time??Infinity;
+  add(events.findIndex(e=>e.key==='reassess'||e.bvmRecheck||e.fieldPart&&e.examId&&e.time>treatmentAt),'Repeat assessment');
   add(events.findIndex(e=>e.key==='transport'),'Transport began');
   if(!targets.size&&events.length)add(0,'First recorded action');
   if(!targets.size){item(container,'p','No actions recorded. Run the opening assessment before reviewing decision points.');return;}
