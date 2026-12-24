@@ -16,16 +16,19 @@ test('limits submissions and returns coaching only, never an AI grade',async t=>
   const old=process.env.OPENAI_API_KEY;
   process.env.OPENAI_API_KEY='mock';
   t.after(()=>{if(old===undefined)delete process.env.OPENAI_API_KEY;else process.env.OPENAI_API_KEY=old;});
-  const feedback={review:'ABC check recorded.',practice:'Review your sequence.',question:'What changed?'};
+  const feedback={review:'1',practice:'0',question:'1'};
   let sent;
   const mock=t.mock.method(globalThis,'fetch',async(url,options)=>{
     sent=JSON.parse(options.body);
     return {ok:true,json:async()=>({output:[{content:[{type:'output_text',text:JSON.stringify({...feedback,grade:100})}]}]})};
   });
-  assert.deepEqual(JSON.parse((await post(payload)).body),feedback);
+  const returned=JSON.parse((await post(payload)).body);
+  assert.equal(returned.review,'ABC check at 00:15 → Partner • Baseline pulse and saturation at 00:35.');
+  assert.ok(!('grade' in returned));
+  assert.match(returned.practice,/lung assessment/);
   assert.equal(sent.store,false);
-  assert.deepEqual(JSON.parse(sent.input).objectives[1],{action:'Baseline pulse and saturation',seconds:35,partner:true});
-  mock.mock.mockImplementation(async()=>({ok:true,json:async()=>({output_text:'{}'})}));
+  assert.deepEqual(JSON.parse(sent.input).record.objectives[1],{action:'Baseline pulse and saturation',seconds:35,partner:true});
+  mock.mock.mockImplementation(async()=>({ok:true,json:async()=>({output_text:JSON.stringify({...feedback,practice:'unsupported advice'})})}));
   assert.equal((await post(payload)).statusCode,502);
   mock.mock.mockImplementation(async()=>{throw Error('offline');});
   for(let i=0;i<6;i++)assert.equal((await post(payload)).statusCode,502);
