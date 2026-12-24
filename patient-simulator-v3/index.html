@@ -530,6 +530,99 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 @media(max-width:739px){#workspaceDock{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:5px 4px max(5px,env(safe-area-inset-bottom))}#workspaceDock button{flex-direction:column;gap:2px;min-height:52px;padding:3px 0;font-size:clamp(.57rem,2.55vw,.74rem)}#workspaceDock svg{width:21px;height:21px}#workspaceDock #talkBadge{position:absolute;top:-6px;right:-2px;font-size:.61rem;padding:2px 4px;margin:0;min-width:17px}#workspaceDock [data-view-change=true]::after{position:absolute;top:4px;right:4px;margin:0}#scene:not([hidden]){padding-bottom:72px}.bag-meta #bagTop.floating{bottom:70px}.bag-top{scroll-margin-top:4px}html{scroll-padding-bottom:78px}#careView button{scroll-margin-bottom:77px}#decisionAssessmentList{grid-template-columns:1fr 1fr}.decision-summary-cards article{padding:8px}.decision-summary-cards strong{font-size:1.12rem}}
 @media(max-width:340px){#workspaceDock{grid-template-columns:repeat(3,minmax(0,1fr))}#workspaceDock button{flex-direction:row;min-height:44px;font-size:.75rem;gap:4px}#scene:not([hidden]){padding-bottom:108px}.bag-meta #bagTop.floating{bottom:110px}html{scroll-padding-bottom:115px}#careView button{scroll-margin-bottom:115px}}
 
+
+/* One assessment workspace: a compact observation navigator, actual chart
+   readings, a flexible work surface, and a stable record action. */
+#fieldAssessment[open]{width:min(96vw,1120px);height:min(91dvh,820px);max-height:94dvh;padding:14px;gap:8px;background:#0b1b2a}
+.assessment-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:0 0 7px;border-bottom:1px solid #355269}
+.assessment-header small{display:block;font-size:.65rem;letter-spacing:.11em;color:#85d9cf;font-weight:800}
+.assessment-header h2{font-size:1.28rem;margin:2px 0 0;line-height:1.2}
+.assessment-header-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.assessment-header-actions button{min-height:44px;padding:6px 11px;font-size:.84rem}
+#assessmentClock{font:700 .83rem monospace;color:#ffda8e;white-space:nowrap}
+#fieldObservationRows{flex:1;gap:8px}
+#fieldObservationRows .field-choices{gap:6px}
+#fieldObservationRows .field-choices button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left;padding:8px 10px;min-height:54px;background:#183247;border:1px solid #46667a;line-height:1.15}
+#fieldObservationRows .field-choices button small{font-size:.71rem;font-weight:500;color:#c0d5e2}
+#fieldObservationRows .field-choices button[aria-pressed=true]{background:#65ebcf;color:#082335;border-color:#65ebcf}
+#fieldObservationRows .field-choices button[aria-pressed=true] small{color:#16434b}
+#fieldObservationRows .field-choices button[data-recorded=true]:not([aria-pressed=true]) small{color:#99e5d3}
+.assessment-vitals{gap:4px;padding:3px 0}
+.assessment-vitals>div{border-color:#324d62;background:#0d2333}
+.assessment-vitals small:last-child{font-size:.65rem}
+.field-content{padding:0 3px 3px;scrollbar-width:thin}
+.assessment-overview{display:grid;gap:9px;padding:2px 0}
+.assessment-overview h3{font-size:1.05rem;margin:0 0 4px}
+.assessment-overview p{font-size:.88rem;color:#a9c5d7;margin:0 0 6px;line-height:1.4}
+.assessment-tool-group{border:1px solid #345269;background:#102638;border-radius:10px;padding:9px}
+.assessment-tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.assessment-tool-grid button{min-height:46px;font-size:.84rem;text-align:left;line-height:1.2;padding:7px 9px;white-space:normal;overflow-wrap:anywhere}
+.assessment-tool-grid button small{display:block;font-size:.7rem;color:#aec4d8;margin-top:3px}
+.assessment-saved{color:#a5eddb;background:#133c3f;border:1px solid #407e77;padding:9px;border-radius:9px;font-size:.85rem;line-height:1.35}
+#fieldObservationRows .field-active{border:0;background:transparent;padding:2px;margin:0;gap:9px}
+#fieldObservationRows .field-active h3{font-size:.92rem;color:#c1d7e3;display:flex;justify-content:space-between;margin:0 0 5px}
+#fieldObservationRows .quick-finding-picker{background:none;border:0;padding:0}
+#fieldObservationRows .quick-finding-picker>strong{margin:0 0 6px;color:#dfebf5;font-size:.98rem}
+#fieldObservationRows .quick-group{border:1px solid #345269;background:#112638;border-radius:9px;padding:7px;margin:0 0 7px}
+#fieldObservationRows .quick-group>small,#fieldObservationRows .quick-group>summary{font-weight:750;font-size:.83rem;color:#cde0ec}
+#fieldObservationRows .quick-picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:4px 0 0}
+#fieldObservationRows .quick-picks button{font-size:.83rem;min-height:44px;line-height:1.22;padding:6px 8px}
+#fieldObservationRows .field-savebar{padding:7px 0 0;background:transparent}
+#fieldObservationRows .field-savebar small{font-size:.75rem;color:#b8d0df}
+#fieldObservationRows .field-more{border-top:1px solid #355269;padding:6px 0 0}
+#fieldObservationRows .field-more button{min-height:44px;font-size:.83rem}
+#fieldObservationRows .observation-visual{border:1px solid #345269;border-radius:10px;padding:6px}
+#fieldObservationRows .observation-visual img,#fieldObservationRows .observation-visual video{max-height:min(36dvh,320px)}
+#fieldObservationRows .context-measure button,#fieldObservationRows .circulation-tools button{min-height:44px}
+#fieldObservationRows .circulation-tools button,#fieldObservationRows .context-measure button,.assessment-tool-grid button{background:#183247}
+#fieldObservationRows .recorded-summary{border-top:1px solid #355269;padding-top:6px}
+#fieldObservationRows .recorded-summary p{margin:5px 0;color:#bfd6e3}
+#physical,#focusAssessment,#pulseDialog,#instrument{box-sizing:border-box}
+#physical>.row:first-child,#focusAssessment>.row:first-child{position:sticky;top:-1px;background:#112538;z-index:4;padding:4px 0 8px;border-bottom:1px solid #405d75}
+#physical>.row:first-child button,#focusAssessment>.row:first-child button{min-height:44px}
+#instrument #measurement>.row,#pulseDialog #pulseForm>.row{position:sticky;bottom:0;background:#112538;padding:7px 0;z-index:2;border-top:1px solid #405d75}
+#instrument #measurement>.row button,#pulseDialog #pulseForm>.row button{min-height:44px}
+@media(min-width:900px){
+ .assessment-overview{grid-template-columns:1fr 1fr}
+ .assessment-overview>h3,.assessment-overview>p,.assessment-overview>.assessment-saved{grid-column:1/-1}
+ #fieldObservationRows .field-active{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+ #fieldObservationRows .field-active h3{grid-column:1/-1}
+ .field-visual-col{position:sticky;top:0}
+}
+@media(max-width:739px){
+ #fieldAssessment[open]{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:100%;max-height:100dvh;border-radius:0;border:0;box-sizing:border-box;padding:max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));gap:5px}
+ .assessment-header{padding-bottom:5px}.assessment-header h2{font-size:1.04rem}.assessment-header small{font-size:.59rem}.assessment-header-actions{gap:4px}.assessment-header-actions button{font-size:.75rem;padding:5px 7px}#assessmentClock{font-size:.72rem}
+ #fieldObservationRows{gap:5px}#fieldObservationRows .field-choices button{padding:6px 5px;min-height:50px;font-size:.83rem}.assessment-vitals{padding:0}
+ .assessment-vitals small:last-child{font-size:.59rem}
+ .assessment-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #fieldObservationRows .field-active h3{font-size:.86rem}
+ #fieldObservationRows .observation-visual img,#fieldObservationRows .observation-visual video{max-height:min(31dvh,220px)}
+ #fieldObservationRows .field-active .field-visual-col small{font-size:.74rem}
+ #fieldObservationRows .field-more button{font-size:.74rem;min-height:42px}
+ #fieldObservationRows .field-savebar small{font-size:.68rem}
+ #physical[open],#focusAssessment[open],#instrument[open]:not(.bp-instrument),#pulseDialog[open]{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:100%;max-height:100dvh;border-radius:0;border:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
+ #physical #anatomy{max-width:min(100%,350px);margin:auto}
+}
+@media(max-width:355px){.assessment-header small{display:none}.assessment-header h2{font-size:.94rem}.assessment-header-actions button{padding:4px 5px}#assessmentClock{font-size:.67rem}}
+
+#fieldObservationRows .field-content .field-more{margin-top:8px}
+.assessment-tool-group{margin:0}
+.assessment-device-header{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;background:#112538;position:sticky;top:-1px;z-index:3;border-bottom:1px solid #405d75;padding:4px 0 8px;margin-bottom:6px}
+.assessment-device-header h2,#instrument.bp-instrument .assessment-device-header h2,#pulseDialog .assessment-device-header h2{flex:1;min-width:0;margin:0;font-size:1.23rem;line-height:1.2}
+.assessment-device-header button{min-height:44px;flex:none;padding:6px 12px}
+#instrument #measurement>.row #record{width:100%}
+#pulseDialog #pulseForm>.row{display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:739px){#instrument.bp-instrument[open]{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:100%;max-height:100dvh;border-radius:0;border:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}#instrument.bp-instrument .assessment-device-header h2{font-size:1.13rem}}
+@media(min-width:1000px){
+ #fieldAssessment[open]{height:min(96dvh,850px);max-height:96dvh;padding:10px;gap:5px}
+ #fieldObservationRows{gap:5px}
+ #fieldObservationRows .field-choices button{min-height:48px;padding:6px 9px}
+ #fieldObservationRows .field-active[data-observation-part=airway] .quick-finding-picker{padding:0}
+ #fieldObservationRows .field-active[data-observation-part=airway] .quick-group{margin:0 0 5px;padding:5px}
+ #fieldObservationRows .field-active[data-observation-part=airway] .quick-group:nth-of-type(2) .quick-picks{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #fieldObservationRows .field-active[data-observation-part=airway] .quick-group>small{padding:0 0 2px}
+ #fieldObservationRows .field-active[data-observation-part=airway] .quick-picks button{font-size:.8rem}
+}
 </style>
 </head>
 <body>
@@ -680,7 +773,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <p id="appearance"></p><details id="patientTextAlternative" hidden><summary>Text alternative for patient observation</summary><p id="patientTextCue"></p></details>
 <button id="openExam" aria-haspopup="dialog">Physical exam <span>Body map →</span></button>
 <button id="openFocusedAssessment" aria-haspopup="dialog">Focused assessments <span>History · Neuro · Mental status →</span></button>
-<dialog id="fieldAssessment" aria-labelledby="fieldAssessmentTitle"><div class="row"><h2 id="fieldAssessmentTitle">Patient assessment</h2><button type="button" id="closeFieldAssessment">Back to care</button></div><p class="muted">Observe first. Record your own findings.</p><div id="fieldObservationRows"></div></dialog><dialog id="focusAssessment" aria-labelledby="focusTitle"><div class="row"><h2 id="focusTitle">Focused assessments</h2><button id="closeFocusedAssessment">Back to care</button></div>
+<dialog id="fieldAssessment" aria-labelledby="fieldAssessmentTitle"><header class="assessment-header"><div><small>MEDIC 2 · ASSESS</small><h2 id="fieldAssessmentTitle">Patient assessment</h2></div><div class="assessment-header-actions"><strong id="assessmentClock" aria-label="Simulated call time"></strong><button type="button" id="assessmentOverview" hidden>Overview</button><button type="button" id="closeFieldAssessment" aria-label="Back to care">Done</button></div></header><div id="fieldObservationRows"></div></dialog><dialog id="focusAssessment" aria-labelledby="focusTitle"><div class="row"><h2 id="focusTitle">Focused assessments</h2><button id="closeFocusedAssessment">Back to care</button></div>
 <p class="muted">Choose a focused assessment based on the call. Do not delay urgent care to complete an unnecessary checklist.</p>
 <div class="focus-options"><button type="button" data-open-history="sample">SAMPLE history <small>Ask through Talk</small></button><button type="button" data-open-history="opqrst">OPQRST symptom assessment <small>Ask through Talk</small></button><button type="button" data-open-history="stroke">Stroke history &amp; timing <small>Talk with patient or friend</small></button><button type="button" id="showStrokeExam">Stroke screen <small>Face · arms · speech</small></button><button type="button" id="showMentalExam">Mental status <small>Responsiveness &amp; orientation</small></button></div>
 <section id="focusStrokePanel" hidden aria-labelledby="strokeScreenHeading"><h3 id="strokeScreenHeading">Focused stroke screen • face, arms, speech</h3><p id="strokeRecordCount" role="status"></p><div id="focusStrokeChecks"></div></section><section id="focusMentalPanel" hidden aria-labelledby="mentalHeading"><h3 id="mentalHeading">Mental status</h3><button type="button" data-open-history="mental">Speak with patient • orientation</button><div id="focusMentalChecks"></div><p id="mentalRecordCount" role="status"></p></section></dialog>
@@ -776,21 +869,21 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </dialog>
 
 <dialog id="instrument" aria-labelledby="testName">
-<h2 id="testName"></h2>
+<header class="assessment-device-header"><h2 id="testName"></h2><button type="button" id="abandon">Back</button></header>
 <form id="measurement">
 <div id="device"></div>
 <p id="display"></p>
-<div class="row"><button type="button" id="abandon">Back</button><button class="primary" id="record" disabled>Record</button></div>
+<div class="row"><button class="primary" id="record" disabled>Record</button></div>
 </form>
 </dialog>
 <dialog id="pulseDialog"  aria-labelledby="pulseTitle">
-<h2 id="pulseTitle">Radial pulse</h2>
+<header class="assessment-device-header"><h2 id="pulseTitle">Radial pulse</h2><button type="button" id="cancel">Back</button></header>
 <p>Count the pulses for 15 seconds and multiply by four. Observe the spacing of the beats; document the rhythm you observed.</p>
 <div id="beat" aria-hidden="true"></div>
 <p id="countdown" role="status">Ready to count</p>
 <form id="pulseForm">
 <label>Pulse in beats/min<input type="number" required min="1" max="300" disabled id="estimate"></label><div id="pulseRhythmGroup" class="quick-group"><small>Pulse rhythm</small><div class="quick-picks" role="group" aria-label="Pulse rhythm"><button type="button" data-pulse-rhythm="Regular" aria-pressed="false" disabled>Regular</button><button type="button" data-pulse-rhythm="Irregular" aria-pressed="false" disabled>Irregular</button><button type="button" data-pulse-rhythm="Unable to establish" aria-pressed="false" disabled>Unable to establish</button></div></div>
-<div class="row"><button id="count" type="button">Start count</button><button id="save" disabled>Record</button><button type="button" id="cancel">Cancel</button></div>
+<div class="row"><button id="count" type="button">Start count</button><button id="save" class="primary" disabled>Record</button></div>
 </form></dialog>
 </section>
 </div>
