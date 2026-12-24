@@ -85,6 +85,7 @@ function renderLessonChapter(index){
   if(!activeLesson||!lessonDialog.open)return;
   const chapters=activeLesson.chapters;lessonChapter=Math.min(chapters.length-1,Math.max(0,index));const chapter=chapters[lessonChapter];
   byId('lessonPosition').textContent='Section '+(lessonChapter+1)+' of '+chapters.length;
+  byId('caseLessonChapterPicker').value=String(lessonChapter);
   for(const b of byId('caseLessonTabs').children){const current=Number(b.dataset.chapter)===lessonChapter;b.setAttribute('aria-pressed',String(current));if(current)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
   lessonBody.replaceChildren();lessonBody.scrollTop=0;
   const heading=lessonNode(lessonBody,'h3',chapter.title);heading.tabIndex=-1;
@@ -133,9 +134,10 @@ function prepareCaseLesson(caseId){
   byId('caseLessonCardIntro').textContent=activeLesson.intro;
   byId('caseLessonDuration').textContent=activeLesson.duration+' • Optional';
   byId('caseLessonTitle').textContent=activeLesson.title;
-  const tabs=byId('caseLessonTabs');tabs.replaceChildren();
+  const tabs=byId('caseLessonTabs'),picker=byId('caseLessonChapterPicker');tabs.replaceChildren();picker.replaceChildren();
   for(const [i,chapter] of activeLesson.chapters.entries()){
     const button=lessonNode(tabs,'button',chapter.tab);button.type='button';button.dataset.chapter=String(i);button.onclick=()=>renderLessonChapter(i);
+    const option=lessonNode(picker,'option',(i+1)+'. '+chapter.tab);option.value=String(i);
   }
 }
 function openCaseLesson(){
@@ -143,6 +145,7 @@ function openCaseLesson(){
   if(!call.finished||!activeLesson||lessonDialog.open)return;
   lessonDialog.showModal();renderLessonChapter(lessonChapter);
 }
+byId('caseLessonChapterPicker').onchange=event=>renderLessonChapter(Number(event.target.value));
 byId('openCaseLesson').onclick=openCaseLesson;
 byId('closeCaseLesson').onclick=()=>lessonDialog.close();
 byId('lessonPrevious').onclick=()=>renderLessonChapter(lessonChapter-1);
