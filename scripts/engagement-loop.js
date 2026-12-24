@@ -30,7 +30,7 @@
     const trust=document.createElement('div');
     trust.dataset.siteReviewTrust='1';
     trust.className='site-review-trust';
-    trust.innerHTML='<div><strong>Built from field and teaching experience.</strong><span>Created and reviewed by a practicing paramedic/firefighter with EMS instruction and quality-improvement experience. Educational support only—follow your approved program, local protocols, and medical direction.</span></div><div class="site-review-trust-links"><a href="/about.html">About & editorial standards</a><a href="/about.html">Corrections & contact</a><a href="/vitals/scenario-launcher.html">Patient scenarios</a><a href="/#daily-practice">5-minute practice</a><a href="/ems-training-tools.html">Training tools</a><a href="https://fireopssim.com/" rel="noopener">FireOpsSim</a></div><small>Last editorial review: September 2026</small>';
+    trust.innerHTML='<div><strong>Built from field and teaching experience.</strong><span>Created and reviewed by a practicing paramedic/firefighter with EMS instruction and quality-improvement experience. Educational support only—follow your approved program, local protocols, and medical direction.</span></div><div class="site-review-trust-links"><a href="/about.html">About & editorial standards</a><a href="/about.html">Corrections & contact</a><a href="/patient-simulator-v3/">Patient scenarios</a><a href="/#daily-practice">5-minute practice</a><a href="/ems-training-tools.html">Training tools</a><a href="https://fireopssim.com/" rel="noopener">FireOpsSim</a></div><small>Last editorial review: September 2026</small>';
     const bottom=q('.footer-bottom',footer);
     if(bottom)footer.insertBefore(trust,bottom);else footer.appendChild(trust);
   }

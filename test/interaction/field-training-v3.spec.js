@@ -1418,3 +1418,28 @@ test('reactive case B exposes a simulated oxygen connection problem during loadi
   await expect(page.locator('#finding')).toContainText('Verified the simulated oxygen connection');
   await expect(page.locator('#chartLatest')).not.toContainText(/SpO₂|mmHg/);
 });
+
+
+test('public navigation promotes only V3, with an honest notice for older case links', async ({page}) => {
+  const redirects = require('node:fs').readFileSync('dist/_redirects','utf8');
+  for (const old of ['/patient-simulator-v2','/patient-simulator-v2/','/patient-simulator-v2/index.html','/vitals/scenario-launcher.html','/vitals/visual-patient.html','/scenario-launcher.html','/med_sim.html']) {
+    const row=redirects.split('\n').map(line=>line.trim().split(/\s+/)).find(parts=>parts[0]===old);
+    expect(row).toEqual([old,'/patient-simulator-v3/','301!']);
+  }
+  expect(redirects).not.toContain('/patient-simulator-v2/*');
+  await page.goto('/');
+  await expect(page.locator('#heroSecondary')).toHaveAttribute('href','/patient-simulator-v3/');
+  await page.goto('/ems-training-library.html');
+  await expect(page.getByRole('heading',{name:'Medic 2 • Virtual Field Training'})).toBeVisible();
+  await expect(page.locator('a[href="/patient-simulator-v2/"]')).toHaveCount(0);
+  await page.goto('/roadmap/');
+  await expect(page.getByRole('link',{name:/Run a patient call/})).toHaveAttribute('href','/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?case=horse_crush&resume=1');
+  await expect(page.locator('#legacyCaseNotice')).toBeVisible();
+  await expect(page.locator('#legacyResumeNotice')).toBeVisible();
+  await expect(page.locator('#message')).toContainText('Riverside Park');
+  await page.goto('/patient-simulator-v3/?scenario=adult-asthma');
+  await expect(page.locator('#legacyCaseNotice')).toBeHidden();
+  await expect(page.locator('#legacyResumeNotice')).toBeHidden();
+  await expect(page.locator('#arrive')).toBeEnabled();
+});

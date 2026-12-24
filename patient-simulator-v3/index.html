@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Free Medic 2 virtual EMS field training: respond, assess, treat, communicate, transport and review a simulated breathing difficulty call.">
+<link rel="canonical" href="https://emscodesim.com/patient-simulator-v3/">
 <title>Medic 2 • Virtual Field Training | EMSCodeSim V3</title>
 <style>
 *{box-sizing:border-box}
@@ -351,6 +352,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <p class="tag">Dispatch • Medic 2 • 14:02</p>
 <h1>Riverside Park</h1>
 <p id="message"></p>
+<p id="legacyCaseNotice" hidden class="lab-notice">The earlier patient simulator case selected by this link has not been migrated to Medic 2. You can start the current breathing difficulty call here or <a style="color:#65ebcf" href="/emt-scenario-practice.html">choose a guided medical or trauma decision case</a>. </p><p id="legacyResumeNotice" hidden class="lab-notice">Saved attempts in earlier versions cannot resume in Medic 2. Start a new call here; existing browser records have not been deleted.</p>
 <button id="playDispatch">Play radio dispatch</button>
 <p class="muted">Lead the call through handoff. Each action advances the simulation by the time shown. Reading and replaying clips take no simulated time. Choose Crew to arrange transport. Observe, obtain findings and decide what care is appropriate. Progress lasts until you reload.</p>
 <details id="reactiveLab"><summary>Instructor model lab • experimental</summary><p class="muted">Optional fictional branching model for instructor review only. It is not validated for simulation of real patient outcomes or clinical timing; the standard model remains the default.</p><label>Reproducible case variant<select id="reactiveVariant"><option value="">Standard reviewed scenario</option><option value="A">Lab case A</option><option value="B">Lab case B</option><option value="C">Lab case C</option></select></label></details><p id="reactiveNotice" hidden class="lab-notice">Experimental instructor model. Clinical review required; simulated times and curves are not clinical predictions.</p>
@@ -642,6 +644,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <footer><span id="standardReviewLabel">This fictional standard scenario has been reviewed for training use.</span> <span id="labReviewLabel" hidden>Experimental instructor model; clinical review required.</span> Follow local protocols and medical direction. Simulated changes are illustrative and unsuitable for patient care or certification. <span id="instructorRefs" hidden><a href="https://ginasthma.org/wp-content/uploads/2025/11/GINA-Summary-Guide-2025-WEB_FINAL-WMS.pdf#page=36">Instructor reference • GINA 2025, figure 9</a> <a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-Healthcare-250701.pdf">Adult BLS • AHA 2025</a></span></footer>
 </main>
 <script src="../patient-simulator-v2/scenarios/adult-asthma.js"></script>
+<script>const oldCase = new URLSearchParams(location.search); const selectedOldCase = oldCase.get("case") || oldCase.get("select") || oldCase.get("scenario"); if (selectedOldCase && !["asthma","adult-asthma"].includes(selectedOldCase)) document.getElementById("legacyCaseNotice").hidden = false; if(oldCase.has("resume")) document.getElementById("legacyResumeNotice").hidden = false;</script>
 <script src="reactive-model.js"></script>
 <script src="model.js"></script>
 <script src="instruments.js"></script>
