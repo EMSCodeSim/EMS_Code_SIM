@@ -8,6 +8,11 @@ function observedFindings(events) {
     if (value!==undefined && value!==null && value!=='') rows.push({key,label,value:String(value),time:e.time,source});
   };
   for(const e of events) {
+    if(e.key==='history'&&e.speaker==='Patient'&&['name','orientationPlace','orientationTime','orientationEvent'].includes(e.topic)){
+      const label=({name:'Orientation • person',orientationPlace:'Orientation • place',orientationTime:'Orientation • time',orientationEvent:'Orientation • event'})[e.topic];
+      if(e.topic==='name')add(e,'orientationPerson',label,'Patient stated a name; see Talk transcript.');
+      else add(e,e.topic,label,e.reply);
+    }
     if(e.key==='primary'||e.key==='reassess') add(e,'survey','Primary survey',findings[e.key](e));
     if(e.key==='monitor'&&e.partner){
       add(e,'spo2','SpO₂',e.sat+'%'); add(e,'pulse','Pulse',e.pulse+'/min');

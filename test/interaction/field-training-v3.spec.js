@@ -1,5 +1,6 @@
 const {test,expect} = require('@playwright/test');
 const {clearSiteStorage} = require('./helpers');
+async function askSuggested(page,topic){await page.locator('#talkQuestionIdeas').evaluate(el=>el.open=true);await page.click('[data-topic='+topic+']');await page.press('#question','Enter');}
 
 test('V3 keeps findings hidden and distinguishes oxygenation from breathing effort', async ({page}) => {
   await clearSiteStorage(page);
@@ -43,8 +44,8 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
     if (key === 'bronchodilator') await prepare(page,'nebulizer');
     if (key === 'history') {
       await expect(page.locator('#askFriend')).toBeDisabled();
-      await page.click('[data-topic=medical]');
-      await page.click('[data-topic=rescue]');
+      await askSuggested(page,'medical');
+      await askSuggested(page,'rescue');
       await page.click('#leaveTalk');
     }
     if (key === 'monitor') {
@@ -190,7 +191,7 @@ test('V3 interview reveals one fact at a time and keeps witness replies distinct
   await expect(page.locator('#dialogue')).toContainText('I have asthma');
   await expect(page.locator('#dialogue')).not.toContainText('times today');
   await page.click('#askFriend');
-  await page.click('[data-topic=rescue]');
+  await askSuggested(page,'rescue');
   await expect(page.locator('#dialogue')).toContainText('Friend: I saw her use');
   await page.click('#leaveTalk');
   await expect(page.locator('#clock')).toHaveText('+00:20');
@@ -226,8 +227,8 @@ test('V3 severely distressed patient cannot supply history or earn credit',async
   for(let i=0;i<4;i++) await page.click('#action-wait');
   await page.click('[data-area=face]');
   await page.click('#action-history');
-  await page.click('[data-topic=medical]');
-  await page.click('[data-topic=rescue]');
+  await askSuggested(page,'medical');
+  await askSuggested(page,'rescue');
   await expect(page.locator('#dialogue')).toContainText("can't... get air");
   await page.click('#leaveTalk');
   page.once('dialog',d=>d.accept());
@@ -250,10 +251,10 @@ test('partner obtains vitals during the interview and reports at the exact compl
   await expect(page.locator('#action-monitor')).toBeDisabled();
   await page.click('[data-area=face]');
   await page.click('#action-history');
-  for (const topic of ['name','medical','onset']) await page.click('[data-topic='+ topic +']');
+  for (const topic of ['name','medical','onset']) await askSuggested(page,topic);
   await expect(page.locator('#partnerUpdate')).toContainText('5s left');
   await expect(page.locator('#partnerUpdate')).not.toContainText('SpO₂');
-  await page.click('[data-topic=rescue]');
+  await askSuggested(page,'rescue');
   await expect(page.locator('#partnerUpdate')).toContainText('00:35 • SpO₂ 89%');
   await page.click('#leaveTalk');
   await expect(page.locator('#clock')).toHaveText('+00:40');
@@ -488,7 +489,7 @@ test('dispatch and interviews work without a speech reader',async ({page})=>{
   await page.click('#arrive');
   await page.click('#contactNow');
   await page.click('#action-history');
-  await page.click('[data-topic=medical]');
+  await askSuggested(page,'medical');
   await expect(page.locator('#dialogue')).toContainText('I have asthma.');
   await page.click('#voiceControls [data-sound]');
   await page.click('#leaveTalk');
@@ -564,7 +565,7 @@ test('declining effort interrupts care at arrest and resets on retry', async ({p
   await expect(page.locator('#watch')).toBeHidden();
   await page.click('[data-area=face]');
   await page.click('#action-history');
-  await page.click('[data-topic=medical]');
+  await askSuggested(page,'medical');
   await expect(page.locator('#dialogue')).toContainText('No verbal response');
   await page.click('#leaveTalk');
   await observeMinutes(page,1);
@@ -1349,7 +1350,7 @@ test('AI fallback is automatic for unmatched fictional questions, supports scrip
   await page.click('#openTalk');
   await expect(page.locator('#talkAiNotice')).toContainText('AI-assisted replies are on');
   await expect(page.locator('#talkLocalOnly')).toHaveAttribute('aria-pressed','false');
-  await page.click('[data-topic=onset]');
+  await askSuggested(page,'onset');
   expect(sent).toHaveLength(0);
   await page.fill('#question','Do you have a long-term illness?');await page.press('#question','Enter');
   await expect(page.locator('#dialogue')).toContainText('I have asthma.');

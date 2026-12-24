@@ -17,9 +17,15 @@ const prompts = {
   food: 'When did you last eat?',
   fever: 'Any fever?',
   name: 'What’s your name?',
+  orientationPlace:'Where are you right now?',
+  orientationTime:'What date or day is it today?',
+  orientationEvent:'Do you know what happened to you?',
   baseline: 'How was she before this?'
 };
 const patterns = [
+  ['orientationPlace', /\b(where (are we|are you)|what (place|location) (is this|are we in)|do you know where)\b/],
+  ['orientationTime', /\b(what (day|date|month|year|time) (is it|is today|is this)|do you know (the date|what day|what month|what year|what time))\b/],
+  ['orientationEvent', /\b(do you know what happened|what happened to you|why (are we|are you) here|why (did you call|are you in the ambulance))\b/],
   ['name', /\b(name|who are you)\b/],
   ['allergies', /\ballerg/],
   ['tube', /intubat|breathing tube|ventilator/],
@@ -102,6 +108,9 @@ function answerQuestion(topic,e) {
     call.started.bronchodilator ? facts.stabilizingPhrase : facts.severityDescription;
   const replies = {
     name:profile.name, complaint:breathing, breathing,
+    orientationPlace:call.trip?(call.time>=call.trip.due?'At the hospital.':'In the ambulance.'):'Riverside Park.',
+    orientationTime:'Tuesday, April 14, 2026. It’s afternoon.',
+    orientationEvent:'I was walking and then had trouble breathing.',
     onset:'About 20 minutes before you arrived.',
     trigger:facts.trigger, medical:'I have asthma.',
     meds:'I use an ' + profile.medications[0] + '.',
@@ -113,7 +122,7 @@ function answerQuestion(topic,e) {
   };
   if (!replies[topic]) return [null,'Could you ask that another way?'];
   if (e.clip === 'worsening') {
-    const brief = {trigger:'Walking… dusty outside.',rescue:'Three times… no relief.',medical:'Asthma.',
+    const brief = {orientationPlace:call.trip?(call.time>=call.trip.due?'Hospital.':'Ambulance.'):'Riverside Park.',orientationTime:'Tuesday… April 14, 2026.',orientationEvent:'Walking… couldn’t breathe.',trigger:'Walking… dusty outside.',rescue:'Three times… no relief.',medical:'Asthma.',
       onset:'Twenty minutes… before you came.',meds:'Albuterol.',hospital:'Twice.',breathing:'Getting… tired.',
       complaint:'Harder… to breathe.',pain:'Tight… no pain.',food:'Sandwich… three hours ago.',allergies:'No known drug allergies.'};
     return [topic,brief[topic] || replies[topic]];
@@ -121,8 +130,13 @@ function answerQuestion(topic,e) {
   return [topic,replies[topic]];
 }
 
+function draftConversationQuestion(question,topic){
+  if(aiPending||call.stopped||call.bvm||call.finished)return;
+  const input=byId('question');input.value=question;input.dataset.draftText=question;input.dataset.draftTopic=topic||'';input.focus();
+}
 function chooseSpeaker(name) {
   speaker = name;
+  delete byId('question').dataset.draftText;delete byId('question').dataset.draftTopic;
   const friend = speaker === 'Friend';
   const nonPatient = ['Partner','Dispatch','Fire crew'].includes(speaker);
   for(const [name,id] of Object.entries(contacts)) byId(id).setAttribute('aria-pressed',String(speaker===name));
@@ -133,7 +147,7 @@ function chooseSpeaker(name) {
   options.replaceChildren();
   if(nonPatient){
     const question=({Partner:'What is your status?',Dispatch:'Any status from dispatch?','Fire crew':'Can you coordinate scene support?'})[speaker];
-    item(options,'button',question).onclick=()=>ask(question,null);
+    item(options,'button',question).onclick=()=>draftConversationQuestion(question,null);
     return;
   }
   for (const topic of Object.keys(prompts)) {
@@ -141,7 +155,7 @@ function chooseSpeaker(name) {
     const question = friend ? {trigger:'What happened?',rescue:'Did she try her inhaler?',baseline:prompts.baseline}[topic] : prompts[topic];
     const button = item(options,'button',question);
     button.dataset.topic = topic;
-    button.onclick = () => ask(question,topic);
+    button.onclick = () => draftConversationQuestion(question,topic);
   }
 }
 
@@ -214,8 +228,7 @@ async function ask(question,topic) {
   appendTalk(role,reply,e.time,'reply');
   show(e,role+': '+reply);
   byId('talkContext').textContent='+'+stamp(e.time)+' • '+role+' • '+e.appearance;
-  byId('interview').scrollTop=0;
-  byId('question').blur();
+  if(byId('interview').open&&!call.stopped&&!call.bvm)byId('question').focus({preventScroll:true});
 }
 
 function openInterview() {
@@ -238,7 +251,9 @@ function openInterview() {
     const question = byId('question').value.trim();
     if (!question) return;
     const text = question.toLowerCase();
-    let topic = patterns.find(([,rule]) => rule.test(text))?.[0];
+    const input=byId('question');
+    let topic=input.dataset.draftText===question&&input.dataset.draftTopic?input.dataset.draftTopic:patterns.find(([,rule])=>rule.test(text))?.[0];
+    delete input.dataset.draftText;delete input.dataset.draftTopic;
     if (speaker === 'Friend' && topic === 'complaint') topic = 'trigger';
     if (speaker === 'Friend' && topic === 'meds') topic = 'rescue';
     ask(question,topic);
@@ -246,6 +261,7 @@ function openInterview() {
   };
   chooseSpeaker('Patient');
   byId('question').value = '';
+  byId('talkQuestionIdeas').open=false;byId('focusHistoryTools').open=false;
   dialog.showModal();
   byId('dialogue').scrollTop = byId('dialogue').scrollHeight;
 }

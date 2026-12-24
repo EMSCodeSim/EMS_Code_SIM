@@ -9,3 +9,8 @@ References for teaching structure:
 - [Denver Metro EMS Medical Directors current protocol index](https://dmemsmd.org/) — local clinical protocol authority, including stroke. This exercise contains no new medication, destination or clinical treatment instructions.
 
 Review the proposed early, fatigue and respiratory-failure observations, time costs, incomplete/incorrect interpretation and the handoff record. Verify the exercise never labels a patient stroke-negative or replaces airway/breathing priorities.
+
+## Natural conversation and mental status revision
+Default Talk is free-text. Optional ideas are collapsed and draft a message without submitting it; focused notes show actual matching replies rather than a required sequence. A new fictional dispatch date (Tuesday, April 14, 2026, 14:02) anchors orientation to person, place, time, and event. The patient can answer those questions when the model allows; severe respiratory distress can prevent reliable participation. Responsiveness is assessed separately by observing/speaking, then manually recording the observation. Pressure response is not modeled, so no unsupported P/U or total GCS is inferred. No orientation score is auto-assigned. Review these new authored cues with a qualified EMS educator.
+- [NHTSA EMT instructional guidelines](https://www.ems.gov/assets/EMT_Instructional_Guidelines.pdf): level of consciousness/AVPU.
+- [Glasgow Coma Scale assessment guidance](https://www.glasgowcomascale.org/faq/): not-testable components should not be converted into an unsupported total score.

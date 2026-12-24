@@ -19,6 +19,12 @@ const focusedHistory={
     ['S • Severity','breathing','Patient','How difficult is it to breathe right now?','Descriptive severity only; do not invent a numeric rating.'],
     ['T • Time / course','onset','Patient','How long has this been happening?']
   ]},
+  mental:{title:'Orientation • conversation notes',fields:[
+    ['Person','name','Patient','What is your name?'],
+    ['Place','orientationPlace','Patient','Where are you right now?'],
+    ['Time','orientationTime','Patient','What day or date is it today?'],
+    ['Event','orientationEvent','Patient','Do you know what happened to you?']
+  ]},
   stroke:{title:'Stroke history • symptom timing',fields:[
     ['Symptom onset','onset','Patient','When did your symptoms start?','This is the reported symptom onset, not a confirmed neurologic last-known-well time.'],
     ['Prior baseline / last-known-well inquiry','baseline','Friend','When was she last known to be normal?','Friend can report prior baseline; an exact neurologic last-known-well time is not authored.']
@@ -26,9 +32,11 @@ const focusedHistory={
 };
 let focusedHistoryMode='all';
 function evidenceFor(topic,role){
-  return call.events.filter(e=>e.key==='history'&&e.topic===topic&&e.speaker===role&&typeof e.reply==='string');
+  const topics=topic==='complaint'?['complaint','breathing']: [topic];
+  return call.events.filter(e=>e.key==='history'&&topics.includes(e.topic)&&e.speaker===role&&typeof e.reply==='string');
 }
 function setFocusedHistory(mode){
+  if(mode!==focusedHistoryMode){const ideas=byId('focusHistoryGuide').querySelector('details');if(ideas)ideas.open=false;}
   focusedHistoryMode=Object.hasOwn(focusedHistory,mode)?mode:'all';
   renderFocusedHistory();
 }
@@ -40,23 +48,28 @@ function renderFocusedHistory(){
   const mode=focusedHistory[focusedHistoryMode];
   zone.hidden=!mode;byId('suggestions').parentElement.hidden=Boolean(mode)||Boolean(call.stopped||call.bvm||call.finished);byId('suggestions').hidden=Boolean(mode)||Boolean(call.stopped||call.bvm||call.finished);
   if(!mode)return;
+  const wasOpen=Boolean(zone.querySelector('details')?.open);
   zone.replaceChildren();
   item(zone,'h3',mode.title);
-  item(zone,'p','Ask one question at a time. Replies appear in the conversation and advance the call clock as usual. Related replies below are evidence, not a completed checklist.');
+  const documented=mode.fields.flatMap(([label,topic,role])=>{
+    const last=evidenceFor(topic,role).at(-1);return last?[{label,last}]:[];
+  });
+  if(!documented.length)item(zone,'p','No related replies recorded yet. Talk to the patient in your own words.').className='muted';
+  for(const {label,last} of documented){
+    const row=item(zone,'div','');row.className='focus-history-row';
+    item(row,'strong',label);item(row,'small',stamp(last.time)+' • '+last.speaker+': '+last.reply).className='focus-evidence';
+  }
+  const ideas=item(zone,'details','');ideas.open=wasOpen;item(ideas,'summary','Optional question ideas');
   const locked=Boolean(call.stopped||call.bvm||call.finished);
   for(const [label,topic,role,question,note] of mode.fields){
-    const card=item(zone,'div','');card.className='focus-history-row';
-    item(card,'strong',label);
-    const rows=evidenceFor(topic,role),last=rows.at(-1);
-    item(card,'small',last?stamp(last.time)+' • '+role+' replied: '+last.reply:'No matching recorded reply yet.').className='focus-evidence';
+    const card=item(ideas,'div','');card.className='focus-history-row';item(card,'strong',label);
     if(note)item(card,'small',note).className='muted';
-    const button=item(card,'button','Ask '+role.toLowerCase()+': '+question);
+    const button=item(card,'button','Draft for '+role.toLowerCase()+': '+question);
     button.type='button';button.dataset.focusTopic=topic;button.disabled=locked||(role==='Friend'&&Boolean(call.trip));
-    button.onclick=async()=>{
+    button.onclick=()=>{
       if(aiPending||call.stopped||call.bvm||call.finished||(role==='Friend'&&call.trip))return;
       chooseSpeaker(role);
-      await ask(question,topic);
-      renderFocusedHistory();
+      draftConversationQuestion(question,topic);
     };
   }
 }
@@ -64,7 +77,7 @@ function openFocusedHistory(mode){
   if(call.stopped||call.bvm||call.finished)return;
   if(byId('focusAssessment').open)byId('focusAssessment').close();
   if(byId('physical').open)byId('physical').close();
-  openInterview();setFocusedHistory(mode);
+  openInterview();setFocusedHistory(mode);byId('focusHistoryTools').open=true;byId('question').focus();
 }
 // A narrow, authored face/arms/speech skills practice. New fictional findings
 // require instructor review. Difficulty participating is NOT a negative screen.
@@ -73,15 +86,21 @@ const focusStrokeTests=[
   {key:'arms',title:'Arms • ask patient to hold both arms out',options:['No one-sided drift observed','One-sided drift observed','Unable to assess'],cue:e=>e.critical||e.exhausted||e.failing||e.supported||e.arrest?'The patient cannot sustain the arm position. A reliable comparison is not available.':'The patient raises both arms briefly; neither arm drifts more than the other.'},
   {key:'speech',title:'Speech • ask patient to repeat a short phrase',options:['Words understandable','Abnormal words / articulation','Unable to assess'],cue:e=>e.critical||e.exhausted||e.failing||e.supported||e.arrest?'The patient cannot reliably repeat a phrase with the current breathing effort.':'The words are understandable, but the patient pauses for breath and cannot speak in long sentences.'}
 ];
+const focusMentalTests=[
+  {key:'responsiveness',title:'Observe and speak to patient',options:['A • Alert','V • Responds to voice','No response to voice; P/U not established','Unable to establish'],cue:e=>e.failing?'The patient barely opens her eyes when spoken to and cannot reliably answer. Further stimulus response is not modeled.':e.exhausted?'The patient briefly opens her eyes when you speak. There is no verbal answer.':e.critical?'The patient looks toward you and answers one word at a time; severe respiratory effort limits conversation.':'The patient is awake, notices your arrival and turns toward your voice. Speech is limited by breathing difficulty.'}
+];
 const focusPending=new Map();
-function renderStrokeScreen(){
-  const zone=byId('focusStrokeChecks');zone.replaceChildren();
-  for(const def of focusStrokeTests){
+function renderStrokeScreen(){renderFocusChecks('stroke',focusStrokeTests);}
+function renderMentalScreen(){renderFocusChecks('mental',focusMentalTests);}
+function renderFocusChecks(kind,defs){
+  const isStroke=kind==='stroke',zone=byId(isStroke?'focusStrokeChecks':'focusMentalChecks'),eventKey=isStroke?'focusStrokeKey':'focusMentalKey';
+  zone.replaceChildren();
+  for(const def of defs){
     const card=item(zone,'article','');card.className='focus-stroke-row';
     item(card,'h3',def.title);
-    const last=call.events.filter(e=>e.focusStrokeKey===def.key&&e.examId).at(-1);
+    const last=call.events.filter(e=>e[eventKey]===def.key&&e.examId).at(-1);
     if(last)item(card,'p',stamp(last.time)+' • Your recorded finding: '+last.focusInterpretation).className='focus-evidence';
-    const pending=focusPending.get(def.key);
+    const pendingKey=kind+':'+def.key,pending=focusPending.get(pendingKey);
     if(pending){
       item(card,'p',stamp(pending.time)+' • Observation: '+pending.focusCue);
       const label=item(card,'label','Record what you observed');
@@ -91,26 +110,26 @@ function renderStrokeScreen(){
       const save=item(card,'button','Record observation');save.disabled=true;save.type='button';
       select.onchange=()=>save.disabled=!select.value;
       save.onclick=()=>{
-        if(!select.value||call.finished||call.stopped||call.bvm||focusPending.get(def.key)!==pending)return;
-        pending.examId='stroke-'+def.key;pending.examText=select.value;pending.focusInterpretation=select.value;
-        focusPending.delete(def.key);updateFieldChart();
+        if(!select.value||call.finished||call.stopped||call.bvm||focusPending.get(pendingKey)!==pending)return;
+        pending.examId=kind+'-'+def.key;pending.examText=select.value;pending.focusInterpretation=select.value;
+        focusPending.delete(pendingKey);updateFieldChart();
         item(byId('notes'),'li',stamp(pending.time)+' • '+def.title+' — recorded: '+select.value);
-        renderStrokeScreen();
+        renderFocusChecks(kind,defs);
       };
     }else{
       const perform=item(card,'button',(last?'Repeat check':'Perform check')+' • +5s');perform.type='button';
       perform.disabled=Boolean(call.finished||call.stopped||call.bvm);
       perform.onclick=()=>{
-        if(call.finished||call.stopped||call.bvm||focusPending.has(def.key))return;
+        if(call.finished||call.stopped||call.bvm||focusPending.has(pendingKey))return;
         if(!advance(call,call.time+5))return;
-        const e={time:call.time,sceneLabel:def.title,focusStrokeKey:def.key,...condition(call)};
-        e.focusCue=def.cue(e);call.events.push(e);focusPending.set(def.key,e);
-        show(e,def.title+' • '+e.focusCue);renderStrokeScreen();
+        const e={time:call.time,sceneLabel:def.title,[eventKey]:def.key,...condition(call)};
+        e.focusCue=def.cue(e);call.events.push(e);focusPending.set(pendingKey,e);
+        show(e,def.title+' • '+e.focusCue);renderFocusChecks(kind,defs);
       };
     }
   }
-  const count=focusStrokeTests.filter(def=>call.events.some(e=>e.focusStrokeKey===def.key&&e.examId)).length;
-  byId('strokeRecordCount').textContent=count+' of 3 checks interpreted. No stroke score or diagnosis is assigned.';
+  const count=defs.filter(def=>call.events.some(e=>e[eventKey]===def.key&&e.examId)).length;
+  byId(isStroke?'strokeRecordCount':'mentalRecordCount').textContent=isStroke?(count+' exam findings recorded. No stroke score or diagnosis is assigned.'):(count?'Responsiveness observation recorded. No automatic AVPU score is assigned.':'No responsiveness observation recorded.');
 }
 function renderFocusedAssessmentReview(){
   const section=byId('focusAssessmentReview'),zone=byId('focusReviewRows');zone.replaceChildren();
@@ -126,14 +145,21 @@ function renderFocusedAssessmentReview(){
   if(!checks.length)item(stroke,'p','No stroke screen performed.');
   for(const e of checks)item(stroke,'p',stamp(e.time)+' • '+e.sceneLabel+' — observation: '+e.focusCue+' Your interpretation: '+(e.focusInterpretation||'Not recorded')+'.');
   item(stroke,'p','This limited screen is not a stroke diagnosis or exclusion. Breathing distress may limit participation. Review with your instructor.');
+  const mental=item(zone,'details','');item(mental,'summary','Responsiveness • observed vs recorded');
+  const mentalChecks=call.events.filter(e=>e.focusMentalKey);
+  if(!mentalChecks.length)item(mental,'p','No responsiveness check performed.');
+  for(const e of mentalChecks)item(mental,'p',stamp(e.time)+' • '+e.sceneLabel+' — observation: '+e.focusCue+' Your interpretation: '+(e.focusInterpretation||'Not recorded')+'.');
+  item(mental,'p','Do not infer AVPU P or U from missing or limited responses. Orientation is documented from actual conversation only.');
   section.hidden=false;
 }
 // Initialize only after the existing Talk, chart, and physical exam scripts.
 byId('openFocusedAssessment').onclick=()=>{
   if(call.finished||call.stopped||call.bvm)return;
-  stopViewing();renderStrokeScreen();byId('focusAssessment').showModal();
+  stopViewing();byId('focusStrokePanel').hidden=true;byId('focusMentalPanel').hidden=true;byId('focusAssessment').showModal();
 };
 byId('closeFocusedAssessment').onclick=()=>byId('focusAssessment').close();
+byId('showStrokeExam').onclick=()=>{byId('focusMentalPanel').hidden=true;byId('focusStrokePanel').hidden=false;renderStrokeScreen();};
+byId('showMentalExam').onclick=()=>{byId('focusStrokePanel').hidden=true;byId('focusMentalPanel').hidden=false;renderMentalScreen();};
 for(const button of document.querySelectorAll('[data-open-history]'))button.onclick=()=>openFocusedHistory(button.dataset.openHistory);
 for(const button of byId('focusHistoryTabs').querySelectorAll('[data-history-mode]'))button.onclick=()=>{if(!aiPending)setFocusedHistory(button.dataset.historyMode);};
 byId('interview').querySelector('.people').addEventListener('click',()=>renderFocusedHistory());
