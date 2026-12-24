@@ -1022,12 +1022,17 @@ test('transport preserves care, requires a manual exam and records a simulated r
   await page.fill('#careGiven','Nebulizer started');
   await page.click('#radioForm .primary');
   await expect(page.locator('#tripStatus')).toContainText('acknowledged 01:15');
+  const photo = page.locator('#handoffPhoto');
+  await expect(photo).toBeHidden();
   for(let n=0;n<7;n++) await page.click('#ride');
   await expect(page.locator('#eta')).toHaveText('Arrived 04:40');
   await expect(page.locator('#ride')).toBeHidden();
   await expect(page.locator('#appearance')).toContainText('longer sentences');
   await page.click('#toHandoff');
   await expect(page.locator('#handoff')).toBeFocused();
+  await photo.evaluate(img=>img.decode());
+  await expect(photo).toBeInViewport({ratio:0.9});
+  await expect(page.locator('#handoff')).toBeInViewport();
   await page.fill('#handoff','Effort improved after treatment');
   page.once('dialog',d=>d.accept());
   await page.click('#finish');
@@ -1041,6 +1046,7 @@ test('transport preserves care, requires a manual exam and records a simulated r
   await page.click('#arrive');
   await page.click('#contactNow');
   await expect(page.locator('#trip')).toBeHidden();
+  await expect(photo).toBeHidden();
   await expect(page.locator('#clip')).toBeVisible();
 });
 

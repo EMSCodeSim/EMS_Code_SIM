@@ -109,6 +109,10 @@ function updateTrip() {
   byId('handoffTitle').textContent = arrived ? 'Bedside report to the ED team' : 'Prepare your handoff';
   if (arrived && !trip.logged) {
     trip.logged = true;
+    const photo = byId('handoffPhoto');
+    photo.onerror = ()=>{photo.hidden = true;};
+    photo.hidden = false;
+    photo.src = 'handoff.webp';
     item(byId('notes'),'li',stamp(trip.due)+' • Arrived at Riverside ED.');
   }
 }
@@ -120,7 +124,11 @@ byId('ride').onclick = ()=>{
   show(e,e.appearance);
   if (e.failing) byId('assistBvm').scrollIntoView({block:'center'});
 };
-byId('toHandoff').onclick = ()=>byId('handoff').focus();
+byId('toHandoff').onclick = ()=>{
+  const photo = byId('handoffPhoto');
+  byId('handoff').focus();
+  if (!photo.hidden && photo.offsetHeight + 270 <= window.innerHeight) photo.scrollIntoView({block:'start'});
+};
 byId('openRadio').onclick = ()=>{
   byId('radioEta').textContent = 'ETA '+stamp(call.trip.due-call.time);
   byId('radio').showModal();

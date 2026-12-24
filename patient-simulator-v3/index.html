@@ -286,6 +286,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #scene.travel #anatomy{counter-reset:examZone}
 #scene.travel #anatomy button::before{content:counter(examZone);display:inline-grid;place-items:center;width:1.45em;height:1.45em;margin-right:5px;border-radius:50%;background:#63ffdb;color:#062133}
 #scene.travel #anatomy:not(.fallback) :is(img,svg){position:static;grid-area:1/1/2/3;aspect-ratio:4/3;height:auto;border-radius:12px}
+#handoffPhoto:not([hidden]){display:block;width:100%;max-width:600px;height:auto;border-radius:12px;margin:14px auto;scroll-margin-top:70px}
 #tripThumb{width:84px;height:64px;object-fit:cover;border-radius:8px}
 #tripHeader{display:flex;align-items:center;gap:12px}
 #tripHeader>div{flex:1}
@@ -534,6 +535,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </section>
 </div>
 <section><button id="returnPark">Revisit scene</button><details><summary>Review field notes</summary><ol id="notes"></ol></details>
+<img id="handoffPhoto" hidden width="1200" height="675" alt="A Riverside ED nurse listens beside the patient on the EMS stretcher while a colleague prepares the bed.">
 <label id="handoffTitle" for="handoff">Your handoff • fictional patient only</label>
 <textarea id="handoff" rows="3" maxlength="1600" placeholder="Complaint, findings, treatment, response and transport priority"></textarea>
 <div class="row"><button id="finish" class="primary">End call and debrief</button><button id="reset">Restart</button></div></section>
