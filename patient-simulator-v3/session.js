@@ -260,6 +260,7 @@ function finishCall(incomplete) {
   reviewTrip();
   const checks = review(call);
   interviewReview();
+  renderFocusedAssessmentReview();
   surveyReview();
   treatmentReview();
   ventilationReview();

@@ -339,6 +339,11 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 .report-coach-card{background:#102638;border-color:#347b7e;margin:12px 0;overflow-wrap:anywhere}.report-coach-card h3,.report-coach-card h4{margin:10px 0}.report-source{white-space:pre-wrap;background:#081724;padding:12px;border-radius:10px;border-left:3px solid #65ebcf}.report-consent{display:flex;gap:10px;align-items:flex-start;padding:12px;background:#172e40;border-radius:10px;margin:10px 0;font-size:.9rem}.report-consent input{width:22px;height:22px;margin:0;flex:none;accent-color:#65ebcf}.report-coach-results h4{color:#86e7d3}.report-coach-results p{margin-bottom:8px}.report-coach-results{overflow-wrap:anywhere}@media print{.report-consent{display:none}.report-source{background:white;color:black}.report-coach-results h4{color:black}}
 
 #reactiveLab{margin:14px 0}#reactiveLab select,.rubric-select{display:block;width:100%;min-height:44px;background:#173c4d;color:white;border:1px solid #52758d;border-radius:8px;padding:8px;font:inherit} .lab-notice{padding:9px;border:1px solid #ffcb67;border-radius:9px;color:#ffdc93;font-size:.9rem} #reactiveNotice[hidden],#labHeader[hidden],#labReviewLabel[hidden],#standardReviewLabel[hidden],#instructorRubric[hidden]{display:none!important} #decisionReplay article{border-left:3px solid #65ebcf;background:#0e2233;margin:10px 0;padding:12px} #decisionReplay h3{margin:0 0 8px}#decisionReplay li{font-size:.9rem}#modelCourse table{font-size:.8rem}#rubricFields label{display:block;padding:8px 0}#rubricFields select{max-width:400px}#rubricScore{font-weight:bold;color:#86e7d3}
+
+#openFocusedAssessment{width:100%;display:flex;justify-content:space-between;gap:6px;margin-top:8px;border-color:#4caaac}#openFocusedAssessment span{color:#85eedc}
+#focusAssessment{width:min(95vw,660px);max-height:92dvh;padding:14px}.focus-options,.focus-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.focus-options button{display:flex;flex:1 1 230px;flex-direction:column;text-align:left;align-items:flex-start}.focus-options small{font-size:.8rem;color:#aec4d8}.focus-tabs [aria-pressed=true]{background:#65ebcf;color:#092532}.focus-tabs button{flex:1;font-size:.9rem}
+#focusHistoryGuide[hidden]{display:none!important}.focus-history-row,.focus-stroke-row{border:1px solid #38546b;border-radius:8px;padding:10px;margin:8px 0;background:#102334}.focus-history-row strong,.focus-history-row small{display:block;margin:4px 0}.focus-history-row button{width:100%;text-align:left;margin:5px 0;font-size:.9rem}.focus-evidence{color:#9ce5d8;overflow-wrap:anywhere}.focus-stroke-row h3{font-size:1rem}.focus-stroke-row select{display:block;width:100%;min-height:44px;margin:6px 0;background:#173c4d;color:white}.focus-stroke-row button{margin:8px 0}.focus-stroke-row p{margin:6px 0}#focusAssessment a{color:#65ebcf}#focusReviewRows details{margin:10px 0;border:1px solid #38546b;padding:10px;border-radius:8px}
+
 </style>
 </head>
 <body>
@@ -406,6 +411,8 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <button class="primary">Ask</button>
 </form>
 <small>Fictional details only. Each message takes 10 simulated seconds. Crew status requests do not assign tasks; use Assign task for that.</small>
+<div id="focusHistoryTabs" class="focus-tabs" role="group" aria-label="Focused history questions"><button type="button" data-history-mode="all" aria-pressed="true">All questions</button><button type="button" data-history-mode="sample" aria-pressed="false">SAMPLE</button><button type="button" data-history-mode="opqrst" aria-pressed="false">OPQRST</button><button type="button" data-history-mode="stroke" aria-pressed="false">Stroke history</button></div>
+<div id="focusHistoryGuide" hidden></div>
 <details open><summary>Suggested questions</summary><div id="suggestions"></div></details>
 </dialog>
 <dialog id="transfer" aria-labelledby="transferTitle"><form id="transferForm">
@@ -486,6 +493,11 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <small id="prompt">Select a body region. Use written findings for assessment.</small>
 <p id="appearance"></p>
 <button id="openExam" aria-haspopup="dialog">Physical exam <span>Body map →</span></button>
+<button id="openFocusedAssessment" aria-haspopup="dialog">Focused assessments <span>SAMPLE · OPQRST · Stroke →</span></button>
+<dialog id="focusAssessment" aria-labelledby="focusTitle"><div class="row"><h2 id="focusTitle">Focused assessments</h2><button id="closeFocusedAssessment">Back to care</button></div>
+<p class="muted">Choose a focused assessment based on the call. Do not delay urgent care to complete an unnecessary checklist.</p>
+<div class="focus-options"><button type="button" data-open-history="sample">SAMPLE history <small>Ask through Talk</small></button><button type="button" data-open-history="opqrst">OPQRST symptom assessment <small>Ask through Talk</small></button><button type="button" data-open-history="stroke">Stroke history &amp; timing <small>Ask patient or friend in Talk</small></button></div>
+<section aria-labelledby="strokeScreenHeading"><h3 id="strokeScreenHeading">Focused stroke screen • face, arms, speech</h3><p class="lab-notice">New fictional exam findings for instructor review. Not a diagnosis. Respiratory distress may limit participation. Do not attempt unsafe walking or infer a negative screen when unable to assess.</p><p id="strokeRecordCount" role="status"></p><div id="focusStrokeChecks"></div><p class="muted">For broader recognition and local procedures, see <a href="https://www.stroke.org/en/about-stroke/stroke-symptoms" target="_blank" rel="noopener">American Stroke Association warning signs</a> and <a href="https://dmemsmd.org/" target="_blank" rel="noopener">local EMS protocols</a>.</p></section></dialog>
 <dialog id="physical" aria-labelledby="examTitle">
 <div class="row"><h2 id="examTitle">Physical exam</h2><button id="examClose">Done</button></div>
 <div id="examMap">
@@ -638,6 +650,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section id="surveyReview"><h2>Scene assessment</h2><p id="approachTime"></p><ul id="surveyLog"></ul><p id="routeReview"></p></section>
 <section id="therapyReview" hidden><h2>Treatment and response</h2><p class="muted">Readings reflect all care and elapsed time. They cannot isolate the effect of one intervention.</p><div id="therapyEntries"></div></section>
 <section id="teamReview" hidden><h2>Partner assignments</h2><ul id="partnerReport"></ul></section>
+<section id="focusAssessmentReview" hidden><h2>Focused assessment review</h2><div id="focusReviewRows"></div></section>
 <section><h2>Interview review</h2><p id="missed"></p><div id="exchanges"></div></section>
 <section hidden id="tripReport"><h2>Transport and communication</h2><div id="tripSummary"></div><ol id="radioLog"></ol></section>
 <section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Review with your instructor. Only entry of a bedside report at arrival counts toward completion.</p></section>
@@ -661,6 +674,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <script src="bvm.js"></script>
 <script src="transport.js"></script>
 <script src="scene-audio.js"></script>
+<script src="focused-assessment.js"></script>
 <script>if (document.getElementById("arrive").onclick) document.getElementById("arrive").disabled = false;</script>
 </body>
 </html>

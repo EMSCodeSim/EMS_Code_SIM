@@ -28,6 +28,7 @@ function observedFindings(events) {
   return rows;
 }
 function updateFieldChart(){
+  if(typeof renderFocusedHistory==='function')renderFocusedHistory();
   const rows=observedFindings(call.events);
   byId('chartCount').textContent=rows.length+' finding'+(rows.length===1?'':'s');
   const latest=byId('chartLatest'),history=byId('chartLog');
