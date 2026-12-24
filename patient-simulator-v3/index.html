@@ -113,6 +113,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #dialogue .student{margin-left:24px;color:#c7d9eb;text-align:right}
 #dialogue .patient{color:#75ebd4}
 #dialogue .friend{color:#ffcf78}
+#talkAiControls{gap:6px;margin:8px 0}#talkAiControls[hidden]{display:none!important}#talkAiControls small{flex:1;min-width:180px}#talkLocalOnly{font-size:.82rem;padding:7px 10px}
 #askForm{display:flex;gap:6px;margin:10px 0}
 #askForm input{margin:0;min-width:0;flex:1}
 #suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -411,13 +412,14 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <button id="askFire" aria-pressed="false">Fire crew</button>
 </div>
 <small id="talkContext"></small>
-<details id="talkAiSettings"><summary>Optional AI conversation fallback</summary><label class="report-consent"><input id="talkAiOptIn" type="checkbox"><span>Enable AI matching for unmatched fictional questions. Only unmatched question text and selected role are sent; never type real patient or identifying information. Scripted responses are always used first.</span></label></details>
+
 <p id="talkAiStatus" role="status" hidden></p><button id="cancelTalkAi" type="button" hidden>Use local response now</button>
 <p id="talkPaused" hidden class="muted">During assisted ventilation, use the conversation log for review. Continue manual ventilation and use the radio report where available.</p>
 <div role="status" id="partnerUpdate"></div>
 <div id="dialogue"  role="log" aria-label="Call communication transcript" tabindex="0"></div>
+<div id="talkAiControls" class="row"><small id="talkAiNotice">AI-assisted replies are on. Asking may send unmatched fictional question text and the selected role to AI. Do not enter real patient details or identifiers.</small><button id="talkLocalOnly" type="button" aria-pressed="false">Scripted replies only</button></div>
 <form id="askForm">
-<label id="questionLabel" for="question">Message patient</label><input type="text" id="question" aria-label="Your question" placeholder="Ask one question…" maxlength="180" autocomplete="off" required>
+<label id="questionLabel" for="question">Message patient</label><input type="text" id="question" aria-label="Your question" aria-describedby="talkAiNotice" placeholder="Ask one question…" maxlength="180" autocomplete="off" required>
 <button class="primary">Ask</button>
 </form>
 <small>Fictional details only. Each message takes 10 simulated seconds. Crew status requests do not assign tasks; use Assign task for that.</small>
