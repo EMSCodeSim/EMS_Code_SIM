@@ -25,8 +25,9 @@ button:hover{border-color:#60ecd4}
 button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:3px solid #ffcb67;outline-offset:2px}
 .primary{background:#65ebcf;color:#092532;border:none}
-#controls button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;text-align:left;margin-top:8px}
-#controls small{white-space:nowrap}
+#controls button{display:flex;align-items:center;justify-content:space-between;width:100%;min-width:0;gap:8px;text-align:left;margin-top:8px}
+#controls button span{min-width:0;overflow-wrap:anywhere}
+#controls small{min-width:0;max-width:45%;white-space:normal;overflow-wrap:anywhere;text-align:right}
 #clock{font:700 1.35rem monospace;color:#ffcc71}
 video{width:100%;max-height:260px;background:#08131e;border-radius:10px;display:block;margin-bottom:10px}
 #finding{border-left:3px solid #65ebcf;background:#0d1e30;padding:10px;margin:12px 0 0;overflow-wrap:anywhere}
@@ -86,6 +87,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #controls.bag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #controls.bag button{margin:0;flex-direction:column;text-align:center;font-size:.9rem;padding:10px 4px;gap:4px;background:#102032;border-color:#3e617e}
 #controls.bag button:hover{border-color:#65ebcf}
+#controls.bag small{max-width:100%;text-align:center;white-space:normal}
 #controls.bag svg{width:32px;height:32px;color:#76e8d2}
 #controls:not(.bag) svg{display:none}
 #controls button:disabled{opacity:1;background:#132a33;border-color:#356358}

@@ -575,6 +575,12 @@ test('declining effort interrupts care at arrest and resets on retry', async ({p
   await expect(page.locator('#finding')).not.toContainText('RR');
   await page.click('[data-area=bag]');
   await expect(page.locator('#action-bronchodilator')).toBeDisabled();
+  // A long disabled-treatment explanation must stay within its equipment tile;
+  // horizontal overflow can expand the phone's layout viewport, putting the fixed
+  // navigation below the visible viewport exactly when escalation is needed.
+  await expect(page.locator('#action-bronchodilator small')).toContainText('Unable to participate');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
+  await expect(page.locator('[data-area=crew]')).toBeInViewport({ratio:0.9});
   await observeMinutes(page,2);
   await expect(page.locator('#clock')).toHaveText('+09:00');
   await expect(page.locator('#careView')).toBeHidden();
