@@ -29,9 +29,10 @@ test('assessment tools, recorded-only vitals and record button stay accessible w
  await page.click('[data-field-part=breathing]');await visibleControl(page,page.getByRole('button',{name:'Count respirations',exact:true}));await visibleControl(page,page.getByRole('button',{name:'Listen to lungs',exact:true}));await visibleControl(page,save);
 });
 async function abc(page){
- for(const [part,choice] of [['airway','Appears patent'],['breathing','Increased effort'],['circulation','Palpable — quality unclear']]){
-  await page.click('[data-field-part='+part+']');await page.getByRole('button',{name:choice,exact:true}).click();await page.getByRole('button',{name:'Record finding',exact:true}).click();
- }
+ await page.click('[data-field-part=airway]');
+ for(const choice of ['Appears patent','Labored / increased effort','Regular breathing'])await page.getByRole('button',{name:choice,exact:true}).click();
+ await page.getByRole('button',{name:'Record finding',exact:true}).click();
+ await page.click('[data-field-part=circulation]');await page.getByRole('button',{name:'Palpable — quality unclear',exact:true}).click();await page.getByRole('button',{name:'Record finding',exact:true}).click();
 }
 async function treat(page,key,form,device){
  await page.click('[data-workspace=bag]');await page.fill('#bagSearch',key==='oxygen'?'oxygen':'albuterol');await page.click('#action-'+key);

@@ -94,12 +94,13 @@ test('radial pulse keeps the actual count hidden until debrief', async ({page}) 
   await expect(page.locator('#save')).toBeDisabled();
   await page.clock.fastForward(15500);
   await page.fill('#estimate','116');
+  await expect(page.locator('#save')).toBeDisabled();await expect(page.locator('#pulseRhythmGroup button[aria-pressed=true]')).toHaveCount(0);await page.getByRole('button',{name:'Irregular',exact:true}).click();
   await page.click('#save');
-  await expect(page.locator('#finding')).toContainText('116 bpm');
+  await expect(page.locator('#finding')).toContainText('116 bpm');await expect(page.locator('#finding')).toContainText('Irregular rhythm');await expect(page.locator('#chartLatest [data-finding-key=pulse]')).toContainText('Irregular rhythm');
   await expect(page.locator('#finding')).not.toContainText('120 bpm');
   page.once('dialog', d => d.accept());
   await finishAttempt(page);
-  await expect(page.locator('#accuracy')).toContainText('Difference: 4 bpm');
+  await expect(page.locator('#accuracy')).toContainText('Difference: 4 bpm');await expect(page.locator('#accuracy')).toContainText('Your rhythm finding: Irregular. Simulated rhythm: regular.');
 });
 
 test('manual cuff and capnography share one timeline, cancel leaves no result', async ({page}) => {

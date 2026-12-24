@@ -332,7 +332,7 @@ function finishCall(incomplete) {
   }
   for (const e of call.events.filter(e => e.key === 'radial')) {
     item(byId('accuracy'),'p',stamp(e.time) + ' • Your pulse estimate: ' + e.estimate +
-      ' bpm. Simulated rhythm: ' + e.sample + ' bpm. Difference: ' + Math.abs(e.sample-e.estimate) + ' bpm.');
+      ' bpm. Simulated rate: ' + e.sample + ' bpm. Difference: ' + Math.abs(e.sample-e.estimate) + ' bpm.' + (e.pulseRhythm?' Your rhythm finding: '+e.pulseRhythm+'. Simulated rhythm: regular.':''));
   }
   for (const [label,event,prompt] of checks) {
     item(byId('feedback'),'li',event ? stamp(event.time) + (event.partner ? ' • Partner • ' : ' • ') + label : 'Review • ' + label + '. ' + prompt);
@@ -358,12 +358,23 @@ byId('reset').onclick = () => { if (confirm('Discard this attempt?')) location.r
 byId('retry').onclick = () => location.reload();
 
 // Sample the rhythm at the start. Commit the simulated 15 seconds only on recording.
-let frame, sample;
+let frame, sample, pulseRhythm='', pulseObservationComplete=false;
+const pulseRhythmButtons=[...byId('pulseRhythmGroup').querySelectorAll('[data-pulse-rhythm]')];
+function validatePulseRecord(){
+  byId('save').disabled=!(pulseObservationComplete&&byId('estimate').validity.valid&&pulseRhythm);
+}
+for(const button of pulseRhythmButtons)button.onclick=()=>{
+  if(!pulseObservationComplete||button.disabled)return;
+  pulseRhythm=pulseRhythm===button.dataset.pulseRhythm?'':button.dataset.pulseRhythm;
+  for(const b of pulseRhythmButtons)b.setAttribute('aria-pressed',String(b.dataset.pulseRhythm===pulseRhythm));validatePulseRecord();
+};
+byId('estimate').oninput=validatePulseRecord;
 function resetCount() {
   cancelAnimationFrame(frame);
   byId('beat').classList.remove('on');
   byId('countdown').textContent = 'Ready to count';
-  byId('estimate').value = '';
+  byId('estimate').value = '';pulseRhythm='';pulseObservationComplete=false;
+  for(const button of pulseRhythmButtons){button.disabled=true;button.setAttribute('aria-pressed','false');}
   byId('estimate').disabled = byId('save').disabled = true;
   byId('count').disabled = false;
 }
@@ -387,7 +398,8 @@ byId('count').onclick = () => {
     } else {
       byId('beat').classList.remove('on');
       byId('countdown').textContent = 'Count complete';
-      byId('estimate').disabled = byId('save').disabled = byId('count').disabled = false;
+      pulseObservationComplete=true;byId('estimate').disabled = byId('count').disabled = false;
+      for(const button of pulseRhythmButtons)button.disabled=false;validatePulseRecord();
       byId('estimate').focus();
     }
   }
@@ -395,13 +407,13 @@ byId('count').onclick = () => {
 };
 byId('pulseForm').onsubmit = event => {
   event.preventDefault();
-  if (byId('save').disabled) return;
+  if (byId('save').disabled||!pulseObservationComplete||!pulseRhythm||!byId('estimate').validity.valid) return;
   const e = act(call,'radial');
   if (!e) return;
   e.sample = sample;
-  e.estimate = byId('estimate').valueAsNumber;
+  e.estimate = byId('estimate').valueAsNumber;e.pulseRhythm=pulseRhythm;
   byId('pulseDialog').close();
-  show(e,'Your radial pulse estimate: ' + e.estimate + ' bpm.',true);
+  show(e,'Your radial pulse estimate: ' + e.estimate + ' bpm • '+e.pulseRhythm+' rhythm.',true);
 };
 
 function partnerResult(event) {

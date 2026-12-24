@@ -9,7 +9,7 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
   const interval=(later,earlier)=>Number.isFinite(later)&&Number.isFinite(earlier)&&later>=earlier?fmt(later-earlier):null;
   const first=key=>events.find(e=>e.key===key);
   const assessment=e=>Boolean(e.examId||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.key==='monitor'||e.key==='bp'||e.key==='radial'||e.key==='capno'||e.bvmRecheck);
-  const breathing=e=>Boolean(e.fieldPart==='breathing'&&e.examId||e.examId==='respirations'||e.examId==='effort'||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.bvmRecheck);
+  const breathing=e=>Boolean(e.fieldPart==='breathing'&&e.examId||e.fieldFindings?.breathing||e.examId==='respirations'||e.examId==='effort'||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.bvmRecheck);
   const measured=new Set(['rr','pulse','spo2','bp']);
   const add=(key,title,status,evidence,feedback)=>rows.push({key,title,status,evidence,feedback});
   const firstABC=checks[0]?.[1], firstObserved=events.find(assessment);

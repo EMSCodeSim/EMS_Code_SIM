@@ -21,11 +21,14 @@ function observedFindings(events) {
       const match=e.measurement.match(/SpO₂ (\d+)% • Pulse (\d+)\/min/);
       if(match){add(e,'spo2','SpO₂',match[1]+'%');add(e,'pulse','Pulse',match[2]+'/min');}
     }
-    if(e.key==='radial'&&Number.isFinite(e.estimate)) add(e,'pulse','Pulse',e.estimate+' /min (manual)');
+    if(e.key==='radial'&&Number.isFinite(e.estimate)) add(e,'pulse','Pulse',e.estimate+' /min (manual)'+(e.pulseRhythm?' • '+e.pulseRhythm+' rhythm':''));
     if(e.key==='bp'&&e.measurement) add(e,'bp','Blood pressure',e.measurement.replace(/^Your BP: /,''));
     if(e.key==='lungs'&&(e.measurement||e.partner)) add(e,'lungs','Lung sounds',e.partner?e.sounds:e.measurement.replace(/^Your lung finding: /,''));
     if(e.key==='capno'&&e.measurement){add(e,'capno','Capnography',e.measurement);const match=e.measurement.match(/RR (\d+)\/min/);if(match)add(e,'rr','Respiratory rate',match[1]+'/min (capnography)');}
-    if(e.examId&&e.examText){
+    if(e.examId&&e.fieldFindings){
+      if(e.fieldFindings.airway)add(e,'airway','Airway',e.fieldFindings.airway);
+      if(e.fieldFindings.breathing)add(e,'effort','Breathing effort & rhythm',e.fieldFindings.breathing);
+    }else if(e.examId&&e.examText){
       // Manual and instrument measurements share the same canonical chart
       // key. Keep learner-entered text rather than substituting hidden values.
       const linked={'respirations':['rr','Respiratory rate'],'field-airway':['airway','Airway'],'airway':['airway','Airway'],'field-breathing':['effort','Breathing effort'],'effort':['effort','Breathing effort']};
