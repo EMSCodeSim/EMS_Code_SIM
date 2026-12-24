@@ -259,7 +259,7 @@ async function ask(question,topic) {
   Object.assign(e,{topic:answered,speaker:role,question,reply});
   appendTalk(role,reply,e.time,'reply');
   show(e,role+': '+reply);
-  byId('talkContext').textContent='+'+stamp(e.time)+' • '+role+' • '+e.appearance;
+  byId('talkContext').textContent='+'+stamp(e.time)+' • '+role+(typeof fieldMode==='function'&&fieldMode()==='independent'?'':' • '+e.appearance);
   if(byId('interview').open&&!call.stopped&&!call.bvm)byId('question').focus({preventScroll:true});
 }
 

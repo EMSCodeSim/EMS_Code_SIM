@@ -15,7 +15,7 @@ const findings = {
   bronchodilator: () => 'Authorized treatment started. Response may take time.',
   transport: () => 'En route. Continue assessing and treating the patient.',
   reassess: e => airway(e) + e.appearance + ' Repeat individual measurements as needed.',
-  wait: e => e.appearance
+  wait: e => typeof fieldMode==='function'&&fieldMode()==='independent'?'Observation time elapsed. Look at the patient and reassess.':e.appearance
 };
 function item(parent, tag, text) {
   const node = document.createElement(tag);
@@ -43,7 +43,7 @@ const tools = {
 };
 const clip = byId('clip');
 const watch = byId('watch');
-const examPrompt = 'Select a body region. Use written findings for assessment.';
+const examPrompt = 'Select a body region or use Assess.';
 let playbackId=0,playbackTimer,videoSession=null,videoRetryNeeded=false;
 const clearVideoTimer=()=>clearTimeout(playbackTimer);
 function preparePatientClip(state){
@@ -118,8 +118,11 @@ clip.onloadeddata=()=>{
 };
 function selectArea(area) {
   if (byId('regions').hidden) stopViewing();
-  const [title,...keys] = areas[area];
-  byId('areaTitle').textContent = title;
+  const [title,...allKeys] = areas[area];
+  const independent=typeof fieldMode==='function'&&fieldMode()==='independent';
+  const keys=independent?allKeys.filter(k=>!(['history','reassess'].includes(k)||(k==='primary'&&area==='contact')||(k==='transport'&&area==='crew'))):allKeys;
+  byId('areaTitle').textContent = independent&&area==='contact'?'Patient care':title;
+  byId('areaTitle').parentElement.hidden=independent&&!keys.length;
   byId('controls').classList.toggle('bag',area === 'bag');
   for (const button of document.querySelectorAll('[data-area]')) {
     button.setAttribute('aria-pressed',String(button.dataset.area === area));
@@ -134,8 +137,9 @@ function selectArea(area) {
     button.querySelector('span').textContent = typeof fieldMode==='function'&&fieldMode()==='independent'&&key==='primary'?'Inspect airway, breathing and circulation':typeof fieldMode==='function'&&fieldMode()==='independent'&&key==='reassess'?'Repeat individual observations':area === 'bag' && tools[key] ? tools[key][0] : actions[key][0];
     if(['primary','reassess'].includes(key))button.querySelector('small').textContent=typeof fieldMode==='function'&&fieldMode()==='independent'?'Choose checks':'+'+actions[key][1]+'s';
   }
+  if(typeof updateWorkspace==='function')updateWorkspace();
   if (byId('areaTitle').getBoundingClientRect().bottom > innerHeight - 100)
-    byId('toolbar').scrollIntoView({block:'start'});
+    byId('areaTitle').scrollIntoView({block:'center'});
 }
 function airway(e) {
   return e.exhausted ? 'Airway protection uncertain. ' : 'Airway patent. ';
@@ -184,6 +188,8 @@ function show(e, text) {
   }
   byId('clock').textContent = '+' + stamp(e.time);
   byId('appearance').textContent = e.appearance;
+  byId('patientTextAlternative').open=false;byId('patientTextCue').textContent=e.appearance;
+  byId('patientTextAlternative').hidden=!(typeof fieldMode==='function'&&fieldMode()==='independent');
   if(!call.trip)preparePatientClip(e.clip);
   updatePartner();
   updateResponse();

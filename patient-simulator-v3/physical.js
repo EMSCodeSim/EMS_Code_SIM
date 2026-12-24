@@ -83,13 +83,16 @@ for (const zone of physical.querySelectorAll('[data-zone]')) {
     buttons.replaceChildren();
     for (const check of examRegions[zone.dataset.zone]) {
       const [id,label,read,seconds=5] = check;
+      const independent=typeof fieldMode==='function'&&fieldMode()==='independent';
+      if(independent&&['expansion','neckEffort'].includes(id))continue;
       const control = item(buttons,'button','');
       control.dataset.exam = id;
       const action = byId('action-'+id);
       control.disabled = Boolean(action?.disabled);
       item(control,'small',control.disabled?'Partner busy':'+'+(action ? actions[id][1] : seconds)+'s');
-      item(control,'span',label);
+      item(control,'span',independent&&id==='effort'?'Observe chest movement and effort':label);
       control.onclick = () => {
+        if(typeof fieldMode==='function'&&fieldMode()==='independent'&&['expansion','effort','neckEffort'].includes(id)){physical.close();openFieldAssessment();byId('fieldObservationRows').querySelector('[data-field-part=breathing]')?.click();return;}
         if (action) {
           physical.close();
           selectArea(id==='lungs'?'chest':id==='bp'?'arm':'hand');
@@ -111,7 +114,7 @@ function recordExam([id,label,read,seconds=5],estimate,observations) {
     e.examText = 'Your respiratory rate • '+estimate+'/min • '+observations.join(' • ');
   } else if (id==='refill') {
     e.examText = 'Your refill finding • '+estimate;
-  } else e.examText = read(e);
+  } else e.examText = typeof fieldMode==='function'&&fieldMode()==='independent'&&id==='airway'?read(e).replace(/^(?:Airway patent\. |Airway protection uncertain\. )/,''):read(e);
   call.events.push(e);
   show(e,label+' • '+e.examText);
   byId('examClock').textContent = '+'+stamp(e.time);
