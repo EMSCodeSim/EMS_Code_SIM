@@ -68,3 +68,13 @@ function openAedPractice(){
 }
 byId('closeAedPractice').onclick=()=>aedDialog.close();
 aedDialog.addEventListener('close',()=>{resetAedPractice();aedBody.replaceChildren();});
+
+// A learner may document a patient-care intention without shocking the
+// patient or borrowing information/credit from the independent AED drill.
+byId('recordAedIntent').onclick=()=>{
+ if(call.finished||call.stopped||call.bvm)return;
+ aedDialog.close();
+ inspectBagItem('AED & pads',bagCategories.find(g=>g.id==='assessment'));
+ byId('bagItemInfo').textContent='AED manikin practice is separate. No patient action recorded.';
+ openBagIntent();
+};

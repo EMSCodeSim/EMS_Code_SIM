@@ -93,7 +93,7 @@ function waitForSceneSafety() {
   if (contactTime !== undefined || call.finished || call.stopped || discoveries.has('scene_safety_wait')) return;
   if (!advance(call,call.time+30)) return;
   const finding = 'Dispatch: The caller reported no hazards at the south pavilion. Reassess the scene before approaching.';
-  const event = {time:call.time,sceneLabel:'Wait for scene safety',finding,...condition(call)};
+  const event = {time:call.time,sceneLabel:'Wait for scene safety',finding,...condition(call),timeDecision:{label:'Scene safety staging',start:call.time-30,elapsed:30}};
   discoveries.set('scene_safety_wait',event);
   call.events.push(event);
   updatePartner();updateFieldChart();
