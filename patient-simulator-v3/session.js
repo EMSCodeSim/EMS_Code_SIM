@@ -1,0 +1,407 @@
+'use strict';
+const byId = id => document.getElementById(id);
+const scenario = PSV2.Scenarios.adultAsthma;
+const profile = scenario.patientProfile;
+const stamp = seconds => [Math.floor(seconds/60), seconds%60].map(n => String(n).padStart(2,'0')).join(':');
+const call = newCall();
+const vitals = e => 'SpO₂ ' + e.sat + '% • Pulse ' + e.pulse + '/min';
+const findings = {
+  primary: e => airway(e) + e.appearance + ' No major external bleeding.',
+  lungs: e => e.sounds,
+  monitor: vitals,
+  oxygen: () => 'Oxygen started under local protocol. Recheck oxygenation and breathing separately.',
+  als: () => 'Dispatch confirms your ALS request.',
+  bronchodilator: () => 'Authorized treatment started. Response may take time.',
+  transport: () => 'En route. Continue assessing and treating the patient.',
+  reassess: e => airway(e) + e.appearance + ' Repeat individual measurements as needed.',
+  wait: e => e.appearance
+};
+function item(parent, tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+// Each action keeps a single button, time cost and handler across all views.
+const areas = {
+  contact: ['Initial and repeat assessment','primary','history','reassess'],
+  face: ['Face • airway and conversation','primary','history','oxygen','capno'],
+  chest: ['Chest • breathing','lungs','primary','bronchodilator','reassess'],
+  arm: ['Upper arm • circulation','bp','radial'],
+  hand: ['Hand and wrist','radial','monitor'],
+  bag: ['Equipment bag','lungs','bp','monitor','capno','oxygen','bronchodilator'],
+  crew: ['Crew and transport','als','transport','wait']
+};
+const tools = {
+  lungs:['Stethoscope','M4 3v6a5 5 0 0010 0V3M4 3h2m8 0h-2M9 14v2a5 5 0 0010 0v-4m0-5a2.5 2.5 0 100 5 2.5 2.5 0 100-5'],
+  bp:['BP cuff','M2 5h10v12H2zM6 5v12m2 0v2a5 3 0 0010 0v-5m0-8a4 4 0 100 8 4 4 0 100-8m0 4 2-2'],
+  monitor:['Pulse oximeter','M5 4h14v16H5zM5 14h14M8 9h2l2-3 2 6 1-3h1m-5 8h2'],
+  capno:['Capnography','M2 4h20v15H2zM4 15h3l2-4 6-4v8h5M9 22h6'],
+  oxygen:['Oxygen','M9 6V3h6v3M7 11h10M9 6h6l2 3v12H7V9zM11 3V1h7'],
+  bronchodilator:['Albuterol','M7 3h9v4H7zM6 7h11v9h4v5H6zM6 13h11']
+};
+const clip = byId('clip');
+const watch = byId('watch');
+const examPrompt = 'Select a body region. Use written findings for assessment.';
+let playbackId = 0;
+let playbackTimer;
+function stopViewing() {
+  playbackId++;
+  clearTimeout(playbackTimer);
+  clip.pause();
+  clip.currentTime = 0;
+  byId('regions').hidden = false;
+  watch.textContent = '▶︎ Watch patient';
+  if (call.trip) return;
+  byId('prompt').textContent = clip.error
+    ? 'Clip unavailable. Select a labeled region or use the equipment bag.'
+    : examPrompt;
+}
+async function playPatient(intro = false) {
+  if (watch.hidden || call.finished) return;
+  const id = ++playbackId;
+  clip.muted = true;
+  clip.playsInline = true;
+  byId('regions').hidden = true;
+  watch.disabled = false;
+  watch.textContent = intro ? 'Skip video' : 'Back to exam';
+  byId('prompt').textContent = 'Observe the patient. The call clock is paused.';
+  // Return control if the network stalls before playback starts.
+  playbackTimer = setTimeout(() => {
+    if (id === playbackId && clip.currentTime === 0) stopViewing();
+  }, 6000);
+  try {
+    await clip.play();
+  } catch {
+    // An interrupted play() can reject after the student has started a replay.
+    if (id === playbackId) stopViewing();
+  }
+}
+watch.onclick = () => byId('regions').hidden ? stopViewing() : playPatient();
+clip.onended = stopViewing;
+clip.onerror = () => {
+  stopViewing();
+  watch.disabled = true;
+};
+clip.onloadeddata = () => {
+  watch.disabled = false;
+  if (!call.trip && !byId('regions').hidden) byId('prompt').textContent = examPrompt;
+};
+function selectArea(area) {
+  if (byId('regions').hidden) stopViewing();
+  const [title,...keys] = areas[area];
+  byId('areaTitle').textContent = title;
+  byId('controls').classList.toggle('bag',area === 'bag');
+  for (const button of document.querySelectorAll('[data-area]')) {
+    button.setAttribute('aria-pressed',String(button.dataset.area === area));
+  }
+  for (const key of Object.keys(actions)) {
+    const button = byId('action-' + key);
+    button.hidden = !keys.includes(key);
+    if (key === 'history' && call.started.transport) {
+      button.querySelector('span').textContent = 'Talk to patient';
+      continue;
+    }
+    button.querySelector('span').textContent = area === 'bag' && tools[key] ? tools[key][0] : actions[key][0];
+  }
+  if (byId('areaTitle').getBoundingClientRect().bottom > innerHeight - 100)
+    byId('toolbar').scrollIntoView({block:'start'});
+}
+function airway(e) {
+  return e.exhausted ? 'Airway protection uncertain. ' : 'Airway patent. ';
+}
+
+// Stop before crediting an unfinished action. The focused BVM drill remains available.
+call.onStop = e => {
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  stopViewing();
+  byId('survey').hidden = true;
+  byId('scene').hidden = false;
+  byId('careView').hidden = byId('returnPark').hidden = true;
+  byId('clock').textContent = '+' + stamp(e.time);
+  item(byId('notes'),'li',stamp(e.time) + ' • ' + e.appearance);
+  showPose(e,true);
+  byId('stopCue').hidden = false;
+  updateTrip();
+  byId('stopCue').focus();
+};
+
+function showPose(e, stopped = false) {
+  const photo = byId(stopped ? 'stopPhoto' : 'patientStill');
+  const location = call.trip ? 'cot' : 'park';
+  const src = call.trip && e.pose === 'initial' ? 'ambulance.webp' : 'poses/'+location+'-'+e.pose+'.webp';
+  byId('portrait').dataset.pose = e.pose;
+  if (photo.getAttribute('src') === src) return;
+  photo.hidden = true;
+  photo.onload = () => { photo.hidden = false; };
+  photo.onerror = () => { photo.hidden = true; };
+  photo.src = src;
+  if (call.trip) {
+    byId('tripThumb').src = src;
+    byId('examPatient').src = src;
+  }
+}
+function show(e, text) {
+  byId('assistBvm').hidden = !e.failing;
+  showPose(e);
+  watch.hidden = e.exhausted || Boolean(call.trip);
+  if (e.exhausted) stopViewing();
+  const drug = byId('action-bronchodilator');
+  if (e.failing && !call.started.bronchodilator) {
+    drug.disabled = true;
+    drug.querySelector('small').textContent = 'Unable to participate in this inhaled treatment';
+  }
+  byId('clock').textContent = '+' + stamp(e.time);
+  byId('appearance').textContent = e.appearance;
+  if (!call.trip && byId('clip').dataset.state !== e.clip) {
+    byId('clip').dataset.state = e.clip;
+    byId('clip').src = '/vitals/assets/asthma-' + e.clip + '.mp4';
+  }
+  updatePartner();
+  updateResponse();
+  updateTrip();
+  const note = stamp(e.time) + ' • ' + text;
+  byId('finding').textContent = note;
+  item(byId('notes'),'li',note);
+  if (!e.observeRide && e.time && !byId('interview').open && !byId('physical').open) requestAnimationFrame(() => {
+    if (byId('regions').hidden || byId('careView').hidden || call.finished) return;
+    const bounds = byId('finding').getBoundingClientRect();
+    if (bounds.top < 0 || bounds.bottom > innerHeight)
+      byId('finding').scrollIntoView({block:'center'});
+  });
+}
+byId('message').textContent = scenario.dispatch.text;
+byId('arrive').onclick = openSurvey;
+byId('returnPark').onclick = openSurvey;
+byId('contactNow').onclick = approachPatient;
+for (const [key,[label,seconds]] of Object.entries(actions)) {
+  const button = item(byId('controls'),'button','');
+  if (tools[key]) {
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + tools[key][1] + '"/></svg>';
+  }
+  item(button,'span',label);
+  button.id = 'action-' + key;
+  const status = item(button,'small',key === 'transport' ? 'Plan move' : key === 'history' ? '+10s each' : '+' + seconds + 's');
+  button.onclick = () => {
+    if (byId('regions').hidden) stopViewing();
+    if (key === 'transport') return planMove();
+    if (key === 'history') return openInterview();
+    if (key === 'oxygen' || key === 'bronchodilator') return openTreatment(key);
+    if (['bp','capno','monitor','lungs'].includes(key)) {
+      byId('clip').pause();
+      examine(key);
+      return;
+    }
+    if (key === 'radial') {
+      byId('pulseDialog').showModal();
+      return;
+    }
+    const e = act(call,key);
+    if (!e) return;
+
+    if (Object.hasOwn(call.started,key)) {
+      button.disabled = true;
+      status.textContent = '✓ ' + stamp(e.time);
+    }
+    show(e,findings[key](e));
+
+  };
+}
+for (const button of document.querySelectorAll('[data-area]')) {
+  button.setAttribute('aria-label',button.textContent.trim());
+  button.onclick = () => selectArea(button.dataset.area);
+}
+selectArea('contact');
+byId("backToPatient").onclick = () => {
+  if (byId("regions").hidden) stopViewing();
+  const target = byId("regions").querySelector("[aria-pressed=true]") || byId("regions").querySelector("button");
+  target.focus({preventScroll:true});
+  byId("scene").scrollIntoView({block:"start"});
+};
+byId('finish').onclick = () => {
+  const early = call.trip && call.time < call.trip.due;
+  if (!confirm(early ? 'End before hospital arrival? The debrief will mark transport incomplete.' : 'Finish this attempt and review your decisions?')) return;
+  call.finished = true;
+  stopViewing();
+  byId('scene').hidden = true;
+  byId('report').hidden = false;
+  reviewTrip();
+  const checks = review(call);
+  interviewReview();
+  surveyReview();
+  treatmentReview();
+  ventilationReview();
+  physicalReview();
+  byId('teamReview').hidden = !call.assignments.length;
+  for (const task of call.assignments) {
+    const outcome = task.result ? stamp(task.due) + ' • ' + partnerResult(task.result)
+      : task.canceled !== undefined ? 'Canceled at ' + stamp(task.canceled) : 'Unfinished at handoff';
+    item(byId('partnerReport'),'li',stamp(task.assigned) + ' • ' + partnerTasks[task.key][0] + ' — ' + outcome);
+  }
+  byId('summary').textContent = stamp(call.time) + ' elapsed • ' + checks.filter(c => c[1]).length +
+    ' of ' + checks.length + ' core actions observed';
+  const end = condition(call);
+  const initial = condition(newCall());
+  let previous;
+  for (const snapshot of [{time:0,...initial},...call.events]) {
+    if (snapshot.stage === previous) continue;
+    const row = item(byId('courseLog'),'li','');
+    item(row,'strong',stamp(snapshot.time) + ' • ' + snapshot.stage);
+    item(row,'span',snapshot.appearance + ' ' + snapshot.sounds);
+    previous = snapshot.stage;
+  }
+  byId('response').textContent = (end.supported ? 'Chest rise was achieved with assisted breaths. Ventilation support is still needed. Review the response and handoff.'
+    : end.arrest ? 'Spontaneous breathing stopped. Discuss when declining effort became apparent and what you would do before arrest.'
+    : end.exhausted ? 'Breathing slowed as air entry and responsiveness declined. Discuss when to support ventilation and escalate care.'
+    : end.sat > initial.sat && end.rr >= initial.rr
+    ? 'Saturation rose while respiratory rate stayed high. Compare effort and air movement before judging improvement.'
+    : end.clip === 'worsening' ? 'Distress increased. Review escalation, transport and repeat assessments.'
+    : end.clip === 'improved' ? 'Breathing effort eased in this simulation. Review residual symptoms and ongoing monitoring.'
+    : 'Distress persists. Review the timing of interventions and reassessment.') +
+    ' This checklist records actions only. It does not grade timing or clinical competence.';
+  for (const e of call.events.filter(e => e.measurement)) {
+    item(byId('accuracy'),'p',stamp(e.time) + ' • ' + e.measurement + ' — ' + e.comparison);
+  }
+  for (const e of call.events.filter(e => e.key === 'radial')) {
+    item(byId('accuracy'),'p',stamp(e.time) + ' • Your pulse estimate: ' + e.estimate +
+      ' bpm. Simulated rhythm: ' + e.sample + ' bpm. Difference: ' + Math.abs(e.sample-e.estimate) + ' bpm.');
+  }
+  for (const [label,event,prompt] of checks) {
+    item(byId('feedback'),'li',event ? stamp(event.time) + (event.partner ? ' • Partner • ' : ' • ') + label : 'Review • ' + label + '. ' + prompt);
+  }
+  for (const e of [{time:0,...initial}, ...call.events]) {
+    const tr = item(byId('trend'),'tr','');
+    for (const value of [stamp(e.time),e.sceneLabel || (e.partner ? 'Partner • ' + partnerTasks[e.key][0] : e.key ? actions[e.key][0] : 'Arrival'), e.rr, e.pulse, e.sat + '%']) item(tr,'td',value);
+  }
+  byId('note').textContent = byId('handoff').value.trim() || 'No handoff recorded.';
+  gradeAttempt(checks);
+  byId('reportTitle').focus();
+  window.scrollTo(0,0);
+};
+byId('print').onclick = () => window.print();
+byId('reset').onclick = () => { if (confirm('Discard this attempt?')) location.reload(); };
+byId('retry').onclick = () => location.reload();
+
+// Sample the rhythm at the start. Commit the simulated 15 seconds only on recording.
+let frame, sample;
+function resetCount() {
+  cancelAnimationFrame(frame);
+  byId('beat').classList.remove('on');
+  byId('countdown').textContent = 'Ready to count';
+  byId('estimate').value = '';
+  byId('estimate').disabled = byId('save').disabled = true;
+  byId('count').disabled = false;
+}
+byId('pulseDialog').onclose = resetCount;
+byId('cancel').onclick = () => byId('pulseDialog').close();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && byId('pulseDialog').open) resetCount();
+});
+byId('count').onclick = () => {
+  resetCount();
+  byId('count').disabled = true;
+  sample = condition(call).pulse;
+  const start = performance.now();
+  function tick() {
+    const ms = performance.now() - start;
+    if (ms < 15000) {
+      byId('beat').classList.toggle('on', ms % (60000 / sample) < 145);
+      const label = Math.ceil((15000-ms)/1000) + ' seconds left';
+      if (byId('countdown').textContent !== label) byId('countdown').textContent = label;
+      frame = requestAnimationFrame(tick);
+    } else {
+      byId('beat').classList.remove('on');
+      byId('countdown').textContent = 'Count complete';
+      byId('estimate').disabled = byId('save').disabled = byId('count').disabled = false;
+      byId('estimate').focus();
+    }
+  }
+  tick();
+};
+byId('pulseForm').onsubmit = event => {
+  event.preventDefault();
+  if (byId('save').disabled) return;
+  const e = act(call,'radial');
+  if (!e) return;
+  e.sample = sample;
+  e.estimate = byId('estimate').valueAsNumber;
+  byId('pulseDialog').close();
+  show(e,'Your radial pulse estimate: ' + e.estimate + ' bpm.');
+};
+
+function partnerResult(event) {
+  if (event.key === 'monitor') {
+    return vitals(event) + ' • RR ' + event.rr + '/min • BP ' + event.sys + '/' + event.dia + ' mmHg';
+  }
+  return event.plan ? event.plan.label + ' • ' + findings[event.key](event) : findings[event.key](event);
+}
+
+function updatePartner() {
+  const task = call.assignments.at(-1);
+  if (!task) return;
+  const label = partnerTasks[task.key][0];
+  const remaining = task.due - call.time;
+  let message;
+  if (task.result) {
+    message = stamp(task.due) + ' • ' + partnerResult(task.result);
+    if (!task.logged) {
+      item(byId('notes'),'li','Partner • ' + message);
+      task.logged = true;
+    }
+  } else if (task.canceled !== undefined) {
+    message = 'Available • Task canceled';
+  } else {
+    message = label + ' • ' + remaining + 's left';
+  }
+  byId('partnerStatus').textContent = message;
+  byId('partnerUpdate').textContent = 'Partner • ' + message;
+  byId('manage').textContent = call.pending ? 'Manage' : 'Assign task';
+  const button = byId('action-' + task.key);
+  button.disabled = Boolean(call.pending || call.started[task.key]);
+  button.querySelector('small').textContent = call.pending ? 'Partner' :
+    call.started[task.key] ? '✓ ' + stamp(call.started[task.key]) : '+' + actions[task.key][1] + 's';
+}
+
+const teamDialog = byId('teamDialog');
+byId('manage').onclick = () => {
+  if (byId('regions').hidden) stopViewing();
+  const task = call.pending;
+  byId('teamPrompt').textContent = task ? byId('partnerStatus').textContent : 'What should your partner do?';
+  byId('busy').hidden = !task;
+  byId('orders').hidden = Boolean(task);
+  if (task) byId('waitForTask').textContent = 'Wait ' + (task.due-call.time) + 's for report';
+  for (const key of Object.keys(partnerTasks)) {
+    byId('assign-' + key).disabled = Boolean(task || call.started[key]);
+  }
+  teamDialog.showModal();
+};
+byId('closeTeam').onclick = () => teamDialog.close();
+for (const [key,[label,duration]] of Object.entries(partnerTasks)) {
+  const order = item(byId('orders'),'button',label);
+  order.id = 'assign-' + key;
+  item(order,'small',duration + 's');
+  order.onclick = () => {
+    if (key === 'oxygen') {
+      teamDialog.close();
+      return openTreatment(key,true);
+    }
+    if (!delegate(call,key)) return;
+    item(byId('notes'),'li',stamp(call.time) + ' • Partner accepted: ' + label);
+    teamDialog.close();
+    updatePartner();
+  };
+}
+byId('cancelTask').onclick = () => {
+  if (!call.pending) return;
+  item(byId('notes'),'li',stamp(call.time) + ' • Canceled: ' + partnerTasks[call.pending.key][0]);
+  cancelTask(call);
+  teamDialog.close();
+  updatePartner();
+};
+byId('waitForTask').onclick = () => {
+  const task = call.pending;
+  if (!task) return;
+  if (!advance(call,task.due)) return;
+  teamDialog.close();
+  show(task.result,'Waited for partner report.');
+};

@@ -1,0 +1,292 @@
+'use strict';
+
+// Findings are scripted for this patient. Re-examination takes a fresh snapshot.
+const examRegions = {
+  head:[
+    ['voice','Speak to the patient',e=>e.failing?'Barely responds to voice.':e.exhausted?'Opens eyes briefly. No verbal response.':e.critical?'Looks at you and answers one word at a time.':e.clip==='improved'?'Alert, calmer and responding in sentences.':'Alert and anxious. Turns toward your voice.'],
+    ['airway','Inspect mouth and airway',e=>airway(e)+'No visible foreign body or tongue swelling.'],
+    ...['Left','Right'].map(side=>['eye'+side,side+' eye • Apply penlight',()=>side+' pupil constricts. The opposite pupil constricts with it. Pupils appear equal.'])
+  ],
+  neck:[
+    ['veins','Inspect jugular veins',()=> 'No visible jugular venous distention in this position.'],
+    ['trachea','Check tracheal position',()=> 'Trachea feels midline.'],
+    ['neckEffort','Watch neck muscles',e=>e.exhausted?'Weak neck muscle movement with shallow breaths.':e.clip==='improved'?'Minimal neck muscle use.':'Neck muscles tighten with inspiration.']
+  ],
+  chest:[
+    ['expansion','Compare chest expansion',e=>e.exhausted?'Very slight rise on both sides.':e.critical?'Both sides rise less with each effort.':'Equal chest rise on both sides.'],
+    ['effort','Inspect for retractions',e=>e.exhausted?'Less movement between the ribs. Breaths are shallow.':e.clip==='improved'?'Minimal pulling between the ribs.':e.critical?'Deep pulling above the sternum and between the ribs.':'Intercostal retractions with prolonged expiration.'],
+    ['respirations','Count respirations',null,30],
+    ['lungs','Listen to both lungs']
+  ],
+  abdomen:[
+    ['distention','Inspect for distention',()=> 'Abdomen is not distended.'],
+    ...['Right upper','Left upper','Right lower','Left lower'].map((q,i)=>['quadrant'+i,'Palpate • '+q,e=>q+' quadrant feels soft without rigidity. '+(e.exhausted?'Too drowsy to report tenderness reliably.':'No tenderness reported.')])
+  ],
+  limbs:[
+    ['quality','Compare radial pulses',e=>e.exhausted?'Weak on both sides.':'Equal and readily palpable on both sides.'],
+    ['radial','Count radial pulse'],
+    ['edema','Check both ankles for edema',()=> 'No swelling or pitting at either ankle.'],
+    ['refill','Test capillary refill',null,10],
+    ['bp','Take manual blood pressure'],
+    ['monitor','Apply pulse oximeter']
+  ],
+  skin:[
+    ['color','Inspect skin color',e=>e.clip==='worsening'?'Pale compared with her arrival appearance.':'Skin appears pink.'],
+    ['temperature','Feel skin temperature',e=>e.exhausted?'Hands feel cool.':'Skin feels warm.'],
+    ['moisture','Check moisture',e=>e.clip==='improved'?'Light moisture at the hairline.':'Sweat beads on the forehead. Skin feels damp.']
+  ]
+};
+const physical = byId('physical');
+const examPatient = byId('examPatient');
+function useExamLabels() { byId('anatomy').classList.add('fallback'); }
+examPatient.addEventListener('error',useExamLabels);
+examPatient.addEventListener('load',()=>byId('anatomy').classList.remove('fallback'));
+if (examPatient.complete && !examPatient.naturalWidth) useExamLabels();
+const examTask = byId('examTask');
+const examFinding = byId('examFinding');
+let examFrame;
+function clearExamTask() {
+  cancelAnimationFrame(examFrame);
+  examTask.replaceChildren();
+  byId('examButtons').inert = false;
+  byId('examButtons').style.display = '';
+}
+function examMap() {
+  clearExamTask();
+  byId('examDetail').hidden = true;
+  byId('examMap').hidden = false;
+  physical.scrollTop = 0;
+}
+byId('openExam').onclick = () => {
+  stopViewing();
+  examMap();
+  physical.showModal();
+};
+byId('examClose').onclick = () => physical.close();
+physical.addEventListener('close',clearExamTask);
+byId('allRegions').onclick = examMap;
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden && physical.open) physical.close();
+});
+byId('anatomy').addEventListener('click',event=>{
+  const site = event.target.closest('[data-site]');
+  if (site) physical.querySelector('[data-zone="'+site.dataset.site+'"]').click();
+});
+for (const zone of physical.querySelectorAll('[data-zone]')) {
+  zone.onclick = () => {
+    byId('examMap').hidden = true;
+    byId('examDetail').hidden = false;
+    byId('regionTitle').textContent = zone.textContent;
+    byId('examClock').textContent = '+'+stamp(call.time);
+    examFinding.textContent = '';
+    const buttons = byId('examButtons');
+    buttons.replaceChildren();
+    for (const check of examRegions[zone.dataset.zone]) {
+      const [id,label,read,seconds=5] = check;
+      const control = item(buttons,'button','');
+      control.dataset.exam = id;
+      const action = byId('action-'+id);
+      control.disabled = Boolean(action?.disabled);
+      item(control,'small',control.disabled?'Partner busy':'+'+(action ? actions[id][1] : seconds)+'s');
+      item(control,'span',label);
+      control.onclick = () => {
+        if (action) {
+          physical.close();
+          selectArea(id==='lungs'?'chest':id==='bp'?'arm':'hand');
+          action.click();
+        } else if (read) recordExam(check);
+        else timedExam(check);
+      };
+    }
+    byId('regionTitle').focus();
+    physical.scrollTop = 0;
+  };
+}
+function recordExam([id,label,read,seconds=5],estimate,observations) {
+  clearExamTask();
+  if (!advance(call,call.time+seconds)) return;
+  const e = {time:call.time,sceneLabel:label,examId:id,...condition(call)};
+  if (id==='respirations') {
+    e.estimate = estimate;
+    e.examText = 'Your respiratory rate • '+estimate+'/min • '+observations.join(' • ');
+  } else if (id==='refill') {
+    e.examText = 'Your refill finding • '+estimate;
+  } else e.examText = read(e);
+  call.events.push(e);
+  show(e,label+' • '+e.examText);
+  byId('examClock').textContent = '+'+stamp(e.time);
+  if (id.startsWith('eye')) {
+    const eyes = item(examTask,'div','');
+    eyes.id = 'penlight';
+    eyes.setAttribute('aria-hidden','true');
+    for (const side of ['Right','Left']) {
+      const eye = item(eyes,'span','');
+      if (id==='eye'+side) eye.className='lit';
+    }
+  }
+  examFinding.textContent = e.examText;
+  examFinding.scrollIntoView({block:'nearest'});
+  if (e.failing) physical.close();
+}
+// Each 6 x 6 sheet holds one stabilized chest rise and return cropped from
+// the existing 24 fps asthma video. Source windows (zero-based, inclusive):
+// arrival 35–74, improved 41–80, worsening 0–39. Four frames overlap at the
+// seam. Use elapsed time, not frame counts or video end/seek events, for pace.
+function breathFrame(elapsed,rate,irregular=false) {
+  if (rate<=0) return 0;
+  const period = 60000/rate;
+  // At low rates allow a resting interval instead of extreme slow motion.
+  const active = Math.min(period,3000);
+  let within = elapsed % period;
+  // Respiratory failure has unequal pauses. Keep each pair exactly two
+  // periods long so variation never changes the average target rate.
+  if (irregular) {
+    const pair = elapsed % (2*period);
+    const split = 1.22*period;
+    within = pair < split ? pair : pair-split;
+  }
+  return within >= active ? 0 : Math.floor(36*within/active);
+}
+
+function respiratoryExam(check,sample) {
+  const stopIn = (arrestTime(call)-call.time)*1000;
+  const duration = check[3]*1000;
+  const view = sample.exhausted ? 'arrival' : sample.clip;
+  item(examTask,'p','Watch the chest for 30 seconds. Count each rise, then enter breaths per minute, rhythm and effort.');
+  const screen = item(examTask,'canvas','Patient breathing');
+  screen.id = 'respVideo';
+  screen.width = 360;
+  screen.height = 240;
+  screen.setAttribute('aria-label','Close view of the patient’s chest');
+  const ctx = screen.getContext('2d');
+  const clock = item(examTask,'strong','Loading patient footage…');
+  clock.id = 'respClock';
+  const start = item(examTask,'button','Start counting');
+  start.id = 'startExam';
+  start.disabled = true;
+  const sheet = new Image();
+  let last = -1;
+  function paint(frame) {
+    if (last === frame) return;
+    ctx.drawImage(sheet,(frame%6)*360,Math.floor(frame/6)*240,360,240,0,0,360,240);
+    last = frame;
+  }
+  function unavailable() {
+    if (!screen.isConnected) return;
+    clock.textContent = 'Footage unavailable. No time recorded.';
+    screen.hidden = true;
+    start.disabled = false;
+    start.textContent = 'Retry loading';
+    start.onclick = ()=>{ clearExamTask(); timedExam(check); };
+  }
+  sheet.onerror = unavailable;
+  sheet.onload = ()=>{
+    if (!screen.isConnected) return;
+    if (sheet.naturalWidth!==2160 || sheet.naturalHeight!==1440) return unavailable();
+    paint(0);
+    clock.textContent = '00:00 / 00:30';
+    start.disabled = false;
+  };
+  sheet.src = 'breathing/'+view+'.webp';
+
+  function response() {
+    clock.textContent = '00:30 • Observation complete';
+    start.hidden = true;
+    screen.hidden = true;
+    const answer = item(examTask,'input','');
+    answer.id = 'examAnswer';
+    answer.type = 'number';
+    answer.min = 0;
+    answer.max = 150;
+    answer.required = true;
+    answer.placeholder = 'Breaths per minute';
+    answer.setAttribute('aria-label',answer.placeholder);
+    function choices(id,title,options) {
+      const select = item(examTask,'select','');
+      select.id = id;
+      select.setAttribute('aria-label',title);
+      item(select,'option',title).value = '';
+      for (const option of options) item(select,'option',option);
+      return select;
+    }
+    const rhythm = choices('respRhythm','Select rhythm',['Regular','Irregular','Uncertain']);
+    const effort = choices('respEffort','Select effort',['Unlabored','Labored','Weak or shallow','Uncertain']);
+    const save = item(examTask,'button','Record finding');
+    save.id = 'saveExam';
+    save.disabled = true;
+    for (const input of [answer,rhythm,effort]) input.oninput = ()=>{
+      save.disabled = !(answer.validity.valid && rhythm.value && effort.value);
+    };
+    save.onclick = ()=>recordExam(check,answer.valueAsNumber,[rhythm.value,effort.value]);
+    answer.focus();
+  }
+  start.onclick = ()=>{
+    start.disabled = true;
+    const t = performance.now();
+    function tick() {
+      if (!physical.open || !screen.isConnected) return;
+      const elapsed = performance.now()-t;
+      if (elapsed>=stopIn && stopIn<=duration) {
+        advance(call,call.time+stopIn/1000);
+        return;
+      }
+      if (elapsed>=duration) return response();
+      paint(breathFrame(elapsed,sample.rr,sample.failing));
+      const time = stamp(Math.floor(elapsed/1000))+' / 00:30';
+      if (clock.textContent!==time) clock.textContent=time;
+      examFrame = requestAnimationFrame(tick);
+    }
+    tick();
+  };
+}
+
+function timedExam(check) {
+  const [id,,,seconds] = check;
+  const sample = condition({...call,time:Math.min(call.time+seconds,arrestTime(call)-1)});
+  byId('examButtons').style.display = 'none';
+  examFinding.textContent = '';
+  if (id==='respirations') return respiratoryExam(check,sample);
+  const duration = sample.exhausted ? 8200 : 6400;
+  item(examTask,'p','Apply pressure to the fingertip for five seconds, then watch the color return after release.');
+  const target = item(examTask,'div','');
+  target.className = 'target nail flushed';
+  const cue = item(examTask,'strong','Ready');
+  const start = item(examTask,'button','Press fingertip');
+  start.id = 'startExam';
+  const answer = item(examTask,'select','');
+  answer.id = 'examAnswer';
+  answer.setAttribute('aria-label','Capillary refill');
+  for (const choice of ['Choose your finding','Under 2 seconds','2 seconds or longer']) item(answer,'option',choice);
+  const save = item(examTask,'button','Record finding');
+  save.id='saveExam';
+  answer.disabled = save.disabled = true;
+  answer.oninput = ()=>{ save.disabled = !answer.selectedIndex; };
+  save.onclick = ()=>recordExam(check,answer.value);
+  start.onclick = ()=>{
+    start.disabled = true;
+    const t = performance.now();
+    function tick() {
+      if (!physical.open || !target.isConnected) return;
+      const elapsed = performance.now()-t;
+      if (elapsed >= duration) {
+        target.classList.add('flushed');
+        cue.textContent = 'Color has returned.';
+        answer.disabled = false;
+        answer.focus();
+        return;
+      }
+      target.classList.remove('flushed');
+      cue.textContent = elapsed<5000 ? 'Pressure • '+Math.ceil((5000-elapsed)/1000)+'s' : 'Released • Watch color';
+      examFrame = requestAnimationFrame(tick);
+    }
+    tick();
+  };
+}
+function physicalReview() {
+  for (const e of call.events.filter(x=>x.examId)) {
+    byId('examReport').hidden = false;
+    const comparison = e.examId==='respirations' ? ' • Simulated RR '+e.rr+'/min'+(e.rr%2 ? ' (a 30-second count can differ by one breath/min)' : '') :
+      e.examId==='refill' ? ' • Simulated refill '+(e.exhausted?'3.2':'1.4')+' seconds' : '';
+    item(byId('examLog'),'li',stamp(e.time)+' • '+e.sceneLabel+' • '+e.examText+comparison);
+  }
+}
