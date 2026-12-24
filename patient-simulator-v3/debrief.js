@@ -9,7 +9,7 @@ function gradeAttempt(checks) {
   objectives.push(
     {label:'Radio report',event:trip?.reports[0],hint:'Practice a radio report during transport.'},
     {label:'Hospital arrival',event:arrived && {time:trip.due},hint:'Continue the simulation through arrival.'},
-    {label:'Bedside report entered',event:arrived && byId('handoff').value.trim() && {time:call.time},
+    {label:'Bedside report entered',event:arrived && call.handoffComplete && {time:call.time},
       hint:'Enter a bedside report and transfer care at the ED.'}
   );
   if (condition(call).failing || call.bvm) {
@@ -73,4 +73,31 @@ function gradeAttempt(checks) {
   }
   retry.onclick = requestCoach;
   requestCoach();
+}
+
+// Evidence-led instructor review. No algorithm declares clinical competence;
+// the existing completion score and privacy-preserving AI endpoint are intact.
+function decisionReview(checks){
+  const events=call.events;
+  const time=e=>e?stamp(e.time):'Not recorded';
+  const objective=i=>checks[i]?.[1];
+  const firstCare=events.find(e=>['oxygen','bronchodilator','als','transport'].includes(e.key));
+  const after=events.filter(e=>e.key==='reassess'||e.bvmRecheck);
+  const readings=observedFindings(events);
+  const studentMeasures=events.filter(e=>e.measurement||e.examId==='respirations'||(e.key==='radial'&&Number.isFinite(e.estimate)));
+  const rows=[
+    ['Assessment & history', 'First contact '+stamp(contactTime??0)+' • ABC '+time(objective(0))+' • Baseline monitoring '+time(objective(1))+' • Lung assessment '+time(objective(2))+' • History and prior inhaler use '+time(objective(3)), 'Did the learner identify immediate threats and gather information without delaying care?'],
+    ['Care decisions & timing','First recorded care or escalation '+time(firstCare)+' • Oxygen '+time(objective(4))+' • ALS '+time(objective(5))+' • Medication '+time(objective(6)), 'Review appropriateness, sequencing and local authorization with the instructor.'],
+    ['Reassessment & patient change',after.length?'Repeat checks: '+after.map(e=>stamp(e.time)).join(', ')+' • Reassessment after latest treatment: '+time(objective(8)):'No repeat assessment recorded.', 'Did the learner recognize changes in breathing effort and recorded findings?'],
+    ['Measurement technique',studentMeasures.length?studentMeasures.length+' student measurements recorded; '+readings.length+' observed chart findings. Compare your entries with the simulated findings below.':'No student measurement recorded.', 'Review the student-entered readings against the simulated examples and the observation technique.'],
+    ['Transport & communication', 'Transport '+time(objective(7))+' • Radio reports '+(call.trip?.reports.length||0)+' • Bedside transfer '+(call.handoffComplete?'Recorded at '+stamp(call.time):'Not completed'), 'Did the learner communicate severity, trend, care and response?']
+  ];
+  if(call.bvm||condition(call).failing) rows.push(['Ventilation',call.bvm?call.bvm.effective+' effective breaths of '+call.bvm.attempts+' attempts; '+call.bvm.checks+' reassessments.':'Respiratory failure occurred; no completed assisted breath recorded.','Review recognition, setup and technique in the skills lab.']);
+  for(const [title,evidence,prompt] of rows){
+    const card=item(byId('decisionEvidence'),'article','');item(card,'h3',title);item(card,'p',evidence);item(card,'p',prompt);
+    const label=item(card,'label','Instructor judgment (optional, local only)');
+    const select=item(label,'select','');for(const option of ['Not reviewed','Meets objective','Needs coaching','Not observed'])item(select,'option',option);
+    const note=item(card,'p','Instructor judgment: Not reviewed');note.className='muted';
+    select.onchange=()=>note.textContent='Instructor judgment: '+select.value;
+  }
 }

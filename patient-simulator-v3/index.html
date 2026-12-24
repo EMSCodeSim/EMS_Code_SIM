@@ -309,11 +309,35 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #coachText{overflow-wrap:anywhere}
 #coachText strong{color:#86e7d3}
 @media print{#grade,#coachText strong{color:black}#scoreBar{display:none}}
+
+/* A field notes workspace, not a continuous monitor. */
+#callProgress{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+#callProgress span{border:1px solid #38546b;border-radius:999px;padding:4px 10px;color:#aec4d8;font-size:.8rem}
+#callProgress [aria-current=step]{background:#65ebcf;color:#092532;font-weight:800}
+#handoffFields[hidden],#finish[hidden],#talkBadge[hidden]{display:none!important}
+#fieldChart{background:#102638;border:1px solid #387780;padding:12px;border-radius:14px;margin-bottom:14px;min-width:0}
+#chartDetails>summary{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:4px 0 8px}
+#chartLatest{display:grid;gap:8px}
+.chart-entry{border:1px solid #38546b;border-radius:9px;padding:8px;background:#0c1e2e;overflow-wrap:anywhere}
+.chart-entry strong{display:block;color:#91e7d5;font-size:.85rem}.chart-entry p{margin:4px 0;font-size:.92rem}
+.chart-entry small{display:block;font-size:.75rem}
+#chartHistory ol{max-height:240px;overflow:auto;font-size:.85rem}
+.talk-launch{width:100%;margin-bottom:10px;background:#173c4d;color:#9df5e0;text-align:left}
+#openTalk{margin-bottom:4px}#talkBadge{background:#ffcb67;color:#0d2030;padding:3px 8px;border-radius:999px;font-size:.8rem;margin-left:6px}
+#interview{width:min(96vw,690px)}#interview .people{flex-wrap:wrap}#dialogue{min-height:160px;max-height:40dvh}
+#dialogue p{padding:8px 10px;border-radius:10px;background:#183347;margin-right:20px}
+#dialogue p.student{margin-left:32px;margin-right:0;background:#24596b}
+#dialogue .partner{color:#a5ccff}#dialogue .dispatch{color:#e0beff}#dialogue .fire-crew{color:#ffab9a}
+#questionLabel,#decisionEvidence label{display:block;font-size:.85rem;color:#aec4d8}
+#decisionEvidence article{padding:12px;margin:8px 0}#decisionEvidence h3{margin:0 0 8px}#decisionEvidence select{width:100%;min-height:44px;font:inherit;background:#173c4d;color:white;border:1px solid #52758d;border-radius:8px;padding:8px}
+@media(min-width:1100px){main{max-width:1360px}#scene:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:12px;align-items:start}#scene> :not(#careView):not(#fieldChart):not(#bvm):not(#stopCue){grid-column:1/-1}#fieldChart{grid-column:2;grid-row:auto;position:sticky;top:12px;max-height:90dvh;overflow:auto}#careView{grid-column:1;gap:10px}#bvm:not([hidden]),#stopCue:not([hidden]){grid-column:1}#scene>#callCloseout{grid-column:1/-1}}
+@media(max-width:1099px){#fieldChart{margin-top:0}#chartLatest{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}}
+@media print{#decisionEvidence select{color:black;background:white}}
 </style>
 </head>
 <body>
 <main>
-<header><span>EMSCodeSim <small>/ Field training</small></span><span class="tag">V3 • Adult asthma</span></header>
+<header><span>EMSCodeSim <small>/ Field training</small></span><span class="tag">V3 • Breathing difficulty</span></header>
 <div id="soundBar">
 <button data-sound id="sceneSound" aria-pressed="false">Scene audio off</button>
 <label>Volume<input type="range" id="soundLevel" min="0" max="100" value="60"></label>
@@ -324,7 +348,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <h1>Riverside Park</h1>
 <p id="message"></p>
 <button id="playDispatch">Play radio dispatch</button>
-<p class="muted">Lead the call through handoff. Each action advances the simulation by the time shown. Reading and replaying clips take no simulated time. Choose Crew to arrange transport. When breathing becomes inadequate, open the bag-mask drill from patient care. Progress lasts until you reload.</p>
+<p class="muted">Lead the call through handoff. Each action advances the simulation by the time shown. Reading and replaying clips take no simulated time. Choose Crew to arrange transport. Observe, obtain findings and decide what care is appropriate. Progress lasts until you reload.</p>
 <button id="arrive" class="primary" disabled>Arrive and survey scene →</button>
 </section>
 <section id="survey" hidden aria-labelledby="surveyTitle">
@@ -350,6 +374,28 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </section>
 <div id="scene" hidden>
 <div class="row"><h1 id="locationLabel">South pavilion</h1><span id="clock"></span></div>
+<nav id="callProgress" aria-label="Call phase"><span data-phase="contact">Patient contact</span><span data-phase="transport">Transport</span><span data-phase="hospital">Hospital</span></nav>
+<button id="openTalk" class="talk-launch" aria-haspopup="dialog">Talk <span id="talkBadge" hidden></span></button>
+<dialog id="interview" aria-labelledby="talkTitle">
+<div class="row"><h2 id="talkTitle">Call communication</h2><button id="leaveTalk">Back to care</button></div>
+<div id="voiceControls"><button data-sound aria-pressed="false">Scene audio off</button><button id="repeatVoice" disabled>Replay reply</button></div>
+<div class="people" role="group" aria-label="Choose who to ask">
+<button id="askPatient" aria-pressed="true">Patient</button>
+<button id="askFriend" aria-pressed="false">Friend</button>
+<button id="askPartner" aria-pressed="false">Partner</button>
+<button id="askDispatch" aria-pressed="false">Dispatch</button>
+<button id="askFire" aria-pressed="false">Fire crew</button>
+</div>
+<small id="talkContext"></small><p id="talkPaused" hidden class="muted">During assisted ventilation, use the conversation log for review. Continue manual ventilation and use the radio report where available.</p>
+<div role="status" id="partnerUpdate"></div>
+<div id="dialogue"  role="log" aria-label="Call communication transcript" tabindex="0"></div>
+<form id="askForm">
+<label id="questionLabel" for="question">Message patient</label><input type="text" id="question" aria-label="Your question" placeholder="Ask one question…" maxlength="180" autocomplete="off" required>
+<button class="primary">Ask</button>
+</form>
+<small>Fictional details only. Each message takes 10 simulated seconds. Crew status requests do not assign tasks; use Assign task for that.</small>
+<details open><summary>Suggested questions</summary><div id="suggestions"></div></details>
+</dialog>
 <dialog id="transfer" aria-labelledby="transferTitle"><form id="transferForm">
 <h2 id="transferTitle">Move to the ambulance</h2>
 <p id="routeInfo" class="muted"></p>
@@ -382,7 +428,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <button id="rescueBvm" class="primary">Begin bag-mask ventilation</button></section>
 <section hidden id="bvm" aria-labelledby="bvmTitle">
 <div class="row"><h2 id="bvmTitle" tabindex="-1">Bag-mask ventilation</h2><button id="bvmBack">Back to care</button></div>
-<p class="muted" id="bvmIntro">Adult asthma • Two-person drill. Your partner takes the mask when you start. This ends any unfinished partner task. Continue through handoff.</p>
+<p class="muted" id="bvmIntro">Two-person drill. Your partner takes the mask when you start. This ends any unfinished partner task. Continue through handoff.</p>
 <button hidden id="bvmMove">Request transport crew</button>
 <div id="bvmSetup">
 <button id="bvmCheck">Check breathing and pulse</button>
@@ -453,7 +499,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </g></svg>
 </template>
 <div id="anatomy">
-<img id="examPatient" src="exam-patient.webp" width="1086" height="1448" alt="The asthma patient seated on the park bench. Select an exam region below.">
+<img id="examPatient" src="exam-patient.webp" width="1086" height="1448" alt="The patient seated on the park bench. Select an exam region below.">
 <svg viewBox="0 0 300 400" aria-hidden="true">
 <g class="pins">
 <path fill="none" stroke="#9bf6e8" stroke-width="1.5" d="M63 40H124 M235 84H160 M64 132H133 M224 184H182L156 174 M60 224H72L87 182 M225 300H99"/>
@@ -518,23 +564,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div class="row"><button type="button" id="cancelTherapy">Cancel</button><button type="button" id="editTherapy">Back</button><button type="submit" id="nextTherapy" class="primary">Continue</button></div>
 </form>
 </dialog>
-<dialog id="interview" aria-labelledby="talkTitle">
-<div class="row"><h2 id="talkTitle">Interview</h2><button id="leaveTalk">Back to care</button></div>
-<div id="voiceControls"><button data-sound aria-pressed="false">Scene audio off</button><button id="repeatVoice" disabled>Replay reply</button></div>
-<div class="people" role="group" aria-label="Choose who to ask">
-<button id="askPatient" aria-pressed="true">Patient</button>
-<button id="askFriend" aria-pressed="false">Friend</button>
-</div>
-<small id="talkContext"></small>
-<div role="status" id="partnerUpdate"></div>
-<div id="dialogue"  role="log" aria-label="Interview transcript" tabindex="0"></div>
-<form id="askForm">
-<input type="text" id="question" aria-label="Your question" placeholder="Ask one question…" maxlength="180" autocomplete="off" required>
-<button class="primary">Ask</button>
-</form>
-<small>Fictional details only. Each question takes 10 simulated seconds.</small>
-<details open><summary>Suggested questions</summary><div id="suggestions"></div></details>
-</dialog>
+
 <dialog id="instrument" aria-labelledby="testName">
 <h2 id="testName"></h2>
 <form id="measurement">
@@ -554,12 +584,20 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </form></dialog>
 </section>
 </div>
-<section><button id="returnPark">Revisit scene</button><details><summary>Review field notes</summary><ol id="notes"></ol></details>
-<img id="handoffPhoto" hidden width="1200" height="675" alt="A Riverside ED nurse listens beside the patient on the EMS stretcher while a colleague prepares the bed.">
+<aside id="fieldChart" aria-label="Patient chart">
+<details id="chartDetails" open><summary><strong>Patient chart</strong> <span class="tag" id="chartCount">0 findings</span></summary>
+<p class="muted">Only observed or recorded findings. Not a live automated monitor.</p>
+<div id="chartLatest" aria-live="polite"></div>
+<details id="chartHistory"><summary>Full recorded history</summary><ol id="chartLog"></ol></details>
+</details></aside>
+<section id="callCloseout"><button id="returnPark">Revisit scene</button><details><summary>Review field notes</summary><ol id="notes"></ol></details>
+<div id="handoffFields" hidden><img id="handoffPhoto" hidden width="1200" height="675" alt="A Riverside ED nurse listens beside the patient on the EMS stretcher while a colleague prepares the bed.">
 <label id="handoffTitle" for="handoff">Your handoff • fictional patient only</label>
 <textarea id="handoff" rows="3" maxlength="1600" placeholder="Complaint, findings, treatment, response and transport priority"></textarea>
+<p class="muted">Transfer care after recording your bedside report.</p>
+<button id="finish" class="primary">Transfer care and debrief</button></div>
 <p class="muted">Finishing generates a practice grade and sends simulated action and timing data for AI feedback. Typed reports stay local.</p>
-<div class="row"><button id="finish" class="primary">End call and debrief</button><button id="reset">Restart</button></div></section>
+<div class="row"><button id="endIncomplete">End incomplete attempt</button><button id="reset">Restart</button></div></section>
 </div>
 <div id="report" hidden>
 <p class="tag">Medic 2 • Adult asthma</p>
@@ -574,6 +612,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="coachText"></div><p id="coachStatus" role="status" class="muted"></p>
 <button id="retryCoach" hidden>Retry AI review</button>
 <small>AI selects feedback from a fixed set using your simulated actions and timing. Your typed reports stay on this device. AI cannot change your score.</small></section>
+<section id="decisionReview"><h2>Decision review with instructor</h2><p class="muted">Evidence for a conversation, not a clinical pass/fail score. Instructor judgments are separate from the objective completion grade; no automatic threshold or certification.</p><div id="decisionEvidence"></div></section>
 <section><h2 id="summary"></h2><p id="response"></p><div id="accuracy"></div><ul id="feedback"></ul></section>
 <section hidden id="bvmReport"><h2>Ventilation review</h2><p id="bvmTotals"></p><ul id="bvmLog"></ul></section>
 <section id="examReport" hidden><h2>Physical exam findings</h2><ol id="examLog"></ol></section>
@@ -588,7 +627,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Review with your instructor. Only entry of a bedside report at arrival counts toward completion.</p></section>
 <div class="row"><button id="retry" class="primary">Run again</button><button id="print">Print report</button></div>
 </div>
-<footer>This fictional scenario has been reviewed for training use. Follow local protocols and medical direction. Simulated changes are illustrative and unsuitable for patient care or certification. <a href="https://ginasthma.org/wp-content/uploads/2025/11/GINA-Summary-Guide-2025-WEB_FINAL-WMS.pdf#page=36">Instructor reference • GINA 2025, figure 9</a> <a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-Healthcare-250701.pdf">Adult BLS • AHA 2025</a></footer>
+<footer>This fictional scenario has been reviewed for training use. Follow local protocols and medical direction. Simulated changes are illustrative and unsuitable for patient care or certification. <span id="instructorRefs" hidden><a href="https://ginasthma.org/wp-content/uploads/2025/11/GINA-Summary-Guide-2025-WEB_FINAL-WMS.pdf#page=36">Instructor reference • GINA 2025, figure 9</a> <a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-Healthcare-250701.pdf">Adult BLS • AHA 2025</a></span></footer>
 </main>
 <script src="../patient-simulator-v2/scenarios/adult-asthma.js"></script>
 <script src="model.js"></script>
@@ -598,6 +637,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <script src="treatment.js"></script>
 <script src="debrief.js"></script>
 <script src="session.js"></script>
+<script src="field-chart.js"></script>
 <script src="physical.js"></script>
 <script src="bvm.js"></script>
 <script src="transport.js"></script>

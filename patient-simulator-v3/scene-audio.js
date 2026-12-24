@@ -106,7 +106,7 @@
       const utterance = new SpeechSynthesisUtterance(text.replace('14:02','fourteen oh two'));
       utterance.lang = 'en-US';
       const voices = reader.getVoices().filter(v=>/^en[-_]/i.test(v.lang) && v.localService);
-      const voice = voices.length && voices[{Patient:0,Friend:1,Dispatch:2}[role] % voices.length];
+      const voice = voices.length && voices[{Patient:0,Friend:1,Dispatch:2,Partner:2,'Fire crew':1}[role] % voices.length];
       if (voice) utterance.voice = voice;
       utterance.volume = volume();
       utterance.rate = role === 'Dispatch' ? 1.02 : role === 'Friend' ? 1 : .91;

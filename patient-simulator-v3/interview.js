@@ -43,9 +43,51 @@ const reviewTopics = {
 };
 const witness = {trigger:0,rescue:1,baseline:2};
 let speaker = 'Patient';
+const contacts = {'Patient':'askPatient','Friend':'askFriend','Partner':'askPartner','Dispatch':'askDispatch','Fire crew':'askFire'};
+const allTalk = [];
+const unsolicited = new Set();
+let unread = 0;
+function appendTalk(role,text,time=call.time,kind='reply'){
+  const log=byId('dialogue');
+  const row=item(log,'p',stamp(time)+' • '+(role==='You'?'You: ':role+': ')+text);
+  row.className=role==='You'?'student':role.toLowerCase().replace(' ','-');
+  row.dataset.time=String(time);
+  const later=[...log.children].find(child=>Number(child.dataset.time)>time);
+  if(later)log.insertBefore(row,later);
+  allTalk.push({role,text,time,kind});
+  log.scrollTop=log.scrollHeight;
+  if(role!=='You'&&kind==='unprompted'&&!byId('interview').open)unread++;
+  updateTalkBadge();
+}
+function updateTalkBadge(){
+  byId('talkBadge').hidden=unread===0;
+  byId('talkBadge').textContent=unread+' new';
+  byId('openTalk').setAttribute('aria-label',unread?'Talk, '+unread+' unread messages':'Talk');
+}
+function spontaneousTalk(){
+  if(call.finished||contactTime===undefined)return;
+  function once(key,when,role,text){
+    if(when&&!unsolicited.has(key)){unsolicited.add(key);appendTalk(role,text,call.time,'unprompted');}
+  }
+  // Local scripted role messages are tied to elapsed simulated time, never
+  // reveal unmeasured vitals and never make treatment decisions for students.
+  once('dispatchCheck',call.time>=60,'Dispatch','Medic 2, confirm whether you need additional resources.');
+  const e=condition(call);
+  once('patientConcern',call.time>=90&&!e.critical&&!e.exhausted,'Patient','I’m worried. Is someone coming to help?');
+  once('crowd',call.time>=120&&!call.trip,'Friend','A few people are stopping to watch. Do you want more space?');
+  once('dispatchUpdate',call.started.als!==undefined,'Dispatch','ALS request received. No arrival time confirmed.');
+  once('fireCheck',call.time>=180&&!call.trip,'Fire crew','Available over the radio for coordination if needed.');
+}
+function crewReply(role){
+  if(role==='Partner') return call.pending ? 'Still working on the assigned task. I will report when it is complete.' : call.assignments.at(-1)?.result ? 'My latest completed report is in the patient chart and conversation.' : 'Available. Use Assign task to delegate a specific action.';
+  if(role==='Dispatch')return call.started.als!==undefined?'ALS request is logged. No arrival time confirmed.':'Medic 2, dispatch copies. Request resources using Crew.';
+  return call.trip?'Your transport has departed; we remain on scene.':'Copy. Use Crew and scene controls to arrange assistance and access.';
+}
+
 
 function answerQuestion(topic,e) {
   const facts = scenario.conversationFacts;
+  if (['Partner','Dispatch','Fire crew'].includes(speaker)) return [null,crewReply(speaker)];
   if (speaker === 'Friend') {
     const friend = scenario.sceneExperience.contacts.bystander;
     const index = witness[topic];
@@ -81,12 +123,18 @@ function answerQuestion(topic,e) {
 function chooseSpeaker(name) {
   speaker = name;
   const friend = speaker === 'Friend';
-  byId('askPatient').setAttribute('aria-pressed',String(!friend));
-  byId('askFriend').setAttribute('aria-pressed',String(friend));
+  const nonPatient = ['Partner','Dispatch','Fire crew'].includes(speaker);
+  for(const [name,id] of Object.entries(contacts)) byId(id).setAttribute('aria-pressed',String(speaker===name));
+  byId('questionLabel').textContent='Message '+speaker.toLowerCase();
   byId('talkContext').textContent = '+' + stamp(call.time) + ' • ' + speaker +
-    (call.started.transport ? ' • Friend stayed on scene' : '') + ' • ' + condition(call).appearance;
+    (call.started.transport ? ' • En route or hospital' : '');
   const options = byId('suggestions');
   options.replaceChildren();
+  if(nonPatient){
+    const question=({Partner:'What is your status?',Dispatch:'Any status from dispatch?','Fire crew':'Can you coordinate scene support?'})[speaker];
+    item(options,'button',question).onclick=()=>ask(question,null);
+    return;
+  }
   for (const topic of Object.keys(prompts)) {
     if (friend ? !Object.hasOwn(witness,topic) : topic === 'baseline') continue;
     const question = friend ? {trigger:'What happened?',rescue:'Did she try her inhaler?',baseline:prompts.baseline}[topic] : prompts[topic];
@@ -97,14 +145,13 @@ function chooseSpeaker(name) {
 }
 
 function ask(question,topic) {
+  if(call.stopped||call.bvm||call.finished)return;
   const e = act(call,'history');
   if (!e) return;
   const [answered,reply] = answerQuestion(topic,e);
   Object.assign(e,{topic:answered,speaker,question,reply});
-  const log = byId('dialogue');
-  item(log,'p',stamp(e.time) + ' • You: ' + question).className = 'student';
-  item(log,'p',speaker + ': ' + reply).className = speaker.toLowerCase();
-  log.scrollTop = log.scrollHeight;
+  appendTalk('You',question,e.time,'question');
+  appendTalk(speaker,reply,e.time,'reply');
   show(e,speaker + ': ' + reply);
   byId('talkContext').textContent = '+' + stamp(e.time) + ' • ' + speaker + ' • ' + e.appearance;
   byId('interview').scrollTop = 0;
@@ -114,8 +161,12 @@ function ask(question,topic) {
 function openInterview() {
   const dialog = byId('interview');
   byId('askFriend').disabled = Boolean(call.started.transport);
-  byId('askFriend').onclick = () => chooseSpeaker('Friend');
-  byId('askPatient').onclick = () => chooseSpeaker('Patient');
+  for(const [name,id] of Object.entries(contacts)) byId(id).onclick=()=>chooseSpeaker(name);
+  unread=0;updateTalkBadge();
+  const locked=Boolean(call.stopped||call.bvm||call.finished);
+  byId('talkPaused').hidden=!locked;
+  byId('askForm').hidden=locked;
+  byId('suggestions').hidden=locked;
   byId('leaveTalk').onclick = () => dialog.close();
   byId('askForm').onsubmit = event => {
     event.preventDefault();
@@ -140,7 +191,5 @@ function interviewReview() {
   const missed = Object.keys(reviewTopics).filter(topic => !covered.has(topic));
   byId('missed').textContent = missed.length ? 'Details not established: ' +
     missed.map(key => reviewTopics[key]).join(', ') + '.' : 'All interview topics in this review were covered.';
-  for (const e of exchanges) {
-    item(byId('exchanges'),'p',stamp(e.time) + ' • You: ' + e.question + ' • ' + e.speaker + ': ' + e.reply);
-  }
+  for(const e of [...allTalk].sort((a,b)=>a.time-b.time)) item(byId('exchanges'),'p',stamp(e.time)+' • '+e.role+': '+e.text);
 }
