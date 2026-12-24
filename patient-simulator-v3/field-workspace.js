@@ -21,13 +21,14 @@ function updateWorkspace(){
   dock.hidden=byId('scene').hidden||call.finished;
   byId('treatmentCheck').hidden=call.started.oxygen===undefined&&call.started.bronchodilator===undefined;
   for(const b of dock.querySelectorAll('[data-workspace]'))b.disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);
-  byId('openTalk').disabled=Boolean(call.bvm?.inhale);
+  byId('openTalk').disabled=false;
 }
 for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=()=>{
   if(call.finished||call.bvm?.inhale)return;
   for(const b of dock.querySelectorAll('button'))b.setAttribute('aria-current',String(b===button));
   const target=button.dataset.workspace;
   if(target==='talk'){byId('openTalk').click();return;}
+  if(target==='assess'&&fieldMode()==='independent'){openFieldAssessment();return;}
   if(target==='chart'){byId('chartDetails').open=true;byId('fieldChart').scrollIntoView({block:'nearest'});return;}
   if(target==='transport'){selectArea('crew');if(call.trip){byId('trip').scrollIntoView({block:'start'});}else byId('action-transport').click();return;}
   selectArea(target==='assess'?'contact':target);byId('toolbar').scrollIntoView({block:'nearest'});
@@ -46,7 +47,7 @@ function renderFieldObservations(){
     const pending=fieldPending.get(key);
     if(pending){item(card,'p',stamp(pending.time)+' • '+pending.fieldCue).className='evidence-cue';const label=item(card,'label','Your finding');const input=item(label,'textarea','');input.maxLength=240;input.placeholder='Describe the observation';input.setAttribute('aria-label',title+' finding');const save=item(card,'button','Record finding');save.type='button';save.disabled=true;input.oninput=()=>save.disabled=!input.value.trim()||identifyingText(input.value);
       save.onclick=()=>{if(call.finished||call.stopped||call.bvm||!input.value.trim()||identifyingText(input.value)||fieldPending.get(key)!==pending)return;pending.examId='field-'+key;pending.examText=input.value.trim();fieldPending.delete(key);updateFieldChart();updateResponse();renderFieldObservations();};
-    }else{const btn=item(card,'button',(latest?'Repeat observation':'Observe')+' • +5s');btn.type='button';btn.dataset.fieldPart=key;btn.onclick=()=>{if(call.finished||call.stopped||call.bvm||!advance(call,call.time+5))return;const state=condition(call);const def=examRegions[region].find(d=>d[0]===exam);const e={...state,time:call.time,fieldPart:key,sceneLabel:title,fieldCue:def[2](state)};call.events.push(e);fieldPending.set(key,e);show(e,title+' • '+e.fieldCue);renderFieldObservations();};}
+    }else{const btn=item(card,'button',(latest?'Repeat observation':'Observe')+' • +5s');btn.type='button';btn.dataset.fieldPart=key;btn.onclick=()=>{if(call.finished||call.stopped||call.bvm||!advance(call,call.time+5))return;const state=condition(call);const def=examRegions[region].find(d=>d[0]===exam);const e={...state,time:call.time,fieldPart:key,sceneLabel:title,fieldCue:key==='airway'?def[2](state).replace(/^(?:Airway patent\. |Airway protection uncertain\. )/,''):def[2](state)};call.events.push(e);fieldPending.set(key,e);show(e,title+' • '+e.fieldCue);renderFieldObservations();};}
   }
   const more=item(zone,'button','Other physical exams / manual vitals');more.onclick=()=>{byId('fieldAssessment').close();byId('openExam').click();};
   const mental=item(zone,'button','Mental status');mental.onclick=()=>{byId('fieldAssessment').close();byId('openFocusedAssessment').click();byId('showMentalExam').click();};

@@ -7,9 +7,9 @@ test('compact workspace and independent assessment record only learner findings'
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await start(page,null);await expect(page.locator('#fieldMode')).toHaveValue('independent');await expect(page.locator('#workspaceDock')).toBeVisible();
   await expect(page.locator('[data-workspace=assess]')).toBeInViewport();
-  await page.click('[data-workspace=assess]');await page.click('#action-primary');
+  await page.click('[data-workspace=assess]');
   await expect(page.locator('#fieldAssessment')).toBeVisible();await expect(page.locator('#chartCount')).toHaveText('0 findings');
-  await page.click('[data-field-part=airway]');await expect(page.locator('#fieldObservationRows')).toContainText('Airway patent');await expect(page.locator('#chartCount')).toHaveText('0 findings');
+  await page.click('[data-field-part=airway]');await expect(page.locator('#fieldObservationRows')).toContainText('No visible foreign body');await expect(page.locator('#chartCount')).toHaveText('0 findings');
   await page.getByLabel('Airway finding',{exact:true}).fill('Airway open');await page.getByRole('button',{name:'Record finding'}).click();await expect(page.locator('#chartCount')).toHaveText('1 finding');
   await page.click('[data-field-part=breathing]');await page.getByLabel('Breathing effort finding',{exact:true}).fill('Increased effort');await page.getByRole('button',{name:'Record finding'}).click();
   await page.click('[data-field-part=circulation]');await page.getByLabel('Circulation • pulse quality finding',{exact:true}).fill('Radial pulse palpable');await page.getByRole('button',{name:'Record finding'}).click();

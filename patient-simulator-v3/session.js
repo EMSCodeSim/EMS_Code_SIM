@@ -132,6 +132,7 @@ function selectArea(area) {
       continue;
     }
     button.querySelector('span').textContent = typeof fieldMode==='function'&&fieldMode()==='independent'&&key==='primary'?'Inspect airway, breathing and circulation':typeof fieldMode==='function'&&fieldMode()==='independent'&&key==='reassess'?'Repeat individual observations':area === 'bag' && tools[key] ? tools[key][0] : actions[key][0];
+    if(['primary','reassess'].includes(key))button.querySelector('small').textContent=typeof fieldMode==='function'&&fieldMode()==='independent'?'Choose checks':'+'+actions[key][1]+'s';
   }
   if (byId('areaTitle').getBoundingClientRect().bottom > innerHeight - 100)
     byId('toolbar').scrollIntoView({block:'start'});
