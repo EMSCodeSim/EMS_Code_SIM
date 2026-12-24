@@ -1,0 +1,83 @@
+'use strict';
+// A local evidence review, not a medical scoring model. Do not introduce
+// treatment cutoffs, infer competence, or equate missing documentation with
+// omitted care. All intervals refer to recorded simulated action times.
+function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null,ended=0,trip=null,transferred=false,checks=[]}={}){
+  const rows=[];
+  const at=e=>Number.isFinite(e?.time)?e.time:null;
+  const fmt=t=>Number.isFinite(t)?String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'):'not recorded';
+  const interval=(later,earlier)=>Number.isFinite(later)&&Number.isFinite(earlier)&&later>=earlier?fmt(later-earlier):null;
+  const first=key=>events.find(e=>e.key===key);
+  const assessment=e=>Boolean(e.examId||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.key==='monitor'||e.key==='bp'||e.key==='radial'||e.key==='capno'||e.bvmRecheck);
+  const breathing=e=>Boolean(e.fieldPart==='breathing'&&e.examId||e.examId==='respirations'||e.examId==='effort'||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.bvmRecheck);
+  const measured=new Set(['rr','pulse','spo2','bp']);
+  const add=(key,title,status,evidence,feedback)=>rows.push({key,title,status,evidence,feedback});
+  const firstABC=checks[0]?.[1], firstObserved=events.find(assessment);
+  const oxygen=first('oxygen')||events.find(e=>e.bvmOxygen!==undefined&&e.supported);
+  const als=first('als'),drug=first('bronchodilator');
+  const care=events.find(e=>e===oxygen||e===als||e===drug);
+  const baseline=readings.find(r=>r.key==='spo2');
+  const brief=(label,event)=>label+' '+fmt(at(event));
+  const contactAt=at(contact);
+  const startEvidence=contactAt===null?'Patient contact not recorded.':[
+    'Contact '+fmt(contactAt),brief('first assessment',firstObserved),brief('completed ABC',firstABC),
+    brief('ALS request',als),brief('oxygen/support',oxygen),brief('authorized medication',drug)
+  ].join(' • ')+'.';
+  const gap=interval(at(care),contactAt);
+  const startFeedback=care
+    ? 'First recorded care/escalation '+(gap?gap+' after contact':'at '+fmt(at(care)))+'. '+(baseline?'First recorded SpO₂ '+baseline.value+' at '+fmt(baseline.time)+'. ':'No recorded SpO₂ in this attempt. ')+'Review what could be assessed or delegated concurrently, without delaying urgent care; the elapsed time is not a protocol cutoff.'
+    :'No care or escalation was recorded. Review the findings and identify what action you would prioritize next.';
+  add('priority','Initial recognition & priorities',!care||!firstABC?'gap':'review',startEvidence,startFeedback);
+  const treatments=events.filter(e=>e.key==='oxygen'||e.key==='bronchodilator'||(e.bvmOxygen!==undefined&&e.supported));
+  // Consolidate multiple assisted breaths into the first supported-breath event
+  // when comparing interventions; subsequent ventilation is not repeat dosing.
+  const intervention=treatments.filter((e,i)=>e.bvmOxygen===undefined||!treatments.slice(0,i).some(x=>x.bvmOxygen!==undefined)).at(-1);
+  if(intervention){
+    const t=at(intervention);
+    const nextBreathing=events.find(e=>at(e)>t&&breathing(e));
+    const nextMeasure=readings.find(r=>r.time>t&&measured.has(r.key));
+    const nextOxygen=readings.find(r=>r.time>t&&r.key==='spo2');
+    const nextResp=readings.find(r=>r.time>t&&r.key==='rr');
+    const full=checks[8]?.[1];
+    const impression=events.filter(e=>at(e)>t&&e.impression).at(-1);
+    const evidence=['Latest recorded intervention '+fmt(t),nextBreathing?'breathing recheck '+fmt(at(nextBreathing))+' ('+interval(at(nextBreathing),t)+' later)':'no breathing recheck recorded',
+      nextMeasure?'first repeat vital '+fmt(nextMeasure.time)+' ('+interval(nextMeasure.time,t)+' later)':'no repeat vital recorded',
+      nextOxygen?'SpO₂ '+nextOxygen.value+' at '+fmt(nextOxygen.time):null,
+      nextResp?'RR '+nextResp.value+' at '+fmt(nextResp.time):null,full?'completed reassessment '+fmt(at(full)):null].filter(Boolean).join(' • ')+'.';
+    const missing=!nextBreathing||!nextMeasure||!impression;
+    const feedback=!nextBreathing||!nextMeasure?'Document both breathing findings and repeat vital measurements after care; one type of observation alone does not reveal the whole response.':!impression?'You recorded repeat observations, but no response impression. Explain whether the patient improved, worsened, or remained unclear and why.':'Your recorded response impression: '+impression.impression+'. Compare the actual intervals and both breathing and oxygenation findings; review continued symptoms, not just the saturation number.';
+    add('response','Reassessment after intervention',missing?'gap':'review',evidence,feedback);
+  }else add('response','Reassessment after intervention','unobserved','No recorded intervention to compare.','On the next run, document findings before and after the care that is actually performed.');
+  // A state change is a simulated snapshot revealed after the attempt. It is
+  // not a claimed observation or a timestamp of actual onset.
+  const distress=e=>Boolean(e&&(e.critical||e.exhausted||e.failing||e.arrest||e.stage==='Increasing distress'));
+  const changed=contactAt===null?null:events.find((e,i)=>at(e)>=contactAt&&distress(e)&&!distress(i?events[i-1]:contact));
+  if(changed){
+    const i=events.indexOf(changed),next=events.slice(i).find(assessment);
+    const advanced=events.slice(i).find(e=>e.key==='als'||e.key==='transport'||e.bvmRecheck||e.bvmOxygen!==undefined&&e.supported);
+    add('change','Recognition of changing condition',!next?'gap':'review',
+      'First recorded simulated worsening snapshot '+fmt(at(changed))+' (not necessarily recognized then). '+(next?'Next assessment '+fmt(at(next))+' ('+interval(at(next),at(changed))+' later).':'No subsequent assessment documented.')+(advanced?' Next escalation/transport/support event '+fmt(at(advanced))+'.':' No later escalation/transport/support event recorded.'),
+      'Use the replay to identify what the student could actually see or measure at that point. Review whether reassessment or escalation was needed; the model snapshot alone does not establish what was noticed.');
+  }else if(contactAt!==null){
+    add('change','Recognition of changing condition','recorded','No new worsening snapshot was recorded after contact in this attempt.','Review serial findings and the patient’s report. Stable or improving data do not prove every decision was correct.');
+  }else add('change','Recognition of changing condition','unobserved','No patient contact recorded.','Continue to patient contact before reviewing recognition.');
+  const manual=events.filter(e=>e.examId==='respirations'&&Number.isFinite(e.estimate)&&Number.isFinite(e.rr)||e.key==='radial'&&Number.isFinite(e.estimate)&&Number.isFinite(e.sample));
+  if(manual.length){
+    const evidence=manual.map(e=>{const ref=e.examId==='respirations'?e.rr:e.sample;return fmt(e.time)+' • '+(e.examId==='respirations'?'RR':'Pulse')+' '+e.estimate+'/min vs simulated '+ref+'/min (difference '+Math.abs(e.estimate-ref)+')';}).join('; ')+'.';
+    add('measurement','Manual measurement accuracy','review',evidence,'Compare your estimates with the reference. A 30-second respiratory count can differ by one breath/minute because of the sampling interval; discuss technique rather than assigning a pass/fail cutoff.');
+  }else add('measurement','Manual measurement accuracy','unobserved','No manual respiratory or pulse count recorded.','Partner/device measurements still count as recorded findings; practice a manual count when appropriate.');
+  const firstTask=assignments[0], finished=assignments.filter(t=>t.result).length;
+  const assignmentGap=interval(firstTask?.assigned,contactAt);
+  const depart=first('transport');
+  add('crew','Crew use & transport',!depart?'gap':'review',
+    (firstTask?'First task assigned '+fmt(firstTask.assigned)+(assignmentGap?' ('+assignmentGap+' after contact)':'')+'; '+finished+' of '+assignments.length+' completed.':'No partner task assigned.')+' '+brief('Departure',depart)+'.',
+    firstTask?'Review whether earlier or different concurrent crew tasks would improve this specific call. '+(depart?'Continue repeat assessments during the trip.':'Transport was not recorded. Review disposition planning.'):'Consider whether delegating an appropriate task could free the lead EMT to assess and care for the patient.');
+  const reports=trip?.reports||[];
+  add('communication','Radio & bedside communication',!reports.length||!transferred?'gap':'recorded',
+    (reports.length?'Radio '+reports.map(r=>fmt(r.time)).join(', '):'No radio report recorded')+' • '+(transferred?'Bedside transfer '+fmt(ended):'Transfer not completed')+'.',
+    !reports.length||!transferred?'Practice the missing communication step and report only what was actually obtained.':'Compare report timing and contents against the history and vital trends available then. Review omitted or inconsistent information in the communication section; recording a report is not proof of its quality.');
+  // Missing evidence first, then review the case-specific timing and sequence.
+  const priorities=[...rows.filter(r=>r.status==='gap'),...rows.filter(r=>r.status==='review')].slice(0,3);
+  return {rows,priorities,gaps:rows.filter(r=>r.status==='gap').length};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={buildDecisionQuality};

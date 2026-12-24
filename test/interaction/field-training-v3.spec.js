@@ -1,9 +1,10 @@
 const {test,expect} = require('@playwright/test');
 const {clearSiteStorage} = require('./helpers');
+async function askSuggested(page,topic){await page.locator('#talkQuestionIdeas').evaluate(el=>el.open=true);await page.click('[data-topic='+topic+']');await page.press('#question','Enter');}
 
 test('V3 keeps findings hidden and distinguishes oxygenation from breathing effort', async ({page}) => {
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await expect(page.locator('#message')).toContainText('Riverside Park');
   await page.click('#arrive');
   await page.click('#contactNow');
@@ -28,7 +29,7 @@ test('V3 keeps findings hidden and distinguishes oxygenation from breathing effo
 
 test('V3 reassessment follows the latest treatment and retry clears findings', async ({page}) => {
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   page.on('dialog', d => d.accept());
   await page.click('#arrive');
   await page.click('#contactNow');
@@ -43,8 +44,8 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
     if (key === 'bronchodilator') await prepare(page,'nebulizer');
     if (key === 'history') {
       await expect(page.locator('#askFriend')).toBeDisabled();
-      await page.click('[data-topic=medical]');
-      await page.click('[data-topic=rescue]');
+      await askSuggested(page,'medical');
+      await askSuggested(page,'rescue');
       await page.click('#leaveTalk');
     }
     if (key === 'monitor') {
@@ -82,7 +83,7 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
 
 test('radial pulse keeps the actual count hidden until debrief', async ({page}) => {
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await skipOpeningVideo(page);
@@ -103,7 +104,7 @@ test('radial pulse keeps the actual count hidden until debrief', async ({page}) 
 
 test('manual cuff and capnography share one timeline, cancel leaves no result', async ({page}) => {
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await skipOpeningVideo(page);
@@ -148,7 +149,7 @@ test('manual cuff and capnography share one timeline, cancel leaves no result', 
 
 test('V3 patient regions and equipment share actions and never advance time on navigation', async ({page}) => {
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await skipOpeningVideo(page);
@@ -162,7 +163,7 @@ test('V3 patient regions and equipment share actions and never advance time on n
     expect((await choice.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await choice.click();
     await expect(choice).toHaveAttribute('aria-pressed','true');
-    await expect(page.locator('#controls button:visible')).toHaveCount(keys.length);
+    await expect(page.locator('#controls button[id^=action-]:visible')).toHaveCount(keys.length);
     for (const key of keys) await expect(page.locator('#action-'+key)).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
@@ -177,7 +178,7 @@ test('V3 patient regions and equipment share actions and never advance time on n
 
 test('V3 interview reveals one fact at a time and keeps witness replies distinct', async ({page}) => {
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await page.click('#action-history');
@@ -190,7 +191,7 @@ test('V3 interview reveals one fact at a time and keeps witness replies distinct
   await expect(page.locator('#dialogue')).toContainText('I have asthma');
   await expect(page.locator('#dialogue')).not.toContainText('times today');
   await page.click('#askFriend');
-  await page.click('[data-topic=rescue]');
+  await askSuggested(page,'rescue');
   await expect(page.locator('#dialogue')).toContainText('Friend: I saw her use');
   await page.click('#leaveTalk');
   await expect(page.locator('#clock')).toHaveText('+00:20');
@@ -219,15 +220,15 @@ test('V3 interview reveals one fact at a time and keeps witness replies distinct
 
 test('V3 severely distressed patient cannot supply history or earn credit',async ({page})=>{
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await page.click('[data-area=crew]');
   for(let i=0;i<4;i++) await page.click('#action-wait');
   await page.click('[data-area=face]');
   await page.click('#action-history');
-  await page.click('[data-topic=medical]');
-  await page.click('[data-topic=rescue]');
+  await askSuggested(page,'medical');
+  await askSuggested(page,'rescue');
   await expect(page.locator('#dialogue')).toContainText("can't... get air");
   await page.click('#leaveTalk');
   page.once('dialog',d=>d.accept());
@@ -237,7 +238,7 @@ test('V3 severely distressed patient cannot supply history or earn credit',async
 
 test('partner obtains vitals during the interview and reports at the exact completion time', async ({page}) => {
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await page.click('#manage');
@@ -250,10 +251,10 @@ test('partner obtains vitals during the interview and reports at the exact compl
   await expect(page.locator('#action-monitor')).toBeDisabled();
   await page.click('[data-area=face]');
   await page.click('#action-history');
-  for (const topic of ['name','medical','onset']) await page.click('[data-topic='+ topic +']');
+  for (const topic of ['name','medical','onset']) await askSuggested(page,topic);
   await expect(page.locator('#partnerUpdate')).toContainText('5s left');
   await expect(page.locator('#partnerUpdate')).not.toContainText('SpO₂');
-  await page.click('[data-topic=rescue]');
+  await askSuggested(page,'rescue');
   await expect(page.locator('#partnerUpdate')).toContainText('00:35 • SpO₂ 89%');
   await page.click('#leaveTalk');
   await expect(page.locator('#clock')).toHaveText('+00:40');
@@ -270,7 +271,7 @@ test('partner obtains vitals during the interview and reports at the exact compl
 
 test('partner cancellation, oxygen, ALS, unfinished assignment and restart', async ({page}) => {
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await page.click('[data-area=bag]');
@@ -314,7 +315,7 @@ test('partner cancellation, oxygen, ALS, unfinished assignment and restart', asy
 
 test('park inspection reveals clues progressively, preserves clock and records the cleared route', async ({page})=>{
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await expect(page.locator('#scene')).toBeHidden();
   await expect(page.locator('#survey')).not.toContainText(/albuterol/i);
@@ -368,7 +369,7 @@ test('park inspection reveals clues progressively, preserves clock and records t
 
 test('immediate patient contact allows later scene work while a partner is busy', async ({page})=>{
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await page.click('#manage');
@@ -387,7 +388,7 @@ test('immediate patient contact allows later scene work while a partner is busy'
 
 test('arrival photo reflects cleared path and markers remain usable without labels', async ({page})=>{
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   const photo=page.locator('#parkPhoto');
   await expect(photo).toHaveAttribute('src','park-arrival.webp');
@@ -411,7 +412,7 @@ test('arrival photo reflects cleared path and markers remain usable without labe
 test('arrival scene has usable controls if photos fail', async ({page})=>{
   await clearSiteStorage(page);
   await page.route('**/park-*.webp',route=>route.abort());
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await expect(page.locator('#toggleLabels')).toBeHidden();
   await expect(page.locator('#park button:visible')).toHaveCount(6);
@@ -441,7 +442,7 @@ test('optional scene audio follows location, pauses for exams and reads only scr
       return stop.apply(this,args);
     };
   });
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   const loops=()=>page.evaluate(()=>window.playing.size);
   await expect(page.locator('#sceneSound')).toHaveAttribute('aria-pressed','false');
   expect(await loops()).toBe(0);
@@ -482,13 +483,13 @@ test('optional scene audio follows location, pauses for exams and reads only scr
 test('dispatch and interviews work without a speech reader',async ({page})=>{
   await clearSiteStorage(page);
   await page.addInitScript(()=>Object.defineProperty(window,'speechSynthesis',{value:undefined}));
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#playDispatch');
   await expect(page.locator('#audioStatus')).toContainText('Voice unavailable');
   await page.click('#arrive');
   await page.click('#contactNow');
   await page.click('#action-history');
-  await page.click('[data-topic=medical]');
+  await askSuggested(page,'medical');
   await expect(page.locator('#dialogue')).toContainText('I have asthma.');
   await page.click('#voiceControls [data-sound]');
   await page.click('#leaveTalk');
@@ -515,7 +516,7 @@ async function prepare(page,device,partner=false) {
 
 test('device mismatch and cancel cannot administer medication; repeat assessment reaches report', async ({page})=>{
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await page.click('[data-area=bag]');
@@ -556,7 +557,7 @@ async function observeMinutes(page,n) {
 
 test('declining effort interrupts care at arrest and resets on retry', async ({page})=>{
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await observeMinutes(page,6);
@@ -564,7 +565,7 @@ test('declining effort interrupts care at arrest and resets on retry', async ({p
   await expect(page.locator('#watch')).toBeHidden();
   await page.click('[data-area=face]');
   await page.click('#action-history');
-  await page.click('[data-topic=medical]');
+  await askSuggested(page,'medical');
   await expect(page.locator('#dialogue')).toContainText('No verbal response');
   await page.click('#leaveTalk');
   await observeMinutes(page,1);
@@ -574,6 +575,12 @@ test('declining effort interrupts care at arrest and resets on retry', async ({p
   await expect(page.locator('#finding')).not.toContainText('RR');
   await page.click('[data-area=bag]');
   await expect(page.locator('#action-bronchodilator')).toBeDisabled();
+  // A long disabled-treatment explanation must stay within its equipment tile;
+  // horizontal overflow can expand the phone's layout viewport, putting the fixed
+  // navigation below the visible viewport exactly when escalation is needed.
+  await expect(page.locator('#action-bronchodilator small')).toContainText('Unable to participate');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
+  await expect(page.locator('[data-area=crew]')).toBeInViewport({ratio:0.9});
   await observeMinutes(page,2);
   await expect(page.locator('#clock')).toHaveText('+09:00');
   await expect(page.locator('#careView')).toBeHidden();
@@ -593,7 +600,7 @@ test('declining effort interrupts care at arrest and resets on retry', async ({p
 
 test('delayed treatment leaves fatigue at first, then restores conversation and air entry', async ({page})=>{
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await observeMinutes(page,5);
@@ -617,7 +624,7 @@ test('delayed treatment leaves fatigue at first, then restores conversation and 
 
 test('oxygen alone does not prevent failure and a completed partner report survives takeover', async ({page})=>{
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await page.click('[data-area=bag]');
@@ -640,7 +647,7 @@ test('oxygen alone does not prevent failure and a completed partner report survi
 
 async function bvmCase(page,minutes) {
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
   await observeMinutes(page,minutes);
@@ -727,13 +734,14 @@ test('body map reveals only performed exams and records changing findings',async
   await page.click('#openExam');
   await expect(page.locator('#physical')).not.toContainText('midline');
   for(const [region,action,finding] of [
-    ['head','eyeLeft','opposite pupil'],['head','airway','No visible foreign body'],
+    ['head','eyeLeft','Your pupil finding'],['head','airway','No visible foreign body'],
     ['neck','trachea','midline'],['neck','veins','No visible jugular'],
     ['chest','effort','Intercostal'],['abdomen','quadrant0','soft'],
     ['limbs','edema','No swelling'],['skin','temperature','warm']
   ]) {
     await page.click('[data-zone='+region+']');
     await page.click('[data-exam='+action+']');
+    if(action==='eyeLeft'){await page.click('#pupilLight');await page.click('#pupilLight');await page.getByRole('button',{name:'Both pupils constrict',exact:true}).click();await page.click('#saveExam');}
     await expect(page.locator('#examFinding')).toContainText(finding);
     await page.click('#allRegions');
   }
@@ -803,7 +811,7 @@ test('primary surveys keep numbers and auscultation hidden until the student per
   await page.click('#openExam');
   await page.click('[data-site=chest]');
   await page.click('[data-exam=lungs]');
-  await expect(page.locator('#physical')).toBeHidden();
+  await expect(page.locator('#physical')).toBeVisible();
   await expect(page.locator('#instrument')).toBeVisible();
   await page.click('#transcript');
   await page.click('#left');
@@ -812,10 +820,13 @@ test('primary surveys keep numbers and auscultation hidden until the student per
   await page.click('#record');
   await expect(page.locator('#finding')).toContainText('Your lung finding: Bilateral wheezing');
   await expect(page.locator('#clock')).toHaveText('+01:00');
-  await page.click('#openExam');
+  await expect(page.locator('#regionTitle')).toHaveText('Chest');
+  await page.click('#allRegions');
   await page.click('[data-site=head]');
   await page.click('[data-exam=eyeRight]');
   await expect(page.locator('#penlight span')).toHaveCount(2);
+  await expect(page.locator('#penlight .lit')).toHaveCount(0);
+  await page.click('#pupilLight');
   await expect(page.locator('#penlight .lit')).toHaveCount(1);
   await page.click('#examClose');
   page.once('dialog',d=>d.accept());
@@ -854,7 +865,7 @@ test('chest footage loads before counting, can retry and never loops through arr
 
 test('calibrated patient footage has one cycle per simulated breath at slow and rapid rates',async({page})=>{
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   const counts=await page.evaluate(async()=>{
     const result=[];
     for(const [name,peak,rates] of [
@@ -930,7 +941,7 @@ async function skipOpeningVideo(page) {
 
 test('approach starts one inline video, supports skip and replay, and keeps the clock paused',async({page})=>{
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('[data-check=environment]');
   await expect(page.locator('#surveyClock')).toHaveText('+00:05');
@@ -969,7 +980,7 @@ test('approach starts one inline video, supports skip and replay, and keeps the 
 
 test('patient video retries a transient start failure and permits manual recovery without resetting the call',async({page})=>{
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.evaluate(()=>{
     const v=document.getElementById('clip');window.videoAttempts=0;window.failVideo=true;
     v.play=()=>{window.videoAttempts++;return window.failVideo?Promise.reject(new DOMException('transient network error','NetworkError')):Promise.resolve();};
@@ -1004,7 +1015,7 @@ test('chest animation load errors offer retry without charging simulated time',a
 });
 
 test('a stalled opening video retries once then returns control with clock unchanged',async({page})=>{
-  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/');
+  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/?mode=learning');
   await page.evaluate(()=>{const v=document.getElementById('clip');window.stalledAttempts=0;v.play=()=>{window.stalledAttempts++;return new Promise(()=>{});};});
   await page.clock.install();
   await page.click('#arrive');await page.click('#contactNow');
@@ -1018,7 +1029,7 @@ test('a stalled opening video retries once then returns control with clock uncha
 
 test('browser refusing the opening clip leaves the patient available immediately',async({page})=>{
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await page.evaluate(()=>{
     document.getElementById('clip').play = ()=>Promise.reject(new DOMException('blocked','NotAllowedError'));
   });
@@ -1085,6 +1096,13 @@ test('transport preserves care, requires a manual exam and records a simulated r
   await photo.evaluate(img=>img.decode());
   await expect(photo).toBeInViewport({ratio:0.9});
   await expect(page.locator('#handoff')).toBeInViewport();
+  if(page.viewportSize().width>=1100){
+    const chart=await page.locator('#fieldChart').boundingBox(),box=await page.locator('#handoff').boundingBox(),image=await photo.boundingBox(),dock=await page.locator('#workspaceDock').boundingBox();
+    expect(box.x+box.width).toBeLessThanOrEqual(chart.x+1);
+    expect(image.x+image.width).toBeLessThanOrEqual(chart.x+1);
+    expect(chart.y).toBeGreaterThanOrEqual(dock.y+dock.height-1);
+    expect(await page.locator('#handoff').evaluate(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.right-12,r.top+r.height/2)===e;})).toBe(true);
+  }
   await page.fill('#handoff','Effort improved after treatment');
   page.once('dialog',d=>d.accept());
   await finishAttempt(page);
@@ -1270,7 +1288,7 @@ async function finishAttempt(page){
 test('V3 blind case, chart, unread communication and instructor review remain evidence only',async({page})=>{
   await page.route('**/.netlify/functions/field-call-review',route=>route.fulfill({status:503,body:'{}'}));
   await clearSiteStorage(page);
-  await page.goto('/patient-simulator-v3/');
+  await page.goto('/patient-simulator-v3/?mode=learning');
   await expect(page.locator('header')).not.toContainText(/asthma/i);
   await expect(page.locator('#instructorRefs')).toBeHidden();
   await page.click('#arrive');
@@ -1314,6 +1332,10 @@ test('V3 blind case, chart, unread communication and instructor review remain ev
   page.once('dialog',d=>d.accept());
   await page.click('#endIncomplete');
   await expect(page.locator('#instructorRefs')).toBeVisible();
+  await expect(page.locator('#instructorRefs')).toHaveJSProperty('open',false);
+  await expect(page.locator('#decisionReviewTools')).toHaveJSProperty('open',false);
+  await expect(page.locator('#decisionEvidence select').first()).toBeHidden();
+  await page.locator('#decisionReviewTools > summary').click();
   await expect(page.locator('#decisionReview')).toContainText('Not reviewed');
   await expect(page.locator('#decisionReview')).toContainText('Bedside transfer Not completed');
   await page.locator('#decisionEvidence select').first().selectOption('Needs coaching');
@@ -1412,12 +1434,12 @@ test('AI fallback is automatic for unmatched fictional questions, supports scrip
     if(sent.length===4)return new Promise(resolve=>setTimeout(resolve,2000)).then(()=>route.fulfill({json:{topic:'medical'}})).catch(()=>{});
     return route.fulfill({status:503,body:'{}'});
   });
-  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/');
+  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');await page.click('#contactNow');await skipOpeningVideo(page);
   await page.click('#openTalk');
   await expect(page.locator('#talkAiNotice')).toContainText('AI-assisted replies are on');
   await expect(page.locator('#talkLocalOnly')).toHaveAttribute('aria-pressed','false');
-  await page.click('[data-topic=onset]');
+  await askSuggested(page,'onset');
   expect(sent).toHaveLength(0);
   await page.fill('#question','Do you have a long-term illness?');await page.press('#question','Enter');
   await expect(page.locator('#dialogue')).toContainText('I have asthma.');
@@ -1456,7 +1478,7 @@ test('AI fallback is automatic for unmatched fictional questions, supports scrip
 
 test('reactive lab is optional, case seed reproducible and instructor scoring is separate from completion',async({page})=>{
   await page.route('**/.netlify/functions/field-call-review',route=>route.fulfill({status:503,body:'{}'}));
-  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/');
+  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/?mode=learning');
   await expect(page.locator('#reactiveVariant')).toHaveValue('');
   await expect(page.locator('#standardReviewLabel')).toBeVisible();
   await expect(page.locator('#labReviewLabel')).toBeHidden();
@@ -1485,6 +1507,7 @@ test('reactive lab is optional, case seed reproducible and instructor scoring is
   await expect(page.locator('#decisionReplay')).toContainText('Reveal simulated reference');
   await expect(page.locator('#rubricScore')).toContainText('Not finalized');
   const grade=await page.locator('#grade').innerText();
+  await page.locator('#decisionReviewTools > summary').click();
   const rubric=page.locator('#rubricFields select');await expect(rubric).toHaveCount(5);
   const judgments=['1','.5','0','na','1'];for(let i=0;i<5;i++)await rubric.nth(i).selectOption(judgments[i]);
   await expect(page.locator('#rubricScore')).toContainText('56%');
@@ -1494,7 +1517,7 @@ test('reactive lab is optional, case seed reproducible and instructor scoring is
 });
 
 test('reactive case B exposes a simulated oxygen connection problem during loading and lets the learner repair it',async({page})=>{
-  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/?reactive=B');
+  await clearSiteStorage(page);await page.goto('/patient-simulator-v3/?reactive=B&mode=learning');
   await page.click('#arrive');await page.click('#contactNow');await skipOpeningVideo(page);
   await page.click('[data-area=bag]');await page.click('#action-oxygen');await prepare(page,'cannula');
   await page.click('[data-area=crew]');await page.click('#action-transport');await loadAmbulance(page);

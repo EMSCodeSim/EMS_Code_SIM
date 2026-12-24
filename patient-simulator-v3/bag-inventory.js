@@ -1,0 +1,101 @@
+'use strict';
+// Fictional vehicle inventory, not a packing mandate or scope authorization.
+// Reuse the sole action button for each modeled device or medication. Other
+// items can be located and inspected but never administered or graded.
+const bagCategories = [
+  {id:'assessment',title:'Assessment & monitoring',icon:'M2 12h4l3-6 4 12 3-6h6',items:[
+    ['Stethoscope','lungs','lung sounds auscultation'],['BP cuff','bp','manual blood pressure sphygmomanometer adult pediatric'],['Pulse oximeter','monitor','spo2 pulse ox probe'],['Capnography','capno','ETCO2 waveform'],
+    ['Penlight',null,'pupils eyes','exam:head:'],['Glucometer & supplies',null,'blood glucose lancets test strips'],['Thermometer',null,'temperature'],['Radial pulse timer',null,'watch pulse respiration timing','radial'],
+    ['Capillary refill',null,'fingertip perfusion','exam:limbs:refill'],['AED & pads',null,'defibrillator adult pediatric electrodes']
+  ]},
+  {id:'airway',title:'Airway & breathing',icon:'M12 3v8m0 0 5-3m-5 3-5-3M9 6C4 6 2 13 3 19c4 2 8 0 8-5M15 6c5 0 7 7 6 13-4 2-8 0-8-5',items:[
+    ['Oxygen','oxygen','tank regulator nasal cannula non rebreather mask tubing'],['Bag-valve-mask (BVM)',null,'bag mask ventilation adult pediatric infant','bvm'],
+    ['Oropharyngeal airways (OPA)',null,'oral airway'],['Nasopharyngeal airways (NPA)',null,'nasal airway'],['Portable suction & catheters',null,'yankauer rigid flexible'],['CPAP / NIPPV kit',null,'positive pressure mask'],['Nebulizer / spacer',null,'inhalation delivery MDI albuterol'],['Oxygen tubing & connectors',null,'oxygen supply'],['Pocket resuscitation mask',null,'barrier mask']
+  ]},
+  {id:'medications',title:'Medications',icon:'M8 3h8v4H8zM7 7h10v14H7zM9 14h6m-3-3v6',items:[
+    ['Albuterol','bronchodilator','MDI inhalation solution inhaler nebulizer'],['Aspirin',null,'ASA'],['Nitroglycerin',null,'nitro'],['Epinephrine auto-injector',null,'epipen'],['Naloxone',null,'narcan'],['Oral glucose',null,'glucose gel'],['Acetaminophen',null,'tylenol'],['Ipratropium bromide',null,'atrovent'],['Diphenhydramine',null,'benadryl'],['Glucagon',null,'']
+  ]},
+  {id:'trauma',title:'Bleeding & wounds',icon:'M12 2v20M2 12h20M5 5l14 14M19 5 5 19',items:[
+    ['Tourniquet',null,'bleeding control'],['Hemostatic gauze',null,'wound packing'],['Rolled gauze',null,'bandage'],['Sterile dressings',null,'4x4 pads'],['Pressure dressing',null,'trauma bandage'],['Chest seals',null,'occlusive dressing'],['Burn dressings',null,'burn sheet'],['Eye shield',null,'eye protection'],['Trauma shears',null,'scissors'],['Tape',null,'adhesive'],['Saline irrigation',null,'wound wash']
+  ]},
+  {id:'movement',title:'Splinting & transport',icon:'M3 16h18M6 16v4m12-4v4M4 6h6l4 7h7',items:[
+    ['Malleable splint',null,'SAM splint'],['Rigid splints',null,'extremity'],['Traction splint',null,''],['Sling & swathe',null,'triangular bandage'],['Cervical collars',null,'spinal motion restriction'],['Pelvic binder',null,''],['Stair chair',null,''],['Stretcher / cot',null,'transport'],['Transfer sheet',null,'lift move'],['Blankets & heat packs',null,'warming']
+  ]},
+  {id:'pediatric',title:'Pediatric & childbirth',icon:'M3 12h18M12 3v18M5 5h14v14H5z',items:[
+    ['Pediatric length-based reference',null,'pediatric sizing tape'],['Infant / pediatric BVM',null,'child bag mask'],['Pediatric airway adjuncts',null,'OPA NPA child'],['Pediatric BP cuffs',null,'child blood pressure'],['Pediatric pulse ox probe',null,'child spo2'],['Pediatric transport restraint',null,'child cot restraint'],['OB delivery kit',null,'childbirth obstetric'],['Cord clamps',null,'umbilical'],['Newborn warming supplies',null,'neonate blanket'],['Bulb suction',null,'newborn']
+  ]},
+  {id:'safety',title:'PPE & miscellaneous',icon:'M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6zM8 12l3 3 5-6',items:[
+    ['Exam gloves',null,'PPE'],['Eye protection',null,'goggles'],['Masks & respirators',null,'N95'],['Protective gown',null,'PPE'],['Hand sanitizer',null,'infection control'],['Biohazard bags',null,'waste'],['Sharps container',null,''],['Emesis bags',null,'vomit'],['Triage tags',null,'mass casualty'],['Flashlight',null,'scene light']
+  ]},
+  {id:'advanced',title:'Advanced / agency-specific supplies',icon:'M3 5h18v14H3zM7 12h3l2-5 2 10 2-5h2',advanced:true,items:[
+    ['ECG monitor / defibrillator',null,'12 lead cardiac monitor pacing'],['ECG electrodes & leads',null,''],['IV supplies',null,'catheter tubing'],['IO access kit',null,'intraosseous'],['IV fluids',null,'normal saline crystalloid'],['Supraglottic airways',null,'SGA'],['Intubation kit',null,'laryngoscope'],['Advanced airway supplies',null,''],
+    ...['Adenosine','Amiodarone','Atropine','Benzodiazepines','Calcium','Dextrose','Diltiazem','Dopamine','Epinephrine (advanced formulations)','Hydroxocobalamin','Lidocaine','Magnesium sulfate','Methylprednisolone','Antiemetics','Opioids','Phenylephrine','Racemic epinephrine','Sodium bicarbonate','NSAIDs','Antipsychotics','DuoDote'].map(name=>[name,null,''])
+  ]}
+];
+const bagRoot=byId('bagInventory'),bagList=byId('bagItems'),bagSearch=byId('bagSearch'),categoryBar=byId('bagCategories');
+let bagCategory='all',bagActive=false;
+const inventoryActions=new Set(bagCategories.flatMap(group=>group.items.map(([,action])=>action).filter(Boolean)));
+function bagIcon(parent,path){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.5');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);parent.append(svg);
+}
+function inspectBagItem(name,group){
+  byId('bagItemName').textContent=name;
+  byId('bagItemCategory').textContent=group.title;
+  byId('bagItemInfo').textContent=(group.advanced?'Advanced or agency-specific stock. ':'')+'Interactive use of this item is not modeled here. No patient action recorded.';
+  byId('bagItemDialog').showModal();
+}
+function useBagItem(name,group,special){
+  if(call.finished||call.stopped||call.bvm)return;
+  if(special==='bvm'&&!byId('assistBvm').hidden&&!byId('assistBvm').disabled){byId('assistBvm').click();return;}
+  if(special==='radial'&&!byId('action-radial').disabled){byId('action-radial').click();return;}
+  if(special?.startsWith('exam:')){
+    const [,region,id]=special.split(':');byId('openExam').click();byId('physical').querySelector('[data-zone='+region+']').click();if(id)byId('examButtons').querySelector('[data-exam='+id+']').click();return;
+  }
+  inspectBagItem(name,group);
+}
+function renderBag(){
+  // Move, never clone, the same live buttons with their current disabled
+  // state, treatment verification handlers and recorded completion status.
+  for(const key of inventoryActions) byId('controls').append(byId('action-'+key));
+  bagList.replaceChildren();
+  const query=bagSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let count=0;
+  for(const group of bagCategories){
+    if(bagCategory!=='all'&&bagCategory!==group.id)continue;
+    const matches=group.items.filter(([name,,aliases])=>query.every(word=>(name+' '+aliases+' '+group.title).toLowerCase().includes(word)));
+    if(!matches.length)continue;count+=matches.length;
+    const section=item(bagList,'section','');section.className='bag-section';section.dataset.bagGroup=group.id;
+    const header=item(section,'h3','');bagIcon(header,group.icon);item(header,'span',group.title);item(header,'small',String(matches.length));
+    const grid=item(section,'div','');grid.className='bag-grid';
+    for(const [name,action,aliases,special] of matches){
+      if(action){const control=byId('action-'+action);control.hidden=false;control.dataset.bagItem=name;grid.append(control);}
+      else{const control=item(grid,'button','');control.type='button';control.dataset.bagItem=name;bagIcon(control,group.icon);item(control,'span',name);control.onclick=()=>useBagItem(name,group,special);}
+    }
+  }
+  // Filtered actions remain connected so other workspaces and partner state
+  // can update them. Hide outside current results.
+  for(const key of inventoryActions){
+    const button=byId('action-'+key);if(!bagList.contains(button))button.hidden=true;
+  }
+  byId('bagCount').textContent=count+' item'+(count===1?'':'s');
+  byId('bagEmpty').hidden=count>0;
+  for(const button of categoryBar.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.bagCategory===bagCategory));
+}
+function syncBagInventory(area){
+  if(area==='bag'){
+    bagRoot.hidden=false;
+    // Reopening a bag gives the complete inventory, not a stale filter.
+    if(!bagActive){bagCategory='all';bagSearch.value='';}
+    bagActive=true;renderBag();
+  }else if(bagActive){
+    for(const key of inventoryActions)byId('controls').append(byId('action-'+key));
+    bagRoot.hidden=true;bagActive=false;
+  }
+}
+const bagShortNames={assessment:'Assessment',airway:'Airway',medications:'Medications',trauma:'Trauma',movement:'Transport',pediatric:'Peds / OB',safety:'PPE',advanced:'Advanced'};
+for(const [id,title] of [['all','All'],...bagCategories.map(c=>[c.id,c.title])]){
+  const button=item(categoryBar,'button',bagShortNames[id]||title);button.type='button';button.dataset.bagCategory=id;button.title=title;button.setAttribute('aria-label',title);button.onclick=()=>{bagCategory=id;bagSearch.value='';renderBag();};
+}
+bagSearch.oninput=()=>{bagCategory='all';renderBag();};
+byId('bagClear').onclick=()=>{bagSearch.value='';bagCategory='all';renderBag();bagSearch.focus();};
+byId('closeBagItem').onclick=()=>byId('bagItemDialog').close();

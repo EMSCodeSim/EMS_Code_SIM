@@ -31,7 +31,7 @@ function examine(key) {
     if (!e) return;
     Object.assign(e,{measurement,comparison});
     dialog.close();
-    show(e,measurement);
+    show(e,measurement,true);
   };
 
   if (key === 'lungs') {
@@ -64,7 +64,7 @@ function examine(key) {
             audio.currentTime = 0;
             await audio.play();
             if (!dialog.open || !audio.isConnected) return;
-            description.textContent = label + (state.exhausted ? " • Almost no airflow, barely audible wheeze." : state.critical ? ' • Very weak airflow' : state.obstructed ? ' • Prolonged expiration' : ' • Better airflow');
+            description.textContent = label + ' • Listening…';
           } catch {
             description.textContent = 'Audio unavailable. Use sound descriptions.';
             return;

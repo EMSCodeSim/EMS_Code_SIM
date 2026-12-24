@@ -109,7 +109,7 @@ function openTreatment(key,partner=false) {
       if (!task) return;
       task.plan = plan;
       item(byId('notes'),'li',stamp(call.time) + ' • Partner accepted: ' + plan.label);
-      updatePartner();
+      appendTalk('Partner','Accepted: '+plan.label,call.time,'reply');updatePartner();
     } else {
       const e = act(call,key);
       if (!e) return;
@@ -117,7 +117,7 @@ function openTreatment(key,partner=false) {
       const button = byId('action-'+key);
       button.disabled = true;
       button.querySelector('small').textContent = '✓ ' + stamp(e.time);
-      show(e,plan.label + ' • ' + findings[key](e));
+      show(e,plan.label + ' • ' + findings[key](e),true);
     }
     dialog.close();
   };
@@ -126,11 +126,12 @@ function openTreatment(key,partner=false) {
 }
 
 function measuredBefore(treatment) {
-  const prior = call.events.filter(e=>e.time<treatment.time);
-  const oxygen = prior.filter(e=>e.key==='monitor').at(-1);
-  const breathing = prior.filter(e=>e.examId==='respirations' || (e.partner && e.key==='monitor')).at(-1);
-  return 'Before • ' + (oxygen ? stamp(oxygen.time) + ' ' + vitals(oxygen) : 'No baseline SpO₂') +
-    ' • ' + (breathing ? stamp(breathing.time) + ' RR ' + (breathing.estimate ?? breathing.rr) + '/min' : 'No baseline RR');
+  const prior=observedFindings(call.events.filter(e=>e.time<treatment.time));
+  const latest=key=>prior.filter(e=>e.key===key).at(-1);
+  const oxygen=latest('spo2'),pulse=latest('pulse'),breathing=latest('rr');
+  return 'Before • '+(oxygen?stamp(oxygen.time)+' SpO₂ '+oxygen.value:'No baseline SpO₂')+
+    (pulse?' • '+stamp(pulse.time)+' Pulse '+pulse.value:'')+
+    ' • '+(breathing?stamp(breathing.time)+' RR '+breathing.value:'No baseline RR');
 }
 
 function responseLine(e) {
@@ -144,13 +145,13 @@ function updateResponse() {
   panel.hidden = false;
   panel.replaceChildren();
   item(panel,'strong',stamp(treatment.time) + ' • ' + treatment.plan.label);
-  const repeat = call.events.filter(e=>e.key==='reassess' && e.time>treatment.time).at(-1);
+  const repeat = call.events.filter(e=>e.key==='reassess' && e.time>treatment.time).at(-1) || (typeof completedIndependentSurvey==='function' ? completedIndependentSurvey(call.events,treatment.time) : null);
   if (!repeat) {
-    item(panel,'p','Response pending. Use Assess → Repeat primary survey. Check vitals and lungs individually.');
+    item(panel,'p',typeof fieldMode==='function'&&fieldMode()==='independent'?'Response pending. Repeat relevant observations and measurements; record your findings.':'Response pending. Use Assess → Repeat primary survey. Check vitals and lungs individually.');
     return;
   }
   item(panel,'p',measuredBefore(treatment));
-  item(panel,'p','After • ' + responseLine(repeat));
+  item(panel,'p','After • ' + (repeat.fieldPart?'Recorded individual observations; see patient chart.':responseLine(repeat)));
   const recent = call.events.filter(e=>e.time>treatment.time);
   for (const key of ['monitor','radial','respirations','bp','lungs']) {
     const e = recent.filter(x=>x.key===key || x.examId===key).at(-1);
@@ -177,10 +178,14 @@ function treatmentReview() {
     item(row,'h3',stamp(e.time) + (e.partner?' • Partner • ':' • ') + e.plan.label);
     item(row,'p',measuredBefore(e));
     const until = treatments[index+1]?.time ?? Infinity;
-    const repeats = call.events.filter(r=>(r.key==='reassess' || r.bvmRecheck) && r.time>e.time && r.time<until);
+    const intervalEvents=call.events.filter(r=>r.time>e.time&&r.time<until);
+    const repeats = intervalEvents.filter(r=>r.key==='reassess'||r.bvmRecheck);
+    const independent=typeof completedIndependentSurvey==='function'?completedIndependentSurvey(intervalEvents,e.time):null;
+    if(independent&&!repeats.includes(independent))repeats.push(independent);
     if (!repeats.length) item(row,'p',until===Infinity ? 'No repeat assessment recorded.' : 'Another treatment began before the next repeat assessment.');
     for (const r of repeats) {
-      item(row,'p',responseLine(r) + (r.bvmRecheck ? ' • During BVM' : ' • Your impression: ' + (r.impression || 'not recorded')));
+      const evidence=r.fieldPart?stamp(r.time)+' • Completed individual ABC observations; see recorded chart.':responseLine(r);
+      item(row,'p',evidence + (r.bvmRecheck ? ' • During BVM' : ' • Your impression: ' + (r.impression || 'not recorded')));
     }
   }
 }

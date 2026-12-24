@@ -125,7 +125,7 @@ byId('ride').onclick = ()=>{
   if (!advance(call,Math.min(call.trip.due,call.time+30))) return;
   const e = {observeRide:true,time:call.time,sceneLabel:'Observed patient in transit',...condition(call)};
   call.events.push(e);
-  show(e,e.appearance);
+  show(e,typeof fieldMode==='function'&&fieldMode()==='independent'?'Observation time elapsed. Examine the patient to assess any change.':e.appearance);
   if (e.failing) byId('assistBvm').scrollIntoView({block:'center'});
 };
 byId('toHandoff').onclick = ()=>{
