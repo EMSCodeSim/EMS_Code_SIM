@@ -811,7 +811,7 @@ test('primary surveys keep numbers and auscultation hidden until the student per
   await page.click('#openExam');
   await page.click('[data-site=chest]');
   await page.click('[data-exam=lungs]');
-  await expect(page.locator('#physical')).toBeHidden();
+  await expect(page.locator('#physical')).toBeVisible();
   await expect(page.locator('#instrument')).toBeVisible();
   await page.click('#transcript');
   await page.click('#left');
@@ -820,7 +820,8 @@ test('primary surveys keep numbers and auscultation hidden until the student per
   await page.click('#record');
   await expect(page.locator('#finding')).toContainText('Your lung finding: Bilateral wheezing');
   await expect(page.locator('#clock')).toHaveText('+01:00');
-  await page.click('#openExam');
+  await expect(page.locator('#regionTitle')).toHaveText('Chest');
+  await page.click('#allRegions');
   await page.click('[data-site=head]');
   await page.click('[data-exam=eyeRight]');
   await expect(page.locator('#penlight span')).toHaveCount(2);

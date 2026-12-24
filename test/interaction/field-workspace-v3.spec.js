@@ -98,7 +98,7 @@ test('learner screens are uncluttered, optional review tools remain available',a
  await page.click('[data-workspace=assess]');await page.getByRole('button',{name:'Focused assessments',exact:true}).click();
  await page.click('#showStrokeExam');await expect(page.locator('#focusStrokePanel')).not.toContainText(/instructor review/i);
  await page.click('#showMentalExam');await expect(page.locator('#focusMentalPanel')).not.toContainText(/instructor review/i);
- await page.click('#closeFocusedAssessment');await page.click('#openTalk');
+ await page.click('#closeFocusedAssessment');await page.click('#closeFieldAssessment');await page.click('#openTalk');
  await expect(page.locator('#talkAiNotice')).toContainText('Do not enter real patient details');
  await page.click('#leaveTalk');
  page.once('dialog',d=>d.accept());await page.click('#endIncomplete');

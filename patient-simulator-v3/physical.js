@@ -47,7 +47,7 @@ const examFinding = byId('examFinding');
 let examFrame;
 function clearExamTask() {
   cancelAnimationFrame(examFrame);
-  examTask.replaceChildren();
+  examTask.replaceChildren();byId('backExamRegion').hidden=true;
   byId('examButtons').inert = false;
   byId('examButtons').style.display = '';
 }
@@ -64,7 +64,7 @@ byId('openExam').onclick = () => {
 };
 byId('examClose').onclick = () => physical.close();
 physical.addEventListener('close',clearExamTask);
-byId('allRegions').onclick = examMap;
+byId('allRegions').onclick = examMap;byId('backExamRegion').onclick=()=>{clearExamTask();examFinding.textContent='';byId('regionTitle').focus();};
 document.addEventListener('visibilitychange',()=>{
   if (document.hidden && physical.open) physical.close();
 });
@@ -92,13 +92,18 @@ for (const zone of physical.querySelectorAll('[data-zone]')) {
       item(control,'small',control.disabled?'Partner busy':'+'+(action ? actions[id][1] : seconds)+'s');
       item(control,'span',independent&&id==='effort'?'Observe chest movement and effort':label);
       control.onclick = () => {
-        if(typeof fieldMode==='function'&&fieldMode()==='independent'&&['expansion','effort','neckEffort'].includes(id)){physical.close();openFieldAssessment();byId('fieldObservationRows').querySelector('[data-field-part=breathing]')?.click();return;}
-        if(independent&&id==='color'){physical.close();openFieldAssessment();byId('fieldObservationRows').querySelector('[data-field-part=circulation]')?.click();return;}
+        if(typeof fieldMode==='function'&&fieldMode()==='independent'&&['expansion','effort','neckEffort'].includes(id)){openLinkedFieldPart('breathing');return;}
+        if(independent&&id==='color'){openLinkedFieldPart('circulation');return;}
         if(id.startsWith('eye')){pupilExam(check);return;}
         if (action) {
-          physical.close();
-          selectArea(id==='lungs'?'chest':id==='bp'?'arm':'hand');
-          action.click();
+          const target=byId(id==='radial'?'pulseDialog':'instrument');
+          target.addEventListener('close',()=>{
+            if(!physical.open||call.finished||call.stopped||call.bvm)return;
+            byId('examClock').textContent='+'+stamp(call.time);
+            const row=observedFindings(call.events).filter(r=>r.key===({monitor:'spo2',radial:'pulse'})[id]||r.key===id).at(-1);
+            if(row)examFinding.textContent=stamp(row.time)+' • '+row.label+': '+row.value;
+          },{once:true});
+          openMeasurement(id);
         } else if (read) recordExam(check);
         else timedExam(check);
       };
@@ -106,6 +111,19 @@ for (const zone of physical.querySelectorAll('[data-zone]')) {
     byId('regionTitle').focus();
     physical.scrollTop = 0;
   };
+}
+function openLinkedFieldPart(part){
+  const field=byId('fieldAssessment');
+  if(field.open){physical.close();openFieldAssessment();}
+  else {
+    const region=[...physical.querySelectorAll('[data-zone]')].find(z=>z.textContent===byId('regionTitle').textContent);
+    physical.close();
+    field.addEventListener('close',()=>{
+      if(!call.stopped&&!call.finished&&!call.bvm&&!physical.open){physical.showModal();region?.click();}
+    },{once:true});
+    openFieldAssessment();
+  }
+  field.querySelector('[data-field-part='+part+']')?.click();
 }
 function recordExam([id,label,read,seconds=5],estimate,observations) {
   clearExamTask();
@@ -131,7 +149,7 @@ function recordExam([id,label,read,seconds=5],estimate,observations) {
 // announcing the answer. No new neurologic state or scored clinical rule.
 function pupilExam(check){
   const [id,label]=check,side=id==='eyeLeft'?'Left':'Right';
-  clearExamTask();byId('examButtons').style.display='none';examFinding.textContent='';
+  clearExamTask();byId('backExamRegion').hidden=false;byId('examButtons').style.display='none';examFinding.textContent='';
   item(examTask,'h3','Pupil examination');
   item(examTask,'p','Compare both pupils before, during and after shining the penlight.');
   const eyes=item(examTask,'div','');eyes.id='penlight';eyes.setAttribute('role','img');eyes.setAttribute('aria-label','Simulated left and right pupils; text alternative below');
@@ -284,7 +302,7 @@ function respiratoryExam(check,sample) {
 function timedExam(check) {
   const [id,,,seconds] = check;
   const sample = condition({...call,time:Math.min(call.time+seconds,arrestTime(call)-1)});
-  byId('examButtons').style.display = 'none';
+  byId('examButtons').style.display = 'none';byId('backExamRegion').hidden=false;
   examFinding.textContent = '';
   if (id==='respirations') return respiratoryExam(check,sample);
   const duration = sample.exhausted ? 8200 : 6400;

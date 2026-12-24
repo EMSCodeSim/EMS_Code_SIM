@@ -23,7 +23,7 @@ test('visual pupil exam requires applying and removing light and records only le
  await expect(page.locator('#clock')).toHaveText('+00:05');await expect(page.locator('#chartCount')).toHaveText('1 finding');
  await page.click('[data-exam=eyeRight]');await page.click('#pupilLight');await page.locator('#examTask details summary').click();
  await expect(page.locator('#examTask details p')).toHaveText('Both pupils constrict while the light is applied.');
- await page.click('#examClose');await expect(page.locator('#clock')).toHaveText('+00:05');
+ await page.click('#examClose');await page.click('#closeFieldAssessment');await expect(page.locator('#clock')).toHaveText('+00:05');
  await expect(page.locator('#chartCount')).toHaveText('1 finding');
  page.once('dialog',d=>d.accept());await page.click('#endIncomplete');
  await expect(page.locator('#examLog')).toContainText('Your pupil finding • Only the illuminated pupil constricts');

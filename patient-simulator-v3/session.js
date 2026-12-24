@@ -177,7 +177,7 @@ function showPose(e, stopped = false) {
     byId('examPatient').src = src;
   }
 }
-function show(e, text) {
+function show(e, text, keepPosition=false) {
   byId('assistBvm').hidden = !e.failing;
   showPose(e);
   if(typeof trackPatientView==='function')trackPatientView(e);
@@ -200,8 +200,8 @@ function show(e, text) {
   const note = stamp(e.time) + ' • ' + text;
   byId('finding').textContent = note;
   item(byId('notes'),'li',note);
-  if (!e.observeRide && e.time && !byId('interview').open && !byId('physical').open && !byId('fieldAssessment').open && !byId('focusAssessment').open) requestAnimationFrame(() => {
-    if (byId('regions').hidden || byId('careView').hidden || call.finished) return;
+  if (!keepPosition && !e.observeRide && e.time && !document.querySelector('dialog[open]')) requestAnimationFrame(() => {
+    if (byId('regions').hidden || byId('careView').hidden || call.finished || document.querySelector('dialog[open]')) return;
     const bounds = byId('finding').getBoundingClientRect();
     if (bounds.top < 0 || bounds.bottom > innerHeight)
       byId('finding').scrollIntoView({block:'center'});
@@ -400,7 +400,7 @@ byId('pulseForm').onsubmit = event => {
   e.sample = sample;
   e.estimate = byId('estimate').valueAsNumber;
   byId('pulseDialog').close();
-  show(e,'Your radial pulse estimate: ' + e.estimate + ' bpm.');
+  show(e,'Your radial pulse estimate: ' + e.estimate + ' bpm.',true);
 };
 
 function partnerResult(event) {
@@ -431,14 +431,16 @@ function updatePartner() {
   byId('partnerStatus').textContent = message;
   byId('partnerUpdate').textContent = 'Partner • ' + message;
   byId('manage').textContent = call.pending ? 'Manage' : 'Assign task';
-  const button = byId('action-' + task.key);
-  button.disabled = Boolean(call.pending || call.started[task.key]);
-  button.querySelector('small').textContent = call.pending ? 'Partner' :
-    call.started[task.key] ? '✓ ' + stamp(call.started[task.key]) : '+' + actions[task.key][1] + 's';
+  for(const key of Object.keys(partnerTasks)){
+    const button=byId('action-'+key),busy=call.pending?.key===key,started=Object.hasOwn(call.started,key);
+    button.disabled=busy||started;
+    button.querySelector('small').textContent=busy?'Partner':started?'✓ '+stamp(call.started[key]):'+'+actions[key][1]+'s';
+  }
+  if(typeof renderTalkTasks==='function')renderTalkTasks();
 }
 
 const teamDialog = byId('teamDialog');
-byId('manage').onclick = () => {
+function openPartnerTasks() {
   if (byId('regions').hidden) stopViewing();
   const task = call.pending;
   byId('teamPrompt').textContent = task ? byId('partnerStatus').textContent : 'What should your partner do?';
@@ -446,10 +448,11 @@ byId('manage').onclick = () => {
   byId('orders').hidden = Boolean(task);
   if (task) byId('waitForTask').textContent = 'Wait ' + (task.due-call.time) + 's for report';
   for (const key of Object.keys(partnerTasks)) {
-    byId('assign-' + key).disabled = Boolean(task || call.started[key]);
+    byId('assign-' + key).disabled = Boolean(task || Object.hasOwn(call.started,key));
   }
-  teamDialog.showModal();
-};
+  if(!teamDialog.open)teamDialog.showModal();
+}
+byId('manage').onclick=openPartnerTasks;
 byId('closeTeam').onclick = () => teamDialog.close();
 for (const [key,[label,duration]] of Object.entries(partnerTasks)) {
   const order = item(byId('orders'),'button',label);
@@ -457,7 +460,10 @@ for (const [key,[label,duration]] of Object.entries(partnerTasks)) {
   item(order,'small',duration + 's');
   order.onclick = () => {
     if (key === 'oxygen') {
-      teamDialog.close();
+      // A canceled setup returns to the assignment menu. Accepted orders
+      // close the menu and let the trainee continue patient care.
+      const therapy=byId('therapy');
+      therapy.addEventListener('close',()=>{if(!call.stopped&&!call.finished&&!call.bvm&&!call.pending&&teamDialog.open)openPartnerTasks();else if(teamDialog.open)teamDialog.close();},{once:true});
       return openTreatment(key,true);
     }
     if (!delegate(call,key)) return;
@@ -479,5 +485,5 @@ byId('waitForTask').onclick = () => {
   if (!task) return;
   if (!advance(call,task.due)) return;
   teamDialog.close();
-  show(task.result,'Waited for partner report.');
+  show(task.result,'Waited for partner report.',true);
 };

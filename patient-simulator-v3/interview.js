@@ -144,6 +144,7 @@ function chooseSpeaker(name) {
   byId('questionLabel').textContent='Message '+speaker.toLowerCase();
   byId('talkContext').textContent = '+' + stamp(call.time) + ' • ' + speaker +
     (call.started.transport ? ' • En route or hospital' : '');
+  renderTalkTasks();
   const options = byId('suggestions');
   options.replaceChildren();
   if(nonPatient){
@@ -184,24 +185,39 @@ function lockTalk(locked){
   byId('leaveTalk').disabled=locked;
   byId('talkLocalOnly').disabled=locked;
   for(const button of byId('suggestions').querySelectorAll('button')) button.disabled=locked;
-  byId('cancelTalkAi').hidden=!locked;
+  byId('cancelTalkAi').hidden=!locked;renderTalkTasks();
 }
 let pendingTalkOrder=null;
 function clearTalkOrder(){pendingTalkOrder=null;byId('talkOrder').hidden=true;}
 function partnerInstruction(text){
   const q=text.trim().toLowerCase();
   if(/\b(?:not|never|stop|cancel|don't|do not|if|unless|whether|did you|have you|are you|when|what|how|why)\b/.test(q))return null;
-  if(!/^(?:(?:please|partner|can you|could you|would you)\s+|(?:hey|emt)[, ]+)*(?:get|take|obtain|check|measure|listen|request|call|ask|start|apply|give|put|place|administer)\b/.test(q))return null;
+  if(!/^(?:(?:please|partner|can you|could you|would you|will you|i need you to|i want you to)\s+|(?:hey|emt)[, ]+)*(?:get|take|obtain|check|measure|listen|request|call|ask|start|apply|give|put|place|administer|grab|assess)\b/.test(q))return null;
   const found=[];
-  if(/vital signs|\bvitals\b|pulse ox|spo₂|spo2|oxygen saturation/.test(q))found.push('monitor');
+  if(/vital signs|\bvitals\b|pulse ox|spo₂|spo2|oxygen saturation|blood pressure|\bbp\b|\bheart rate\b|\brespiratory rate\b/.test(q))found.push('monitor');
   if(/lung sounds|listen to (?:both |the )?lungs|auscultat/.test(q))found.push('lungs');
   if(/\bals\b|advanced life support/.test(q))found.push('als');
   if(/\boxygen\b|non.rebreather|nasal cannula/.test(q)&&!found.includes('monitor'))found.push('oxygen');
   return found.length===1?found[0]:null;
 }
-function proposeTalkOrder(question){
+function renderTalkTasks(){
+  const root=byId('talkTasks'),tasks=byId('talkTaskButtons'),manage=byId('talkManageTask');
+  if(!root)return;
+  root.hidden=speaker!=='Partner'||Boolean(call.finished||call.bvm||call.stopped);
+  if(root.hidden)return;
+  tasks.replaceChildren();
+  const locked=Boolean(aiPending||call.pending);
+  for(const [key,[label]] of Object.entries(partnerTasks)){
+    const b=item(tasks,'button',label);b.type='button';b.dataset.talkTask=key;
+    b.disabled=locked||Object.hasOwn(call.started,key);
+    b.onclick=()=>{clearTalkOrder();proposeTalkOrder('Please '+label.toLowerCase(),key);};
+  }
+  manage.hidden=!call.pending;manage.disabled=Boolean(aiPending);manage.onclick=openPartnerTasks;
+}
+function proposeTalkOrder(question,explicitKey){
   if(speaker!=='Partner'||identifyingText(question))return false;
-  const key=partnerInstruction(question);if(!key)return false;
+  const key=explicitKey||partnerInstruction(question);
+  if(!key)return false;
   if(call.pending||call.started[key]!==undefined||call.stopped||call.bvm||call.finished){
     appendTalk('You',question,call.time,'question');appendTalk('Partner',call.pending?'I am already on an assignment. Cancel it or wait for my report.':'That task is unavailable or already started.',call.time,'reply');return true;
   }
@@ -210,7 +226,7 @@ function proposeTalkOrder(question){
 document.getElementById('confirmTalkOrder').onclick=()=>{
   const order=pendingTalkOrder;clearTalkOrder();if(!order||call.pending||call.started[order.key]!==undefined||call.stopped||call.bvm||call.finished)return;
   appendTalk('You',order.question,call.time,'question');
-  if(order.key==='oxygen'){appendTalk('Partner','Which oxygen device should I prepare?',call.time,'reply');byId('interview').close();openTreatment('oxygen',true);return;}
+  if(order.key==='oxygen'){appendTalk('Partner','Which oxygen device should I prepare?',call.time,'reply');openTreatment('oxygen',true);return;}
   const task=delegate(call,order.key);if(!task)return;
   const label=partnerTasks[order.key][0];appendTalk('Partner','Accepted: '+label,call.time,'reply');item(byId('notes'),'li',stamp(call.time)+' • Partner accepted: '+label);updatePartner();updateFieldChart();
 };

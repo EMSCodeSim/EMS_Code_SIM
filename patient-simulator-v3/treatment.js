@@ -109,7 +109,7 @@ function openTreatment(key,partner=false) {
       if (!task) return;
       task.plan = plan;
       item(byId('notes'),'li',stamp(call.time) + ' • Partner accepted: ' + plan.label);
-      updatePartner();
+      appendTalk('Partner','Accepted: '+plan.label,call.time,'reply');updatePartner();
     } else {
       const e = act(call,key);
       if (!e) return;
@@ -117,7 +117,7 @@ function openTreatment(key,partner=false) {
       const button = byId('action-'+key);
       button.disabled = true;
       button.querySelector('small').textContent = '✓ ' + stamp(e.time);
-      show(e,plan.label + ' • ' + findings[key](e));
+      show(e,plan.label + ' • ' + findings[key](e),true);
     }
     dialog.close();
   };
@@ -126,11 +126,12 @@ function openTreatment(key,partner=false) {
 }
 
 function measuredBefore(treatment) {
-  const prior = call.events.filter(e=>e.time<treatment.time);
-  const oxygen = prior.filter(e=>e.key==='monitor').at(-1);
-  const breathing = prior.filter(e=>e.examId==='respirations' || (e.partner && e.key==='monitor')).at(-1);
-  return 'Before • ' + (oxygen ? stamp(oxygen.time) + ' ' + vitals(oxygen) : 'No baseline SpO₂') +
-    ' • ' + (breathing ? stamp(breathing.time) + ' RR ' + (breathing.estimate ?? breathing.rr) + '/min' : 'No baseline RR');
+  const prior=observedFindings(call.events.filter(e=>e.time<treatment.time));
+  const latest=key=>prior.filter(e=>e.key===key).at(-1);
+  const oxygen=latest('spo2'),pulse=latest('pulse'),breathing=latest('rr');
+  return 'Before • '+(oxygen?stamp(oxygen.time)+' SpO₂ '+oxygen.value:'No baseline SpO₂')+
+    (pulse?' • '+stamp(pulse.time)+' Pulse '+pulse.value:'')+
+    ' • '+(breathing?stamp(breathing.time)+' RR '+breathing.value:'No baseline RR');
 }
 
 function responseLine(e) {

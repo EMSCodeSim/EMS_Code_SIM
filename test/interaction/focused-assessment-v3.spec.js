@@ -31,7 +31,7 @@ test('free-text history comes first and optional SAMPLE/OPQRST evidence does not
   await page.click('[data-focus-topic=baseline]');await page.press('#question','Enter');
   await expect(page.locator('#dialogue .friend')).toContainText('completely normal');
   await expect(page.locator('#focusHistoryGuide')).toContainText('exact neurologic last-known-well time is not authored');
-  await page.click('#leaveTalk');await expect(page.locator('#clock')).toHaveText('+00:40');
+  await page.click('#leaveTalk');await page.click('#closeFocusedAssessment');await expect(page.locator('#clock')).toHaveText('+00:40');
   page.once('dialog',d=>d.accept());await page.click('#endIncomplete');
   await expect(page.locator('#focusAssessmentReview')).toBeVisible();
   expect(errors).toEqual([]);

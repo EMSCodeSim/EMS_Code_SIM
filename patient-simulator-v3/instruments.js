@@ -31,7 +31,7 @@ function examine(key) {
     if (!e) return;
     Object.assign(e,{measurement,comparison});
     dialog.close();
-    show(e,measurement);
+    show(e,measurement,true);
   };
 
   if (key === 'lungs') {

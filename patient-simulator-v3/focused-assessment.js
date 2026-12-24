@@ -75,8 +75,6 @@ function renderFocusedHistory(){
 }
 function openFocusedHistory(mode){
   if(call.stopped||call.bvm||call.finished)return;
-  if(byId('focusAssessment').open)byId('focusAssessment').close();
-  if(byId('physical').open)byId('physical').close();
   openInterview();setFocusedHistory(mode);byId('focusHistoryTools').open=true;byId('question').focus();
 }
 // A narrow, authored face/arms/speech skills practice. New fictional findings

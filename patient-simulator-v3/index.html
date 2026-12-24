@@ -126,7 +126,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #partnerBar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px;border:1px solid #366076;border-radius:12px;background:#102030}
 #partnerBar>div{flex:1;min-width:0}
 #partnerStatus,#partnerUpdate{font-size:.9rem;line-height:1.4;margin:4px 0 0}
-#partnerUpdate:empty{display:none}
+#partnerUpdate:empty{display:none}#talkTasks{padding:8px;border:1px solid #52758d;border-radius:10px;margin:6px 0}#talkTasks[hidden]{display:none}#talkTaskButtons{margin:5px 0}
 #partnerUpdate{padding:8px;background:#102030;color:#8bead6}
 #teamDialog{width:min(94vw,460px);max-height:92dvh;overflow:auto}
 #teamDialog h2{margin:0}
@@ -492,7 +492,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 
 <p id="talkAiStatus" role="status" hidden></p><button id="cancelTalkAi" type="button" hidden>Use local response now</button>
 <p id="talkPaused" hidden class="muted">During assisted ventilation, use the conversation log for review. Continue manual ventilation and use the radio report where available.</p>
-<div role="status" id="partnerUpdate"></div>
+<div role="status" id="partnerUpdate"></div><div id="talkTasks" hidden><strong>Assign your partner</strong><div id="talkTaskButtons" class="quick-picks"></div><button id="talkManageTask" type="button" hidden>Manage current task</button></div>
 <div id="dialogue"  role="log" aria-label="Call communication transcript" tabindex="0"></div>
 <div id="talkAiControls" class="row"><small id="talkAiNotice">AI-assisted replies are on. Asking may send unmatched fictional question text and the selected role to AI. Do not enter real patient details or identifiers.</small><button id="talkLocalOnly" type="button" aria-pressed="false">Scripted replies only</button></div>
 <div id="talkOrder" hidden role="status"><p id="talkOrderText"></p><button id="confirmTalkOrder" type="button" class="primary">Confirm task</button><button id="cancelTalkOrder" type="button">Cancel</button></div><form id="askForm">
@@ -588,7 +588,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div class="focus-options"><button type="button" data-open-history="sample">SAMPLE history <small>Ask through Talk</small></button><button type="button" data-open-history="opqrst">OPQRST symptom assessment <small>Ask through Talk</small></button><button type="button" data-open-history="stroke">Stroke history &amp; timing <small>Talk with patient or friend</small></button><button type="button" id="showStrokeExam">Stroke screen <small>Face · arms · speech</small></button><button type="button" id="showMentalExam">Mental status <small>Responsiveness &amp; orientation</small></button></div>
 <section id="focusStrokePanel" hidden aria-labelledby="strokeScreenHeading"><h3 id="strokeScreenHeading">Focused stroke screen • face, arms, speech</h3><p id="strokeRecordCount" role="status"></p><div id="focusStrokeChecks"></div></section><section id="focusMentalPanel" hidden aria-labelledby="mentalHeading"><h3 id="mentalHeading">Mental status</h3><button type="button" data-open-history="mental">Speak with patient • orientation</button><div id="focusMentalChecks"></div><p id="mentalRecordCount" role="status"></p></section></dialog>
 <dialog id="physical" aria-labelledby="examTitle">
-<div class="row"><h2 id="examTitle">Physical exam</h2><button id="examClose">Done</button></div>
+<div class="row"><h2 id="examTitle">Physical exam</h2><button id="examClose">Back</button></div>
 <div id="examMap">
 <p class="muted">Tap the patient or a label. Only exams advance the clock.</p>
 <template id="cotMap">
@@ -636,7 +636,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </div>
 </div>
 <div id="examDetail" hidden>
-<div class="row"><button id="allRegions">← Body map</button><strong id="examClock" class="tag"></strong></div>
+<div class="row"><button id="allRegions">← Body map</button><button id="backExamRegion" type="button" hidden>← Back to region</button><strong id="examClock" class="tag"></strong></div>
 <h3 id="regionTitle" tabindex="-1"></h3>
 <div id="examButtons"></div>
 <div id="examTask"></div>
@@ -683,7 +683,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <form id="measurement">
 <div id="device"></div>
 <p id="display"></p>
-<div class="row"><button type="button" id="abandon">Cancel</button><button class="primary" id="record" disabled>Record</button></div>
+<div class="row"><button type="button" id="abandon">Back</button><button class="primary" id="record" disabled>Record</button></div>
 </form>
 </dialog>
 <dialog id="pulseDialog"  aria-labelledby="pulseTitle">
