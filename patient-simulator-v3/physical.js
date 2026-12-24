@@ -164,30 +164,38 @@ function respiratoryExam(check,sample) {
   const start = item(examTask,'button','Start counting');
   start.id = 'startExam';
   start.disabled = true;
-  const sheet = new Image();
-  let last = -1;
-  function paint(frame) {
-    if (last === frame) return;
+  let sheet,last=-1,attempt=0,loadToken=0,loadTimer;
+  function paint(frame){
+    if(last===frame)return;
     ctx.drawImage(sheet,(frame%6)*360,Math.floor(frame/6)*240,360,240,0,0,360,240);
-    last = frame;
+    last=frame;
   }
-  function unavailable() {
-    if (!screen.isConnected) return;
-    clock.textContent = 'Footage unavailable. No time recorded.';
-    screen.hidden = true;
-    start.disabled = false;
-    start.textContent = 'Retry loading';
-    start.onclick = ()=>{ clearExamTask(); timedExam(check); };
+  function unavailable(){
+    if(!screen.isConnected||!physical.open)return;
+    clock.textContent='Footage unavailable. No time recorded.';
+    screen.hidden=true;start.disabled=false;start.textContent='Retry loading';
+    start.onclick=()=>{clearExamTask();timedExam(check);};
   }
-  sheet.onerror = unavailable;
-  sheet.onload = ()=>{
-    if (!screen.isConnected) return;
-    if (sheet.naturalWidth!==2160 || sheet.naturalHeight!==1440) return unavailable();
-    paint(0);
-    clock.textContent = '00:00 / 00:30';
-    start.disabled = false;
-  };
-  sheet.src = 'breathing/'+view+'.webp';
+  function loadFootage(){
+    const token=++loadToken;clearTimeout(loadTimer);
+    sheet=new Image();last=-1;
+    const fail=()=>{
+      if(token!==loadToken||!screen.isConnected||!physical.open)return;
+      clearTimeout(loadTimer);sheet.onload=sheet.onerror=null;
+      if(attempt===0){attempt++;clock.textContent='Still loading patient footage… retrying.';loadFootage();}
+      else unavailable();
+    };
+    sheet.onerror=fail;
+    sheet.onload=()=>{
+      if(token!==loadToken||!screen.isConnected||!physical.open)return;
+      clearTimeout(loadTimer);
+      if(sheet.naturalWidth!==2160||sheet.naturalHeight!==1440)return fail();
+      paint(0);clock.textContent='00:00 / 00:30';start.disabled=false;
+    };
+    loadTimer=setTimeout(fail,5000);
+    sheet.src='breathing/'+view+'.webp'+(attempt?'?retry='+Date.now():'');
+  }
+  loadFootage();
 
   function response() {
     clock.textContent = '00:30 • Observation complete';

@@ -27,7 +27,8 @@ if (photo.complete && !photo.naturalWidth) sceneFallback();
 
 function openSurvey() {
   if (call.finished || call.started.transport) return;
-  if (contactTime !== undefined) stopViewing();
+  if(contactTime!==undefined) stopViewing();
+  else preparePatientClip(condition(call).clip);
   byId('dispatch').hidden = true;
   byId('scene').hidden = true;
   byId('survey').hidden = false;
