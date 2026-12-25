@@ -6,6 +6,8 @@ const actions = {
   monitor: ['Measure SpO₂ and pulse', 15],
   bp: ['Take a manual blood pressure', 60],
   capno: ['Apply waveform capnography', 20],
+  glucose: ['Measure blood glucose', 30],
+  bodytemp: ['Measure forehead temperature', 10],
   history: ['Talk to patient or friend', 10],
   oxygen: ['Start controlled oxygen', 10],
   als: ['Request ALS support', 5],
@@ -141,9 +143,11 @@ function act(call, key) {
   if (call.bvm || call.stopped || call.finished || !Object.hasOwn(actions,key) || Object.hasOwn(call.started,key)) return;
   if (call.pending?.key === key) return;
   if (key === 'bronchodilator' && condition(call).failing) return;
+  const start=call.time,startCount=call.events.length,startSequence=call.documentationSequence||0;
   if (!advance(call,call.time + actions[key][1])) return;
   if (['als','oxygen','bronchodilator','transport'].includes(key)) call.started[key] = call.time;
   const event = {key, time:call.time, ...condition(call)};
+  if(key==='wait')event.timeDecision={label:'Observe / wait',start,startCount,startSequence,elapsed:call.time-start};
   call.events.push(event);
   return event;
 }

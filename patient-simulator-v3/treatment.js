@@ -126,7 +126,7 @@ function openTreatment(key,partner=false) {
 }
 
 function measuredBefore(treatment) {
-  const prior=observedFindings(call.events.filter(e=>e.time<treatment.time));
+  const prior=findingsThrough(observedFindings(call.events),{count:call.events.indexOf(treatment),time:treatment.time}).filter(e=>e.time<treatment.time);
   const latest=key=>prior.filter(e=>e.key===key).at(-1);
   const oxygen=latest('spo2'),pulse=latest('pulse'),breathing=latest('rr');
   return 'Before • '+(oxygen?stamp(oxygen.time)+' SpO₂ '+oxygen.value:'No baseline SpO₂')+
@@ -156,7 +156,7 @@ function updateResponse() {
   for (const key of ['monitor','radial','respirations','bp','lungs']) {
     const e = recent.filter(x=>x.key===key || x.examId===key).at(-1);
     if (!e) continue;
-    const text = e.partner ? partnerResult(e) : e.examText || e.measurement || ('Your pulse estimate • '+e.estimate+' bpm');
+    const text = e.partner ? partnerResult(e) : e.examText || e.measurement || ('Your pulse estimate • '+e.estimate+' bpm'+(e.pulseRhythm?' • '+e.pulseRhythm+' rhythm':''));
     item(panel,'p',stamp(e.time)+' • '+text);
   }
   const label = item(panel,'label','How has the patient changed?');

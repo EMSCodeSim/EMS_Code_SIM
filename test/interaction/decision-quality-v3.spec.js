@@ -29,9 +29,10 @@ test('assessment tools, recorded-only vitals and record button stay accessible w
  await page.click('[data-field-part=breathing]');await visibleControl(page,page.getByRole('button',{name:'Count respirations',exact:true}));await visibleControl(page,page.getByRole('button',{name:'Listen to lungs',exact:true}));await visibleControl(page,save);
 });
 async function abc(page){
- for(const [part,choice] of [['airway','Appears patent'],['breathing','Increased effort'],['circulation','Palpable — quality unclear']]){
-  await page.click('[data-field-part='+part+']');await page.getByRole('button',{name:choice,exact:true}).click();await page.getByRole('button',{name:'Record finding',exact:true}).click();
- }
+ await page.click('[data-field-part=airway]');
+ for(const choice of ['Appears patent','Labored / increased effort','Regular breathing'])await page.getByRole('button',{name:choice,exact:true}).click();
+ await page.getByRole('button',{name:'Record finding',exact:true}).click();
+ await page.click('[data-field-part=circulation]');await page.getByRole('button',{name:'Palpable — quality unclear',exact:true}).click();await page.getByRole('button',{name:'Record finding',exact:true}).click();
 }
 async function treat(page,key,form,device){
  await page.click('[data-workspace=bag]');await page.fill('#bagSearch',key==='oxygen'?'oxygen':'albuterol');await page.click('#action-'+key);
@@ -56,4 +57,7 @@ test('complete independent call still produces actionable decision-quality evide
  await expect(page.locator('#coachText')).toContainText('no response impression');await expect(page.locator('#decisionQuality')).toContainText('no automatic clinical pass/fail');
  await expect(page.locator('#therapyEntries')).toContainText('Completed individual ABC observations');
  await expect(page.locator('#coachStatus')).toContainText('No AI request has been sent');
+ await expect(page.locator('#caseLessonCard')).toBeVisible();await expect(page.locator('#caseLessonDialog')).toBeHidden();await page.click('#openCaseLesson');
+ await expect(page.locator('#caseLessonBody')).toContainText('Inside the airway');await page.click('#closeCaseLesson');
+ await expect(page.locator('#grade')).toHaveText('100%');await expect(page.locator('#gradeCount')).toHaveText('12 of 12 objectives recorded');
 });

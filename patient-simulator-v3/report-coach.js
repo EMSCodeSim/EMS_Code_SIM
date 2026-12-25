@@ -11,7 +11,7 @@ const reportCriteria={
   ongoingNeeds:['Ongoing care / transfer needs','Close with current condition, ongoing support or concerns relevant to the receiving team.'],
   evidence:['Evidence match','Compare your report with the chart at this moment. Correct any conflicting claim rather than adding unmeasured findings.']
 };
-function buildReportRequest(kind,text,time,count=call.events.length){
+function buildReportRequest(kind,text,time,count=call.events.length,sequence=call.documentationSequence||0){
   const events=call.events.slice(0,count);
   const actions=events.flatMap(e=>{
     if(e.time>time)return [];
@@ -20,18 +20,18 @@ function buildReportRequest(kind,text,time,count=call.events.length){
   }).slice(-48);
   // Only explicit observations, never raw condition snapshots, interview
   // questions, patient names, hidden readings or later measurements.
-  const findings=observedFindings(events.filter(e=>e.time<=time)).slice(-24).map(f=>({label:f.label.slice(0,80),source:f.source,time:f.time,value:f.value.slice(0,260)}));
+  const findings=findingsThrough(observedFindings(call.events),{count,sequence,time}).slice(-24).map(f=>({label:f.label.slice(0,80),source:f.source,time:f.time,value:f.value.slice(0,260)}));
   return {kind,report:text,time,actions,findings,consent:true};
 }
 function addRecordedReportExample(card,r){
   const events=call.events.slice(0,r.count??call.events.length).filter(e=>e.time<=r.time);
-  const rows=observedFindings(events);
+  const rows=findingsThrough(observedFindings(call.events),{count:r.count??call.events.length,sequence:r.sequence??(call.documentationSequence||0),time:r.time});
   const example=item(card,'div','');example.className='eval-example';
   item(example,'h4','Example using your recorded evidence');
   item(example,'p','This is a structured practice example, not a completed PCR. Verify every statement before sharing.');
   item(example,'p','Concern: Medic 2, dispatched for breathing difficulty at Riverside Park.');
   const latest=new Map();for(const row of rows)latest.set(row.key,row);
-  const chosen=['rr','pulse','spo2','bp','lungs','survey','capno','bvmRecheck'].flatMap(k=>latest.has(k)?[latest.get(k)]:[]);
+  const chosen=['rr','pulse','spo2','bp','lungs','survey','airway','effort','field-circulation','capno','bvmRecheck'].flatMap(k=>latest.has(k)?[latest.get(k)]:[]);
   item(example,'p','Findings: '+(chosen.length?chosen.map(f=>f.label+' '+f.value+' at +'+stamp(f.time)+' ('+f.source.toLowerCase()+')').join('; '):'No assessment findings recorded at this report time.'));
   const interventions=events.filter(e=>['oxygen','bronchodilator','als','transport'].includes(e.key));
   const care=interventions.map(e=>({'oxygen':'oxygen support recorded','bronchodilator':'bronchodilator recorded','als':'ALS requested','transport':'transport departure recorded'})[e.key]+' at +'+stamp(e.time)+(e.partner?' (partner)':''));
@@ -47,7 +47,7 @@ function renderReportCoaching(){
   const panel=byId('reportCoaching'),zone=byId('reportCards');
   zone.replaceChildren();
   const trip=call.trip;
-  const reports=(trip?.reports||[]).map((r,i)=>({kind:'radio',title:'Radio report '+(i+1),text:r.text,time:r.time,count:r.eventCount}));
+  const reports=(trip?.reports||[]).map((r,i)=>({kind:'radio',title:'Radio report '+(i+1),text:r.text,time:r.time,count:r.eventCount,sequence:r.documentationSequence}));
   const handoff=byId('handoff').value.trim();
   if(handoff)reports.push({kind:'handoff',title:call.handoffComplete?'Bedside handoff':'Bedside draft • transfer incomplete',text:handoff,time:call.time});
   if(!reports.some(r=>r.kind==='radio'))item(zone,'p','Radio report: not recorded. Practice communicating with the receiving facility during transport.');
@@ -73,7 +73,7 @@ function renderReportCoaching(){
       status.textContent='Reviewing communication…';
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
       try{
-        const response=await fetch('/.netlify/functions/field-report-review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(buildReportRequest(r.kind,r.text,r.time,r.count)),signal:controller.signal});
+        const response=await fetch('/.netlify/functions/field-report-review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(buildReportRequest(r.kind,r.text,r.time,r.count,r.sequence)),signal:controller.signal});
         if(!response.ok)throw Error();
         const data=await response.json();
         const states=['present','missing','unclear'];

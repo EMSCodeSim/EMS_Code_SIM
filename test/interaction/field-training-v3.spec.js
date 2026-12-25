@@ -94,12 +94,13 @@ test('radial pulse keeps the actual count hidden until debrief', async ({page}) 
   await expect(page.locator('#save')).toBeDisabled();
   await page.clock.fastForward(15500);
   await page.fill('#estimate','116');
+  await expect(page.locator('#save')).toBeDisabled();await expect(page.locator('#pulseRhythmGroup button[aria-pressed=true]')).toHaveCount(0);await page.getByRole('button',{name:'Irregular',exact:true}).click();
   await page.click('#save');
-  await expect(page.locator('#finding')).toContainText('116 bpm');
+  await expect(page.locator('#finding')).toContainText('116 bpm');await expect(page.locator('#finding')).toContainText('Irregular rhythm');await expect(page.locator('#chartLatest [data-finding-key=pulse]')).toContainText('Irregular rhythm');
   await expect(page.locator('#finding')).not.toContainText('120 bpm');
   page.once('dialog', d => d.accept());
   await finishAttempt(page);
-  await expect(page.locator('#accuracy')).toContainText('Difference: 4 bpm');
+  await expect(page.locator('#accuracy')).toContainText('Difference: 4 bpm');await expect(page.locator('#accuracy')).toContainText('Your rhythm finding: Irregular. Simulated rhythm: regular.');
 });
 
 test('manual cuff and capnography share one timeline, cancel leaves no result', async ({page}) => {
@@ -154,10 +155,10 @@ test('V3 patient regions and equipment share actions and never advance time on n
   await page.click('#contactNow');
   await skipOpeningVideo(page);
   for (const [area,keys] of Object.entries({
-    face:['primary','history','oxygen','capno'], hand:['radial','monitor'],
+    face:['primary','history','oxygen','capno','bodytemp'], hand:['radial','monitor','glucose'],
     arm:['radial','bp'], chest:['lungs','primary','bronchodilator','reassess'],
     contact:['primary','history','reassess'], crew:['als','transport','wait'],
-    bag:['lungs','bp','monitor','capno','oxygen','bronchodilator']
+    bag:['lungs','bp','monitor','capno','glucose','bodytemp','oxygen','bronchodilator']
   })) {
     const choice=page.locator('[data-area='+area+']');
     expect((await choice.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -1091,6 +1092,10 @@ test('transport preserves care, requires a manual exam and records a simulated r
   await expect(page.locator('#eta')).toHaveText('Arrived 04:40');
   await expect(page.locator('#ride')).toBeHidden();
   await expect(page.locator('#appearance')).toContainText('longer sentences');
+  await expect(page.locator('#dockPhase')).toHaveText('At hospital');
+  await expect(page.locator('[data-workspace=transport]')).toContainText('Handoff');
+  await page.click('[data-workspace=transport]');
+  await expect(page.locator('#handoff')).toBeFocused();
   await page.click('#toHandoff');
   await expect(page.locator('#handoff')).toBeFocused();
   await photo.evaluate(img=>img.decode());

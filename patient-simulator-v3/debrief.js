@@ -30,6 +30,29 @@ function renderDecisionQuality(checks){
   const result=buildDecisionQuality({events:call.events,readings:observedFindings(call.events),assignments:call.assignments,contact:call.reportContact,ended:call.time,trip:call.trip,transferred:call.handoffComplete,checks});
   const root=byId('decisionQualityRows');root.replaceChildren();
   byId('decisionQualitySummary').textContent=result.gaps?result.gaps+' evidence gap'+(result.gaps===1?'':'s')+' to review. Objective completion is a separate measure.':'No missing evidence flagged by these checks. Review timing, observations and decisions before judging performance.';
+  const coverage=result.coverage,recorded=coverage.filter(r=>r.time!==null).length;
+  const overview=byId('decisionSummaryCards');overview.replaceChildren();
+  for(const [value,label] of [[recorded+' / '+coverage.length,'Assessment coverage'],[stamp(result.equipmentSeconds),'Setup attempt time'],[stamp(result.waitSeconds),'Recorded deliberate waits']]){
+    const card=item(overview,'article','');item(card,'strong',value);item(card,'small',label);
+  }
+  byId('decisionAssessmentCount').textContent=' • '+(coverage.length-recorded)+' not recorded';
+  const coverageList=byId('decisionAssessmentList');coverageList.replaceChildren();
+  for(const check of coverage){const card=item(coverageList,'div','');card.className='decision-assessment';card.dataset.recorded=String(check.time!==null);item(card,'strong',check.label);item(card,'small',check.time===null?'Not recorded • review relevance':stamp(check.time)+' • Recorded');}
+  const timeList=byId('decisionTimeList');timeList.replaceChildren();
+  const moments=[...result.equipmentAttempts.map(e=>({...e,type:'setup'})),...result.deliberateWaits.map(e=>({...e,type:'wait'}))].sort((a,b)=>a.time-b.time);
+  if(!moments.length)item(timeList,'p','No explicit setup attempts or deliberate waits recorded.');
+  for(const e of moments){
+    const card=item(timeList,'article','');
+    item(card,'strong',e.type==='setup'?e.name:e.label);
+    item(card,'p',stamp(e.start)+' → '+stamp(e.time)+' • '+e.elapsed+'s').className='decision-time-label';
+    if(e.type==='setup'){
+      item(card,'p','Reason: '+e.reason+'. '+(e.completed?'Setup attempt recorded.':'Interrupted setup attempt.')+' No equipment or medication administered.');
+      item(card,'p',e.known.length?'Documented information available at setup: '+e.known.map(r=>r.label+': '+r.value+' ('+documentedFindingTime(r)+')').join(' • ')+'.':'No documented findings available at setup.');
+      if(e.contextNote)item(card,'p',e.contextNote);
+      if(e.priorStage&&e.afterStage)item(card,'p','Simulated condition across the interval: '+e.priorStage+' → '+e.afterStage+'. This is a model snapshot, not a measured finding or a claimed treatment effect.');
+    }else item(card,'p','Review whether this wait was warranted; waiting is not automatically an error.');
+  }
+  byId('decisionTimeReview').open=result.equipmentAttempts.length>0;
   for(const row of result.rows){
     const card=item(root,'article','');card.dataset.quality=row.status;card.dataset.domain=row.key;
     const head=item(card,'div','');head.className='decision-quality-heading';item(head,'h3',row.title);
@@ -69,6 +92,7 @@ function renderPrintSummary(objectives,score,credit,quality){
   if(!missing.children.length)item(missing,'li','All completion objectives recorded.');
   item(box,'h2','Communication & next practice');
   item(box,'p','Radio reports: '+(call.trip?.reports.length||0)+' • Bedside transfer: '+(call.handoffComplete?'Recorded':'Not completed'));
+  if(quality.equipmentAttempts.length||quality.deliberateWaits.length){item(box,'p','Recorded intended setup time: '+stamp(quality.equipmentSeconds)+' • Recorded wait time: '+stamp(quality.waitSeconds)+'. No unmodeled patient treatment credited.');}
   const priority=quality.priorities[0];
   item(box,'p',credit===objectives.length&&priority?'Decision to review: '+priority.title+' — '+priority.feedback.slice(0,190):byId('practiceTip').textContent);
   const ai=item(box,'p','');ai.id='printAiPriority';ai.hidden=true;
@@ -188,7 +212,7 @@ function decisionReview(checks){
 // Replay evidence from the event prefix only; no hidden readings are exposed
 // until the learner has explicitly finished the attempt.
 function renderDecisionReplay(){
-  const events=call.events;
+  const events=call.events,readings=observedFindings(events);
   const container=byId('replayMoments');
   container.replaceChildren();
   const targets=new Map();
@@ -199,25 +223,32 @@ function renderDecisionReplay(){
   const treatmentAt=events.filter(e=>e.key==='oxygen'||e.key==='bronchodilator').at(-1)?.time??Infinity;
   add(events.findIndex(e=>e.key==='reassess'||e.bvmRecheck||e.fieldPart&&e.examId&&e.time>treatmentAt),'Repeat assessment');
   add(events.findIndex(e=>e.key==='transport'),'Transport began');
+  add(events.findIndex(e=>e.equipmentAttempt),'Unmodeled equipment setup decision');
+  add(events.findIndex(e=>e.timeDecision),'Deliberate waiting decision');
   if(!targets.size&&events.length)add(0,'First recorded action');
   if(!targets.size){item(container,'p','No actions recorded. Run the opening assessment before reviewing decision points.');return;}
   for(const [index,label] of [...targets.entries()].sort((a,b)=>a[0]-b[0])){
     const event=events[index],card=item(container,'article','');
-    item(card,'h3',stamp(event.time)+' • '+label);
+    const decision=event.equipmentAttempt||event.timeDecision;
+    item(card,'h3',(decision?stamp(decision.start)+' → ':'')+stamp(event.time)+' • '+label);
     const action=event.sceneLabel||actions[event.key]?.[0]||'Recorded update';
     item(card,'p','Recorded action: '+action+(event.partner?' • Partner':''));
-    const before=observedFindings(events.slice(0,index)),latest=new Map();
+    // Equipment setup is a decision at the *start* of its elapsed interval.
+    // A learner's late interpretation of an earlier observation cannot appear
+    // in the facts available at that start (or in an earlier event prefix).
+    const cutoff={count:decision?.startCount??index,sequence:decision?.startSequence??Infinity,time:decision?.start??event.time};
+    const before=findingsThrough(readings,cutoff),latest=new Map();
     for(const row of before)latest.set(row.key,row);
     item(card,'strong','Information recorded before this decision');
     const earlier=[...latest.values()].sort((a,b)=>b.time-a.time).slice(0,6);
     if(!earlier.length)item(card,'p','No recorded findings were available before this action.');
-    else{const list=item(card,'ul','');for(const row of earlier)item(list,'li',stamp(row.time)+' • '+row.label+': '+row.value);}
-    const at=observedFindings([event]);
+    else{const list=item(card,'ul','');for(const row of earlier)item(list,'li',documentedFindingTime(row)+' • '+row.label+': '+row.value);}
+    const at=readings.filter(row=>row.eventIndex===index&&!row.documentedSequence);
     if(at.length){item(card,'strong','Information obtained at this action');const list=item(card,'ul','');for(const row of at)item(list,'li',row.label+': '+row.value);}
     else item(card,'p','No new recorded reading at this action.');
-    const later=observedFindings(events.slice(index+1)).slice(0,4);
+    const later=readings.filter(row=>!before.includes(row)&&!at.includes(row)).sort(documentationOrder).slice(0,4);
     item(card,'strong','What was documented next');
-    if(later.length){const list=item(card,'ul','');for(const row of later)item(list,'li',stamp(row.time)+' • '+row.label+': '+row.value);}
+    if(later.length){const list=item(card,'ul','');for(const row of later)item(list,'li',documentedFindingTime(row)+' • '+row.label+': '+row.value);}
     else item(card,'p','No subsequent findings recorded; consider why.');
     const reference=item(card,'details','');item(reference,'summary','Reveal simulated reference at this time (may include unmeasured values)');
     item(reference,'p',event.stage+' • RR '+event.rr+'/min • Pulse '+event.pulse+'/min • SpO₂ '+event.sat+'%. '+event.appearance+' '+event.sounds);

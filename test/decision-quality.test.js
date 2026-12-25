@@ -32,3 +32,37 @@ test('recorded measurements after treatment do not establish response impression
  const row=q.rows.find(r=>r.key==='response');assert.equal(row.status,'gap');
  assert.match(row.feedback,/no response impression/);assert.match(row.evidence,/93%/);assert.doesNotMatch(row.evidence,/99%|50%/);
 });
+
+test('equipment intentions and recorded waits have truthful time totals but no treatment or grade credit',()=>{
+ const q=buildDecisionQuality({contact:{time:30},ended:80,events:[
+ {time:30,timeDecision:{label:'Scene safety staging',start:0,elapsed:30}},
+ {time:45,equipmentAttempt:{name:'Tourniquet',reason:'Unsure / other',start:30,elapsed:15,completed:true,priorStage:'Respiratory distress'},stage:'Respiratory distress',sat:80},
+ {time:50,key:'monitor',partner:true},
+ {time:65,equipmentAttempt:{name:'Aspirin',reason:'Treatment / support',start:50,elapsed:15,completed:true},stage:'Respiratory distress'},
+ {time:80,timeDecision:{label:'Wait for partner report',start:65,elapsed:15}}
+ ],readings:[{key:'pulse',time:50,value:'120/min'},{key:'spo2',time:50,value:'90%'}]});
+ assert.equal(q.equipmentSeconds,30);assert.equal(q.waitSeconds,45);assert.equal(q.equipmentAttempts.length,2);assert.equal(q.coverage.find(r=>r.label==='Pulse').time,50);
+ assert.equal(q.coverage.find(r=>r.label==='Blood pressure').time,null);
+ assert.equal(q.rows.find(r=>r.key==='equipment').status,'review');
+ assert.match(q.rows.find(r=>r.key==='equipment').feedback,/not proof/);
+ assert.doesNotMatch(q.rows.find(r=>r.key==='equipment').evidence,/80%/);
+ assert.ok(!Object.hasOwn(q,'score'));
+});
+
+test('bleeding equipment discussion uses only documented observations available before selection',()=>{
+ const q=buildDecisionQuality({events:[{time:30,equipmentAttempt:{name:'Tourniquet',reason:'Treatment / support',start:15,elapsed:15,completed:true}}],readings:[
+ {key:'survey',time:10,label:'Primary survey',value:'No major external bleeding.'},
+ {key:'spo2',time:31,label:'SpO₂',value:'89%'}
+ ]});
+ assert.match(q.equipmentAttempts[0].contextNote,/recorded primary survey/i);
+ assert.equal(q.equipmentAttempts[0].known.length,1);
+ assert.equal(q.equipmentAttempts[0].known[0].key,'survey');
+});
+test('setup evidence respects documentation order when the observation and decision share a clock time',()=>{
+ const q=buildDecisionQuality({events:[{time:20,equipmentAttempt:{name:'Tourniquet',start:5,startCount:1,startSequence:1,elapsed:15}}],readings:[
+   {key:'airway',time:5,documentedAt:5,documentedAfter:1,documentedSequence:1,value:'Saved earlier'},
+   {key:'effort',time:5,documentedAt:5,documentedAfter:1,documentedSequence:2,value:'Saved later'},
+   {key:'pulse',time:5,documentedAt:20,documentedAfter:2,documentedSequence:3,value:'Saved after setup'}
+ ]});
+ assert.deepEqual(q.equipmentAttempts[0].known.map(r=>r.key),['airway']);
+});

@@ -8,8 +8,8 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
   const fmt=t=>Number.isFinite(t)?String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'):'not recorded';
   const interval=(later,earlier)=>Number.isFinite(later)&&Number.isFinite(earlier)&&later>=earlier?fmt(later-earlier):null;
   const first=key=>events.find(e=>e.key===key);
-  const assessment=e=>Boolean(e.examId||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.key==='monitor'||e.key==='bp'||e.key==='radial'||e.key==='capno'||e.bvmRecheck);
-  const breathing=e=>Boolean(e.fieldPart==='breathing'&&e.examId||e.examId==='respirations'||e.examId==='effort'||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.bvmRecheck);
+  const assessment=e=>Boolean(e.examId||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.key==='monitor'||e.key==='bp'||e.key==='radial'||e.key==='capno'||e.key==='glucose'||e.key==='bodytemp'||e.bvmRecheck);
+  const breathing=e=>Boolean(e.fieldPart==='breathing'&&e.examId||e.fieldFindings?.breathing||e.examId==='respirations'||e.examId==='effort'||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.bvmRecheck);
   const measured=new Set(['rr','pulse','spo2','bp']);
   const add=(key,title,status,evidence,feedback)=>rows.push({key,title,status,evidence,feedback});
   const firstABC=checks[0]?.[1], firstObserved=events.find(assessment);
@@ -76,8 +76,43 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
   add('communication','Radio & bedside communication',!reports.length||!transferred?'gap':'recorded',
     (reports.length?'Radio '+reports.map(r=>fmt(r.time)).join(', '):'No radio report recorded')+' • '+(transferred?'Bedside transfer '+fmt(ended):'Transfer not completed')+'.',
     !reports.length||!transferred?'Practice the missing communication step and report only what was actually obtained.':'Compare report timing and contents against the history and vital trends available then. Review omitted or inconsistent information in the communication section; recording a report is not proof of its quality.');
+  // Evidence coverage is deliberately separate from the objective grade. Where
+  // appropriate, partner and instrument data satisfy the same documentary item.
+  const measuredAt=key=>readings.find(r=>r.key===key)?.time;
+  const observationAt=predicate=>at(events.find(predicate));
+  const coverage=[
+    ['ABC assessment',at(firstABC)],
+    ['Breathing effort',observationAt(breathing)],
+    ['Lung sounds',measuredAt('lungs')],
+    ['Respiratory rate',measuredAt('rr')],
+    ['Pulse',measuredAt('pulse')],
+    ['Oxygen saturation',measuredAt('spo2')],
+    ['Blood pressure',measuredAt('bp')],
+    ['Mental status / orientation',observationAt(e=>e.focusMentalKey&&e.examId||e.speaker==='Patient'&&['name','orientationPlace','orientationTime','orientationEvent'].includes(e.topic))],
+    ['History / prior inhaler use',at(checks[3]?.[1])],
+    ['Repeat assessment after care',at(checks[8]?.[1])]
+  ].map(([label,time])=>({label,time:Number.isFinite(time)?time:null}));
+  const equipmentAttempts=events.filter(e=>e.equipmentAttempt).map(e=>{
+    const latest=new Map(),attempt=e.equipmentAttempt;
+    const available=readings.filter(r=>r.time<=attempt.start&&(r.documentedAt??r.time)<=attempt.start&&
+      (r.documentedAfter??0)<=(attempt.startCount??Infinity)&&(r.documentedSequence??0)<=(attempt.startSequence??Infinity));
+    for(const r of available)latest.set(r.key,r);
+    const known=[...latest.values()].sort((a,b)=>b.time-a.time).slice(0,5);
+    const noBleeding=available.find(r=>r.key==='survey'&&/no major external bleeding/i.test(r.value));
+    const bleedingKit=/^(Tourniquet|Hemostatic gauze|Pressure dressing)$/.test(e.equipmentAttempt.name);
+    return {time:e.time,...e.equipmentAttempt,afterStage:e.stage,known,contextNote:bleedingKit&&noBleeding?'Recorded primary survey noted no major external bleeding. Review the reason for selecting bleeding-control equipment.':''};
+  });
+  const deliberateWaits=events.filter(e=>e.timeDecision).map(e=>({time:e.time,...e.timeDecision}));
+  const equipmentSeconds=equipmentAttempts.reduce((sum,e)=>sum+e.elapsed,0);
+  const waitSeconds=deliberateWaits.reduce((sum,e)=>sum+e.elapsed,0);
+  if(equipmentAttempts.length)add('equipment','Equipment choices to reconsider','review',
+    equipmentAttempts.length+' intended setup attempt'+(equipmentAttempts.length===1?'':'s')+' took '+fmt(equipmentSeconds)+' of simulated time. No live treatment effect or objective credit was recorded.',
+    'Review the stated reason for each item and what patient information was available. An unmodeled selection is not proof that real use would be inappropriate. Discuss whether the time was justified and what action you would prioritize instead.');
+  if(deliberateWaits.length)add('waiting','Deliberate waiting decisions','review',
+    deliberateWaits.length+' recorded wait'+(deliberateWaits.length===1?'':'s')+' took '+fmt(waitSeconds)+' of simulated time.',
+    'Distinguish necessary scene safety staging, waiting for a partner, and observation from potentially avoidable delays. No clinical deadline or automatic penalty is assigned.');
   // Missing evidence first, then review the case-specific timing and sequence.
   const priorities=[...rows.filter(r=>r.status==='gap'),...rows.filter(r=>r.status==='review')].slice(0,3);
-  return {rows,priorities,gaps:rows.filter(r=>r.status==='gap').length};
+  return {rows,priorities,gaps:rows.filter(r=>r.status==='gap').length,coverage,equipmentAttempts,deliberateWaits,equipmentSeconds,waitSeconds};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={buildDecisionQuality};
