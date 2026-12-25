@@ -11,13 +11,11 @@ const focusedHistory={
     ['E • Events leading up to the call','trigger','Patient','What were you doing before this started?']
   ]},
   opqrst:{title:'OPQRST symptom history',fields:[
-    ['O • Onset','onset','Patient','When did the difficulty begin?'],
+    ['O / T • Onset and time course','onset','Patient','When did the difficulty begin?'],
     ['P • Provocation','trigger','Patient','What were you doing when this started?'],
     ['P • Palliation','rescue','Patient','What have you tried to help your breathing?'],
-    ['Q • Quality / description','breathing','Patient','Describe what your breathing feels like.'],
+    ['Q / S • Quality and descriptive severity','breathing','Patient','Describe what your breathing feels like.','Use the actual description; a numeric severity rating is not authored.'],
     ['R • Region / radiation','pain','Patient','Are you having any chest discomfort?','Related chest discomfort only; radiation is not separately modeled in this case.'],
-    ['S • Severity','breathing','Patient','How difficult is it to breathe right now?','Descriptive severity only; do not invent a numeric rating.'],
-    ['T • Time / course','onset','Patient','How long has this been happening?']
   ]},
   mental:{title:'Orientation • conversation notes',fields:[
     ['Person','name','Patient','What is your name?'],
@@ -64,7 +62,9 @@ function renderFocusedHistory(){
   for(const [label,topic,role,question,note] of mode.fields){
     const card=item(ideas,'div','');card.className='focus-history-row';item(card,'strong',label);
     if(note)item(card,'small',note).className='muted';
-    const button=item(card,'button','Draft for '+role.toLowerCase()+': '+question);
+    const previous=evidenceFor(topic,role).at(-1);
+    const button=item(card,'button',(previous?'Ask again':'Draft for '+role.toLowerCase())+': '+question);
+    if(previous)item(card,'small','Already recorded at '+stamp(previous.time)+'; repeat only if you want a fresh answer.').className='muted';
     button.type='button';button.dataset.focusTopic=topic;button.disabled=locked||(role==='Friend'&&Boolean(call.trip));
     button.onclick=()=>{
       if(aiPending||call.stopped||call.bvm||call.finished||(role==='Friend'&&call.trip))return;

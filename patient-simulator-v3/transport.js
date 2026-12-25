@@ -128,13 +128,56 @@ byId('ride').onclick = ()=>{
   show(e,typeof fieldMode==='function'&&fieldMode()==='independent'?'Observation time elapsed. Examine the patient to assess any change.':e.appearance);
   if (e.failing) byId('assistBvm').scrollIntoView({block:'center'});
 };
+// A learner can select evidence already recorded rather than retype it.
+ // No hidden model readings, unsubmitted observations, or later evidence.
+ // The actual radio and transfer reports still require separate submission.
+function renderReportEvidence(kind){
+  const isRadio=kind==='radio',root=byId(kind+'EvidenceRows'),status=byId(kind+'EvidenceStatus');
+  const target=byId(isRadio?'observed':'handoff');
+  root.replaceChildren();status.textContent='';
+  if(!call.trip||call.finished)return;
+  if(!isRadio&&call.trip.reports.length){
+    const earlier=call.trip.reports.at(-1);
+    const ref=item(root,'div','');ref.className='prior-radio';
+    item(ref,'strong','Earlier radio report • +'+stamp(earlier.time));
+    item(ref,'p',earlier.text);
+    item(ref,'small','Reference only. Describe changes and current condition in your own bedside report.');
+  }
+  const groups=new Map();
+  for(const row of findingsThrough(observedFindings(call.events),{count:call.events.length,sequence:call.documentationSequence||0,time:call.time})){
+    const list=groups.get(row.key)||[];list.push(row);groups.set(row.key,list);
+  }
+  item(root,'p','Select only the findings you want to report. Each keeps its recorded time and source; prior readings are not new measurements.').className='evidence-note';
+  if(!groups.size){item(root,'p','No findings recorded yet. Write what you actually know or identify unknowns.');return;}
+  const grid=item(root,'div','');grid.className='evidence-grid';
+  const pins=['rr','pulse','spo2','bp','lungs','airway','effort','field-circulation','capno','glucose','bodytemp'];
+  const ranked=[...groups.entries()].sort((a,b)=>(pins.includes(a[0])?pins.indexOf(a[0]):pins.length)-(pins.includes(b[0])?pins.indexOf(b[0]):pins.length));
+  for(const [key,list] of ranked){
+    const latest=list.at(-1),prior=list.at(-2);
+    for(const [r,label] of [[latest,'Latest'],...(prior?[[prior,'Earlier']]:[])]){
+      const fragment=r.label+': '+r.value+' (+'+documentedFindingTime(r)+', '+r.source.toLowerCase()+')';
+      const button=item(grid,'button','');button.type='button';button.dataset.reportFinding=key;button.dataset.reportRecency=label.toLowerCase();
+      item(button,'strong',r.label+' · '+r.value);item(button,'small',label+' • +'+documentedFindingTime(r)+' • '+r.source+' · Add');
+      button.onclick=()=>{
+        if(call.finished||!call.trip||(isRadio&&!byId('radio').open)||(!isRadio&&call.time<call.trip.due))return;
+        if(target.value.includes(fragment)){status.textContent='That exact finding is already in your draft.';return;}
+        const next=target.value+(target.value.trim()?'; ':'')+fragment;
+        if(next.length>target.maxLength){status.textContent='Report field is full. Shorten your draft before adding this finding.';return;}
+        target.value=next;target.dispatchEvent(new Event('input',{bubbles:true}));status.textContent='Added '+r.label+' from +'+stamp(r.time)+'. Review and update your report.';
+      };
+    }
+  }
+}
+for(const kind of ['radio','handoff'])byId(kind+'Evidence').addEventListener('toggle',()=>{if(byId(kind+'Evidence').open)renderReportEvidence(kind);});
 byId('toHandoff').onclick = ()=>{
+  if(byId('handoffEvidence').open)renderReportEvidence('handoff');
   const photo = byId('handoffPhoto');
   byId('handoff').focus();
   if (!photo.hidden && photo.offsetHeight + 270 <= window.innerHeight) photo.scrollIntoView({block:'start'});
 };
 byId('openRadio').onclick = ()=>{
   byId('radioEta').textContent = 'ETA '+stamp(call.trip.due-call.time);
+  if(byId('radioEvidence').open)renderReportEvidence('radio');
   byId('radio').showModal();
 };
 byId('closeRadio').onclick = ()=>byId('radio').close();

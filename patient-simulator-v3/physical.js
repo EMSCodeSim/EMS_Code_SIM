@@ -133,7 +133,7 @@ function recordExam([id,label,read,seconds=5],estimate,observations) {
   const e = {time:call.time,sceneLabel:label,examId:id,...condition(call)};
   if (id==='respirations') {
     e.estimate = estimate;
-    e.examText = 'Your respiratory rate • '+estimate+'/min • '+observations.join(' • ');
+    e.examText = 'Your respiratory rate • '+estimate+'/min'+(observations.length?' • '+observations.join(' • '):'');
   } else if (id==='refill') {
     e.examText = 'Your refill finding • '+estimate;
   } else if(id.startsWith('eye')) {
@@ -206,7 +206,12 @@ function respiratoryExam(check,sample) {
   const stopIn = (arrestTime(call)-call.time)*1000;
   const duration = check[3]*1000;
   const view = sample.exhausted ? 'arrival' : sample.clip;
-  item(examTask,'p','Watch the chest for 30 seconds. Count each rise, then enter breaths per minute, rhythm and effort.');
+  // Only when the learner just recorded an independent visual breathing
+  // assessment is a rate-only measurement offered. Never carry old answers
+  // forward as newly observed or set a finding on the learner's behalf.
+  const prior=typeof fieldMode==='function'&&fieldMode()==='independent'?
+    call.events.filter(e=>e.examId&&e.fieldFindings?.breathing&&e.time===call.time&&(e.documentedAt??e.time)===call.time).at(-1):null;
+  item(examTask,'p',prior?'Watch the chest for 30 seconds and count each rise. You already recorded breathing effort and rhythm; record the rate alone or make new observations.':'Watch the chest for 30 seconds. Count each rise, then enter breaths per minute, rhythm and effort.');
   const screen = item(examTask,'canvas','Patient breathing');
   screen.id = 'respVideo';
   screen.width = 360;
@@ -276,10 +281,19 @@ function respiratoryExam(check,sample) {
     const save = item(examTask,'button','Record finding');
     save.id = 'saveExam';
     save.disabled = true;
-    for (const input of [answer,rhythm,effort]) input.oninput = ()=>{
-      save.disabled = !(answer.validity.valid && rhythm.value && effort.value);
-    };
-    save.onclick = ()=>recordExam(check,answer.valueAsNumber,[rhythm.value,effort.value]);
+    let rateOnly=false;
+    const validate=()=>{save.disabled=!(answer.validity.valid&&(rateOnly||Boolean(rhythm.value&&effort.value)));};
+    if(prior){
+      const earlier=item(examTask,'div','');earlier.className='prior-breathing';earlier.setAttribute('aria-label','Earlier recorded breathing observation');
+      item(earlier,'strong','Already recorded • +'+stamp(prior.time));
+      item(earlier,'p',prior.fieldFindings.breathing);
+      const choice=item(earlier,'button','Record rate only');choice.type='button';choice.id='respRateOnly';choice.setAttribute('aria-pressed','false');
+      const status=item(earlier,'small','Select rate only, or document new effort and rhythm below.');status.setAttribute('role','status');
+      choice.onclick=()=>{rateOnly=!rateOnly;choice.setAttribute('aria-pressed',String(rateOnly));status.textContent=rateOnly?'Rate only selected. Your earlier observation stays unchanged.':'Document fresh effort and rhythm below.';rhythm.disabled=effort.disabled=rateOnly;rhythm.hidden=effort.hidden=rateOnly;validate();};
+      examTask.insertBefore(earlier,rhythm);
+    }
+    for (const input of [answer,rhythm,effort]) input.oninput = validate;
+    save.onclick = ()=>recordExam(check,answer.valueAsNumber,rateOnly?[]:[rhythm.value,effort.value]);
     answer.focus();
   }
   start.onclick = ()=>{
