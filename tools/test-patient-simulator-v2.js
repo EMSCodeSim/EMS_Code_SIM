@@ -447,7 +447,8 @@ test('V2 route files exist (desktop/mobile shell)', () => {
   assert.ok(html.includes('psv2Video'));
   assert.ok(html.includes('psv2SceneTargets'));
   assert.ok(html.includes('data-panel="scene"'));
-  assert.ok(html.includes('psv2RoleCards'));
+  assert.ok(!html.includes('psv2RoleCards'), 'Learner must not get a role picker');
+  assert.ok(html.includes('Start as Lead EMT'));
   assert.ok(html.includes('data-panel="crew"'));
   assert.ok(html.includes('psv2CrewTask'));
   assert.ok(html.includes('psv2AssignTask'));

@@ -96,7 +96,8 @@
   let decisionReplay = [];
   let decisionIndex = 0;
   let activeSceneTarget = 'environment';
-  let selectedRole = 'lead_emt';
+  // Crew roles remain available to the simulation, but the learner is always Lead EMT.
+  const selectedRole = 'lead_emt';
   const crewEvents = [];
   const crewTaskTimers = new Set();
   const crewAwareness = { lastEscalationAt: -999, anticipated: new Set() };
@@ -747,26 +748,6 @@
     }
   }
 
-  function renderRoleSelector() {
-    const roles = window.PSV2.Scenarios.adultAsthma.crewRoles || {};
-    $('psv2RoleCards').innerHTML = Object.entries(roles).map(([id, role]) =>
-      '<button type="button" class="psv2-role-card" data-role="' + escapeHtml(id) + '"><strong>' + escapeHtml(role.label) + '</strong><span>' + escapeHtml(role.summary) + '</span></button>'
-    ).join('');
-    selectRole(selectedRole);
-  }
-
-  function selectRole(roleId) {
-    const role = window.PSV2.Scenarios.adultAsthma.crewRoles?.[roleId];
-    if (!role) return;
-    selectedRole = roleId;
-    document.querySelectorAll('[data-role]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.role === roleId)));
-    $('psv2RoleBrief').hidden = false;
-    $('psv2RoleBrief').innerHTML = '<strong>' + escapeHtml(role.label) + '</strong><br>' + escapeHtml(role.summary) + '<br><small>Starting information: ' + escapeHtml(roleId !== 'dispatcher' && roleDispatchBrief() ? roleDispatchBrief() : role.startingInformation.join(' ')) + '</small>';
-    $('psv2StartBtn').disabled = false;
-    $('psv2StartBtn').textContent = ($('psv2StartBtn').dataset.hasSavedRun === 'true' ? 'Start over as ' : 'Start as ') + role.label;
-  }
-
-
   function appendCrewMessage(roleId, message, kind = 'patient') {
     const role = session?.scenario?.crewRoles?.[roleId];
     if (!role || !$('psv2CrewLog')) return;
@@ -1193,7 +1174,7 @@
       const saved = JSON.parse(localStorage.getItem(progressKey) || 'null');
       return saved?.version === 1 && saved.progress?.scenarioId === 'adult-asthma' &&
         !saved.progress.ended && saved.progress.patientState && Array.isArray(saved.progress.timelineRaw) &&
-        window.PSV2.Scenarios.adultAsthma.crewRoles?.[saved.role] ? saved : null;
+        saved.role === selectedRole ? saved : null;
     } catch (_) { return null; }
   }
 
@@ -1223,19 +1204,16 @@
   }
 
   function resumeProgress(saved) {
-    if (!saved) return false;
+    if (saved?.role !== selectedRole) return false;
     practiceMode = saved.mode === 'assessment' ? 'assessment' : 'learning';
-    selectRole(saved.role);
     startSimulation(saved);
-    if (selectedRole === 'dispatcher') startDispatcherConsole(saved.dispatch);
     refreshAll();
     return true;
   }
 
   function showSavedChoice(saved) {
     $('psv2Saved').hidden = !saved;
-    $('psv2StartBtn').dataset.hasSavedRun = String(Boolean(saved));
-    selectRole(selectedRole);
+    $('psv2StartBtn').textContent = saved ? 'Start over as Lead EMT' : 'Start as Lead EMT';
     if (!saved) return;
     const role = window.PSV2.Scenarios.adultAsthma.crewRoles[saved.role];
     $('psv2SavedDetails').textContent = `Unfinished ${saved.mode === 'assessment' ? 'assessment' : 'learning'} session as ${role.label}. Progress is saved on this browser.`;
@@ -1366,11 +1344,9 @@
     render();
   }
   function beginCallFlow() {
-    if (!selectedRole) return;
     startSimulation();
-    if (selectedRole === 'dispatcher') startDispatcherConsole();
     refreshAll();
-    if (selectedRole !== 'dispatcher') $('psv2AdvanceArrival').focus({ preventScroll: true });
+    $('psv2AdvanceArrival').focus({ preventScroll: true });
   }
 
   function startSimulation(saved = null) {
@@ -1604,9 +1580,6 @@
       if (previousSeen !== talkSeenCount) saveProgress();
     }, { passive: true });
 
-    $('psv2RoleCards').addEventListener('click', (e) => {
-      const btn=e.target.closest('[data-role]'); if(btn) selectRole(btn.dataset.role);
-    });
     $('psv2CrewSend').addEventListener('click', recordCrewCommunication);
     $('psv2AssignTask').addEventListener('click', assignSimulatedCrewTask);
     $('psv2SkillCancel').addEventListener('click', closeSkillSimulator);
@@ -2051,7 +2024,6 @@
   });
 
   document.addEventListener('DOMContentLoaded', () => {
-    renderRoleSelector();
     renderCallControls();
     wireEvents();
     renderWorkflow('Dispatch');

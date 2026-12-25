@@ -79,7 +79,7 @@
 
   // Numeric/device simulations already gate Save until the learner has actually
   // completed the measurement. Use that signal to reveal documentation.
-  if (submit && ['pulse','respirations','spo2','bgl','temperature'].includes(sim)) {
+  if (submit && (['pulse','respirations','spo2','bgl','temperature'].includes(sim) || sim === 'breath-sounds')) {
     const watchSubmit = new MutationObserver(() => {
       if (!submit.disabled) unlockDocument();
       else if (!unlocked) markObserved();
@@ -122,15 +122,8 @@
       });
     });
   }
-  if (sim === 'breath-sounds') {
-    document.querySelectorAll('.sv-point').forEach(point => point.addEventListener('click', () => {
-      markObserved();
-      const countText = document.getElementById('listenCount')?.textContent || '';
-      const heard = Number((countText.match(/(\d+)\s+of\s+4/) || [])[1] || 0);
-      const done = document.querySelectorAll('.sv-point.done').length;
-      if (heard >= 4 || done >= 4) unlockDocument();
-    }));
-  }
+  // Breath sounds uses the asynchronous playback completion signal above,
+  // not a click-time count (which can be stale or count the same field twice).
   if (sim === 'skin') {
     const done = new Set();
     ['#inspectSkin','#touchSkin','#moistureSkin'].forEach(selector => {
@@ -453,7 +446,7 @@
   }, true);
 
   window.EMSCodeSimEmbeddedMiniSim = Object.freeze({
-    version: '2026.08.18.29',
+    version: '2026.12.16.1',
     unlockDocument,
     markObserved,
     setFlow,

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
-<title>Free NREMT EMT Practice Exam | Timed Domain-Weighted Test | EMSCodeSim</title>
-<meta content="Take a free timed EMT practice exam with domain-weighted NREMT-style questions, score by topic, and study weak areas. No login required." name="description"/>
+<title>Free NREMT EMT Practice Exam | Timed Practice and Topic Scores | EMSCodeSim</title>
+<meta content="Take a free timed EMT practice exam with topic scores and links to study weak areas. No login required." name="description"/>
 <meta content="index, follow, max-image-preview:large" name="robots"/>
 <link href="https://emscodesim.com/quiz/emt_practice_exam.html" rel="canonical"/>
 <link href="/favicon.png" rel="icon" type="image/png"/>
@@ -12,7 +12,7 @@
 <meta content="website" property="og:type"/>
 <meta content="EMSCodeSim Daily Quiz" property="og:site_name"/>
 <meta content="Free NREMT EMT Practice Exam | EMSCodeSim" property="og:title"/>
-<meta content="Timed, domain-weighted EMT practice exams with topic score reports and weak-area study links. Free and no login." property="og:description"/>
+<meta content="Timed EMT practice sets with topic score reports and weak-area study links. Free and no login." property="og:description"/>
 <meta content="https://emscodesim.com/quiz/emt_practice_exam.html" property="og:url"/>
 <meta content="https://emscodesim.com/quiz/og-image.jpg" property="og:image"/>
 <link href="/quiz/dailyemsquiz.css" rel="stylesheet"/>
@@ -75,7 +75,7 @@
 <div class="quiz-title-card">
 <span class="eyebrow">Free timed EMT exam</span>
 <h1>NREMT-style EMT practice exam</h1>
-<p>Take a domain-weighted practice test with a live timer, then review score by content area and study your weak topics. Independent practice—not affiliated with NREMT.</p>
+<p>Choose a 20-, 40-, or 60-question timed practice set, then see how you scored by topic. This is independent practice, not a simulation of the National Registry exam or a prediction of your result.</p>
 </div>
 <aside class="score-card" aria-live="polite">
 <div class="daily-label"><span>Exam status</span><span id="statusLabel">Ready</span></div>
@@ -130,7 +130,7 @@
 <section class="helper-section">
 <h2>How this practice exam works</h2>
 <ul>
-<li>Domain weighting approximates EMT cognitive content areas for study focus—not an official blueprint copy.</li>
+<li>EMSCodeSim balances questions across its own study topics. See the <a href="/nremt-cognitive-prep.html">EMT prep guide</a> for the official exam’s five areas and sample questions.</li>
 <li>Your answers stay on this device; nothing is uploaded and no account is required.</li>
 <li>After scoring, missed topics link to simulators, learning centers, and scenarios.</li>
 </ul>
@@ -261,7 +261,7 @@
     $('statusLabel').textContent = auto ? 'Time expired' : 'Submitted';
     $('scoreBig').textContent = `${result.correct}/${result.total}`;
     $('scoreCopy').textContent = `${result.percent}% correct`;
-    $('resultsSummary').innerHTML = `You scored <strong>${result.correct}/${result.total}</strong> (${result.percent}%). ${auto ? 'Time ran out and the exam was auto-submitted. ' : ''}Review domain performance below.`;
+    $('resultsSummary').innerHTML = `You scored <strong>${result.correct}/${result.total}</strong> (${result.percent}%). ${auto ? 'Time ran out and the exam was auto-submitted. ' : ''}Review your scores by study topic below.`;
 
     $('domainBars').innerHTML = Object.entries(result.byTopic).map(([topic, row]) => `
       <div class="domain-row">

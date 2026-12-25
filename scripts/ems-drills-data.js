@@ -23,7 +23,7 @@
         ['Breath Sounds','/vitals/breath-sound-simulator.html'],
         ['SpO₂','/vitals/pulse-ox.html'],
         ['Respiratory Rate','/vitals/respiratory-rate.html'],
-        ['Scenario Launcher','/vitals/scenario-launcher.html'],
+        ['Medic 2 full call','/patient-simulator-v3/'],
         ['PCR Narrative Coach','/pcr-narrative-coach.html']
       ]
     },
@@ -46,7 +46,7 @@
       outcome:'Crew performs a coordinated resuscitation with clear roles, effective communication, minimal unnecessary pauses, and an organized transition if the patient condition changes.',
       debrief:['Where did pauses occur and were they necessary?','Were roles clear before the first major decision point?','What communication failed or had to be repeated?','How did the team recognize and respond to ROSC?'],
       links:[
-        ['Scenario Launcher','/vitals/scenario-launcher.html'],
+        ['CPR practice','/cpr-practice.html'],
         ['BLS Boot Camp','/skills-session'],
         ['Full Call Debrief','/vitals/scenario-debrief.html']
       ]
@@ -73,7 +73,7 @@
         ['Stroke Trainer','/vitals/stroke.html'],
         ['Pupil & Gaze','/vitals/pupil.html'],
         ['Blood Glucose','/vitals/bgl.html'],
-        ['Scenario Launcher','/vitals/scenario-launcher.html']
+        ['Stroke assessment practice','/vitals/stroke.html']
       ]
     },
     {
@@ -98,7 +98,7 @@
         ['Respiratory Rate','/vitals/respiratory-rate.html'],
         ['SpO₂','/vitals/pulse-ox.html'],
         ['Breath Sounds','/vitals/breath-sound-simulator.html'],
-        ['Scenario Launcher','/vitals/scenario-launcher.html']
+        ['Pediatric decision practice','/emt-scenario-practice.html?case=pediatric-seizure']
       ]
     },
     {
@@ -123,7 +123,7 @@
         ['Medication Trainer','/vitals/meds.html'],
         ['SpO₂','/vitals/pulse-ox.html'],
         ['Respiratory Rate','/vitals/respiratory-rate.html'],
-        ['Scenario Launcher','/vitals/scenario-launcher.html']
+        ['Guided medical decision practice','/emt-scenario-practice.html']
       ]
     },
     {
@@ -145,7 +145,7 @@
       outcome:'Learner communicates the patient story in a useful, prioritized format and confirms that responsibility and critical information were transferred.',
       debrief:['What information did you intentionally leave out?','What was essential for the hospital to know before arrival?','Did your report change after the follow-up question?','Was transfer of care explicitly completed?'],
       links:[
-        ['Scenario Launcher','/vitals/scenario-launcher.html'],
+        ['Medic 2 radio and handoff','/patient-simulator-v3/'],
         ['Patient Record','/vitals/patient-record.html'],
         ['PCR Narrative Coach','/pcr-narrative-coach.html'],
         ['Narrative Writing Lab','/narrative-writing-lab.html']

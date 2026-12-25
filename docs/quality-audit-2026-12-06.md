@@ -15,3 +15,15 @@ Navigation patch used six unique exact replacements; all four destination source
 ## 2026-12-09 follow-up
 
 Training Library PR #171 merged at 94fbff1723cd924367e4b3a2765c1859428436b2. Main source confirms 34 static resource cards, focus-visible styling, reduced-motion support and connected respiratory learning links. Scenario build and preview passed before merge; production retrieval unsuccessful on Dec 9. Visual quality, actual contrast, keyboard and mobile behavior remain untested. Adult asthma PR #155 is merged but full current lifecycle acceptance remains unverified; do not expand cases until tested. No measured feedback or completion data available.
+
+
+## 2026-12-20 follow-up
+
+| Page | Content and UX | Verification / outstanding |
+|---|---|---|
+| Homepage | Direct Games, Training Library and Station 24 hero links; descriptive desktop Station 24 label; retain career selector and free access | Responsive acceptance required before release |
+| Daily Quiz hub | Replace placeholder future-project FAQ with crawlable existing training resources | Topic-specific feedback remains in open PR #202; do not duplicate |
+| Patient Simulator V2 adult asthma | Current baseline full dispatch-to-debrief workflow | 23 engine tests passed; isolated desktop/mobile Chromium 21 interaction checks passed, 1 intentional desktop-only skip on mobile; no synthetic production events; live AI calls and clinical expert review not covered |
+| START Triage | Mobile guide centering correction isolated in PR #213 | Existing workflow test regressions being reconciled; hold release until tests pass |
+
+No new artwork or clinical content. No student satisfaction or practice completion metrics measured. Continue visual contrast and keyboard review, technical SEO and reporting validation.

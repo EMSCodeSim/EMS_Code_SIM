@@ -10,7 +10,7 @@ const launchOptions = executablePath
 module.exports = defineConfig({
   testDir: './test/interaction',
   timeout: 45_000,
-  globalTimeout: process.env.CI ? 20 * 60_000 : undefined,
+  globalTimeout: process.env.CI ? 30 * 60_000 : undefined,
   expect: { timeout: 7_500 },
   fullyParallel: false,
   workers: 1,

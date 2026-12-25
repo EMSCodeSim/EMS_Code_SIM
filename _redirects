@@ -1,18 +1,27 @@
-# Patient Simulator V2 — single public patient simulation
-/patient-simulator-v2               /patient-simulator-v2/index.html         200
-/patient-simulator-v2/              /patient-simulator-v2/index.html         200
-
-# Retire legacy simulator entry points while preserving the scenario selector
-/scenario-launcher.html             /patient-simulator-v2/                   301!
-/scenario-launcher                  /patient-simulator-v2/                   301!
-/visual-patient.html                /patient-simulator-v2/                   301!
-/visual-patient                     /patient-simulator-v2/                   301!
-/assessment-workspace.html          /patient-simulator-v2/                   301!
-/patient-simulator-legacy           /patient-simulator-v2/                   301!
-/patient-simulator-legacy/          /patient-simulator-v2/                   301!
-/vitals/visual-patient.html         /patient-simulator-v2/                   301!
-/medical-scenario-simulator         /patient-simulator-v2/                   301!
-/med_sim.html                       /patient-simulator-v2/                   301!
+# Medic 2 V3 — the sole public full-call patient simulator.
+# Exact entry redirects only: shared V2 scenario data remains available to V3.
+/patient-simulator                   /patient-simulator-v3/                    301!
+/patient-simulator/                  /patient-simulator-v3/                    301!
+/patient-simulator-v2                /patient-simulator-v3/                    301!
+/patient-simulator-v2/               /patient-simulator-v3/                    301!
+/patient-simulator-v2/index.html     /patient-simulator-v3/                    301!
+/patient-simulator-v2/index          /patient-simulator-v3/                    301!
+/patient-simulator-v2.html           /patient-simulator-v3/                    301!
+/scenario-launcher.html              /patient-simulator-v3/                    301!
+/scenario-launcher                   /patient-simulator-v3/                    301!
+/vitals/scenario-launcher.html       /patient-simulator-v3/                    301!
+/vitals/scenario-launcher            /patient-simulator-v3/                    301!
+/visual-patient.html                 /patient-simulator-v3/                    301!
+/visual-patient                      /patient-simulator-v3/                    301!
+/assessment-workspace.html           /patient-simulator-v3/                    301!
+/vitals/assessment-workspace.html    /patient-simulator-v3/                    301!
+/styles/assessment-workspace.html    /patient-simulator-v3/                    301!
+/patient-simulator-legacy            /patient-simulator-v3/                    301!
+/patient-simulator-legacy/           /patient-simulator-v3/                    301!
+/vitals/visual-patient.html          /patient-simulator-v3/                    301!
+/vitals/visual-patient               /patient-simulator-v3/                    301!
+/medical-scenario-simulator          /patient-simulator-v3/                    301!
+/med_sim.html                        /patient-simulator-v3/                    301!
 
 # Clean, human-readable tool URLs
 /blood-pressure-simulator        /vitals/bp.html                            301
@@ -26,7 +35,7 @@
 /pupil-simulator                 /vitals/pupil.html                          301
 /loc-orientation-simulator       /vitals/aao.html                            301
 /rule-of-nines                   /vitals/nines.html                          301
-/apgar-simulator                 /APGAR/                                     301
+/apgar-simulator                 /apgar/                                     301
 
 # Extensionless internal support
 /vitals/bp /vitals/bp.html 301

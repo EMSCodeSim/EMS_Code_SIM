@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script src="/vitals/student-rounds.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Initial Assessment Video Drills | EMSCodeSim</title>
@@ -10,7 +10,7 @@
 <style>
 :root{--ink:#0b2439;--muted:#5c7183;--line:#cddce7;--blue:#0878a8;--good:#eaf8ef;--warn:#fff7e5;--bad:#fff0f0}*{box-sizing:border-box}body{margin:0;background:#f4f7f9;color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.top{background:linear-gradient(135deg,#061a33,#0a4770);color:#fff;padding:34px 18px}.top-inner,.shell{max-width:1040px;margin:auto}.crumbs a{color:#bdeeff}.top h1{margin:.3rem 0;font-size:clamp(2rem,5vw,3.5rem)}.top p{max-width:800px;line-height:1.6;color:rgba(255,255,255,.86)}.shell{padding:24px 16px 64px}.notice{padding:13px 15px;border:1px solid #ead39a;background:#fff9e9;border-radius:14px;line-height:1.5;margin-bottom:18px}.scenario-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}.scenario-btn{appearance:none;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;color:var(--ink)}.scenario-btn strong{display:block;font-size:1.08rem;margin-bottom:5px}.scenario-btn span{display:block;color:var(--muted);line-height:1.4}.scenario-btn.active{border-color:var(--blue);background:#eef8fc}.video-card,.question-card,.results{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 28px rgba(9,40,61,.07)}.video-card{overflow:hidden}.video-wrap{position:relative;aspect-ratio:16/9;background:#06131f}.video-wrap video{width:100%;height:100%;display:block;object-fit:cover;background:#06131f}.video-error{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;background:#071d31;color:#fff}.video-error.show{display:grid}.video-copy{padding:18px}.video-copy h2{margin:0 0 6px}.video-copy p{margin:0;color:var(--muted);line-height:1.55}.video-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{appearance:none;border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:850;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.primary{background:var(--blue);color:#fff}.btn.secondary{background:#eaf2f7;color:#12344e}.assessment{margin-top:28px}.assessment-head{display:flex;justify-content:space-between;gap:12px;align-items:end}.assessment-head h2{margin:0}.assessment-head p{color:var(--muted)}.question-list{display:grid;gap:13px;margin-top:14px}.question-card{padding:17px}.question-card legend{font-weight:900;line-height:1.35;padding:0 4px}.q-tag{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#587287;margin-bottom:5px}.choices{display:grid;gap:8px;margin-top:12px}.choice{display:flex;gap:10px;padding:11px 12px;border:1px solid #d5e1e9;border-radius:11px;background:#fff}.submit-row,.next-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.results{margin-top:24px;padding:20px}.results[hidden]{display:none}.review-list{display:grid;gap:10px;margin-top:16px}.review{padding:13px;border-radius:12px;border:1px solid var(--line)}.review.good{background:var(--good);border-color:#b8ddc4}.review.bad{background:var(--bad);border-color:#ecc3c3}.review.skip{background:var(--warn);border-color:#ead39a}@media(max-width:700px){.scenario-picker{grid-template-columns:1fr}.assessment-head{display:block}.video-actions .btn,.submit-row .btn,.next-actions .btn{width:100%}}
 </style>
-</head>
+<link rel="stylesheet" href="/vitals/student-rounds.css"><link rel="stylesheet" href="/vitals/skill-room.css"><script defer src="/vitals/skill-room.js"></script></head>
 <body>
 <header class="top"><div class="top-inner"><p class="crumbs"><a href="/">Home</a> / <a href="/vitals/">Vitals &amp; Assessment</a> / Initial Assessment Video Drills</p><h1>Initial Assessment Video Drills</h1><p>Choose an arrival scene, watch it once, then work through an NREMT-style scene size-up and primary assessment from memory.</p></div></header>
 <main class="shell">
@@ -23,8 +23,8 @@
 <div class="video-wrap"><video id="patientVideo" controls playsinline preload="metadata" muted poster="/vitals/assets/breathing-problem-cover.webp"><source id="videoSource" src="" type="video/mp4"></video><div id="videoError" class="video-error"><div><strong>Video did not load.</strong><p>Tap “Reload video” below. The patient image will remain visible while the clip reconnects.</p></div></div></div>
 <div class="video-copy"><h2 id="videoHeading"></h2><p id="videoDescription"></p><div class="video-actions"><button class="btn primary" id="playVideo" type="button">Play from beginning</button><button class="btn secondary" id="reloadVideo" type="button">Reload video</button><button class="btn secondary" id="hideVideo" type="button">Hide video and begin</button></div></div>
 </section>
-<section class="assessment"><div class="assessment-head"><div><h2>Your initial assessment</h2><p>Answer what you can from the first look.</p></div><strong id="progressText"></strong></div><form id="assessmentForm"><div id="questionList" class="question-list"></div><div class="submit-row"><button class="btn primary" type="submit">Score my assessment</button><button class="btn secondary" id="clearAnswers" type="button">Clear answers</button><button class="btn secondary" id="replayVideo" type="button">Replay video</button></div></form></section>
-<section class="results" id="results" hidden><strong id="scoreValue"></strong><p id="attemptedValue"></p><div id="reviewList" class="review-list"></div><div class="next-actions"><button class="btn primary" id="tryAgain" type="button">Try again</button><a class="btn secondary" href="/vitals/nremt-patient-assessment.html">Patient assessment practice</a><a class="btn secondary" href="/vitals/scenario-launcher.html">Continue to full scenario</a></div></section>
+<section class="assessment"><div class="assessment-head"><div><h2>Your initial assessment</h2><p>Answer what you can from the first look.</p></div><strong id="progressText" aria-live="polite"></strong></div><progress id="answerMeter" aria-label="Questions answered" style="width:100%;accent-color:#138477"></progress><form id="assessmentForm"><div id="questionList" class="question-list"></div><div class="submit-row"><button class="btn primary" type="submit">Score my assessment</button><button class="btn secondary" id="clearAnswers" type="button">Clear answers</button><button class="btn secondary" id="replayVideo" type="button">Replay video</button></div></form></section>
+<section class="results" id="results" hidden><strong id="scoreValue"></strong><p id="attemptedValue"></p><div id="reviewList" class="review-list"></div><div class="next-actions"><button class="btn primary" id="tryAgain" type="button">Try again</button><a class="btn secondary" href="/vitals/nremt-patient-assessment.html">Patient assessment practice</a><a class="btn secondary" href="/patient-simulator-v3/">Continue to full scenario</a></div></section>
 </main>
 <script>
 (()=>{'use strict';
@@ -46,13 +46,42 @@ mva:{title:'Two-car MVA — scene arrival',description:'Ambulance approach to a 
 };
 let active='breathing';const video=document.getElementById('patientVideo'),source=document.getElementById('videoSource'),errorBox=document.getElementById('videoError'),form=document.getElementById('assessmentForm'),list=document.getElementById('questionList'),results=document.getElementById('results'),review=document.getElementById('reviewList');
 function renderQuestions(){const qs=cases[active].questions;list.innerHTML=qs.map((q,i)=>`<fieldset class="question-card"><legend><span class="q-tag">${q[0]}</span>${i+1}. ${q[1]}</legend><div class="choices">${q[2].map((c,j)=>`<label class="choice"><input type="radio" name="q${i}" value="${j}"><span>${c}</span></label>`).join('')}</div></fieldset>`).join('');count();}
-function count(){let n=0;cases[active].questions.forEach((_,i)=>{if(form.querySelector(`input[name="q${i}"]:checked`))n++;});document.getElementById('progressText').textContent=`${n} of ${cases[active].questions.length} answered`;}
-function loadCase(name){active=name;const c=cases[name];document.querySelectorAll('.scenario-btn').forEach(b=>b.classList.toggle('active',b.dataset.case===name));document.getElementById('videoHeading').textContent=c.title;document.getElementById('videoDescription').textContent=c.description;video.pause();video.poster=c.poster||'';source.src=c.video;errorBox.classList.remove('show');video.load();form.reset();results.hidden=true;renderQuestions();document.querySelector('.video-card').hidden=false;}
-function replay(){document.querySelector('.video-card').hidden=false;errorBox.classList.remove('show');video.load();try{video.currentTime=0;video.play().catch(()=>{});}catch(_){} }
+function count(){let n=0;cases[active].questions.forEach((_,i)=>{if(form.querySelector(`input[name="q${i}"]:checked`))n++;});const meter=document.getElementById('answerMeter');if(meter){meter.max=cases[active].questions.length;meter.value=n}
+window.studentRound?.progress(n,cases[active].questions.length);document.getElementById('progressText').textContent=`${n} of ${cases[active].questions.length} answered`;}
+function loadCase(name){document.querySelector('.video-card').hidden=false;active=name;const c=cases[name];document.querySelectorAll('.scenario-btn').forEach(b=>b.classList.toggle('active',b.dataset.case===name));document.getElementById('videoHeading').textContent=c.title;document.getElementById('videoDescription').textContent=c.description;video.pause();video.poster=c.poster||'';source.src=c.video;errorBox.classList.remove('show');video.load();form.reset();results.hidden=true;renderQuestions();document.querySelector('.video-card').hidden=false;}
+function replay(){document.querySelector('.video-card').hidden=false;errorBox.classList.remove('show');video.load();try{video.currentTime=0;video.play().catch(()=>{if(video.error)errorBox.classList.add('show')});}catch(_){} }
 document.querySelectorAll('.scenario-btn').forEach(b=>b.addEventListener('click',()=>loadCase(b.dataset.case)));
-form.addEventListener('change',count);form.addEventListener('submit',e=>{e.preventDefault();let correct=0,attempted=0;review.innerHTML='';cases[active].questions.forEach((q,i)=>{const chosen=form.querySelector(`input[name="q${i}"]:checked`);let cls='skip',label='Not answered';if(chosen){attempted++;if(Number(chosen.value)===q[3]){correct++;cls='good';label='Correct'}else{cls='bad';label='Review'}}const a=document.createElement('article');a.className=`review ${cls}`;a.innerHTML=`<b>${i+1}. ${label}</b><p>${q[4]}</p>`;review.appendChild(a)});document.getElementById('scoreValue').textContent=`${correct} / ${cases[active].questions.length} correct`;document.getElementById('attemptedValue').textContent=`${attempted} attempted`;results.hidden=false;results.scrollIntoView({behavior:'smooth'});});
+form.addEventListener('change',()=>{results.hidden=true;count()});form.addEventListener('submit',e=>{e.preventDefault();if(round&&!mark)return alert('Mark an observation before submitting.');
+if(round&&form.querySelectorAll('input:checked').length!==cases[active].questions.length)return alert('Answer every question first.');
+if(round&&!round.complete([note]))return;
+let correct=0,attempted=0;review.innerHTML='';cases[active].questions.forEach((q,i)=>{const chosen=form.querySelector(`input[name="q${i}"]:checked`);let cls='skip',label='Not answered';if(chosen){attempted++;if(Number(chosen.value)===q[3]){correct++;cls='good';label='Correct'}else{cls='bad';label='Review'}}const a=document.createElement('article');a.className=`review ${cls}`;a.innerHTML=`<b>${i+1}. ${label}</b><p>Your answer — ${chosen?q[2][Number(chosen.value)]:"Skipped"}</p><p>Best answer — ${q[2][q[3]]}</p><p>${q[4]}</p>`;review.appendChild(a)});if(round){
+ video.pause();
+ round.finish(correct,attempted,[cases[active].title+' • '+mark,...Array.from(review.children,(a,i)=>cases[active].questions[i][1]+' • '+Array.from(a.children,c=>c.textContent).join(' • '))],note.value);
+ return;
+}
+document.getElementById('scoreValue').textContent=`${correct} / ${cases[active].questions.length} correct`;document.getElementById('attemptedValue').textContent=`${attempted} attempted`;results.hidden=false;results.scrollIntoView({behavior:'smooth'});});
 video.addEventListener('error',()=>errorBox.classList.add('show'));video.addEventListener('canplay',()=>errorBox.classList.remove('show'));
 document.getElementById('playVideo').addEventListener('click',replay);document.getElementById('reloadVideo').addEventListener('click',replay);document.getElementById('hideVideo').addEventListener('click',()=>{video.pause();document.querySelector('.video-card').hidden=true;});document.getElementById('replayVideo').addEventListener('click',replay);document.getElementById('clearAnswers').addEventListener('click',()=>{form.reset();count();results.hidden=true});document.getElementById('tryAgain').addEventListener('click',()=>{form.reset();count();results.hidden=true;replay()});
+const round=window.studentRound;
+let note,mark='';
+if(round){
+ const host=document.createElement('div');
+ form.before(host);
+ const button=document.createElement('button');
+ button.className='btn primary';
+ button.textContent='Pause and mark an observation';
+ button.onclick=()=>{
+   if(!video.currentTime&&!video.error&&!errorBox.classList.contains('show'))return alert('Start the clip first.');
+   video.pause();
+   mark=video.currentTime?'Clip at '+video.currentTime.toFixed(1)+' s':'Dispatch only • clip unavailable';
+   button.textContent=mark+' · Update';
+   note.focus();
+ };
+ host.append(button);
+ note=round.noteField(host);
+}
+// Use the site-hosted recording for assignments. The alternate clip has a time-limited URL.
+source.addEventListener('error',()=>errorBox.classList.add('show'));
 loadCase('breathing');
 })();
 </script>

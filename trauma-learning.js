@@ -23,7 +23,7 @@
     scenario: {
       title: 'Apply trauma care in a patient scenario',
       copy: 'Use the horse-crush immersive case or the blunt-trauma visual patient for full-call practice.',
-      href: '/vitals/scenario-launcher.html',
+      href: '/emt-scenario-practice.html?case=trauma-bleeding',
       cta: 'Open scenario launcher'
     }
   };
@@ -103,7 +103,7 @@
           <p class="case-feedback" id="caseFeedback" hidden></p>
           <div class="trauma-actions">
             <button class="trauma-btn ghost" type="button" id="nextCase">Next case</button>
-            <a class="trauma-btn accent" href="/vitals/scenario-launcher.html">Open trauma scenarios</a>
+            <a class="trauma-btn accent" href="/emt-scenario-practice.html?case=trauma-bleeding">Open guided trauma case</a>
           </div>
         </article>
         <aside class="case-result">

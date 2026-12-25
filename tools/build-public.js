@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('fs');
+const {instrumentHtml} = require('./public-analytics');
 const path = require('path');
 const {
   RETIRED_FILES,
@@ -13,6 +14,9 @@ const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'dist');
 let copied = 0;
 let bytes = 0;
+let trackedPages = 0;
+let excludedPages = 0;
+const analyticsPages = [];
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -35,14 +39,25 @@ function copyDir(source, destination, relativeBase = '') {
     }
 
     fs.mkdirSync(path.dirname(destinationPath), { recursive: true });
-    fs.copyFileSync(sourcePath, destinationPath);
-    const size = fs.statSync(sourcePath).size;
+    if (/\.html$/i.test(relative)) {
+      const result = instrumentHtml(fs.readFileSync(sourcePath, 'utf8'), relative);
+      fs.writeFileSync(destinationPath, result.html, 'utf8');
+      if (result.tracked) { trackedPages++; analyticsPages.push(result.page); } else excludedPages++;
+    } else {
+      fs.copyFileSync(sourcePath, destinationPath);
+    }
+    const size = fs.statSync(destinationPath).size;
     copied += 1;
     bytes += size;
   }
 }
 
 copyDir(root, out);
+if (!trackedPages) throw Error('No public HTML pages received tracking.');
+console.log('Analytics coverage: '+trackedPages+' public HTML files; '+excludedPages+' private/redirect files excluded.');
+const coveragePath = path.join(out, 'analytics-coverage.json');
+fs.writeFileSync(coveragePath, JSON.stringify({publicHtmlFiles:trackedPages,excludedHtmlFiles:excludedPages,pages:analyticsPages.sort()},null,2)+'\n');
+copied++; bytes += fs.statSync(coveragePath).size;
 
 // The narrative scenario library is canonical function data so Netlify can
 // bundle it with the grader. Publish the same file for the standalone browser UI.

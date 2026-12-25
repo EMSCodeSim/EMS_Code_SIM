@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html lang="en">
-<head>
+<head><script src="/vitals/student-rounds.js"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Stroke Assessment Trainer | EMSCodeSim</title>
@@ -79,7 +79,7 @@
 <script defer="" src="/privacy-controls.js"></script>
 <script defer="" src="/scripts/engagement-loop.js"></script>
 <meta content="website" property="og:type"/><meta content="EMSCodeSim" property="og:site_name"/><meta content="Stroke Assessment Trainer | EMSCodeSim" property="og:title"/><meta content="Practice EMS stroke recognition and BE-FAST assessment findings with an interactive stroke assessment trainer." property="og:description"/><meta content="https://emscodesim.com/vitals/stroke.html" property="og:url"/><meta content="https://emscodesim.com/ems-logo.png" property="og:image"/>
-</head>
+<link rel="stylesheet" href="/vitals/student-rounds.css"><link rel="stylesheet" href="/vitals/skill-room.css"><script defer src="/vitals/skill-room.js"></script></head>
 <body>
 <div class="wrap">
 <!-- HEADER (sticky) with Back + Info -->
@@ -124,13 +124,14 @@
 </div>
 <div class="panel" id="panel">
 <!-- Reusable SVG person for all tests -->
-<svg aria-labelledby="title desc" id="person" preserveaspectratio="xMidYMid meet" role="img" viewbox="0 0 200 280">
+<svg aria-labelledby="title desc" id="person" style="max-width:100%" preserveaspectratio="xMidYMid meet" role="img" viewbox="0 0 200 280">
 <title id="title">Patient Figure</title>
 <desc id="desc">Front view human figure used in stroke assessment animations (balance, drift, face, eyes).</desc>
 <!-- Ground (slightly higher to reduce bottom whitespace) -->
 <ellipse cx="100" cy="255" fill="#e7eef6" rx="58" ry="9"></ellipse>
 <!-- Wrap lower+upper so we can rotate the WHOLE body around the feet for Balance -->
-<g id="bodyAll">
+<defs><radialGradient id="facialTone"><stop stop-color="#f8ccb1"/><stop offset=".8" stop-color="#e5a884"/><stop offset="1" stop-color="#bc7c5c"/></radialGradient><linearGradient id="scrubs"><stop stop-color="#285775"/><stop offset=".45" stop-color="#5696a1"/><stop offset="1" stop-color="#2b576c"/></linearGradient></defs>
+<g transform="translate(200 0) scale(-1 1)"><g id="bodyAll">
 <!-- LOWER (legs/feet) -->
 <g id="lower">
 <path d="M 92 162 V 225" stroke="#2f3d56" stroke-linecap="round" stroke-width="14"></path>
@@ -141,7 +142,7 @@
 <g id="upper">
 <!-- Head -->
 <g id="head" transform="translate(100,60)">
-<circle fill="#f5d2b8" r="22" stroke="#c9a18c"></circle>
+<ellipse rx="21" ry="24" fill="url(#facialTone)"/><path d="M-21 -1Q-28 -28 0 -25Q28 -28 21 -1L15 -14Q-3 -9 -15 -14Z" fill="#63514b"/><path d="M0 -4L-2 3L2 4" stroke="#ac654f" fill="none"/>
 <!-- Eyes with equal pupils -->
 <g id="eyeL" transform="translate(-9,-3)">
 <ellipse fill="#fff" rx="6" ry="4.2" stroke="#c9a18c"></ellipse>
@@ -158,20 +159,20 @@
 <path d="M -7 8 Q 0 10 7 8" fill="none" id="mouth" stroke="#8b5a4e" stroke-linecap="round" stroke-width="2"></path>
 </g>
 <!-- Torso -->
-<rect fill="#79a9ff" height="78" rx="10" stroke="#4c77cc" width="56" x="72" y="84"></rect>
+<rect fill="url(#scrubs)" height="78" rx="10" stroke="#4c77cc" width="56" x="72" y="84"></rect>
 <!-- Arms DOWN (Balance default) -->
 <g id="arms-down">
-<path d="M 72 92 C 62 120, 62 150, 70 178" fill="none" stroke="#79a9ff" stroke-linecap="round" stroke-width="14"></path>
-<path d="M 128 92 C 138 120, 138 150, 130 178" fill="none" stroke="#79a9ff" stroke-linecap="round" stroke-width="14"></path>
+<path d="M 72 92 C 62 120, 62 150, 70 178" fill="none" stroke="url(#scrubs)" stroke-linecap="round" stroke-width="14"></path>
+<path d="M 128 92 C 138 120, 138 150, 130 178" fill="none" stroke="url(#scrubs)" stroke-linecap="round" stroke-width="14"></path>
 <circle cx="70" cy="184" fill="#f5d2b8" r="7" stroke="#c9a18c"></circle>
 <circle cx="130" cy="184" fill="#f5d2b8" r="7" stroke="#c9a18c"></circle>
 </g>
 <!-- Arms UP, PALMS UP (Arm Drift) -->
 <g id="arms-up" visibility="hidden">
-<path d="M 84 110 Q 84 100 92 98" fill="none" stroke="#79a9ff" stroke-linecap="round" stroke-width="12"></path>
-<path d="M 116 110 Q 116 100 108 98" fill="none" stroke="#79a9ff" stroke-linecap="round" stroke-width="12"></path>
-<path d="M 92 98 H 66" fill="none" id="left-forearm" stroke="#79a9ff" stroke-linecap="round" stroke-width="12"></path>
-<path d="M 108 98 H 134" fill="none" id="right-forearm" stroke="#79a9ff" stroke-linecap="round" stroke-width="12"></path>
+<path d="M 84 110 Q 84 100 92 98" fill="none" stroke="url(#scrubs)" stroke-linecap="round" stroke-width="12"></path>
+<path d="M 116 110 Q 116 100 108 98" fill="none" stroke="url(#scrubs)" stroke-linecap="round" stroke-width="12"></path>
+<path d="M 92 98 H 66" fill="none" id="left-forearm" stroke="url(#scrubs)" stroke-linecap="round" stroke-width="12"></path>
+<path d="M 108 98 H 134" fill="none" id="right-forearm" stroke="url(#scrubs)" stroke-linecap="round" stroke-width="12"></path>
 <ellipse cx="62" cy="98" fill="#f5d2b8" id="left-palm" rx="7.5" ry="6.5" stroke="#c9a18c"></ellipse>
 <ellipse cx="138" cy="98" fill="#f5d2b8" id="right-palm" rx="7.5" ry="6.5" stroke="#c9a18c"></ellipse>
 <path d="M 58 98 h 8" stroke="#d3b2a0"></path>
@@ -179,7 +180,7 @@
 </g>
 </g>
 </g>
-</svg>
+</g></svg>
 </div>
 <div class="muted" id="testDesc" style="margin-top:8px"></div>
 </div>
@@ -237,7 +238,7 @@
 <label for="fTime">Time (last known well)</label>
 <select id="fTime">
 <option value="lt3h">Less than 3 hours</option>
-<option value="3to6h">3 to 6 hours</option>
+<option value="3to6h">3 to under 6 hours</option>
 <option value="6to24h">6 to 24 hours</option>
 <option value="gt24h">More than 24 hours</option>
 <option value="unknown">Not sure</option>
@@ -357,13 +358,13 @@
     const ages = [34,41,55,62,69,73,79,84];
     const sexes = ['Male','Female'];
     const complaints = ['sudden weakness','face looks uneven','hard to speak','unsteady walking','blurry vision','headache','numbness','confusion'];
-    const minutesAgo = [10,15,20,25,30,45,60,90,120,180];
+    const minutesAgo = [10,15,20,25,30,45,60,90,120,180,275,420,780,1500];
     const glucoseVals = [58,72,88,101,110,126,140,182];
     const hx = ['high blood pressure','type 2 diabetes','irregular heartbeat','high cholesterol','former smoker','heart disease','no major history'];
 
     const hasStroke = coin(0.7);
     const face = hasStroke ? rand(['left','right','none','none']) : 'none';
-    const arm  = hasStroke ? rand(['left','right','none']) : 'none';
+    const arm  = hasStroke && face!=='none' ? rand([face,face,'none']) : hasStroke ? rand(['left','right','none']) : 'none';
     const eyes = hasStroke ? rand(['deviationLeft','deviationRight','slow','normal']) : 'normal';
     const bal  = hasStroke ? rand(['unsteady','leansLeft','leansRight','normal']) : 'normal';
     const speech = hasStroke ? rand(['slurred','expressive','receptive','mute','normal']) : 'normal';
@@ -384,7 +385,7 @@
 
     window.__scenario = scenario; // optional debug
 
-    const onset = scenario.lkwMin<=60 ? `${scenario.lkwMin} minutes ago` : `${Math.round(scenario.lkwMin/60)} hours ago`;
+    const onset = scenario.lkwMin+' minutes ago';
     ptInfo.innerHTML = `
       <div><strong>Age/Sex:</strong> ${scenario.age} / ${scenario.sex}</div>
       <div><strong>Main concern:</strong> ${scenario.cco}</div>
@@ -409,7 +410,13 @@
   const state = { scenario: null };
 
   /* ---------- Visual reset ---------- */
+  let faceTimer;
   function resetVisuals(){
+    clearInterval(faceTimer);
+    for(const [side,base,tip] of [['left',92,66],['right',108,134]]){
+      document.getElementById(side+'-palm').setAttribute('cy',98);
+      document.getElementById(side+'-forearm').setAttribute('d',`M ${base} 98 H ${tip}`);
+    }
     stopAll();
     armsDown.setAttribute('visibility','visible');
     armsUp.setAttribute('visibility','hidden');
@@ -440,10 +447,10 @@
   function setTestDesc(msg){ testDesc.textContent = msg; }
 
   /* ---------- Tests ---------- */
-  function doBalance(){
+  function doBalance(){checkExam("Balance");
     setActive(tabBalance);
     resetVisuals();
-    setTestDesc('Balance: Ask the person to stand with feet together and arms at the sides. Watch the whole body. It may lean or sway. The feet stay on the ground.');
+    setTestDesc('Balance: Observe reported or simulated balance changes. Avoid standing an unsteady patient. Watch the whole body. It may lean or sway. The feet stay on the ground.');
 
     const bal = state.scenario.balance;
     if(bal==='normal'){ return; }
@@ -459,7 +466,7 @@
     },80);
   }
 
-  function doEyes(){
+  function doEyes(){checkExam("Eyes");
     setActive(tabEyes);
     resetVisuals();
     setTestDesc('Eyes: Ask the person to follow your finger left and right. Look for slow eye movement or eyes pulled to one side.');
@@ -478,7 +485,7 @@
     }, speed);
   }
 
-  function doFace(){
+  function doFace(){checkExam("Face");
     setActive(tabFace);
     resetVisuals();
     setTestDesc('Face: Ask the person to smile. Look to see if one side of the mouth is lower. The eyebrow on that side may also look lower.');
@@ -489,7 +496,7 @@
     const RySmile = (droop==='right') ? 11 : 6.5;
 
     const steps=24; let i=0;
-    const id = setInterval(()=>{
+    const id = faceTimer = setInterval(()=>{
       i++;
       const t = i/steps;
       const e = t<.5 ? 2*t*t : -1+(4-2*t)*t;
@@ -531,19 +538,19 @@
           const drop = 26*d;
           if(side==='left'){
             const baseY = 98; document.getElementById('left-palm').setAttribute('cy', baseY + drop);
-            document.getElementById('left-forearm').setAttribute('d', `M 92 98 H ${66 + drop*0.2}`);
+            document.getElementById('left-forearm').setAttribute('d', `M 92 98 L 66 ${98+drop}`);
           }else if(side==='right'){
             const baseY = 98; document.getElementById('right-palm').setAttribute('cy', baseY + drop);
-            document.getElementById('right-forearm').setAttribute('d', `M 108 98 H ${134 - drop*0.2}`);
+            document.getElementById('right-forearm').setAttribute('d', `M 108 98 L 134 ${98+drop}`);
           }
         }
       }
-      if(elapsed<10){ driftRAF=requestAnimationFrame(tick); } else { stopAll(); }
+      if(elapsed<10){ driftRAF=requestAnimationFrame(tick); } else { checkExam("Drift");stopAll(); }
     }
     driftRAF=requestAnimationFrame(tick);
   }
 
-  function doSpeech(){
+  function doSpeech(){checkExam("Speech");
     setActive(tabSpeech);
     resetVisuals();
     setTestDesc('Speech: Ask the person to repeat a simple sentence. Listen for slurred words, trouble getting words out, trouble understanding, or no speech.');
@@ -586,12 +593,32 @@
   }
 
   /* ---------- Findings, grading ---------- */
+  const exams=new Set(),round=window.studentRound;
+  const answers=[fBalance,fEyes,fFace,fArms,fSpeech,fTime];
+  let note,impression;
+  if(round){
+    const host=document.createElement('div');
+    btnGrade.parentNode.before(host);
+    impression=round.question(host,'Working impression',['Possible stroke','No positive screen findings']);
+    note=round.noteField(host);
+    answers.forEach(f=>{f.add(new Option('Select finding…',''),0);f.required=true});
+    round.progress(0,5);
+    btnGrade.textContent='Submit BE FAST';
+  }
+  function checkExam(key){
+    if(!round)return;
+    exams.add(key);
+    round.progress(exams.size,5);
+    document.getElementById('tab-'+key.toLowerCase())?.classList.add('sr-checked');
+  }
   function resetForm(){
-    fBalance.value='normal'; fEyes.value='normal'; fFace.value='none'; fArms.value='none'; fSpeech.value='normal'; fTime.value='unknown';
+    fBalance.value='normal'; fEyes.value='normal'; fFace.value='none'; fArms.value='none'; fSpeech.value='normal'; fTime.value='unknown';if(round)[...answers,impression,note].forEach(f=>f.value='');
     gradeBox.hidden=true; gradeList.innerHTML=''; gradeSummary.innerHTML='<strong>Results:</strong> —'; meaning.innerHTML='';
   }
 
   function grade(){
+    if(round&&exams.size<5)return alert('Perform all five checks, including the full ten seconds of arm drift.');
+    if(round&&!round.complete([...answers,impression,note]))return;
     const s = state.scenario;
     const user = { balance:fBalance.value, eyes:fEyes.value, face:fFace.value, arms:fArms.value, speech:fSpeech.value, time:fTime.value };
     const truth = {
@@ -634,8 +661,10 @@
     }
 
     const timeLi = document.createElement('li');
-    const onset = (truth.time<=60) ? `${truth.time} minutes ago` : `${Math.round(truth.time/60)} hours ago`;
-    timeLi.innerHTML = `🕒 <strong>Time</strong>: last known well was about <em>${onset}</em>.`;
+    const interval=truth.time<180?'lt3h':truth.time<360?'3to6h':truth.time<=1440?'6to24h':'gt24h';
+    const matched=user.time===interval;
+    if(matched)correct++;
+    timeLi.textContent=(matched?'Correct':'Review')+' • Last known well was '+truth.time+' minutes ago. Use the last confirmed baseline, not the time symptoms were discovered.';
     gradeList.appendChild(timeLi);
 
     const strokeSigns =
@@ -645,17 +674,23 @@
       (truth.arms!=='none') +
       (truth.speech!=='normal');
 
-    gradeSummary.innerHTML = `<strong>Results:</strong> You matched <strong>${correct}/5</strong> areas. Stroke signs found: <strong>${strokeSigns}</strong>.`;
+    gradeSummary.innerHTML = `<strong>Results:</strong> You matched <strong>${correct}/6</strong> areas. Stroke signs found: <strong>${strokeSigns}</strong>.`;
 
     const lines=[];
-    if(strokeSigns>=1) lines.push("This pattern can mean a stroke. Find the last time the person was well and call a stroke alert. Go to a hospital that treats strokes.");
-    if(strokeSigns>=2) lines.push("More than one sign makes a stroke more likely.");
+    if(strokeSigns>=1) lines.push("This pattern can mean a stroke. Find the last time the person was well and call a stroke alert. Follow local stroke destination and notification protocols.");
+    if(strokeSigns>=2) lines.push("A single sudden deficit warrants urgent assessment.");
     if(truth.eyes==='deviationLeft' || truth.eyes==='deviationRight' || truth.speech==='expressive' || truth.speech==='receptive' || truth.speech==='mute'){
       lines.push("Eye pulled to one side or trouble with speech can mean a big artery blockage.");
     }
-    if(strokeSigns===0) lines.push("No stroke signs found here. Think about other causes like low blood sugar, a seizure, a migraine, or a drug or medicine problem.");
+    if(strokeSigns===0) lines.push("A negative screen cannot rule out stroke. Think about other causes like low blood sugar, a seizure, a migraine, or a drug or medicine problem.");
 
     meaning.innerHTML = `<p><strong>What this can mean:</strong></p><ul>${lines.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+    if(round){
+      stopAll();
+      const expected=strokeSigns?'Possible stroke':'No positive screen findings';
+      round.finish(correct+Number(impression.value===expected),7,['Your responses • '+answers.map(f=>f.selectedOptions[0].textContent).join(' / '),...Array.from(gradeList.children,x=>x.textContent),'Your impression • '+impression.value,'Expected • '+expected,...lines],note.value);
+      return;
+    }
     gradeBox.hidden=false; gradeBox.scrollIntoView({behavior:'smooth',block:'start'});
   }
 

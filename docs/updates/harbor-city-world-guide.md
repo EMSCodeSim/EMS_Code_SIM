@@ -15,7 +15,7 @@ Station 24 is the crew's home base; Harbor General is the fictional receiving ho
 - Morgan Chen: EMT partner on Unit 24; practical, friendly humor.
 - Sam Brooks: Channel 01 dispatcher; clear, concise, encourages clarification.
 - Jordan Ellis: Harbor General ED charge nurse; appreciates concise reports and honest unknowns.
-These characters are fictional. Station 24: The Rookie is now connected through a companion timeline: T.J. Brooks and Mac Sullivan work on a neighboring shift. Their published episodes remain canonical; the player's decisions affect their own local timeline, not the published episode outcomes.
+These characters share the Station 24 fictional world with Tyler (T.J.) Brooks, field training officer Marcus (Mac) Sullivan, Ben Walker and Elena Ramirez. The player belongs to a parallel crew; existing story events remain canonical. Medic 24 and Unit 24 are distinct fictional call signs; Red Mesa Regional (existing story) and Harbor General (game) remain distinct receiving facilities. Do not change published fiction to force continuity.
 ## Current playable loop
 1. Explore the six districts and meet the crew at the hub.
 2. Night Shift: Radio Room — four randomly selected dispatches, 12 scored readbacks.
@@ -24,6 +24,8 @@ These characters are fictional. Station 24: The Rookie is now connected through 
 5. Record completed missions locally on the device, return to the hub.
 ## Progress rules
 Local key: emscodesim.harbor-city.v1. Counts and best scores for radio, handoff and rig check; previous v1 logs migrate without losing data. Counts and best scores only; no names, real patient data or server-side accounts. A completion is recorded once on the finish screen, never for an abandoned mission. Reset requires confirmation. Graceful session-only fallback if storage is unavailable. Ranks are game achievements, not actual qualifications.
+## Interactive story
+Episodes 1–5 now have one playable narrative checkpoint with two decisions. Interactive mode gates the next chapter until completion; reading mode preserves all original prose. Episode 1 can alternatively be completed via the full rig check. Episodes 2 and 3 link to optional radio and handoff drills with fixed return routes. Story completion is local game progress only (emscodesim.station24.story.v1), never a qualification. Future weekly episodes should add a checkpoint based on their own plot, using the same shared story script, and preserve read-only access.
 ## Living world companion
 - Season one consists of six branching chapters, one per established district, with public trust, station readiness, crew morale and six relationship values.
 - Choices are replayed deterministically from the separate local key `emscodesim.harbor-city.living.v1`. No account, server data or real clinical assessment. Reset is separate from career progress.

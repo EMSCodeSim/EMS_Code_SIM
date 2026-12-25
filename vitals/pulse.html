@@ -73,7 +73,11 @@
 <script defer src="/scripts/engagement-loop.js"></script>
 <link href="/vitals/app-vitals-learning.css" rel="stylesheet">
 <link rel="stylesheet" href="/styles/skills-session-mode.css?v=2">
-</head>
+<style>
+#heart,#heart.beating{animation:none;visibility:visible;width:min(100%,285px,36vh);filter:none;font-size:0}
+#radial{transform-box:fill-box;transform-origin:center;opacity:0}#heart.beating #radial{opacity:.55;transform:scale(.65)}
+</style>
+<link rel="stylesheet" href="/vitals/skill-room.css"><script defer src="/vitals/skill-room.js"></script></head>
 <body data-vital-topic="pulse" data-standalone-learning="true">
 <header>
   <div class="topbar-inner">
@@ -88,7 +92,14 @@
     <div class="pulse-workspace">
       <div class="visual-panel">
         <div class="heart-zone">
-          <div aria-hidden="true" id="heart">❤️</div>
+          <div aria-hidden="true" id="heart"><svg viewBox="0 0 290 164" width="100%" aria-hidden="true">
+<defs><linearGradient id="armShade" x2="0" y2="1"><stop stop-color="#a95e48"/><stop offset=".2" stop-color="#edb295"/><stop offset=".55" stop-color="#ffcfac"/><stop offset="1" stop-color="#a55b44"/></linearGradient>
+<radialGradient id="wave"><stop stop-color="#f14d43"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></radialGradient></defs>
+<path fill="url(#armShade)" d="M0 30 Q90 48 156 45 Q178 42 206 25 L235 3 Q251 -3 258 6 Q263 15 239 34 Q269 31 290 38 V145 Q234 163 183 132 Q141 121 0 150Z"/>
+<g fill="none" stroke="#80382c" stroke-width="1.6" opacity=".48"><path d="M168 48Q181 82 169 127M160 52Q169 104 161 112M250 40Q221 63 243 110M237 124Q261 99 289 100M226 45Q213 56 202 55"/></g>
+<path d="M0 63 Q106 71 168 61" stroke="#a54136" stroke-width="4" fill="none" opacity=".44"/>
+<g id="radial"><circle cx="146" cy="64" r="28" fill="url(#wave)"/><circle cx="146" cy="64" r="12" stroke="white" stroke-width="3" fill="#a12f26"/></g>
+<text x="12" y="17" font-size="12" fill="#155968" font-weight="700" letter-spacing="1">RADIAL PULSE</text><path d="M121 13H146V42" stroke="#155968" fill="none"/></svg></div>
           <div class="pulse-cue" id="pulseCue">Press Start to begin palpation.</div>
         </div>
         <div class="stopwatch-wrap">
@@ -113,7 +124,7 @@
           <button class="btn" id="checkBtn" type="button" disabled>Record Pulse</button>
           <button class="btn secondary" id="newBtn" type="button">New Rhythm</button>
         </div>
-        <div class="count-note">At 30 seconds the input unlocks, but the stopwatch hand and patient pulse keep moving until you record your answer.</div>
+        <div class="count-note">Regular pulse drill • Count for 30 seconds and double the count. For an irregular pulse, count for a full minute.</div>
         <div aria-live="polite" id="result" role="status"></div>
       </div>
     </div>
@@ -141,14 +152,20 @@
   backBtn.addEventListener('click',()=>history.length>1?history.back():location.assign('/'));
   infoBtn.addEventListener('click',openModal);closeModalBtn.addEventListener('click',closeModal);modalOkBtn.addEventListener('click',closeModal);infoModal.addEventListener('click',e=>{if(e.target===infoModal)closeModal()});
   let audioCtx=null,beatTimer=null,rafId=null,startTime=0,actualBPM=null,running=false,ready=false;
-  function ensureAudio(){if(!audioCtx){const C=window.AudioContext||window.webkitAudioContext;audioCtx=new C()} if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return audioCtx}
-  function clickSound(ctx){const t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(660,t);gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.25,t+.005);gain.gain.exponentialRampToValueAtTime(.001,t+.08);osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+.09)}
-  function getRandomBPM(){return window.EMSCodeSimScenarioRuntime?.active()?Number(window.EMSCodeSimScenarioRuntime.vital('pulse',80)):Math.floor(Math.random()*151)+45}
+  function ensureAudio(){if(!audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;audioCtx=new C()} if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return audioCtx}
+  function clickSound(ctx){if(!ctx)return;const t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(660,t);gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.25,t+.005);gain.gain.exponentialRampToValueAtTime(.001,t+.08);osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+.09)}
+  function getRandomBPM(){return window.EMSCodeSimScenarioRuntime?.active()?Number(window.EMSCodeSimScenarioRuntime.vital('pulse',80)):2*(Math.floor(Math.random()*75)+23)}
   function fmt(ms){const total=ms/1000,mins=Math.floor(total/60),secs=Math.floor(total%60),tenths=Math.floor((total-Math.floor(total))*10);return `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}.${tenths}`}
   function animate(now){if(!running)return;const elapsed=now-startTime;const sec=elapsed/1000;hand.style.transform=`translateX(-50%) rotate(${(sec/30)*360}deg)`;timerDisplay.textContent=fmt(elapsed);if(!ready&&elapsed>=30000){ready=true;pulseInput.disabled=false;checkBtn.disabled=false;timerStatus.textContent='30 seconds complete — enter the pulse rate';timerStatus.classList.add('ready');pulseCue.textContent='Keep palpating while you document your finding.';pulseInput.focus({preventScroll:true})}rafId=requestAnimationFrame(animate)}
   function stopAll(){running=false;if(beatTimer){clearInterval(beatTimer);beatTimer=null}if(rafId){cancelAnimationFrame(rafId);rafId=null}heart.classList.remove('beating')}
-  function startPulse(){stopAll();const ctx=ensureAudio();actualBPM=getRandomBPM();ready=false;running=true;startTime=performance.now();pulseInput.value='';pulseInput.disabled=true;checkBtn.disabled=true;result.textContent='';result.className='';timerStatus.classList.remove('ready');timerStatus.textContent='Counting… 30 seconds required';pulseCue.textContent='Palpate each pulse and count.';heart.style.visibility='visible';heart.style.setProperty('--beat-duration',`${60/actualBPM}s`);heart.classList.add('beating');clickSound(ctx);beatTimer=setInterval(()=>clickSound(ctx),60000/actualBPM);rafId=requestAnimationFrame(animate);startBtn.textContent='Restart 30-second count'}
-  function recordPulse(){const entered=Number(pulseInput.value);if(!ready){result.textContent='Complete the full 30-second pulse check first.';result.className='bad';return}if(!Number.isFinite(entered)||entered<20||entered>240){result.textContent='Enter a valid pulse rate.';result.className='bad';return}stopAll();const diff=Math.abs(entered-actualBPM);timerStatus.textContent='Pulse documented — stopwatch stopped';pulseCue.textContent='Measurement complete.';if(diff<=4){result.innerHTML=`✅ Recorded <strong>${entered}/min</strong>. Actual pulse: <strong>${actualBPM}/min</strong>.`;result.className='good'}else{result.innerHTML=`Actual pulse: <strong>${actualBPM}/min</strong>. You recorded <strong>${entered}/min</strong>.`;result.className='bad'}}
+  function startPulse(){stopAll();const ctx=ensureAudio();actualBPM=getRandomBPM();
+    if(!(actualBPM>0)){heart.style.visibility='hidden';result.textContent='No measurable pulse rate in this exercise.';return}ready=false;running=true;startTime=performance.now();pulseInput.value='';pulseInput.disabled=true;checkBtn.disabled=true;result.textContent='';result.className='';timerStatus.classList.remove('ready');timerStatus.textContent='Counting… 30 seconds required';pulseCue.textContent='Palpate each pulse and count.';heart.style.visibility='visible';heart.style.setProperty('--beat-duration',`${60/actualBPM}s`);heart.classList.add('beating');
+    const beat=()=>{
+      clickSound(ctx);
+      document.getElementById('radial').animate([{transform:'scale(.65)',opacity:.55},{transform:'scale(1.18)',opacity:1,offset:.25},{transform:'scale(.65)',opacity:.55}],Math.min(300,54000/actualBPM));
+    };
+    beat();beatTimer=setInterval(beat,60000/actualBPM);rafId=requestAnimationFrame(animate);startBtn.textContent='Restart 30-second count'}
+  function recordPulse(){const entered=Number(pulseInput.value);if(!ready){result.textContent='Complete the full 30-second pulse check first.';result.className='bad';return}if(!Number.isInteger(entered)||entered<20||entered>240){result.textContent='Enter a valid pulse rate.';result.className='bad';return}stopAll();ready=false;checkBtn.disabled=true;pulseInput.disabled=true;const diff=Math.abs(entered-actualBPM);timerStatus.textContent='Pulse documented — stopwatch stopped';pulseCue.textContent='Measurement complete.';if(diff<=4){result.innerHTML=`✅ Recorded <strong>${entered}/min</strong>. Actual pulse: <strong>${actualBPM}/min</strong>.`;result.className='good'}else{result.innerHTML=`Actual pulse: <strong>${actualBPM}/min</strong>. You recorded <strong>${entered}/min</strong>.`;result.className='bad'}result.append(' Double the 30-second beat count to estimate beats per minute. This exercise accepts a difference of up to 4 bpm.')}
   startBtn.addEventListener('click',startPulse);newBtn.addEventListener('click',startPulse);checkBtn.addEventListener('click',recordPulse);pulseInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!checkBtn.disabled)recordPulse()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stopAll()});window.addEventListener('pagehide',stopAll,{once:true});
 })();

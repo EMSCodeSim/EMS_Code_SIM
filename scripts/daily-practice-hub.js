@@ -16,12 +16,12 @@
   ];
 
   const SCENARIOS = [
-    { id: 'horse_crush', label: 'Horse-Crush Trauma', href: '/vitals/scenario-launcher.html?select=horse_crush&open=1', tag: 'Featured scenario' },
-    { id: 'asthma', label: 'Respiratory Distress', href: '/vitals/scenario-launcher.html?select=asthma&open=1', tag: 'Medical scenario' },
-    { id: 'stroke', label: 'Possible Stroke', href: '/vitals/visual-patient.html?case=stroke&training=learning', tag: 'Medical scenario' },
-    { id: 'hypoglycemia', label: 'Altered Mental Status', href: '/vitals/visual-patient.html?case=hypoglycemia&training=learning', tag: 'Medical scenario' },
-    { id: 'trauma', label: 'Blunt Trauma', href: '/vitals/visual-patient.html?case=trauma&training=learning', tag: 'Trauma scenario' },
-    { id: 'pediatric', label: 'Sick Pediatric Patient', href: '/vitals/visual-patient.html?case=pediatric&training=learning', tag: 'Pediatric scenario' }
+    { id: 'horse_crush', label: 'Fall with severe bleeding', href: '/emt-scenario-practice.html?case=trauma-bleeding', tag: 'Featured scenario' },
+    { id: 'asthma', label: 'Respiratory Distress', href: '/patient-simulator-v3/', tag: 'Medical scenario' },
+    { id: 'stroke', label: 'Stroke assessment', href: '/vitals/stroke.html', tag: 'Medical scenario' },
+    { id: 'hypoglycemia', label: 'Altered Mental Status', href: '/emt-scenario-practice.html?case=low-glucose', tag: 'Medical scenario' },
+    { id: 'trauma', label: 'Trauma decision practice', href: '/emt-scenario-practice.html?case=trauma-bleeding', tag: 'Trauma scenario' },
+    { id: 'pediatric', label: 'Child after a seizure', href: '/emt-scenario-practice.html?case=pediatric-seizure', tag: 'Pediatric scenario' }
   ];
 
   const NREMT_TOPICS = [
@@ -30,7 +30,7 @@
     { label: 'Trauma', href: '/quiz/emt_quiz.html?topic=Trauma', study: '/trauma-training.html' },
     { label: 'Medical', href: '/quiz/emt_quiz.html?topic=Medical%20Emergencies', study: '/medication-training.html' },
     { label: 'Operations', href: '/quiz/emt_quiz.html?topic=EMS%20Operations', study: '/nremt-skill-sheets.html' },
-    { label: 'OB/GYN', href: '/quiz/emt_quiz.html?topic=Obstetrics%20%26%20Gynecology', study: '/APGAR/' }
+    { label: 'OB/GYN', href: '/quiz/emt_quiz.html?topic=Obstetrics%20%26%20Gynecology', study: '/apgar/' }
   ];
 
   function dayIndex() {
