@@ -773,7 +773,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <p id="appearance"></p><details id="patientTextAlternative" hidden><summary>Text alternative for patient observation</summary><p id="patientTextCue"></p></details>
 <button id="openExam" aria-haspopup="dialog">Physical exam <span>Body map →</span></button>
 <button id="openFocusedAssessment" aria-haspopup="dialog">Focused assessments <span>History · Neuro · Mental status →</span></button>
-<dialog id="fieldAssessment" aria-labelledby="fieldAssessmentTitle"><header class="assessment-header"><div><small>MEDIC 2 · ASSESS</small><h2 id="fieldAssessmentTitle">Patient assessment</h2></div><div class="assessment-header-actions"><strong id="assessmentClock" aria-label="Simulated call time"></strong><button type="button" id="assessmentOverview" hidden>Overview</button><button type="button" id="closeFieldAssessment" aria-label="Back to care">Done</button></div></header><div id="fieldObservationRows"></div></dialog><dialog id="focusAssessment" aria-labelledby="focusTitle"><div class="row"><h2 id="focusTitle">Focused assessments</h2><button id="closeFocusedAssessment">Back to care</button></div>
+<dialog id="fieldAssessment" aria-labelledby="fieldAssessmentTitle"><div class="assessment-header"><div><small>MEDIC 2 · ASSESS</small><h2 id="fieldAssessmentTitle">Patient assessment</h2></div><div class="assessment-header-actions"><strong id="assessmentClock" aria-label="Simulated call time"></strong><button type="button" id="assessmentOverview" hidden>Overview</button><button type="button" id="closeFieldAssessment" aria-label="Back to care">Done</button></div></div><div id="fieldObservationRows"></div></dialog><dialog id="focusAssessment" aria-labelledby="focusTitle"><div class="row"><h2 id="focusTitle">Focused assessments</h2><button id="closeFocusedAssessment">Back to care</button></div>
 <p class="muted">Choose a focused assessment based on the call. Do not delay urgent care to complete an unnecessary checklist.</p>
 <div class="focus-options"><button type="button" data-open-history="sample">SAMPLE history <small>Ask through Talk</small></button><button type="button" data-open-history="opqrst">OPQRST symptom assessment <small>Ask through Talk</small></button><button type="button" data-open-history="stroke">Stroke history &amp; timing <small>Talk with patient or friend</small></button><button type="button" id="showStrokeExam">Stroke screen <small>Face · arms · speech</small></button><button type="button" id="showMentalExam">Mental status <small>Responsiveness &amp; orientation</small></button></div>
 <section id="focusStrokePanel" hidden aria-labelledby="strokeScreenHeading"><h3 id="strokeScreenHeading">Focused stroke screen • face, arms, speech</h3><p id="strokeRecordCount" role="status"></p><div id="focusStrokeChecks"></div></section><section id="focusMentalPanel" hidden aria-labelledby="mentalHeading"><h3 id="mentalHeading">Mental status</h3><button type="button" data-open-history="mental">Speak with patient • orientation</button><div id="focusMentalChecks"></div><p id="mentalRecordCount" role="status"></p></section></dialog>
@@ -869,7 +869,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </dialog>
 
 <dialog id="instrument" aria-labelledby="testName">
-<header class="assessment-device-header"><h2 id="testName"></h2><button type="button" id="abandon">Back</button></header>
+<div class="assessment-device-header"><h2 id="testName"></h2><button type="button" id="abandon">Back</button></div>
 <form id="measurement">
 <div id="device"></div>
 <p id="display"></p>
@@ -877,7 +877,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </form>
 </dialog>
 <dialog id="pulseDialog"  aria-labelledby="pulseTitle">
-<header class="assessment-device-header"><h2 id="pulseTitle">Radial pulse</h2><button type="button" id="cancel">Back</button></header>
+<div class="assessment-device-header"><h2 id="pulseTitle">Radial pulse</h2><button type="button" id="cancel">Back</button></div>
 <p>Count the pulses for 15 seconds and multiply by four. Observe the spacing of the beats; document the rhythm you observed.</p>
 <div id="beat" aria-hidden="true"></div>
 <p id="countdown" role="status">Ready to count</p>
