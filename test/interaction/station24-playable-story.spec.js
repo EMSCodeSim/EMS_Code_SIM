@@ -1,7 +1,7 @@
 'use strict';
 const { test, expect } = require('@playwright/test');
 
-const episodes=[{n:1,next:3,choices:[0,1]},{n:2,next:2,choices:[0,2]},{n:3,next:3,choices:[1,2]},{n:4,next:3,choices:[0,1]},{n:5,next:3,choices:[2,0]}];
+const episodes=[{n:1,next:3,choices:[0,1]},{n:2,next:2,choices:[0,2]},{n:3,next:3,choices:[1,2]},{n:4,next:3,choices:[0,1]},{n:5,next:3,choices:[2,0]},{n:6,next:3,choices:[1,2]}];
 test('interactive story checkpoints unlock only after the crew decisions, with read-only and replay modes',async({page})=>{
   for(const e of episodes){
     await page.goto('/stories/station-24/episode-'+e.n+'/?play=1');
@@ -118,4 +118,47 @@ test('story hub links, viewport layout and keyboard navigation',async({page})=>{
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.goto('/harbor-city.html');
   await expect(page.locator('a[href="/stories/station-24/"]').first()).toBeVisible();
+});
+
+test('holiday companion is optional, returns to the exact story checkpoint, and records only completed assignments',async({page})=>{
+  await page.goto('/stories/station-24/episode-6/?play=1');
+  await expect(page.locator('#chapter-3')).toBeHidden();
+  await page.getByRole('link',{name:/Optional parallel assignment: Unit 24/}).click();
+  await expect(page).toHaveURL(/harbor-holiday-shift\.html\?story=holiday-shift-listen/);
+  await expect(page.locator('#story-return')).toBeHidden();
+  await page.locator('#start').click();
+  await page.locator('#choices button').nth(0).click();
+  await expect(page.locator('#feedback')).toContainText('Try a different response');
+  await expect(page.locator('#next')).toBeHidden();
+  expect(await page.evaluate(()=>localStorage.getItem('emscodesim.harbor-city.holiday.v1'))).toBeNull();
+  for(const i of [1,2,0]){await page.locator('#choices button').nth(i).click();await page.locator('#next').click();}
+  await expect(page.locator('#result')).toBeVisible();
+  await expect(page.locator('#save-status')).toContainText('Completed 1 time');
+  await expect(page.locator('#story-return')).toBeVisible();
+  await page.locator('#story-return').click();
+  await expect(page).toHaveURL(/episode-6\/\?play=1#chapter-2$/);
+  await expect(page.locator('#chapter-3')).toBeHidden();
+  await page.locator('.s24-choice').nth(1).click();
+  await page.getByRole('button',{name:'Next decision'}).click();
+  await page.locator('.s24-choice').nth(2).click();
+  await page.getByRole('button',{name:'Complete assignment'}).click();
+  await expect(page.locator('#chapter-3')).toBeVisible();
+  await page.getByRole('button',{name:'Continue the story'}).click();
+  await expect(page).toHaveURL(/#chapter-3$/);
+  await page.reload();
+  await expect(page.locator('#chapter-6')).toBeVisible();
+  for(const image of await page.locator('main img').all()){
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(()=>image.evaluate(x=>x.complete && x.naturalWidth>0)).toBe(true);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.goto('/harbor-city.html');
+  await page.getByRole('link',{name:'Play holiday check-in'}).click();
+  await page.locator('#start').click();
+  for(const i of [1,2,0]){await page.locator('#choices button').nth(i).click();await page.locator('#next').click();}
+  await expect(page.locator('#story-return')).toBeHidden();
+  await expect(page.locator('#save-status')).toContainText('Completed 2 times');
+  await page.locator('#replay').click();
+  await expect(page.locator('#result')).toBeHidden();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('emscodesim.harbor-city.holiday.v1')))).toBe(2);
 });
