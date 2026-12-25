@@ -10,6 +10,7 @@ function fieldMode(){return fieldModeSelector.value;}
 function applyFieldMode(change=false){
   if(typeof selectArea==='function'&&byId('action-primary'))selectArea('contact');
   document.body.classList.toggle('independent',fieldMode()==='independent');
+  byId('modeDescription').textContent=fieldMode()==='independent'?'Choose your own assessments and decisions, without suggested questions.':'Optional question ideas and guided primary assessment.';
   if(change){const url=new URL(location.href);url.searchParams.set('mode',fieldMode());history.replaceState(null,'',url);}
 }
 fieldModeSelector.addEventListener('change',()=>applyFieldMode(true));applyFieldMode();
@@ -56,20 +57,21 @@ function updateWorkspace(){
   byId('treatmentCheck').hidden=(call.started.oxygen===undefined&&call.started.bronchodilator===undefined)||(fieldMode()==='independent'&&dock.querySelector('[data-area=bag]').getAttribute('aria-pressed')!=='true');
   byId('manage').hidden=false;byId('manage').disabled=Boolean(call.finished||call.stopped||call.bvm);
   for(const b of dock.querySelectorAll('[data-workspace]'))b.disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);
-  byId('openTalk').disabled=false;syncPatientViewNotice();
+  byId('openTalk').disabled=false;byId('backToPatient').disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);syncPatientViewNotice();
 }
 for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=()=>{
   if(call.finished||call.bvm?.inhale)return;
   const target=button.dataset.workspace;
   if(target==='talk'){byId('openTalk').click();return;}
   if(target==='assess'&&fieldMode()==='independent'){selectArea('contact');openFieldAssessment();return;}
-  if(target==='chart'){selectDockWorkspace('chart');byId('chartDetails').open=true;byId('fieldChart').scrollIntoView({block:'nearest'});return;}
+  if(target==='chart'){selectDockWorkspace('chart');byId('chartDetails').open=true;byId('fieldChart').scrollIntoView({block:matchMedia('(max-width:739px)').matches?'start':'nearest'});return;}
   if(target==='transport'){selectArea('crew');selectDockWorkspace('transport');if(call.trip){if(call.time>=call.trip.due)byId('toHandoff').click();else byId('trip').scrollIntoView({block:'start'});}else byId('action-transport').click();return;}
-  selectArea(target==='assess'?'contact':target);byId('areaTitle').scrollIntoView({block:'center'});
+  selectArea(target==='assess'?'contact':target);byId(target==='crew'?'partnerBar':'areaHeading').scrollIntoView({block:matchMedia('(max-width:739px)').matches?'start':'nearest'});
 };
 const dockObserver=new MutationObserver(updateWorkspace);dockObserver.observe(byId('scene'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('careView'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('talkBadge'),{attributes:true,childList:true,subtree:true});
 new MutationObserver(updateDockStatus).observe(byId('clock'),{childList:true,characterData:true,subtree:true});
 selectDockWorkspace('assess');updateWorkspace();
+byId('openPatientAssessment').onclick=()=>dock.querySelector('[data-workspace=assess]').click();
 // Repeatable manual primary assessment. Existing authored cues only; the
 // student's own notes are stored locally and are not transmitted to AI.
 const fieldParts=[['airway','Airway','head','airway'],['breathing','Breathing effort','chest','effort'],['circulation','Circulation • skin & pulse','limbs','quality']];
@@ -228,8 +230,8 @@ function assessmentShortcut(zone,label,id,region=null,description=''){
 function renderAssessmentOverview(content){
   const overview=item(content,'div','');overview.className='assessment-overview';
   if(lastAssessmentSave){const status=item(overview,'div',lastAssessmentSave);status.className='assessment-saved';status.setAttribute('role','status');}
-  item(overview,'h3','Choose an assessment or tool');
-  item(overview,'p','Choose an observation or a tool. Only recorded findings populate the chart.');
+  item(overview,'h3','Assessment tools');
+  item(overview,'p','Only the findings you record populate the chart.');
   const group=(title)=>{const section=item(overview,'section','');section.className='assessment-tool-group';item(section,'h3',title);const grid=item(section,'div','');grid.className='assessment-tool-grid';return grid;};
   const vitals=group('Vital signs');
   for(const [label,id,region] of [['Count respirations','respirations','chest'],['Count radial pulse','radial','limbs'],['Manual blood pressure','bp','limbs'],['Pulse oximeter','monitor','limbs'],['Capnography','capno'],['Temperature','bodytemp'],['Blood glucose','glucose']])assessmentShortcut(vitals,label,id,region);

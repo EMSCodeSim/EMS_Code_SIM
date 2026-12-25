@@ -125,6 +125,7 @@ function selectArea(area) {
   const keys=independent?allKeys.filter(k=>!(['history','reassess'].includes(k)||(k==='primary'&&area==='contact')||(k==='transport'&&area==='crew'))):allKeys;
   byId('areaTitle').textContent = independent&&area==='contact'?'Patient care':title;
   byId('areaTitle').parentElement.hidden=independent&&!keys.length;
+  byId('contactWorkspaceHint').hidden=!(independent&&area==='contact');
   byId('controls').classList.toggle('bag',area === 'bag');
   for (const button of document.querySelectorAll('[data-area]')) {
     button.setAttribute('aria-pressed',String(button.dataset.area === area));
@@ -270,10 +271,10 @@ for (const button of document.querySelectorAll('[data-area]')) {
 }
 selectArea('contact');
 byId("backToPatient").onclick = () => {
-  if (byId("regions").hidden) stopViewing();
-  const target = byId("regions").querySelector("[aria-pressed=true]") || byId("regions").querySelector("button");
+  if(call.finished||call.stopped||call.bvm||byId('careView').hidden)return;
+  const target=byId('patientTitle');
+  target.scrollIntoView({block:'start'});
   target.focus({preventScroll:true});
-  byId("scene").scrollIntoView({block:"start"});
 };
 byId('openTalk').onclick=()=>{if(call.bvm?.inhale)return;if(byId('regions').hidden)stopViewing();openInterview();};
 byId('finish').onclick = () => finishCall(false);

@@ -701,6 +701,53 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
  #radioForm #radioEta{grid-column:1;margin:4px 0}
 }
 @media(max-width:400px){.report-evidence .evidence-grid{grid-template-columns:1fr}}
+
+/* First-time use: put the start action ahead of optional configuration,
+   make the patient view reachable from anywhere, and align workspace landings. */
+#dispatch{margin:14px auto 22px;padding:clamp(16px,3vw,30px)}
+#dispatch #message{margin:8px 0 10px;line-height:1.5}
+#dispatch #modeControl{margin:10px 0 8px;padding:10px}
+#modeControl select{margin:4px 0 5px}
+#modeDescription{display:block;color:#b4d1df;line-height:1.35;font-size:.84rem}
+#dispatch .dispatch-clock-note{font-size:.87rem;margin:5px 0 8px}
+#dispatch #arrive{width:100%;min-height:49px;margin:3px 0 6px;font-size:1.06rem}
+#dispatch #howToPlay,#dispatch #reactiveLab{margin:5px 0}
+#dispatch #howToPlay summary,#dispatch #reactiveLab summary{padding:6px 0;cursor:pointer;color:#9ddcf8}
+#dispatch #howToPlay ul{margin:5px 0 8px;padding-left:20px;font-size:.86rem;color:#b8d5e4}
+#survey #waitSceneSafety{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:7px;padding:8px 10px}
+#survey #waitSceneSafety[hidden]{display:none!important}
+#survey #waitSceneSafety small{display:inline;margin:0;font-size:.78rem}
+#contactWorkspaceHint{padding:0 0 8px;margin:0 0 8px;border-bottom:1px solid #33536b}
+#contactWorkspaceHint[hidden]{display:none!important}
+#contactWorkspaceHint p{font-size:.83rem;line-height:1.35;margin:5px 0 0;color:#b5d1e2}
+#openPatientAssessment{width:100%;min-height:46px}
+#workspaceDock #dockStatus{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:6px;min-width:155px;padding:0 3px}
+#dockStatus .dock-readout{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;min-width:0}
+#workspaceDock #backToPatient{display:flex;flex:0 0 auto;min-height:44px;min-width:60px;align-items:center;justify-content:center;padding:4px 7px;font-size:.75rem;color:#9ee9dc;background:#17374b;border:1px solid #4b7485;border-radius:7px;white-space:nowrap}
+#workspaceDock #backToPatient:disabled{opacity:.48}
+#patientTitle,#areaHeading,#partnerBar,#fieldChart,#trip{scroll-margin-top:80px}
+#areaHeading[hidden]{display:none!important}
+.assessment-overview>p{margin:0 0 2px;font-size:.83rem}
+@media(max-width:739px){
+ #dispatch{margin:10px auto 14px;padding:14px}
+ #dispatch .tag{font-size:.7rem;letter-spacing:.07em}
+ #dispatch h1{font-size:1.55rem;margin:6px 0}
+ #dispatch #message{font-size:.95rem;line-height:1.43}
+ #dispatch #playDispatch{min-height:44px;font-size:.9rem}
+ #dispatch .dispatch-clock-note{font-size:.8rem}
+ #dispatch #modeControl{padding:8px;margin:8px 0 6px}
+ #modeDescription{font-size:.8rem}
+ #workspaceDock #dockStatus{height:44px;padding:0 7px}
+ #dockStatus .dock-readout{flex:1;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:wrap;line-height:1.15}
+ #dockStatus #dockTask,#dockStatus #dockView{margin-left:0;font-size:.66rem}
+ #dockStatus #dockView{white-space:normal}
+ #workspaceDock #backToPatient{min-height:44px;padding:3px 7px;font-size:.74rem}
+ #scene:not([hidden]){padding-bottom:118px}
+ html{scroll-padding-bottom:122px}#careView button{scroll-margin-bottom:120px}.bag-meta #bagTop.floating{bottom:114px}
+ #patientTitle,#areaHeading,#partnerBar,#fieldChart,#trip{scroll-margin-top:8px}
+}
+@media(min-width:341px) and (max-width:650px){#survey .surveyActions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}#survey .surveyActions #contactNow,#survey .surveyActions #waitSceneSafety{margin:0;min-height:54px;font-size:.88rem;padding:7px}#survey #waitSceneSafety{flex-wrap:wrap;gap:2px 5px}#survey #waitSceneSafety small{font-size:.72rem}#survey .surveyActions #contactNow:only-child{grid-column:1/-1}#survey .surveyActions:has(#waitSceneSafety[hidden]) #contactNow{grid-column:1/-1}}
+@media(max-width:340px){#scene:not([hidden]){padding-bottom:156px}html{scroll-padding-bottom:160px}#careView button{scroll-margin-bottom:160px}.bag-meta #bagTop.floating{bottom:157px}#dockStatus .dock-readout{gap:3px}#workspaceDock #backToPatient{min-width:57px}}
 </style>
 </head>
 <body>
@@ -717,12 +764,12 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <p id="message"></p>
 <p id="legacyCaseNotice" hidden class="lab-notice">The earlier patient simulator case selected by this link has not been migrated to Medic 2. You can start the current breathing difficulty call here or <a style="color:#65ebcf" href="/emt-scenario-practice.html">choose a guided medical or trauma decision case</a>. </p><p id="legacyResumeNotice" hidden class="lab-notice">Saved attempts in earlier versions cannot resume in Medic 2. Start a new call here; existing browser records have not been deleted.</p>
 <button id="playDispatch">Play radio dispatch</button>
-<p class="muted">Lead the call from dispatch to handoff. Actions advance the clock; reading and replaying clips do not.</p>
-<div id="modeControl"><label for="fieldMode">How do you want to train?</label><select id="fieldMode"><option value="independent">Independent field assessment • no suggested questions</option><option value="learning">Learning • optional question ideas and guided ABC</option></select></div><details id="reactiveLab"><summary>Case options</summary><p class="muted">Standard case or experimental variants (not clinically validated).</p><label>Reproducible case variant<select id="reactiveVariant"><option value="">Standard reviewed scenario</option><option value="A">Lab case A</option><option value="B">Lab case B</option><option value="C">Lab case C</option></select></label><div id="instructorShare"><button id="copyCaseLink" type="button">Copy assignment link</button><p id="copyCaseStatus" role="status"></p></div></details><p id="reactiveNotice" hidden class="lab-notice">Experimental case • clinical review required.</p><button id="arrive" class="primary" disabled>Arrive and survey scene →</button>
+<p class="muted dispatch-clock-note">Actions advance the clock. Reading and replaying do not.</p>
+<div id="modeControl"><label for="fieldMode">Training mode</label><select id="fieldMode" aria-describedby="modeDescription"><option value="independent">Independent practice</option><option value="learning">Guided learning</option></select><small id="modeDescription">Choose your own assessment and decisions, without suggested questions.</small></div><button id="arrive" class="primary" disabled>Arrive at scene →</button><details id="howToPlay"><summary>How to use the simulator</summary><ul><li>Tap scene or patient markers to inspect.</li><li>Use Assess, Talk, Equipment, Crew, Transport and Chart to move between tools in any order.</li><li>Record your own observations. Patient returns to the current patient view.</li></ul></details><details id="reactiveLab"><summary>Case options</summary><p class="muted">Standard case or experimental variants (not clinically validated).</p><label>Reproducible case variant<select id="reactiveVariant"><option value="">Standard reviewed scenario</option><option value="A">Lab case A</option><option value="B">Lab case B</option><option value="C">Lab case C</option></select></label><div id="instructorShare"><button id="copyCaseLink" type="button">Copy assignment link</button><p id="copyCaseStatus" role="status"></p></div></details><p id="reactiveNotice" hidden class="lab-notice">Experimental case • clinical review required.</p>
 </section>
 <section id="survey" hidden aria-labelledby="surveyTitle">
 <div class="row"><h1 id="surveyTitle" tabindex="-1">South pavilion</h1><span id="surveyClock"></span></div>
-<div id="surveyTools"><small>Tap a marker to inspect. New checks take 5 seconds. Reviews take no time.</small><button id="toggleLabels" aria-controls="park" aria-pressed="true">Hide labels</button></div>
+<div id="surveyTools"><small>Tap a marker. New checks +5s; repeat views are free.</small><button id="toggleLabels" aria-controls="park" aria-pressed="true">Hide labels</button></div>
 <div id="park" role="group" aria-label="Riverside Park from the arriving medic’s perspective">
 <img id="parkPhoto" width="1536" height="1024" src="park-arrival.webp" alt="A woman leans forward on a bench. Three people stand near the path to the ambulance.">
 <button data-check="environment" style="left:11%;top:24%">Field</button>
@@ -745,7 +792,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="scene" hidden>
 <div class="row"><h1 id="locationLabel">South pavilion</h1><span id="clock"></span></div>
 <nav id="callProgress" aria-label="Call phase"><span data-phase="contact">Patient contact</span><span data-phase="transport">Transport</span><span data-phase="hospital">Hospital</span></nav>
-<nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equipment</span></button><button type="button" data-workspace="crew" data-area="crew"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 10a3 3 0 1 0 0-6 3 3 0 1 0 0 6zm-6 9v-3a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v3M15 4a3 3 0 0 1 0 6m1 2a5 5 0 0 1 5 5v2"/></svg><span class="dock-label">Crew</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
+<nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><div class="dock-readout"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button id="backToPatient" type="button" aria-label="Return to patient view">Patient ↑</button></div><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equipment</span></button><button type="button" data-workspace="crew" data-area="crew"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 10a3 3 0 1 0 0-6 3 3 0 1 0 0 6zm-6 9v-3a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v3M15 4a3 3 0 0 1 0 6m1 2a5 5 0 0 1 5 5v2"/></svg><span class="dock-label">Crew</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
 <dialog id="interview" aria-labelledby="talkTitle">
 <div class="row"><h2 id="talkTitle">Call communication</h2><button id="leaveTalk">Back to care</button></div>
 <div class="people" role="group" aria-label="Choose who to ask">
@@ -838,7 +885,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </section>
 <div class="split" id="careView">
 <article class="bedside">
-<div class="row"><h2 id="patientTitle">Patient contact</h2><button id="watch">▶︎ Watch patient</button></div>
+<div class="row"><h2 id="patientTitle" tabindex="-1">Patient contact</h2><button id="watch">▶︎ Watch patient</button></div>
 <p id="patientViewNotice" hidden role="status">Patient view updated</p><div id="portrait">
 <video id="clip" playsinline muted preload="auto" aria-label="Patient seated on a park bench"></video>
 <img id="patientStill" alt="">
@@ -916,6 +963,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </article>
 <section class="workspace">
 
+<div id="contactWorkspaceHint" hidden><button type="button" class="primary" id="openPatientAssessment">Open patient assessment</button><p>Use body markers or workspace buttons in any order.</p></div>
 <div id="partnerBar">
 <div><span class="tag">EMT partner</span><p role="status" id="partnerStatus">Available</p></div>
 <button id="manage" aria-haspopup="dialog">Assign task</button>
@@ -930,9 +978,9 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 
 <button hidden id="assistBvm" class="primary">Assist breathing • BVM</button>
 <div id="finding"  role="status"></div>
-<div class="row"><h2 id="areaTitle"></h2><button id="backToPatient">↑ Patient</button></div>
+<div class="row" id="areaHeading"><h2 id="areaTitle"></h2></div>
 <div id="controls" role="group" aria-labelledby="areaTitle"><div id="bagInventory" hidden>
-<div class="bag-top"><label for="bagSearch">Find equipment or medication</label><div class="bag-search-row"><input id="bagSearch" type="search" autocomplete="off" placeholder="Search bag…" maxlength="80"><button id="bagClear" type="button">Clear</button></div><div id="bagCategories" role="group" aria-label="Bag categories"></div><div class="bag-meta"><p id="bagCount" role="status"></p><button id="bagTop" type="button">↑ Categories</button></div></div>
+<div class="bag-top"><label for="bagSearch">Search equipment or choose a category</label><div class="bag-search-row"><input id="bagSearch" type="search" autocomplete="off" placeholder="Search bag…" maxlength="80"><button id="bagClear" type="button">Clear</button></div><div id="bagCategories" role="group" aria-label="Bag categories"></div><div class="bag-meta"><p id="bagCount" role="status"></p><button id="bagTop" type="button">↑ Categories</button></div></div>
 <div id="bagItems"></div><p id="bagEmpty" hidden>No matching items. Try another term.</p>
 </div></div><dialog id="aedPracticeDialog" aria-labelledby="aedPracticeTitle"><div class="row"><h2 id="aedPracticeTitle">AED &amp; pads</h2><button id="closeAedPractice" type="button">Back to bag</button></div><p class="tag">Independent manikin skills station</p><div id="aedPracticeBody"></div><button id="recordAedIntent" type="button">Record intended patient use</button></dialog><dialog id="bagItemDialog" aria-labelledby="bagItemName"><p class="tag" id="bagItemCategory"></p><h2 id="bagItemName"></h2><p id="bagItemInfo"></p><button id="bagDecisionToggle" type="button">Record intended patient use</button><div id="bagDecisionPanel" hidden><h3 tabindex="-1">Patient-care decision</h3><p>This tool has no patient-use simulation for this call. Recording your intended setup advances the call by 15 simulated seconds. No treatment is delivered or credited.</p><fieldset id="bagDecisionReasons"><legend>Why are you selecting it?</legend><label><input name="bagReason" type="radio" value="Assessment / monitoring"> Assessment / monitoring</label><label><input name="bagReason" type="radio" value="Treatment / support"> Treatment / support</label><label><input name="bagReason" type="radio" value="Preparing for a possible need"> Preparing for a possible need</label><label><input name="bagReason" type="radio" value="Unsure / other"> Unsure / other</label></fieldset><div class="bag-decision-actions"><button type="button" id="bagDecisionCancel">Back to trainer</button><button type="button" class="primary" id="bagDecisionCommit" disabled>Record setup attempt • +15s</button></div></div><div id="equipmentPracticeBody"></div><button type="button" id="closeBagItem">Back to bag</button></dialog>
 <div id="responsePanel" hidden aria-live="polite"></div>
