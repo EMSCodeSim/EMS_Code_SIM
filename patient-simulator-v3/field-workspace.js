@@ -22,7 +22,7 @@ function viewKey(visual){return visual.photo+'|'+(visual.video||'still');}
 function syncPatientViewNotice(){
   const active=Boolean(unseenPatientView)&&fieldMode()==='independent'&&!call.finished&&!call.stopped&&!call.bvm&&!byId('scene').hidden&&!byId('careView').hidden;
   const nav=dock.querySelector('[data-workspace=assess]');
-  byId('patientViewNotice').hidden=!active;nav.dataset.viewChange=String(active);nav.setAttribute('aria-label',active?'Assess, new patient view':'Assess');
+  byId('patientViewNotice').hidden=!active;byId('dockView').hidden=!active;nav.dataset.viewChange=String(active);nav.setAttribute('aria-label',active?'Assess, new patient view':'Assess');
 }
 function trackPatientView(state){
   // Only changes in the actual visible assets can trigger this notice. No
@@ -38,7 +38,20 @@ function acknowledgePatientView(visual,observedAt=call.time){
   syncPatientViewNotice();
 }
 byId('patientTextAlternative').addEventListener('toggle',()=>{if(byId('patientTextAlternative').open)acknowledgePatientView();});
+function updateDockStatus(){
+  byId('dockClock').textContent='+'+stamp(call.time);
+  const arrived=Boolean(call.trip&&call.time>=call.trip.due);
+  byId('dockPhase').textContent=arrived?'At hospital':call.trip?'ETA '+stamp(Math.max(0,call.trip.due-call.time)):call.bvm?'Ventilation':'On scene';
+  dock.querySelector('[data-workspace=transport] .dock-label').textContent=arrived?'Handoff':'Transport';
+  const task=byId('dockTask');
+  task.hidden=!call.pending;
+  task.textContent=call.pending?'Partner • '+Math.max(0,call.pending.due-call.time)+'s':'';
+}
+function selectDockWorkspace(target){
+  for(const b of dock.querySelectorAll('button[data-workspace]'))b.setAttribute('aria-current',String(b.dataset.workspace===target));
+}
 function updateWorkspace(){
+  updateDockStatus();
   dock.hidden=byId('scene').hidden||call.finished;
   byId('treatmentCheck').hidden=(call.started.oxygen===undefined&&call.started.bronchodilator===undefined)||(fieldMode()==='independent'&&dock.querySelector('[data-area=bag]').getAttribute('aria-pressed')!=='true');
   byId('manage').hidden=false;byId('manage').disabled=Boolean(call.finished||call.stopped||call.bvm);
@@ -47,16 +60,16 @@ function updateWorkspace(){
 }
 for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=()=>{
   if(call.finished||call.bvm?.inhale)return;
-  for(const b of dock.querySelectorAll('button'))b.setAttribute('aria-current',String(b===button));
   const target=button.dataset.workspace;
   if(target==='talk'){byId('openTalk').click();return;}
   if(target==='assess'&&fieldMode()==='independent'){selectArea('contact');openFieldAssessment();return;}
-  if(target==='chart'){byId('chartDetails').open=true;byId('fieldChart').scrollIntoView({block:'nearest'});return;}
-  if(target==='transport'){selectArea('crew');if(call.trip){byId('trip').scrollIntoView({block:'start'});}else byId('action-transport').click();return;}
+  if(target==='chart'){selectDockWorkspace('chart');byId('chartDetails').open=true;byId('fieldChart').scrollIntoView({block:'nearest'});return;}
+  if(target==='transport'){selectArea('crew');selectDockWorkspace('transport');if(call.trip){if(call.time>=call.trip.due)byId('toHandoff').click();else byId('trip').scrollIntoView({block:'start'});}else byId('action-transport').click();return;}
   selectArea(target==='assess'?'contact':target);byId('areaTitle').scrollIntoView({block:'center'});
 };
 const dockObserver=new MutationObserver(updateWorkspace);dockObserver.observe(byId('scene'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('careView'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('talkBadge'),{attributes:true,childList:true,subtree:true});
-updateWorkspace();
+new MutationObserver(updateDockStatus).observe(byId('clock'),{childList:true,characterData:true,subtree:true});
+selectDockWorkspace('assess');updateWorkspace();
 // Repeatable manual primary assessment. Existing authored cues only; the
 // student's own notes are stored locally and are not transmitted to AI.
 const fieldParts=[['airway','Airway','head','airway'],['breathing','Breathing effort','chest','effort'],['circulation','Circulation • skin & pulse','limbs','quality']];

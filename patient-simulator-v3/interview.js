@@ -49,6 +49,7 @@ const reviewTopics = {
 };
 const witness = {trigger:0,rescue:1,baseline:2};
 let speaker = 'Patient';
+const talkDrafts = new Map();
 const contacts = {'Patient':'askPatient','Friend':'askFriend','Partner':'askPartner','Dispatch':'askDispatch','Fire crew':'askFire'};
 const allTalk = [];
 const unsolicited = new Set();
@@ -134,10 +135,20 @@ function draftConversationQuestion(question,topic){
   if(aiPending||call.stopped||call.bvm||call.finished)return;
   const input=byId('question');input.value=question;input.dataset.draftText=question;input.dataset.draftTopic=topic||'';input.focus();
 }
+function saveTalkDraft(){
+  const input=byId('question');
+  if(input.value.trim()){
+    talkDrafts.set(speaker,{text:input.value,topic:input.dataset.draftText===input.value?input.dataset.draftTopic:null});
+  }else talkDrafts.delete(speaker);
+}
 function chooseSpeaker(name) {
+  if(byId('interview').open)saveTalkDraft();
   clearTalkOrder();
   speaker = name;
-  delete byId('question').dataset.draftText;delete byId('question').dataset.draftTopic;
+  const input=byId('question'),draft=talkDrafts.get(name);
+  delete input.dataset.draftText;delete input.dataset.draftTopic;
+  input.value=draft?.text||'';
+  if(draft?.topic){input.dataset.draftText=draft.text;input.dataset.draftTopic=draft.topic;}
   const friend = speaker === 'Friend';
   const nonPatient = ['Partner','Dispatch','Fire crew'].includes(speaker);
   for(const [name,id] of Object.entries(contacts)) byId(id).setAttribute('aria-pressed',String(speaker===name));
@@ -221,7 +232,7 @@ function proposeTalkOrder(question,explicitKey){
   if(call.pending||call.started[key]!==undefined||call.stopped||call.bvm||call.finished){
     appendTalk('You',question,call.time,'question');appendTalk('Partner',call.pending?'I am already on an assignment. Cancel it or wait for my report.':'That task is unavailable or already started.',call.time,'reply');return true;
   }
-  pendingTalkOrder={question,key};byId('talkOrderText').textContent='Confirm partner task: '+partnerTasks[key][0]+(key==='oxygen'?' (choose and verify equipment next)':' • '+partnerTasks[key][1]+' simulated seconds, concurrent with your actions.');byId('talkOrder').hidden=false;return true;
+  pendingTalkOrder={question,key};byId('talkOrderText').textContent='Confirm partner task: '+partnerTasks[key][0]+(key==='oxygen'?' (choose and verify equipment next)':' • '+partnerTasks[key][1]+' simulated seconds, concurrent with your actions.');byId('talkOrder').hidden=false;byId('confirmTalkOrder').scrollIntoView({block:'center',inline:'nearest'});return true;
 }
 document.getElementById('confirmTalkOrder').onclick=()=>{
   const order=pendingTalkOrder;clearTalkOrder();if(!order||call.pending||call.started[order.key]!==undefined||call.stopped||call.bvm||call.finished)return;
@@ -283,7 +294,7 @@ function openInterview() {
   const dialog = byId('interview');
   byId('talkLocalOnly').onclick=()=>{scriptedOnly=!scriptedOnly;updateTalkMode();byId('talkAiStatus').hidden=true;};
   byId('cancelTalkAi').onclick=()=>aiPending?.abort();
-  dialog.oncancel=event=>{if(aiPending){event.preventDefault();aiPending.abort();}};
+  dialog.oncancel=event=>{if(aiPending){event.preventDefault();aiPending.abort();}else saveTalkDraft();};
   byId('askFriend').disabled = Boolean(call.started.transport);
   for(const [name,id] of Object.entries(contacts)) byId(id).onclick=()=>chooseSpeaker(name);
   unread=0;updateTalkBadge();
@@ -293,7 +304,7 @@ function openInterview() {
   byId('talkAiControls').hidden=locked;
   updateTalkMode();
   byId('suggestions').hidden=locked;
-  byId('leaveTalk').onclick = () => dialog.close();
+  byId('leaveTalk').onclick = () => {saveTalkDraft();dialog.close();};
   byId('askForm').onsubmit = async event => {
     event.preventDefault();
     const question = byId('question').value.trim();
@@ -301,18 +312,17 @@ function openInterview() {
     if(aiPending||call.finished||call.stopped||call.bvm)return;
     const input=byId('question');const draftTopic=input.dataset.draftText===question?input.dataset.draftTopic:null;
     delete input.dataset.draftText;delete input.dataset.draftTopic;
-    if(identifyingText(question)){await ask(question,null);input.value='';return;}
+    if(identifyingText(question)){talkDrafts.delete(speaker);await ask(question,null);input.value='';return;}
     clearTalkOrder();
-    if(proposeTalkOrder(question)){input.value='';return;}
+    if(proposeTalkOrder(question)){talkDrafts.delete(speaker);input.value='';return;}
     const role=speaker;
     const parts=crewRole(role)?[question]:question.match(/[^?]+(?:\?|$)/g)?.map(p=>p.trim()).filter(Boolean)||[question];
     if(parts.length>3){byId('talkAiStatus').hidden=false;byId('talkAiStatus').textContent='Ask up to three questions at a time.';return;}
-    input.value='';
+    talkDrafts.delete(role);input.value='';
     for(const part of parts){if(!dialog.open||call.stopped||call.bvm||call.finished||speaker!==role)break;await ask(part,parts.length===1&&draftTopic?draftTopic:topicFor(part,role));}
 
   };
   chooseSpeaker('Patient');
-  byId('question').value = '';
   byId('talkQuestionIdeas').open=false;byId('focusHistoryTools').open=false;
   dialog.showModal();
   byId('dialogue').scrollTop = byId('dialogue').scrollHeight;

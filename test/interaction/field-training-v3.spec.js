@@ -1092,6 +1092,10 @@ test('transport preserves care, requires a manual exam and records a simulated r
   await expect(page.locator('#eta')).toHaveText('Arrived 04:40');
   await expect(page.locator('#ride')).toBeHidden();
   await expect(page.locator('#appearance')).toContainText('longer sentences');
+  await expect(page.locator('#dockPhase')).toHaveText('At hospital');
+  await expect(page.locator('[data-workspace=transport]')).toContainText('Handoff');
+  await page.click('[data-workspace=transport]');
+  await expect(page.locator('#handoff')).toBeFocused();
   await page.click('#toHandoff');
   await expect(page.locator('#handoff')).toBeFocused();
   await photo.evaluate(img=>img.decode());

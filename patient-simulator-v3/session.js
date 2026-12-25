@@ -139,6 +139,7 @@ function selectArea(area) {
     button.querySelector('span').textContent = typeof fieldMode==='function'&&fieldMode()==='independent'&&key==='primary'?'Inspect airway, breathing and circulation':typeof fieldMode==='function'&&fieldMode()==='independent'&&key==='reassess'?'Repeat individual observations':area === 'bag' && tools[key] ? tools[key][0] : actions[key][0];
     if(['primary','reassess'].includes(key))button.querySelector('small').textContent=typeof fieldMode==='function'&&fieldMode()==='independent'?'Choose checks':'+'+actions[key][1]+'s';
   }
+  if(typeof selectDockWorkspace==='function')selectDockWorkspace(area==='bag'?'bag':area==='crew'?'crew':'assess');
   if(typeof syncBagInventory==='function')syncBagInventory(area);
   if(typeof updateWorkspace==='function')updateWorkspace();
   if (byId('areaTitle').getBoundingClientRect().bottom > innerHeight - 100)
@@ -452,6 +453,7 @@ function updatePartner() {
     button.querySelector('small').textContent=busy?'Partner':started?'✓ '+stamp(call.started[key]):'+'+actions[key][1]+'s';
   }
   if(typeof renderTalkTasks==='function')renderTalkTasks();
+  if(typeof updateDockStatus==='function')updateDockStatus();
 }
 
 const teamDialog = byId('teamDialog');
