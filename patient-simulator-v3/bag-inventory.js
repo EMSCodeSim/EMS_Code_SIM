@@ -131,13 +131,13 @@ byId('bagDecisionCommit').onclick=()=>{
  const name=intendedBagItem,reason=byId('bagDecisionReasons').querySelector('input:checked')?.value;
  if(!name||!reason||!byId('bagItemDialog').open||call.finished||call.stopped||call.bvm)return;
  byId('bagDecisionCommit').disabled=true;
- const start=call.time,priorStage=condition(call).stage;
+ const start=call.time,priorStage=condition(call).stage,startCount=call.events.length,startSequence=call.documentationSequence||0;
  byId('bagItemDialog').close();
  // This is a fictional setup-time decision; no live treatment effects or
  // credit are invented. Existing course and concurrent tasks advance normally.
  const completed=advance(call,start+15);
  const outcome=completed?'Setup attempt recorded; no equipment or medication administered.':'Setup interrupted by a change in the simulated call; no equipment or medication administered.';
- const event={time:call.time,sceneLabel:'Equipment setup attempt — '+name,equipmentAttempt:{name,reason,start,elapsed:call.time-start,completed,priorStage},...condition(call)};
+ const event={time:call.time,sceneLabel:'Equipment setup attempt — '+name,equipmentAttempt:{name,reason,start,startCount,startSequence,elapsed:call.time-start,completed,priorStage},...condition(call)};
  call.events.push(event);
  if(completed)show(event,name+' • '+outcome,true);
  else item(byId('notes'),'li',stamp(call.time)+' • '+name+' • '+outcome);

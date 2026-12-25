@@ -498,9 +498,9 @@ byId('cancelTask').onclick = () => {
 byId('waitForTask').onclick = () => {
   const task = call.pending;
   if (!task) return;
-  const start=call.time;
+  const start=call.time,startCount=call.events.length,startSequence=call.documentationSequence||0;
   if (!advance(call,task.due)) return;
-  if(task.result)task.result.timeDecision={label:'Wait for partner report',start,elapsed:call.time-start};
+  if(task.result)task.result.timeDecision={label:'Wait for partner report',start,startCount,startSequence,elapsed:call.time-start};
   teamDialog.close();
   show(task.result,'Waited for partner report.',true);
 };

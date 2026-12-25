@@ -88,15 +88,17 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
     ['Pulse',measuredAt('pulse')],
     ['Oxygen saturation',measuredAt('spo2')],
     ['Blood pressure',measuredAt('bp')],
-    ['Mental status / orientation',observationAt(e=>e.focusMentalKey||e.speaker==='Patient'&&['name','orientationPlace','orientationTime','orientationEvent'].includes(e.topic))],
+    ['Mental status / orientation',observationAt(e=>e.focusMentalKey&&e.examId||e.speaker==='Patient'&&['name','orientationPlace','orientationTime','orientationEvent'].includes(e.topic))],
     ['History / prior inhaler use',at(checks[3]?.[1])],
     ['Repeat assessment after care',at(checks[8]?.[1])]
   ].map(([label,time])=>({label,time:Number.isFinite(time)?time:null}));
   const equipmentAttempts=events.filter(e=>e.equipmentAttempt).map(e=>{
-    const latest=new Map();
-    for(const r of readings.filter(r=>r.time<=e.equipmentAttempt.start))latest.set(r.key,r);
+    const latest=new Map(),attempt=e.equipmentAttempt;
+    const available=readings.filter(r=>r.time<=attempt.start&&(r.documentedAt??r.time)<=attempt.start&&
+      (r.documentedAfter??0)<=(attempt.startCount??Infinity)&&(r.documentedSequence??0)<=(attempt.startSequence??Infinity));
+    for(const r of available)latest.set(r.key,r);
     const known=[...latest.values()].sort((a,b)=>b.time-a.time).slice(0,5);
-    const noBleeding=readings.find(r=>r.time<=e.equipmentAttempt.start&&r.key==='survey'&&/no major external bleeding/i.test(r.value));
+    const noBleeding=available.find(r=>r.key==='survey'&&/no major external bleeding/i.test(r.value));
     const bleedingKit=/^(Tourniquet|Hemostatic gauze|Pressure dressing)$/.test(e.equipmentAttempt.name);
     return {time:e.time,...e.equipmentAttempt,afterStage:e.stage,known,contextNote:bleedingKit&&noBleeding?'Recorded primary survey noted no major external bleeding. Review the reason for selecting bleeding-control equipment.':''};
   });

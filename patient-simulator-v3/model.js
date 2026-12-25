@@ -143,11 +143,11 @@ function act(call, key) {
   if (call.bvm || call.stopped || call.finished || !Object.hasOwn(actions,key) || Object.hasOwn(call.started,key)) return;
   if (call.pending?.key === key) return;
   if (key === 'bronchodilator' && condition(call).failing) return;
-  const start=call.time;
+  const start=call.time,startCount=call.events.length,startSequence=call.documentationSequence||0;
   if (!advance(call,call.time + actions[key][1])) return;
   if (['als','oxygen','bronchodilator','transport'].includes(key)) call.started[key] = call.time;
   const event = {key, time:call.time, ...condition(call)};
-  if(key==='wait')event.timeDecision={label:'Observe / wait',start,elapsed:call.time-start};
+  if(key==='wait')event.timeDecision={label:'Observe / wait',start,startCount,startSequence,elapsed:call.time-start};
   call.events.push(event);
   return event;
 }

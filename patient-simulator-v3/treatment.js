@@ -126,7 +126,7 @@ function openTreatment(key,partner=false) {
 }
 
 function measuredBefore(treatment) {
-  const prior=observedFindings(call.events.filter(e=>e.time<treatment.time));
+  const prior=findingsThrough(observedFindings(call.events),{count:call.events.indexOf(treatment),time:treatment.time}).filter(e=>e.time<treatment.time);
   const latest=key=>prior.filter(e=>e.key===key).at(-1);
   const oxygen=latest('spo2'),pulse=latest('pulse'),breathing=latest('rr');
   return 'Before • '+(oxygen?stamp(oxygen.time)+' SpO₂ '+oxygen.value:'No baseline SpO₂')+

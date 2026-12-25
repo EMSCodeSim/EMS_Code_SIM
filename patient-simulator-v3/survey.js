@@ -91,9 +91,10 @@ for (const pin of document.querySelectorAll('[data-check]')) {
 // This case already includes the dispatch report that the caller reported no hazards.
 function waitForSceneSafety() {
   if (contactTime !== undefined || call.finished || call.stopped || discoveries.has('scene_safety_wait')) return;
+  const startCount=call.events.length,startSequence=call.documentationSequence||0;
   if (!advance(call,call.time+30)) return;
   const finding = 'Dispatch: The caller reported no hazards at the south pavilion. Reassess the scene before approaching.';
-  const event = {time:call.time,sceneLabel:'Wait for scene safety',finding,...condition(call),timeDecision:{label:'Scene safety staging',start:call.time-30,elapsed:30}};
+  const event = {time:call.time,sceneLabel:'Wait for scene safety',finding,...condition(call),timeDecision:{label:'Scene safety staging',start:call.time-30,startCount,startSequence,elapsed:30}};
   discoveries.set('scene_safety_wait',event);
   call.events.push(event);
   updatePartner();updateFieldChart();

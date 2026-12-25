@@ -97,7 +97,7 @@ function renderFocusChecks(kind,defs){
     const card=item(zone,'article','');card.className='focus-stroke-row';
     item(card,'h3',def.title);
     const last=call.events.filter(e=>e[eventKey]===def.key&&e.examId).at(-1);
-    if(last)item(card,'p',stamp(last.time)+' • Your recorded finding: '+last.focusInterpretation).className='focus-evidence';
+    if(last)item(card,'p',documentedFindingTime(last)+' • Your recorded finding: '+last.focusInterpretation).className='focus-evidence';
     const pendingKey=kind+':'+def.key,pending=focusPending.get(pendingKey);
     if(pending){
       item(card,'p',stamp(pending.time)+' • Observation: '+pending.focusCue);
@@ -107,9 +107,9 @@ function renderFocusChecks(kind,defs){
       for(const option of def.options){const choice=item(picks,'button',option);choice.type='button';choice.setAttribute('aria-label',option);choice.setAttribute('aria-pressed',String(selected===option));choice.onclick=()=>{if(call.finished||call.stopped||call.bvm)return;selected=selected===option?'':option;focusPickDrafts.set(pendingKey,selected);for(const b of picks.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent===selected));save.disabled=!selected;};}card.insertBefore(picks,save);
       save.onclick=()=>{
         if(!selected||call.finished||call.stopped||call.bvm||focusPending.get(pendingKey)!==pending)return;
-        pending.examId=kind+'-'+def.key;pending.examText=selected;pending.focusInterpretation=selected;
+        pending.examId=kind+'-'+def.key;pending.examText=selected;pending.focusInterpretation=selected;markFindingDocumented(pending);
         focusPending.delete(pendingKey);focusPickDrafts.delete(pendingKey);updateFieldChart();
-        item(byId('notes'),'li',stamp(pending.time)+' • '+def.title+' — recorded: '+selected);
+        item(byId('notes'),'li',documentedFindingTime(pending)+' • '+def.title+' — recorded: '+selected);
         renderFocusChecks(kind,defs);
       };
     }else{
@@ -139,12 +139,12 @@ function renderFocusedAssessmentReview(){
   const checks=call.events.filter(e=>e.focusStrokeKey);
   const stroke=item(zone,'details','');item(stroke,'summary','Stroke screening • observed vs recorded');
   if(!checks.length)item(stroke,'p','No stroke screen performed.');
-  for(const e of checks)item(stroke,'p',stamp(e.time)+' • '+e.sceneLabel+' — observation: '+e.focusCue+' Your interpretation: '+(e.focusInterpretation||'Not recorded')+'.');
+  for(const e of checks)item(stroke,'p',documentedFindingTime(e)+' • '+e.sceneLabel+' — observation: '+e.focusCue+' Your interpretation: '+(e.focusInterpretation||'Not recorded')+'.');
   item(stroke,'p','Breathing distress may limit participation; this screen does not establish or exclude stroke.');
   const mental=item(zone,'details','');item(mental,'summary','Responsiveness • observed vs recorded');
   const mentalChecks=call.events.filter(e=>e.focusMentalKey);
   if(!mentalChecks.length)item(mental,'p','No responsiveness check performed.');
-  for(const e of mentalChecks)item(mental,'p',stamp(e.time)+' • '+e.sceneLabel+' — observation: '+e.focusCue+' Your interpretation: '+(e.focusInterpretation||'Not recorded')+'.');
+  for(const e of mentalChecks)item(mental,'p',documentedFindingTime(e)+' • '+e.sceneLabel+' — observation: '+e.focusCue+' Your interpretation: '+(e.focusInterpretation||'Not recorded')+'.');
   item(mental,'p','Do not infer AVPU P or U from missing or limited responses. Orientation is documented from actual conversation only.');
   section.hidden=false;
 }

@@ -58,3 +58,11 @@ test('bleeding equipment discussion uses only documented observations available 
  assert.equal(q.equipmentAttempts[0].known.length,1);
  assert.equal(q.equipmentAttempts[0].known[0].key,'survey');
 });
+test('setup evidence respects documentation order when the observation and decision share a clock time',()=>{
+ const q=buildDecisionQuality({events:[{time:20,equipmentAttempt:{name:'Tourniquet',start:5,startCount:1,startSequence:1,elapsed:15}}],readings:[
+   {key:'airway',time:5,documentedAt:5,documentedAfter:1,documentedSequence:1,value:'Saved earlier'},
+   {key:'effort',time:5,documentedAt:5,documentedAfter:1,documentedSequence:2,value:'Saved later'},
+   {key:'pulse',time:5,documentedAt:20,documentedAfter:2,documentedSequence:3,value:'Saved after setup'}
+ ]});
+ assert.deepEqual(q.equipmentAttempts[0].known.map(r=>r.key),['airway']);
+});
