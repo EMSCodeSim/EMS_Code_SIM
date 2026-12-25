@@ -205,7 +205,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #careView[hidden],#watch[hidden]{display:none}
 #stopCue{border-left:4px solid #ffcc71;padding:10px 12px;background:#322919;color:#fff3cf;border-radius:6px}
 #patientStill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none}
-#portrait:has(#regions[hidden]) #patientStill{display:none}
+#portrait[data-video-playing=true]:has(#regions[hidden]) #patientStill{display:none}
 #stopPhoto{width:min(100%,310px);border-radius:10px}
 #scene:not(.travel) #portrait[data-pose=slumped] [data-area=face]{--x:22%;--y:11%}
 #scene:not(.travel) #portrait[data-pose=slumped] [data-area=arm]{--x:23%;--y:51%}
@@ -748,6 +748,31 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 }
 @media(min-width:341px) and (max-width:650px){#survey .surveyActions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}#survey .surveyActions #contactNow,#survey .surveyActions #waitSceneSafety{margin:0;min-height:54px;font-size:.88rem;padding:7px}#survey #waitSceneSafety{flex-wrap:wrap;gap:2px 5px}#survey #waitSceneSafety small{font-size:.72rem}#survey .surveyActions #contactNow:only-child{grid-column:1/-1}#survey .surveyActions:has(#waitSceneSafety[hidden]) #contactNow{grid-column:1/-1}}
 @media(max-width:340px){#scene:not([hidden]){padding-bottom:156px}html{scroll-padding-bottom:160px}#careView button{scroll-margin-bottom:160px}.bag-meta #bagTop.floating{bottom:157px}#dockStatus .dock-readout{gap:3px}#workspaceDock #backToPatient{min-width:57px}}
+
+/* Keep feedback with the composer rather than above a long transcript. */
+#talkComposer #talkAiStatus{margin:3px 0;padding:6px 8px;border:1px solid #e0ba72;background:#283444;color:#ffda91;border-radius:7px;font-size:.82rem;line-height:1.3}
+#talkComposer #talkAiStatus[hidden]{display:none}
+#talkComposer #cancelTalkAi{min-height:44px;margin:2px 0 5px}
+#fieldObservationRows .observation-visual{position:relative}
+#fieldObservationRows video.awaiting-frame{position:absolute;opacity:0;pointer-events:none;inset:8px;width:calc(100% - 16px)}
+#bagQuickAccess{margin:8px 0}
+#bagQuickAccess[hidden]{display:none}
+#bagQuickAccess h3{font-size:.9rem;margin:2px 0 5px;color:#9dded1}
+#bagQuickItems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#controls.bag #bagQuickItems button{min-height:44px;padding:5px 3px;font-size:.8rem;text-align:center;line-height:1.2;justify-content:center}
+.field-savebar .field-record-actions{display:flex;gap:6px;align-items:stretch}
+.field-savebar .field-record-actions button{flex:1;min-width:0;margin:0;min-height:44px;padding:6px;line-height:1.2;font-size:.84rem}
+@media(max-width:739px){
+ #workspaceDock{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:4px 3px max(4px,env(safe-area-inset-bottom));}
+ #workspaceDock button[data-workspace],#workspaceDock #openTalk{flex-direction:column;min-height:44px;gap:1px;padding:2px 1px;font-size:clamp(.58rem,2.3vw,.73rem);line-height:1.1}
+ #workspaceDock button svg{width:19px;height:19px}
+ #workspaceDock #dockStatus{height:44px}
+ #scene:not([hidden]){padding-bottom:calc(106px + env(safe-area-inset-bottom))}
+ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+ #careView button{scroll-margin-bottom:calc(106px + env(safe-area-inset-bottom))}
+ .bag-meta #bagTop.floating{bottom:calc(104px + env(safe-area-inset-bottom))}
+ #workspaceDock #dockStatus .dock-readout{gap:3px}
+}
 </style>
 </head>
 <body>
@@ -804,7 +829,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </div>
 <small id="talkContext"></small>
 <div id="talkScroll">
-<p id="talkAiStatus" role="status" hidden></p><button id="cancelTalkAi" type="button" hidden>Use local response now</button>
+
 <p id="talkPaused" hidden class="muted">During assisted ventilation, use the conversation log for review. Continue manual ventilation and use the radio report where available.</p>
 <div id="dialogue" role="log" aria-label="Call communication transcript" tabindex="0"></div>
 <div role="status" id="partnerUpdate"></div><div id="talkTasks" hidden><strong>Assign your partner</strong><div id="talkTaskButtons" class="quick-picks"></div><button id="talkManageTask" type="button" hidden>Manage current task</button></div>
@@ -814,9 +839,10 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="voiceControls"><button data-sound aria-pressed="false">Scene audio off</button><button id="repeatVoice" disabled>Replay reply</button></div>
 </div><div id="talkComposer"><div id="talkAiControls" class="row"><small id="talkAiNotice">AI-assisted replies are on. Asking may send unmatched fictional question text and the selected role to AI. Do not enter real patient details or identifiers.</small><button id="talkLocalOnly" type="button" aria-pressed="false">Scripted replies only</button></div>
 <form id="askForm">
-<label id="questionLabel" for="question">Message patient</label><input type="text" id="question" aria-label="Your question" aria-describedby="talkAiNotice" placeholder="Message in your own words…" maxlength="180" autocomplete="off" required>
+<label id="questionLabel" for="question">Message patient</label><input type="text" id="question" aria-label="Your question" aria-describedby="talkAiNotice talkAiStatus" placeholder="Message in your own words…" maxlength="180" autocomplete="off" required>
 <button class="primary">Ask</button>
 </form>
+<p id="talkAiStatus" role="status" hidden></p><button id="cancelTalkAi" type="button" hidden>Use local response now</button>
 <small>10 simulated seconds per question. Up to 3 questions separated by question marks. Confirm partner assignments.</small>
 </div>
 </dialog>
@@ -980,7 +1006,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="finding"  role="status"></div>
 <div class="row" id="areaHeading"><h2 id="areaTitle"></h2></div>
 <div id="controls" role="group" aria-labelledby="areaTitle"><div id="bagInventory" hidden>
-<div class="bag-top"><label for="bagSearch">Search equipment or choose a category</label><div class="bag-search-row"><input id="bagSearch" type="search" autocomplete="off" placeholder="Search bag…" maxlength="80"><button id="bagClear" type="button">Clear</button></div><div id="bagCategories" role="group" aria-label="Bag categories"></div><div class="bag-meta"><p id="bagCount" role="status"></p><button id="bagTop" type="button">↑ Categories</button></div></div>
+<div class="bag-top"><label for="bagSearch">Search equipment or choose a category</label><div class="bag-search-row"><input id="bagSearch" type="search" autocomplete="off" placeholder="Search bag…" maxlength="80"><button id="bagClear" type="button">Clear</button></div><div id="bagQuickAccess" role="group" aria-label="Common equipment" hidden><h3>Common equipment</h3><div id="bagQuickItems"></div></div><div id="bagCategories" role="group" aria-label="Bag categories"></div><div class="bag-meta"><p id="bagCount" role="status"></p><button id="bagTop" type="button">↑ Categories</button></div></div>
 <div id="bagItems"></div><p id="bagEmpty" hidden>No matching items. Try another term.</p>
 </div></div><dialog id="aedPracticeDialog" aria-labelledby="aedPracticeTitle"><div class="row"><h2 id="aedPracticeTitle">AED &amp; pads</h2><button id="closeAedPractice" type="button">Back to bag</button></div><p class="tag">Independent manikin skills station</p><div id="aedPracticeBody"></div><button id="recordAedIntent" type="button">Record intended patient use</button></dialog><dialog id="bagItemDialog" aria-labelledby="bagItemName"><p class="tag" id="bagItemCategory"></p><h2 id="bagItemName"></h2><p id="bagItemInfo"></p><button id="bagDecisionToggle" type="button">Record intended patient use</button><div id="bagDecisionPanel" hidden><h3 tabindex="-1">Patient-care decision</h3><p>This tool has no patient-use simulation for this call. Recording your intended setup advances the call by 15 simulated seconds. No treatment is delivered or credited.</p><fieldset id="bagDecisionReasons"><legend>Why are you selecting it?</legend><label><input name="bagReason" type="radio" value="Assessment / monitoring"> Assessment / monitoring</label><label><input name="bagReason" type="radio" value="Treatment / support"> Treatment / support</label><label><input name="bagReason" type="radio" value="Preparing for a possible need"> Preparing for a possible need</label><label><input name="bagReason" type="radio" value="Unsure / other"> Unsure / other</label></fieldset><div class="bag-decision-actions"><button type="button" id="bagDecisionCancel">Back to trainer</button><button type="button" class="primary" id="bagDecisionCommit" disabled>Record setup attempt • +15s</button></div></div><div id="equipmentPracticeBody"></div><button type="button" id="closeBagItem">Back to bag</button></dialog>
 <div id="responsePanel" hidden aria-live="polite"></div>

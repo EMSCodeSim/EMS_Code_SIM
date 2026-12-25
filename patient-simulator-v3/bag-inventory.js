@@ -57,6 +57,19 @@ function useBagItem(name,group,special){
   }
   inspectBagItem(name,group);
 }
+// Scenario-neutral shortcuts use the exact same canonical controls and state.
+const quickEquipment=['Stethoscope','BP cuff','Pulse oximeter','Glucometer & supplies','Oxygen','Bag-valve-mask (BVM)','AED & pads','Tourniquet','Sterile dressings'];
+function syncQuickEquipment(){
+ const root=byId('bagQuickAccess'),grid=byId('bagQuickItems');if(!root||!grid)return;
+ root.hidden=!bagActive||bagCategory!=='all'||Boolean(bagSearch.value.trim());if(root.hidden)return;
+ if(!grid.childElementCount)for(const name of quickEquipment){
+   const group=bagCategories.find(g=>g.items.some(row=>row[0]===name)),entry=group.items.find(row=>row[0]===name);
+   const button=item(grid,'button',name);button.type='button';button.dataset.quickEquipment=name;
+   if(entry[1])button.dataset.canonicalAction=entry[1];
+   button.onclick=()=>{if(button.disabled||call.finished||call.stopped||call.bvm)return;if(entry[1])byId('action-'+entry[1]).click();else useBagItem(name,group,entry[3]);};
+ }
+ for(const button of grid.querySelectorAll('button'))button.disabled=Boolean(call.finished||call.stopped||call.bvm||(button.dataset.canonicalAction&&byId('action-'+button.dataset.canonicalAction).disabled));
+}
 function renderBag(){
   // Move, never clone, the same live buttons with their current disabled
   // state, treatment verification handlers and recorded completion status.
@@ -84,6 +97,7 @@ function renderBag(){
   byId('bagCount').textContent=count+' item'+(count===1?'':'s');
   byId('bagEmpty').hidden=count>0;
   for(const button of categoryBar.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.bagCategory===bagCategory));
+  syncQuickEquipment();
 }
 function syncBagInventory(area){
   if(area==='bag'){

@@ -214,6 +214,7 @@ function respiratoryExam(check,sample) {
   item(examTask,'p',prior?'Watch the chest for 30 seconds and count each rise. You already recorded breathing effort and rhythm; record the rate alone or make new observations.':'Watch the chest for 30 seconds. Count each rise, then enter breaths per minute, rhythm and effort.');
   const screen = item(examTask,'canvas','Patient breathing');
   screen.id = 'respVideo';
+  screen.hidden=true;
   screen.width = 360;
   screen.height = 240;
   screen.setAttribute('aria-label','Close view of the patient’s chest');
@@ -249,7 +250,7 @@ function respiratoryExam(check,sample) {
       if(token!==loadToken||!screen.isConnected||!physical.open)return;
       clearTimeout(loadTimer);
       if(sheet.naturalWidth!==2160||sheet.naturalHeight!==1440)return fail();
-      paint(0);clock.textContent='00:00 / 00:30';start.disabled=false;
+      paint(0);screen.hidden=false;clock.textContent='00:00 / 00:30';start.disabled=false;
     };
     loadTimer=setTimeout(fail,5000);
     sheet.src='breathing/'+view+'.webp'+(attempt?'?retry='+Date.now():'');

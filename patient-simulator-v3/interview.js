@@ -145,7 +145,7 @@ function chooseSpeaker(name) {
   if(byId('interview').open)saveTalkDraft();
   clearTalkOrder();
   speaker = name;
-  const input=byId('question'),draft=talkDrafts.get(name);
+  const input=byId('question'),draft=talkDrafts.get(name);input.removeAttribute('aria-invalid');byId('talkAiStatus').hidden=true;
   delete input.dataset.draftText;delete input.dataset.draftTopic;
   input.value=draft?.text||'';
   if(draft?.topic){input.dataset.draftText=draft.text;input.dataset.draftTopic=draft.topic;}
@@ -317,7 +317,8 @@ function openInterview() {
     if(proposeTalkOrder(question)){talkDrafts.delete(speaker);input.value='';return;}
     const role=speaker;
     const parts=crewRole(role)?[question]:question.match(/[^?]+(?:\?|$)/g)?.map(p=>p.trim()).filter(Boolean)||[question];
-    if(parts.length>3){byId('talkAiStatus').hidden=false;byId('talkAiStatus').textContent='Ask up to three questions at a time.';return;}
+    if(parts.length>3){byId('talkAiStatus').hidden=false;byId('talkAiStatus').textContent='Ask up to three questions at a time. Nothing was sent; revise your message and try again.';input.setAttribute('aria-invalid','true');input.focus({preventScroll:true});return;}
+    input.removeAttribute('aria-invalid');
     talkDrafts.delete(role);input.value='';
     for(const part of parts){if(!dialog.open||call.stopped||call.bvm||call.finished||speaker!==role)break;await ask(part,parts.length===1&&draftTopic?draftTopic:topicFor(part,role));}
 

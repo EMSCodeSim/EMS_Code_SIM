@@ -57,6 +57,7 @@ function preparePatientClip(state){
   watch.disabled=false;watch.textContent='▶︎ Watch patient';
 }
 function stopViewing(message){
+  delete byId('portrait').dataset.videoPlaying;
   playbackId++;videoSession=null;clearVideoTimer();
   clip.pause();
   if(clip.readyState>0&&!clip.error){try{clip.currentTime=0;}catch{}}
@@ -90,7 +91,7 @@ function armVideoWatchdog(id){
   },6000);
 }
 async function attemptPlayback(reload){
-  const id=++playbackId;clearVideoTimer();
+  const id=++playbackId;clearVideoTimer();delete byId('portrait').dataset.videoPlaying;
   if(reload){try{clip.src='/vitals/assets/asthma-'+clip.dataset.state+'.mp4?retry='+Date.now();clip.load();}catch{}}
   clip.muted=true;clip.playsInline=true;
   armVideoWatchdog(id);
@@ -103,7 +104,7 @@ function playPatient(intro=false){
   videoSession={retries:0};
   byId('regions').hidden=true;watch.disabled=false;
   watch.textContent=intro?'Skip video':'Back to exam';
-  byId('prompt').textContent='Observe the patient. The call clock is paused.';
+  byId('prompt').textContent='Loading patient video… the call clock is paused.';
   attemptPlayback(reload);
 }
 watch.onclick=()=>videoSession?stopViewing():playPatient();
@@ -114,7 +115,16 @@ clip.onerror=()=>{
   videoRetryNeeded=true;watch.disabled=false;watch.textContent='↻ Retry video';
   if(!call.trip&&!byId('scene').hidden)byId('prompt').textContent='Clip unavailable. Retry video or continue your exam.';
 };
-clip.onplaying=()=>{if(!videoSession)return;videoRetryNeeded=false;armVideoWatchdog(playbackId);if(typeof acknowledgePatientView==='function')acknowledgePatientView();};
+function revealPatientFrame(id){
+  if(id!==playbackId||!videoSession||clip.paused||clip.readyState<2)return;
+  byId('portrait').dataset.videoPlaying='true';
+  byId('prompt').textContent='Observe the patient. The call clock is paused.';
+  if(typeof acknowledgePatientView==='function')acknowledgePatientView();
+}
+clip.onplaying=()=>{if(!videoSession)return;videoRetryNeeded=false;const id=playbackId;armVideoWatchdog(id);
+  if(typeof clip.requestVideoFrameCallback==='function')clip.requestVideoFrameCallback(()=>revealPatientFrame(id));
+};
+clip.addEventListener('timeupdate',()=>{if(typeof clip.requestVideoFrameCallback!=='function'&&clip.currentTime>0)revealPatientFrame(playbackId);});
 clip.onloadeddata=()=>{
   if(!videoSession){watch.disabled=false;if(!videoRetryNeeded){watch.textContent='▶︎ Watch patient';if(!call.trip&&!byId('regions').hidden)byId('prompt').textContent=examPrompt;}}
 };
