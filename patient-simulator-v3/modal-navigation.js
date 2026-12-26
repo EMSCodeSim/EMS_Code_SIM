@@ -27,7 +27,7 @@ function syncModalDocks(){
   if(!dialog.open)continue;
   nav.querySelector('.modal-dock-clock').textContent='+'+stamp(call.time);
   const message=nav.querySelector('.modal-dock-message');
-  message.textContent=aiPending?'Wait for the reply or choose Use local response now.':call.bvm||call.stopped?'Return to ventilation or emergency care.':['instrument','pulseDialog','physical','therapy','transfer','equipmentReviewDialog','bagItemDialog','aedPracticeDialog'].includes(dialog.id)?'Switching cancels unfinished tool work; recorded findings stay.':'Switch care screens without advancing the call.';
+  message.textContent=aiPending?'Wait for the reply or choose Use local response now.':call.bvm||call.stopped?'Return to ventilation or emergency care.':['instrument','pulseDialog','physical','therapy','transfer','equipmentReviewDialog','bagItemDialog','aedPracticeDialog'].includes(dialog.id)?'Switching cancels unfinished tool work; recorded findings stay.':dialog.id==='interview'?'':'Switch care screens without advancing the call.';
   for(const b of nav.querySelectorAll('button')){
     b.disabled=blocked;
     if(b.dataset.modalDestination==='response')b.hidden=byId('dockResponse').hidden;

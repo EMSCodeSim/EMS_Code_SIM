@@ -154,6 +154,7 @@ function chooseSpeaker(name) {
   const nonPatient = ['Partner','Dispatch','Fire crew'].includes(speaker);
   for(const [name,id] of Object.entries(contacts)) byId(id).setAttribute('aria-pressed',String(speaker===name));
   byId('questionLabel').textContent='Message '+speaker.toLowerCase();
+  input.placeholder='Message '+speaker.toLowerCase()+'…';
   byId('talkContext').textContent = '+' + stamp(call.time) + ' • ' + speaker +
     (call.started.transport ? ' • En route or hospital' : '');
   renderTalkTasks();
@@ -180,7 +181,7 @@ let scriptedOnly=false;
 const identifyingText = q => /[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b\d{3}-\d{2}-\d{4}\b|(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b|\b(?:mrn|medical record number|ssn|social security number|dob|date of birth)\s*(?:[:=#]|is)?\s*\d/i.test(q);
 function updateTalkMode(){
   byId("talkLocalOnly").setAttribute("aria-pressed",String(scriptedOnly));
-  byId("talkAiNotice").textContent=scriptedOnly?"Scripted replies only. Questions stay in this simulation; no conversation AI request is sent. Do not enter real patient details or identifiers.":"AI-assisted replies are on. Asking may send unmatched fictional question text and the selected role to AI. Do not enter real patient details or identifiers.";
+  byId("talkAiNotice").textContent=scriptedOnly?"Scripted replies only; no conversation AI request is sent. Do not enter real patient details.":"AI-assisted replies are on. Unmatched questions and selected role may go to AI. Do not enter real patient details.";
 }
 const topicAllowlist={
   Patient:Object.keys(prompts).filter(k=>k!=='baseline'),
@@ -341,6 +342,8 @@ function openInterview() {
   byId('talkPaused').hidden=!locked;
   byId('askForm').hidden=locked;
   byId('talkAiControls').hidden=locked;
+  byId('talkAiNotice').hidden=locked;
+  byId('talkRules').hidden=locked;
   updateTalkMode();
   byId('suggestions').hidden=locked;
   byId('leaveTalk').onclick = () => {saveTalkDraft();dialog.close();};
@@ -363,7 +366,7 @@ function openInterview() {
 
   };
   chooseSpeaker('Patient');
-  byId('talkQuestionIdeas').open=false;byId('focusHistoryTools').open=false;
+  byId('talkQuestionIdeas').open=false;byId('focusHistoryTools').open=false;byId('talkExtras').open=false;
   dialog.showModal();
   byId('dialogue').scrollTop = byId('dialogue').scrollHeight;
 }
