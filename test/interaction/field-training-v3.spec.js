@@ -579,7 +579,10 @@ test('declining effort interrupts care at arrest and resets on retry', async ({p
   // navigation below the visible viewport exactly when escalation is needed.
   await expect(page.locator('#action-bronchodilator small')).toContainText('Unable to participate');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
-  await expect(page.locator('[data-area=crew]')).toBeInViewport({ratio:0.9});
+  await expect(page.locator('#workspaceDock [data-workspace=home]')).toBeInViewport({ratio:0.9});
+  await page.click('#backToPatient');
+  await expect(page.locator('#crewResources')).toBeVisible();
+  await expect(page.locator('#homeALS')).toBeVisible();
   await observeMinutes(page,2);
   await expect(page.locator('#clock')).toHaveText('+09:00');
   await expect(page.locator('#careView')).toBeHidden();
