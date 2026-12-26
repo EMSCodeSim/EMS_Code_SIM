@@ -103,7 +103,7 @@ function treatmentVisualsAt(time){
     .map(e=>{
       const names={mask:'Non-rebreather mask',cannula:'Nasal cannula',nebulizer:'Nebulizer',spacer:'Inhaler with spacer'};
       const gap=e.key==='oxygen'&&call.reactiveOxygenGaps?.some(g=>g.start<=time&&(g.end===undefined||g.end>time));
-      return {device:e.plan.device,name:names[e.plan.device]||e.plan.label,status:gap?'Connection needs check':e.key==='oxygen'?'Setup recorded':'Treatment started',time:e.time};
+      return {device:e.plan.device,name:names[e.plan.device]||e.plan.label,planLabel:e.plan.label,intended:e.plan.verification?.summary?.split(' • Allergy history')[0],status:gap?'Connection needs check':e.key==='oxygen'?'Setup recorded':'Treatment started',time:e.time};
     });
 }
 function renderTreatmentView(parent,time){
@@ -118,7 +118,7 @@ function renderTreatmentView(parent,time){
     const face='<path fill="#e1b99d" stroke="#ad7f66" stroke-width="1.6" d="M13 8Q36 2 42 18L45 28 39 31Q42 41 28 45L25 54H16L19 41Q7 31 13 8Z"/><circle cx="33" cy="21" r="1.6" fill="#3f342f"/>';
     const equipmentMarkup=record.device==='mask'?'<path d="M20 26L39 24 44 33 36 43 20 38Z" fill="#a3e7d9" stroke="#367d80" stroke-width="2"/><path d="M19 29L10 24M31 43V47" stroke="#367d80" stroke-width="2"/><rect x="24" y="47" width="12" height="8" rx="4" fill="#d4e9ed" stroke="#367d80"/>':record.device==='cannula'?'<path d="M8 23Q25 23 38 29L40 28V25M36 29V26M39 31Q42 45 48 54" fill="none" stroke="#6ce3ce" stroke-width="3" stroke-linecap="round"/>':record.device==='nebulizer'?'<path d="M24 30L38 26 43 34 36 42 24 37Z" fill="#a3e7d9" stroke="#367d80" stroke-width="2"/><path d="M33 40V45H42V54H29V45H33" fill="#c1e3e1" stroke="#367d80" stroke-width="1.5"/>':'<path d="M39 29H48V35H39" fill="#c1e3e1" stroke="#367d80" stroke-width="2"/><rect x="46" y="27" width="8" height="11" rx="2" fill="#83e4d0" stroke="#367d80"/>';
     svg.innerHTML=face+equipmentMarkup;badge.append(svg);
-    const label=item(badge,'span','');item(label,'strong',record.name);item(label,'small',record.status+' • +'+stamp(record.time));
+    const label=item(badge,'span','');item(label,'strong',parent.id==='bedsideTreatment'&&record.planLabel?record.planLabel:record.name);item(label,'small',record.status+' • +'+stamp(record.time));if(parent.id==='bedsideTreatment'&&record.intended)item(label,'small','Documented plan: '+record.intended).className='home-treatment-detail';
   }
   item(parent,'small','Equipment illustration · recorded setup only').className='treatment-visual-caption';
 }

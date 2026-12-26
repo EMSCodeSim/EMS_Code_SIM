@@ -57,7 +57,7 @@ function updateWorkspace(){
   byId('treatmentCheck').hidden=(call.started.oxygen===undefined&&call.started.bronchodilator===undefined)||(fieldMode()==='independent'&&dock.querySelector('[data-area=bag]').getAttribute('aria-pressed')!=='true');
   byId('manage').hidden=false;byId('manage').disabled=Boolean(call.finished||call.stopped||call.bvm);byId('crewResources').disabled=byId('manage').disabled;
   for(const b of dock.querySelectorAll('[data-workspace]'))b.disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);
-  if(typeof syncQuickEquipment==='function')syncQuickEquipment();byId('openTalk').disabled=false;byId('backToPatient').disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);byId('dockResponse').disabled=byId('backToPatient').disabled;syncPatientViewNotice();
+  if(typeof syncQuickEquipment==='function')syncQuickEquipment();byId('openTalk').disabled=false;byId('backToPatient').disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);byId('dockResponse').disabled=byId('backToPatient').disabled;syncPatientViewNotice();if(typeof syncHomeActions==='function')syncHomeActions();
 }
 byId('jumpToWorkspace').onclick=()=>dock.querySelector('[data-workspace=assess]').focus();
 for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=event=>{

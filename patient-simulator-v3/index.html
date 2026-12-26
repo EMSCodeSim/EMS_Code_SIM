@@ -954,6 +954,34 @@ dialog:has(>.modal-workspace-dock){scroll-padding-bottom:100px}
  #talkComposer>small{font-size:.60rem}
 }
 
+
+/* Patient-side command center: information already obtained, not a live monitor. */
+body:has(#workspaceDock [data-workspace=home][aria-current=true]) #bagTop.floating{display:none!important}
+#homeReadings{background:#102334;border:1px solid #3b5a70;border-radius:9px;padding:6px;margin:7px 0;min-width:0}
+.home-readings-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 5px;color:#a7d7da}
+.home-readings-heading strong{font-size:.82rem;color:#e2f2f8}.home-readings-heading small{font-size:.65rem;color:#9bb6cb}
+#homeVitals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.home-vital{padding:5px 4px;min-width:0;background:#0b1e2d;border-radius:6px;border:1px solid #345165;line-height:1.12}
+.home-vital-label{display:block;font:700 .66rem monospace;color:#9edacf;white-space:nowrap}
+.home-vital strong{display:block;font:800 clamp(.92rem,3.5vw,1.28rem) monospace;margin:2px 0;color:#f1f8fa;white-space:normal;overflow-wrap:anywhere}
+.home-vital-time,.home-vital-previous{display:block;font-size:.62rem;line-height:1.22;color:#acc6d6;overflow-wrap:anywhere}
+.home-vital-previous{color:#93c0c6;margin-top:3px}
+#homeOtherVitals:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:4px;padding-top:4px}
+.home-extra-vital{display:grid;gap:3px;padding:4px;border:1px solid #345165;border-radius:5px;font-size:.75rem;overflow-wrap:anywhere}
+.home-extra-vital small{font-size:.65rem;color:#aac7d8}
+.home-empty{font-size:.73rem;color:#9cb9c9;margin:4px 0}
+#partnerBar{display:grid;grid-template-columns:1fr;gap:6px;padding:9px;margin:0 0 8px}
+#partnerBar>div:first-child{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+#partnerBar>div:first-child .tag{white-space:nowrap}
+#partnerStatus{margin:0;min-width:0;font-size:.83rem;overflow-wrap:anywhere}
+#partnerBar>.partner-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;justify-content:stretch}
+#partnerBar>.partner-actions button,#homeCareActions button{min-height:44px;padding:5px 4px;font-size:.76rem;line-height:1.15}
+#homeMessages{min-height:44px;padding:6px;color:#081b29;background:#ffd388;border:1px solid #ffe2a5;font-size:.84rem;font-weight:700}
+#homeCareActions:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#homeOtherVitals[hidden],#homeTreatmentEmpty[hidden],#homeCareActions[hidden],#homeMessages[hidden],#homeCareActions button[hidden]{display:none!important}
+#bedsideTreatment .home-treatment-detail{font-size:.68rem;line-height:1.25;color:#b7d8df}
+@media(max-width:355px){.home-vital strong{font-size:.86rem}.home-vital-time,.home-vital-previous{font-size:.56rem}.home-vital{padding:4px 3px}.home-readings-heading small{font-size:.6rem}#partnerBar>.partner-actions button{font-size:.7rem}}
+
 </style>
 </head>
 <body>
@@ -1093,6 +1121,7 @@ dialog:has(>.modal-workspace-dock){scroll-padding-bottom:100px}
 <div class="split" id="careView">
 <article class="bedside">
 <div class="row"><h2 id="patientTitle" tabindex="-1">Patient contact</h2><button id="watch">▶︎ Watch patient</button></div>
+<section id="homeReadings" aria-labelledby="homeReadingsTitle"><div class="home-readings-heading"><strong id="homeReadingsTitle">Recorded vitals</strong><small>Last measured · not live</small></div><div id="homeVitals" role="group" aria-label="Latest recorded vital signs"></div><div id="homeOtherVitals" hidden></div></section>
 <p id="patientViewNotice" hidden role="status">Patient view updated</p><div id="portrait">
 <video id="clip" playsinline muted preload="auto" aria-label="Patient seated on a park bench"></video>
 <img id="patientStill" alt="">
@@ -1103,7 +1132,7 @@ dialog:has(>.modal-workspace-dock){scroll-padding-bottom:100px}
 <button data-area="hand">Hand</button>
 </div>
 </div>
-<small id="prompt">Select a body region or use Assess.</small>
+<small id="prompt">Select a body region or use Assess.</small><p id="homeTreatmentEmpty" class="home-empty">No treatment recorded</p>
 <p id="appearance"></p><details id="patientTextAlternative" hidden><summary>Text alternative for patient observation</summary><p id="patientTextCue"></p></details>
 <button id="openExam" aria-haspopup="dialog">Physical exam <span>Body map →</span></button>
 <button id="openFocusedAssessment" aria-haspopup="dialog">Focused assessments <span>History · Neuro · Mental status →</span></button>
@@ -1172,7 +1201,9 @@ dialog:has(>.modal-workspace-dock){scroll-padding-bottom:100px}
 
 <div id="partnerBar">
 <div><span class="tag">EMT partner</span><p role="status" id="partnerStatus">Available</p></div>
-<div class="partner-actions"><button id="manage" aria-haspopup="dialog">Assign task</button><button id="crewResources" type="button" data-area="crew" data-workspace="crew">Crew &amp; resources</button></div>
+<div class="partner-actions"><button id="manage" aria-haspopup="dialog">Assign task</button><button id="homeALS" type="button">Request ALS</button><button id="crewResources" type="button" data-area="crew" data-workspace="crew">Crew &amp; resources</button></div>
+<button id="homeMessages" type="button" hidden></button>
+<div id="homeCareActions" hidden role="group" aria-label="Treatment follow-up"><button id="homeResponse" type="button" hidden>Reassess response</button><button id="homeEquipment" type="button" hidden>Check equipment</button></div>
 </div>
 <dialog id="teamDialog" aria-labelledby="teamTitle">
 <div class="row"><h2 id="teamTitle">EMT partner</h2><button id="closeTeam">Back to care</button></div>
@@ -1303,6 +1334,7 @@ dialog:has(>.modal-workspace-dock){scroll-padding-bottom:100px}
 <script src="aed-practice.js"></script>
 <script src="case-lesson.js"></script>
 <script src="modal-navigation.js"></script>
+<script src="home-command.js"></script>
 <script>if (document.getElementById("arrive").onclick) document.getElementById("arrive").disabled = false;</script>
 </body>
 </html>

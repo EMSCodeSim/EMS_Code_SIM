@@ -67,6 +67,8 @@ function observedFindings(events) {
 function updateFieldChart(){
   if(typeof renderFocusedHistory==='function')renderFocusedHistory();
   const rows=observedFindings(call.events);
+  if(typeof renderHomeVitals==='function')renderHomeVitals(rows);
+  if(typeof syncHomeActions==='function')syncHomeActions();
   if(typeof renderReportEvidence==='function'&&byId('handoffEvidence').open&&call.trip&&call.time>=call.trip.due&&!call.finished)renderReportEvidence('handoff');
   byId('chartCount').textContent=rows.length+' finding'+(rows.length===1?'':'s');
   const latest=byId('chartLatest'),history=byId('chartLog');
