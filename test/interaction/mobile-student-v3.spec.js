@@ -21,7 +21,7 @@ async function pulseOx(page){await page.click('[data-workspace=bag]');await page
 async function prepare(page,device){
  const product={nebulizer:'vial'}[device];if(product)await page.check('input[value='+product+']');
  await page.check('input[value='+device+']');await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.click('#nextTherapy');
- if(product)await page.check('input[value=verify]');await page.check('input[value=order]');await page.click('#nextTherapy');
+ if(product)await page.check('input[value=verify]');await page.check('#therapySettingsUnknown');await page.check('input[value=order]');await page.click('#nextTherapy');
 }
 test('full independent phone call reaches evaluation; measure trusted control clicks',async({page})=>{
  test.setTimeout(120000);await start(page);await abc(page);
@@ -35,7 +35,7 @@ test('full independent phone call reaches evaluation; measure trusted control cl
  await abc(page,true);await pulseOx(page);
  await page.click('[data-workspace=transport]');await page.check('#transferForm input[value=crew]');await page.check('#secureCot');await page.click('#depart');
  await page.click('#openRadio');await page.fill('#concern','Fictional respiratory distress');await page.fill('#observed','Observed breathing effort and documented measured vitals');await page.fill('#careGiven','Care given and reassessment recorded');await page.click('#radioForm .primary');
- for(let i=0;i<10&&await page.locator('#ride').isVisible();i++)await page.click('#ride');
+ for(let i=0;i<10&&await page.locator('#ride').isVisible();i++)await page.click(await page.locator('#rideLong').isVisible()?'#rideLong':'#ride');
  await expect(page.locator('#dockPhase')).toHaveText('At hospital');await page.click('[data-workspace=transport]');await page.fill('#handoff','Fictional patient, care and recorded reassessment.');page.once('dialog',d=>d.accept());await page.click('#finish');
  await expect(page.locator('#report')).toBeVisible();const results=await page.evaluate(()=>({taps:studentTaps,grade:document.getElementById('gradeCount').textContent,clock:call.time,events:call.events.length}));console.log('MOBILE_STUDENT_RESULT',JSON.stringify(results));expect(results.taps).toBeLessThan(75);expect(results.grade).toContain('11 of 12');
 });
@@ -50,7 +50,7 @@ test('check question limit warning and compact dock visibility',async({page})=>{
  expect(new Set(controls.map(b=>b.top)).size).toBe(1);expect(controls.every(b=>b.height>=44)).toBe(true);
 });
 test('failed observation video keeps the actual patient still and respiratory count waits for decoded footage',async({page})=>{
- await page.route('**/vitals/assets/asthma-*.mp4*',r=>r.abort());
+ await page.route(/\/vitals\/assets\/asthma-.*\.(mp4|webm)/,r=>r.abort());
  await start(page);await expect(page.locator('#patientStill')).toBeVisible();
  await page.click('[data-workspace=assess]');await page.click('[data-field-part=airway]');
  await expect(page.locator('.observation-visual img')).toBeVisible();await expect(page.getByRole('button',{name:'Retry video',exact:true})).toBeVisible();

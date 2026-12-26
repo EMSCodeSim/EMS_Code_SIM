@@ -33,14 +33,14 @@ const patterns = [
   ['fever', /fever|temperature/],
   ['pain', /pain|hurt|chest tight/],
   ['food', /\b(eat|ate|food|meal|oral intake|drink)\b/],
-  ['rescue', /inhaler|albuterol|puffs?|tried|did (that|it) help|how many times/],
+  ['rescue', /inhaler|albuterol|puffs?|tried|did (that|it) help|how many times|what (helps|helped|relieves|makes? (?:it|this|your breathing) better)|palliat/],
   ['meds', /\b(meds?|medications?|medicines?|prescriptions?|drugs?)\b/],
-  ['medical', /asthma|medical|conditions?|history|health problems|happen(ed)? before/],
+  ['medical', /asthma|medical|conditions?|history|health problems|happen(ed)? before|had (?:it|this) before/],
   ['baseline', /baseline|normal|before this|before she/],
-  ['trigger', /trigger|were .*doing|walking|wind|dust/],
+  ['trigger', /trigger|were .*doing|walking|wind|dust|what (?:makes|made|causes?|caused) (?:it|this|your breathing|your symptoms) (?:worse|start)|aggravating|provok/],
   ['onset', /when|how long|onset|start|how did .*start/],
-  ['breathing', /breath|feeling|worse|better|feel now|doing now|how are you/],
-  ['complaint', /what.*(wrong|happen|going on|matter|problem)|tell me|why.*call/]
+  ['breathing', /breath|feeling|worse|better|feel now|feel like|doing now|how are you|describe (?:it|the feeling|your symptoms)|how (?:severe|bad) (?:is|are)|severity/],
+  ['complaint', /what.*(wrong|happen|going on|matter|problem|symptoms)|chief complaint|what brings you|tell me|why.*call/]
 ];
 const reviewTopics = {
   onset:'onset', trigger:'circumstances', medical:'medical history',
@@ -201,15 +201,15 @@ function lockTalk(locked){
 let pendingTalkOrder=null;
 function clearTalkOrder(){pendingTalkOrder=null;byId('talkOrder').hidden=true;}
 function partnerInstruction(text){
-  const q=text.trim().toLowerCase();
+  const q=text.trim().toLowerCase().replace(/[’]/g,"'").replace(/^[“"']|[”"']$/g,'').replace(/[,;:]+/g,' ').trim();
   if(/\b(?:not|never|stop|cancel|don't|do not|if|unless|whether|did you|have you|are you|when|what|how|why)\b/.test(q))return null;
-  if(!/^(?:(?:please|partner|can you|could you|would you|will you|i need you to|i want you to)\s+|(?:hey|emt)[, ]+)*(?:get|take|obtain|check|measure|listen|request|call|ask|start|apply|give|put|place|administer|grab|assess)\b/.test(q))return null;
+  if(!/^(?:(?:please|partner|hey|emt|can you|could you|would you|will you|i need you to|i want you to)\s+)*(?:get|take|obtain|check|measure|listen|request|call|ask|start|apply|give|put|place|administer|grab|assess|bring|do|run|prepare)\b/.test(q))return null;
   const found=[];
   if(/vital signs|\bvitals\b|pulse ox|spo₂|spo2|oxygen saturation|blood pressure|\bbp\b|\bheart rate\b|\brespiratory rate\b/.test(q))found.push('monitor');
   if(/lung sounds|listen to (?:both |the )?lungs|auscultat/.test(q))found.push('lungs');
   if(/\bals\b|advanced life support/.test(q))found.push('als');
-  if(/\boxygen\b|non.rebreather|nasal cannula/.test(q)&&!found.includes('monitor'))found.push('oxygen');
-  return found.length===1?found[0]:null;
+  if(/\boxygen\b|non.rebreather|nasal cannula/.test(q)&&(!found.includes('monitor')||/\b(?:start|apply|give|administer|put on)\s+(?:some |the )?oxygen\b/.test(q)))found.push('oxygen');
+  return {keys:found,stretcher:/\bstretcher\b|\bcot\b/.test(q)};
 }
 function renderTalkTasks(){
   const root=byId('talkTasks'),tasks=byId('talkTaskButtons'),manage=byId('talkManageTask');
@@ -227,12 +227,17 @@ function renderTalkTasks(){
 }
 function proposeTalkOrder(question,explicitKey){
   if(speaker!=='Partner'||identifyingText(question))return false;
-  const key=explicitKey||partnerInstruction(question);
-  if(!key)return false;
+  const order=explicitKey?{keys:[explicitKey],stretcher:false}:partnerInstruction(question);
+  if(!order)return false;
+  if(order.keys.length!==1){
+    appendTalk('You',question,call.time,'question');
+    appendTalk('Partner',order.keys.length>1?'I can do one task at a time. Choose which to start first using the task buttons.':order.stretcher?'Stretcher setup is available in Transport. No task has started.':'That task is not modeled for me. Choose an available task below.',call.time,'reply');return true;
+  }
+  const key=order.keys[0];
   if(call.pending||call.started[key]!==undefined||call.stopped||call.bvm||call.finished){
     appendTalk('You',question,call.time,'question');appendTalk('Partner',call.pending?'I am already on an assignment. Cancel it or wait for my report.':'That task is unavailable or already started.',call.time,'reply');return true;
   }
-  pendingTalkOrder={question,key};byId('talkOrderText').textContent='Confirm partner task: '+partnerTasks[key][0]+(key==='oxygen'?' (choose and verify equipment next)':' • '+partnerTasks[key][1]+' simulated seconds, concurrent with your actions.');byId('talkOrder').hidden=false;byId('confirmTalkOrder').scrollIntoView({block:'center',inline:'nearest'});return true;
+  pendingTalkOrder={question,key};byId('talkOrderText').textContent='Confirm partner task: '+partnerTasks[key][0]+(key==='oxygen'?' (choose and verify equipment next)':' • '+partnerTasks[key][1]+' simulated seconds, concurrent with your actions.')+(order.stretcher?' Stretcher setup is separate in Transport; this confirms only the listed task.':' Only this task is being confirmed.');byId('talkOrder').hidden=false;byId('confirmTalkOrder').scrollIntoView({block:'center',inline:'nearest'});return true;
 }
 document.getElementById('confirmTalkOrder').onclick=()=>{
   const order=pendingTalkOrder;clearTalkOrder();if(!order||call.pending||call.started[order.key]!==undefined||call.stopped||call.bvm||call.finished)return;

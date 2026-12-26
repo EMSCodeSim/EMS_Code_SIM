@@ -57,9 +57,10 @@ function updateWorkspace(){
   byId('treatmentCheck').hidden=(call.started.oxygen===undefined&&call.started.bronchodilator===undefined)||(fieldMode()==='independent'&&dock.querySelector('[data-area=bag]').getAttribute('aria-pressed')!=='true');
   byId('manage').hidden=false;byId('manage').disabled=Boolean(call.finished||call.stopped||call.bvm);
   for(const b of dock.querySelectorAll('[data-workspace]'))b.disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);
-  if(typeof syncQuickEquipment==='function')syncQuickEquipment();byId('openTalk').disabled=false;byId('backToPatient').disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);syncPatientViewNotice();
+  if(typeof syncQuickEquipment==='function')syncQuickEquipment();byId('openTalk').disabled=false;byId('backToPatient').disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);byId('dockResponse').disabled=byId('backToPatient').disabled;syncPatientViewNotice();
 }
-for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=()=>{
+byId('jumpToWorkspace').onclick=()=>dock.querySelector('[data-workspace=assess]').focus();
+for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=event=>{
   if(call.finished||call.bvm?.inhale)return;
   const target=button.dataset.workspace;
   if(target==='talk'){byId('openTalk').click();return;}
@@ -67,14 +68,16 @@ for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=()=
   if(target==='chart'){selectDockWorkspace('chart');byId('chartDetails').open=true;byId('fieldChart').scrollIntoView({block:matchMedia('(max-width:739px)').matches?'start':'nearest'});return;}
   if(target==='transport'){selectArea('crew');selectDockWorkspace('transport');if(call.trip){if(call.time>=call.trip.due)byId('toHandoff').click();else byId('trip').scrollIntoView({block:'start'});}else byId('action-transport').click();return;}
   selectArea(target==='assess'?'contact':target);byId(target==='crew'?'partnerBar':'areaHeading').scrollIntoView({block:matchMedia('(max-width:739px)').matches?'start':'nearest'});
+  if(target==='bag'&&(event.detail===0||matchMedia('(min-width:740px)').matches))byId('bagSearch').focus({preventScroll:true});
 };
 const dockObserver=new MutationObserver(updateWorkspace);dockObserver.observe(byId('scene'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('careView'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('talkBadge'),{attributes:true,childList:true,subtree:true});
 new MutationObserver(updateDockStatus).observe(byId('clock'),{childList:true,characterData:true,subtree:true});
 selectDockWorkspace('assess');updateWorkspace();
+byId('dockResponse').onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm){stopViewing();byId('responsePanel').scrollIntoView({block:'start'});}};
 byId('openPatientAssessment').onclick=()=>dock.querySelector('[data-workspace=assess]').click();
 // Repeatable manual primary assessment. Existing authored cues only; the
 // student's own notes are stored locally and are not transmitted to AI.
-const fieldParts=[['airway','Airway','head','airway'],['breathing','Breathing effort','chest','effort'],['circulation','Circulation • skin & pulse','limbs','quality']];
+const fieldParts=[['airway','Airway & breathing','head','airway'],['circulation','Circulation • skin & pulse','limbs','quality']];
 const fieldPending=new Map(),fieldDrafts=new Map(),fieldPickDrafts=new Map();
 // The same non-answer-key choices are available at every patient state.
 // These are the learner's impressions only, not authored clinical findings.
@@ -84,8 +87,7 @@ const respiratoryEffort={key:'effort',title:'Breathing effort',required:true,cho
 const respiratoryRhythm={key:'rhythm',title:'Breathing rhythm',required:true,choices:['Regular breathing','Irregular breathing','No spontaneous breaths','Unable to assess rhythm']};
 const chestRise={key:'rise',title:'Chest rise (optional)',optional:true,choices:['Equal rise','Unequal rise','Unable to assess']};
 const fieldPickGroups={
-  airway:[{key:'airway',title:'Airway status',required:true,choices:['Appears patent','Possible compromise','Obstructed','Unable to establish']},respiratoryEffort,respiratoryRhythm],
-  breathing:[respiratoryEffort,respiratoryRhythm,chestRise],
+  airway:[{key:'airway',title:'Airway status',required:true,choices:['Appears patent','Possible compromise','Obstructed','Unable to establish']},respiratoryEffort,respiratoryRhythm,chestRise],
   circulation:[{key:'skin',title:'Skin color',choices:['Usual color / pink','Pale','Blue / gray tint','Flushed','Unable to assess visually']},{key:'pulse',title:'Radial pulse quality',choices:['Palpable — strong','Palpable — weak','Palpable — quality unclear','Not palpable','Unable to assess']}]
 };
 function fieldRequiredPicks(key,picks){return fieldPickGroups[key].filter(g=>g.required&&!picks.has(g.key));}
@@ -96,10 +98,8 @@ function recordFieldFindings(event,picks,notes){
   if(event.fieldPart==='airway'){
     event.fieldFindings={
       airway:[picks.get('airway'),notes.trim()].filter(Boolean).join(' • '),
-      breathing:[picks.get('effort'),picks.get('rhythm')].filter(Boolean).join(' • ')
+      breathing:[picks.get('effort'),picks.get('rhythm'),picks.get('rise')].filter(Boolean).join(' • ')
     };
-  }else if(event.fieldPart==='breathing'){
-    event.fieldFindings={breathing:fieldRecordedText('breathing',picks,notes)};
   }
 }
 function fieldHasDraft(key){return Boolean(fieldDrafts.get(key)?.trim()||fieldPickDrafts.get(key)?.size);}
@@ -140,18 +140,23 @@ function renderObservationMedia(card,event,autoplay){
     const still=item(visual,'button','Use patient still');still.type='button';still.hidden=true;
     let generation=0;
     const showStill=(message,button='Retry video')=>{if(fieldMedia!==v)return;generation++;clearTimeout(fieldMediaTimer);v.pause();v.hidden=true;photo.hidden=false;still.hidden=true;retry.hidden=false;retry.textContent=button;status.textContent=message;if(photo.complete&&photo.naturalWidth)seen();};
-    const failed=()=>showStill('Video unavailable. Observe the still, or use the text alternative.');
+    let alternate=false;
+    const failed=()=>{
+      if(fieldMedia!==v)return;
+      if(!alternate){alternate=true;start(true);return;}
+      showStill('Video unavailable. Observe the still, or use the text alternative.');
+    };
     const start=reload=>{
       if(fieldMedia!==v)return;const id=++generation;clearTimeout(fieldMediaTimer);v.hidden=false;v.classList.add('awaiting-frame');photo.hidden=false;retry.hidden=true;still.hidden=true;status.textContent='Loading patient video…';
-      v.src=event.fieldVisual.video+(reload?'?retry='+Date.now():'');v.load();
+      v.src=event.fieldVisual.video.replace(/\.mp4$/,alternate?'.webm':'.mp4')+(reload?'?retry='+Date.now():'');v.load();
       const frame=()=>{if(fieldMedia!==v||generation!==id||v.paused||v.readyState<2)return;v.classList.remove('awaiting-frame');photo.hidden=true;still.hidden=false;status.textContent='';clearTimeout(fieldMediaTimer);seen();};
       v.onplaying=()=>{if(typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(frame);};
       v.ontimeupdate=()=>{if(typeof v.requestVideoFrameCallback!=='function'&&v.currentTime>0)frame();};
-      if(autoplay||reload){fieldMediaTimer=setTimeout(()=>{if(fieldMedia===v&&generation===id&&v.classList.contains('awaiting-frame'))failed();},6500);
+      if(autoplay||reload){fieldMediaTimer=setTimeout(()=>{if(fieldMedia===v&&generation===id&&v.classList.contains('awaiting-frame'))failed();},10000);
         v.play().catch(e=>{if(generation!==id)return;if(e?.name==='NotAllowedError')showStill('Tap Play to watch the patient.','Play video');else failed();});}
       else showStill('Tap Play to watch the patient.','Play video');
     };
-    v.onerror=failed;retry.onclick=()=>start(true);still.onclick=()=>showStill('Current patient still. Choose Play video to watch moving footage.','Play video');start(false);
+    v.onerror=failed;retry.onclick=()=>{alternate=false;start(true);};still.onclick=()=>showStill('Current patient still. Choose Play video to watch moving footage.','Play video');start(false);
   }else {if(event.fieldPart!=='circulation')item(visual,'small','Current patient still; moving footage is not available for this phase. Use other assessment tools for findings the image cannot establish.');if(photo.complete&&photo.naturalWidth)seen();}
   const alt=item(visual,'details','');item(alt,'summary','Text alternative (if visual observation is unavailable)');item(alt,'p',event.fieldVisualText);alt.addEventListener('toggle',()=>{if(alt.open)seen();});
 }
@@ -245,6 +250,15 @@ function renderAssessmentOverview(content){
   item(overview,'h3','Assessment tools');
   item(overview,'p','Only the findings you record populate the chart.');
   const group=(title)=>{const section=item(overview,'section','');section.className='assessment-tool-group';item(section,'h3',title);const grid=item(section,'div','');grid.className='assessment-tool-grid';return grid;};
+  const history=group('Patient history');
+  for(const [mode,label] of [['sample','SAMPLE'],['opqrst','OPQRST'],['stroke','Symptom timeline']]){
+    const button=item(history,'button',label);button.type='button';button.dataset.assessmentLaunch='history-'+mode;
+    if(mode!=='stroke'){item(button,'small',(typeof worksheetCount==='function'?worksheetCount(mode):0)+'/6 with information').dataset.worksheetCount=mode;}
+    button.onclick=()=>{
+      if(call.finished||call.stopped||call.bvm)return;
+      returnToFieldAssessment(byId('interview'));openFocusedHistory(mode);
+    };
+  }
   const vitals=group('Vital signs');
   for(const [label,id,region] of [['Count respirations','respirations','chest'],['Count radial pulse','radial','limbs'],['Manual blood pressure','bp','limbs'],['Pulse oximeter','monitor','limbs'],['Capnography','capno'],['Temperature','bodytemp'],['Blood glucose','glucose']])assessmentShortcut(vitals,label,id,region);
   const exam=group('Hands-on checks');
@@ -252,21 +266,15 @@ function renderAssessmentOverview(content){
   const focused=group('Focused exams');
   assessmentShortcut(focused,'Mental status','mental',null,'Responsiveness / orientation');
   assessmentShortcut(focused,'Stroke screen','stroke',null,'Face · arms · speech');
-  const history=group('Patient history');
-  for(const [mode,label] of [['sample','SAMPLE'],['opqrst','OPQRST'],['stroke','Symptom timeline']]){
-    const button=item(history,'button',label);button.type='button';button.dataset.assessmentLaunch='history-'+mode;button.onclick=()=>{
-      if(call.finished||call.stopped||call.bvm)return;
-      returnToFieldAssessment(byId('interview'));openFocusedHistory(mode);
-    };
-  }
+
 }
 function renderFieldObservations(autoplay=false){
   stopFieldMedia();const zone=byId('fieldObservationRows');zone.replaceChildren();
   byId('assessmentClock').textContent='+'+stamp(call.time);byId('assessmentOverview').hidden=!fieldActive;
   const choices=item(zone,'div','');choices.className='field-choices';choices.setAttribute('role','group');choices.setAttribute('aria-label','Assessment actions');
   for(const [key,title,region,exam] of fieldParts){
-    const btn=item(choices,'button',key==='circulation'?'Circulation':key==='breathing'?'Breathing only / recheck':'Airway + breathing');btn.type='button';btn.dataset.fieldPart=key;btn.setAttribute('aria-pressed',String(fieldActive===key));
-    const prior=call.events.filter(e=>fieldObservationRecorded(e,key)).at(-1);btn.dataset.recorded=String(Boolean(prior));item(btn,'small',fieldPending.has(key)?(fieldActive===key?'Observing':'Resume draft'):prior?'Recorded '+stamp(prior.documentedAt??prior.time)+' · repeat':key==='airway'?'Watch patient • +5s':key==='breathing'?'Watch patient again • +5s':'Inspect skin & pulse • +5s');
+    const btn=item(choices,'button',key==='circulation'?'Circulation':'Airway & breathing');btn.type='button';btn.dataset.fieldPart=key;btn.setAttribute('aria-pressed',String(fieldActive===key));
+    const prior=call.events.filter(e=>fieldObservationRecorded(e,key)).at(-1);btn.dataset.recorded=String(Boolean(prior));item(btn,'small',fieldPending.has(key)?(fieldActive===key?'Observing':'Resume draft'):prior?'Recorded '+stamp(prior.documentedAt??prior.time)+' · repeat':key==='airway'?'Watch patient • +5s':'Inspect skin & pulse • +5s');
     btn.onclick=()=>{
       if(call.finished||call.stopped||call.bvm)return;
       fieldActive=key;
@@ -285,13 +293,14 @@ function renderFieldObservations(autoplay=false){
   }
   renderFieldVitals(zone);
   const pending=fieldPending.get(fieldActive);
-  if(['airway','breathing'].includes(pending?.fieldPart))renderBreathingTools(zone);
+  if(pending?.fieldPart==='airway')renderBreathingTools(zone);
   if(pending?.fieldPart==='circulation')renderCirculationTools(zone);
   const content=item(zone,'div','');content.className='field-content';
   if(pending){
     const title=fieldParts.find(([k])=>k===fieldActive)[1],card=item(content,'article','');card.className='field-active';card.dataset.observationPart=fieldActive;item(card,'h3',(fieldActive==='airway'?'Airway & breathing':title)+' • '+stamp(pending.time));
     const visualCol=item(card,'div','');visualCol.className='field-visual-col';
     const entryCol=item(card,'div','');entryCol.className='field-entry-col';
+    if(matchMedia('(max-width:739px)').matches){const jump=item(card.querySelector('h3'),'button','Findings ↓');jump.type='button';jump.className='findings-jump';jump.onclick=()=>{entryCol.scrollIntoView({block:'start'});entryCol.querySelector('button')?.focus({preventScroll:true});};}
     if(pending.fieldVisual){
       renderObservationMedia(visualCol,pending,autoplay);
       if(pending.fieldPart==='circulation'){item(visualCol,'p','Radial palpation: '+pending.fieldPulseCue).className='evidence-cue';}
@@ -342,7 +351,8 @@ byId('equipmentReviewForm').onsubmit=event=>{
 };
 function completedIndependentSurvey(events,after=-1){
   if(fieldMode()!=='independent')return null;
-  const observations=fieldParts.map(([key])=>events.find(e=>fieldObservationRecorded(e,key)&&e.time>after));
+  // Keep the three clinical evidence requirements independent of the two UI controls.
+  const observations=['airway','breathing','circulation'].map(key=>events.find(e=>fieldObservationRecorded(e,key)&&e.time>after));
   return observations.every(Boolean)?observations.reduce((latest,e)=>e.time>latest.time?e:latest):null;
 }
 function renderFieldModeReview(){
@@ -350,13 +360,11 @@ function renderFieldModeReview(){
   byId('fieldModeReview').hidden=false;item(zone,'p','Mode: '+(fieldMode()==='independent'?'Independent field assessment':'Learning'));
   for(const [key,title] of fieldParts){
     if(fieldMode()!=='independent')continue;
-    // A combined airway/breathing observation uses one event and one
-    // reference. Display both learner findings together, not the same
-    // simulated observation twice. Standalone breathing checks stay distinct.
-    const group=ev.filter(e=>e.fieldPart===key);
-    if(key==='breathing'&&!group.length&&ev.some(e=>e.fieldPart==='airway'&&e.fieldFindings?.breathing))continue;
+    // One combined observation, separate airway and breathing chart evidence.
+    // Legacy breathing-only events remain readable in the combined section.
+    const group=ev.filter(e=>e.fieldPart===key||(key==='airway'&&e.fieldPart==='breathing'));
     const card=item(zone,'article','');card.dataset.reviewPart=key;
-    item(card,'h3',key==='airway'?'Airway & breathing':key==='breathing'?'Separate breathing checks':title);
+    item(card,'h3',title);
     if(!group.length)item(card,'p','Not observed.');
     for(const e of group){
       item(card,'p',stamp(e.time)+' • Simulated reference (may include findings not visible in footage): '+e.fieldCue);
@@ -374,11 +382,11 @@ function renderQualityRubric(){
   const target=byId('qualityRubric');target.replaceChildren();item(target,'h3','Instructor judgment (local, optional)');item(target,'p','Review the student’s sequence, documented findings and response. No automatic threshold or certification.');
   const e=call.events, first=key=>e.find(x=>x.key===key), at=x=>x?stamp(x.time):'Not recorded';
   const firstSurvey=first('primary')||completedIndependentSurvey(e);
-  const recorded=observedFindings(e),repeat=e.filter(x=>x.key==='reassess'||x.bvmRecheck||x.fieldPart&&x.examId&&x.time>(firstSurvey?.time??Infinity));
+  const recorded=observedFindings(e),after=Math.max(call.started.oxygen??-1,call.started.bronchodilator??-1),response=after>=0?responseEvidence(e,after):null; const repeat=response?[...new Set([...response.breathing,...response.vitals].map(r=>r.time))]:[];if(response?.full&&!repeat.includes(response.full.time))repeat.push(response.full.time);
   const domains=[
     ['Recognition & assessment','First recorded ABC: '+at(firstSurvey)+' · '+recorded.length+' chart findings.','Were immediate threats recognized from observed patient findings?'],
     ['Care & escalation','Oxygen: '+at(first('oxygen'))+' · ALS: '+at(first('als'))+' · Medication: '+at(first('bronchodilator'))+'.','Was the choice and timing of care appropriate under your local protocol?'],
-    ['Reassessment & response',repeat.length?'Recorded reassessment events: '+repeat.map(x=>stamp(x.time)).join(', '):'No completed reassessment event.','Did the student recognize change rather than rely on one value?'],
+    ['Reassessment & response',repeat.length?'Recorded reassessment events: '+repeat.sort((a,b)=>a-b).map(stamp).join(', '):'No documented repeat assessment or measurement.','Did the student recognize change rather than rely on one value?'],
     ['Crew & transport',call.assignments.length+' partner assignments · Departure '+at(first('transport'))+'.','Did team use and transport planning support continued patient care?'],
     ['Communication & handoff',(call.trip?.reports.length||0)+' radio reports · '+(call.handoffComplete?'Care transferred':'Transfer not completed')+'.','Did verbal reports accurately reflect the information available at the time?']
   ];

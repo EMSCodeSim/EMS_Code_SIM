@@ -10,7 +10,7 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
   const first=key=>events.find(e=>e.key===key);
   const assessment=e=>Boolean(e.examId||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.key==='monitor'||e.key==='bp'||e.key==='radial'||e.key==='capno'||e.key==='glucose'||e.key==='bodytemp'||e.bvmRecheck);
   const breathing=e=>Boolean(e.fieldPart==='breathing'&&e.examId||e.fieldFindings?.breathing||e.examId==='respirations'||e.examId==='effort'||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.bvmRecheck);
-  const measured=new Set(['rr','pulse','spo2','bp']);
+  const measured=new Set(['rr','spo2']);
   const add=(key,title,status,evidence,feedback)=>rows.push({key,title,status,evidence,feedback});
   const firstABC=checks[0]?.[1], firstObserved=events.find(assessment);
   const oxygen=first('oxygen')||events.find(e=>e.bvmOxygen!==undefined&&e.supported);
@@ -36,12 +36,13 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
     const t=at(intervention);
     const nextBreathing=events.find(e=>at(e)>t&&breathing(e));
     const nextMeasure=readings.find(r=>r.time>t&&measured.has(r.key));
+    const otherMeasure=readings.find(r=>r.time>t&&['pulse','bp'].includes(r.key));
     const nextOxygen=readings.find(r=>r.time>t&&r.key==='spo2');
     const nextResp=readings.find(r=>r.time>t&&r.key==='rr');
     const full=checks[8]?.[1];
     const impression=events.filter(e=>at(e)>t&&e.impression).at(-1);
     const evidence=['Latest recorded intervention '+fmt(t),nextBreathing?'breathing recheck '+fmt(at(nextBreathing))+' ('+interval(at(nextBreathing),t)+' later)':'no breathing recheck recorded',
-      nextMeasure?'first repeat vital '+fmt(nextMeasure.time)+' ('+interval(nextMeasure.time,t)+' later)':'no repeat vital recorded',
+      nextMeasure?'first repeat vital '+fmt(nextMeasure.time)+' ('+interval(nextMeasure.time,t)+' later)':otherMeasure?'repeat '+otherMeasure.key+' '+otherMeasure.value+' at '+fmt(otherMeasure.time)+'; no repeat respiratory vital recorded':'no repeat vital recorded',
       nextOxygen?'SpO₂ '+nextOxygen.value+' at '+fmt(nextOxygen.time):null,
       nextResp?'RR '+nextResp.value+' at '+fmt(nextResp.time):null,full?'completed reassessment '+fmt(at(full)):null].filter(Boolean).join(' • ')+'.';
     const missing=!nextBreathing||!nextMeasure||!impression;
@@ -61,6 +62,19 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
   }else if(contactAt!==null){
     add('change','Recognition of changing condition','recorded','No new worsening snapshot was recorded after contact in this attempt.','Review serial findings and the patient’s report. Stable or improving data do not prove every decision was correct.');
   }else add('change','Recognition of changing condition','unobserved','No patient contact recorded.','Continue to patient contact before reviewing recognition.');
+  const overlooked=events.filter(e=>e.observeRide&&e.unreviewedViewBeforeMonitor);
+  if(overlooked.length)add('monitor-notice','Review patient change before another wait','review',
+    overlooked.length+' monitoring interval'+(overlooked.length===1?'':'s')+' began while a patient-view update was still unreviewed: '+overlooked.map(e=>fmt(e.timeDecision?.start??e.time)).join(', ')+'.',
+    'Revisit the changed view and document what you observe. A notice does not reveal the diagnosis or prove you missed a clinical change.');
+  const lungEntries=events.filter(e=>e.key==='lungs'&&e.measurement&&e.comparison);
+  if(lungEntries.length){
+    const final=lungEntries.at(-1);
+    add('lung-evidence','Compare your lung finding','review',fmt(final.time)+' • '+final.measurement+' • '+final.comparison,
+      'Compare the learner finding with the simulated reference, including air entry as well as audible wheeze. Review any disagreement with your instructor.');
+  }
+  const settings=events.filter(e=>e.plan?.verification);
+  if(settings.length)add('verification','Treatment verification record','review',settings.map(e=>fmt(e.time)+' • '+e.plan.label+': '+e.plan.verification.summary).join('; ')+'.',
+    'These are recorded intentions, not validated doses or flow rates. Review any unknown settings, allergy history and actual local authorization.');
   const manual=events.filter(e=>e.examId==='respirations'&&Number.isFinite(e.estimate)&&Number.isFinite(e.rr)||e.key==='radial'&&Number.isFinite(e.estimate)&&Number.isFinite(e.sample));
   if(manual.length){
     const evidence=manual.map(e=>{const ref=e.examId==='respirations'?e.rr:e.sample;return fmt(e.time)+' • '+(e.examId==='respirations'?'RR':'Pulse')+' '+e.estimate+'/min vs simulated '+ref+'/min (difference '+Math.abs(e.estimate-ref)+')';}).join('; ')+'.';
@@ -112,7 +126,9 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
     deliberateWaits.length+' recorded wait'+(deliberateWaits.length===1?'':'s')+' took '+fmt(waitSeconds)+' of simulated time.',
     'Distinguish necessary scene safety staging, waiting for a partner, and observation from potentially avoidable delays. No clinical deadline or automatic penalty is assigned.');
   // Missing evidence first, then review the case-specific timing and sequence.
-  const priorities=[...rows.filter(r=>r.status==='gap'),...rows.filter(r=>r.status==='review')].slice(0,3);
+  const rank=['priority','monitor-notice','change','response','lung-evidence','communication','verification','equipment','waiting','measurement','crew'];
+  const priorityRows=rows.filter(r=>r.status==='gap'||r.status==='review');
+  const priorities=priorityRows.sort((a,b)=>(a.status==='gap'?0:1)-(b.status==='gap'?0:1)||rank.indexOf(a.key)-rank.indexOf(b.key)).slice(0,3);
   return {rows,priorities,gaps:rows.filter(r=>r.status==='gap').length,coverage,equipmentAttempts,deliberateWaits,equipmentSeconds,waitSeconds};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={buildDecisionQuality};

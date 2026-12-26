@@ -133,6 +133,21 @@ function gradeAttempt(checks) {
   }
   const missing = objectives.filter(o=>!o.event);
   const quality=renderDecisionQuality(checks);
+  const quick=byId('quickDebriefRows');quick.replaceChildren();
+  byId('quickDebriefNote').textContent='Your objective count is separate from decision quality. Review the evidence before interpreting the score.';
+  // Lead with actual student actions, including a specific change or recheck when available.
+  const leading=[...quality.priorities];
+  const notice=quality.rows.find(row=>row.key==='monitor-notice');
+  const lung=quality.rows.find(row=>row.key==='lung-evidence');
+  if(notice&&!leading.includes(notice)){leading.splice(1,0,notice);}
+  if(lung&&!leading.includes(lung)){const gapCount=leading.filter(row=>row.status==='gap').length;if(gapCount<3)leading.splice(Math.min(2,Math.max(gapCount,1)),0,lung);}
+  const oneStep={priority:'Review the order and timing of your initial assessment and care.',response:'Compare your repeat breathing findings and respiratory vital signs; record your impression.',change:'Revisit the patient observations around this change.', 'monitor-notice':'Inspect the updated patient view before another monitoring interval.', 'lung-evidence':'Compare the learner finding with the simulated air-entry and wheeze reference.',communication:'Practice communicating the findings, interventions and response you actually documented.',verification:'Review unresolved settings and authorization with your instructor.',equipment:'Review whether this setup choice was useful and justified the time.',waiting:'Review why you waited and what was happening during each interval.',measurement:'Compare your measurement with the simulated reference.',crew:'Review concurrent crew work and decision timing.'};
+  for(const row of leading.slice(0,3)){const card=item(quick,'article','');card.dataset.reviewGap=String(row.status==='gap');item(card,'h3',row.title);item(card,'small',row.evidence.length>180?row.evidence.slice(0,177)+'…':row.evidence);item(card,'p',oneStep[row.key]||row.feedback);}
+  if(!quick.children.length){const card=item(quick,'article','');item(card,'h3','Review your documented call');item(card,'p','Compare your actual actions to the case findings, and discuss your decisions with an instructor.');}
+  // Keep the long detail available without loading it all into a phone-sized overview.
+  byId('decisionFullEvidence').open=innerWidth>=740;
+  for(const section of document.querySelectorAll('.deep-review'))section.open=innerWidth>=740;
+
   byId('practiceTip').textContent = missing.length
     ? 'Practice next • '+(objectives[12] && !objectives[12].event ? objectives[12] : missing[0]).hint
     : 'All objectives recorded. Review the sequence and timing of your actions.';
@@ -154,6 +169,8 @@ function gradeAttempt(checks) {
   if(!improvements.length)improvements.push('Review the sequence and timing; completion does not establish correctness.');
   renderCoachSummary(strengths,improvements,'Choose one decision in the replay. What did you know then, and what would you check on a repeat attempt?',quality.priorities[0]?.evidence,quality.priorities[0]?.feedback);
   renderPrintSummary(objectives,score,credit,quality);
+  byId('decisionQualityTitle').addEventListener('click',()=>{byId('decisionFullEvidence').open=true;});
+  for(const link of document.querySelectorAll('.eval-nav a'))link.addEventListener('click',()=>{if(link.hash==='#decisionQuality')byId('decisionFullEvidence').open=true;});
   const retry=byId('retryCoach');
   status.textContent='Local evaluation ready. No AI request has been sent.';
   retry.hidden=false;retry.textContent='Request AI coaching';
@@ -189,13 +206,16 @@ function decisionReview(checks){
   const objective=i=>checks[i]?.[1];
   const firstCare=events.find(e=>['oxygen','bronchodilator','als','transport'].includes(e.key));
   const firstSurvey=objective(0);
-  const after=events.filter(e=>e.key==='reassess'||e.bvmRecheck||(e.fieldPart&&e.examId&&firstSurvey&&e.time>firstSurvey.time));
+  const treatmentAt=Math.max(call.started.oxygen??-1,call.started.bronchodilator??-1);
+  const evidence=treatmentAt>=0?responseEvidence(events,treatmentAt):null;
+  const after=evidence?[...new Set([...evidence.breathing,...evidence.vitals].map(r=>r.time))]:[];
+  if(evidence?.full&&!after.includes(evidence.full.time))after.push(evidence.full.time);for(const event of events.filter(e=>e.bvmRecheck))if(!after.includes(event.time))after.push(event.time);
   const readings=observedFindings(events);
   const studentMeasures=events.filter(e=>e.measurement||e.examId==='respirations'||(e.key==='radial'&&Number.isFinite(e.estimate)));
   const rows=[
     ['Assessment & history', 'First contact '+stamp(contactTime??0)+' • ABC '+time(objective(0))+' • Baseline monitoring '+time(objective(1))+' • Lung assessment '+time(objective(2))+' • History and prior inhaler use '+time(objective(3)), 'Did the learner identify immediate threats and gather information without delaying care?'],
     ['Care decisions & timing','First recorded care or escalation '+time(firstCare)+' • Oxygen '+time(objective(4))+' • ALS '+time(objective(5))+' • Medication '+time(objective(6)), 'Review appropriateness, sequencing and local authorization with the instructor.'],
-    ['Reassessment & patient change',after.length?'Repeat checks: '+after.map(e=>stamp(e.time)).join(', ')+' • Reassessment after latest treatment: '+time(objective(8)):'No repeat assessment recorded.', 'Did the learner recognize changes in breathing effort and recorded findings?'],
+    ['Reassessment & patient change',after.length?'Repeat checks: '+after.sort((a,b)=>a-b).map(stamp).join(', ')+' • Reassessment after latest treatment: '+time(objective(8)):'No repeat assessment recorded.', 'Did the learner recognize changes in breathing effort and recorded findings?'],
     ['Measurement technique',studentMeasures.length?studentMeasures.length+' student measurements recorded; '+readings.length+' observed chart findings. Compare your entries with the simulated findings below.':'No student measurement recorded.', 'Review the student-entered readings against the simulated examples and the observation technique.'],
     ['Transport & communication', 'Transport '+time(objective(7))+' • Radio reports '+(call.trip?.reports.length||0)+' • Bedside transfer '+(call.handoffComplete?'Recorded at '+stamp(call.time):'Not completed'), 'Did the learner communicate severity, trend, care and response?']
   ];

@@ -26,7 +26,7 @@ test('assessment tools, recorded-only vitals and record button stay accessible w
  await expect(strip.locator('[data-vital=rr] strong')).toHaveText('—');await expect(strip.locator('[data-vital=bp] strong')).toHaveText('—');
  await expect(page.getByRole('button',{name:'Pale',exact:true})).toHaveAttribute('aria-pressed','true');await visibleControl(page,save);
  await expect(page.locator('#chartCount')).toHaveText('2 findings');await save.click();await expect(page.locator('#chartCount')).toHaveText('3 findings');
- await page.click('[data-field-part=breathing]');await visibleControl(page,page.getByRole('button',{name:'Count respirations',exact:true}));await visibleControl(page,page.getByRole('button',{name:'Listen to lungs',exact:true}));await visibleControl(page,save);
+ await page.click('[data-field-part=airway]');await visibleControl(page,page.getByRole('button',{name:'Count respirations',exact:true}));await visibleControl(page,page.getByRole('button',{name:'Listen to lungs',exact:true}));await visibleControl(page,save);
 });
 async function abc(page){
  await page.click('[data-field-part=airway]');
@@ -38,7 +38,7 @@ async function treat(page,key,form,device){
  await page.click('[data-workspace=bag]');await page.fill('#bagSearch',key==='oxygen'?'oxygen':'albuterol');await page.click('#action-'+key);
  if(form)await page.getByLabel(form,{exact:true}).check();await page.getByLabel(device,{exact:true}).check();
  await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.click('#nextTherapy');
- for(const input of await page.locator('#therapyForm input[type=checkbox]').all())await input.check();await page.click('#nextTherapy');
+ await page.check('#therapySettingsUnknown');for(const input of await page.locator('#therapyForm input[type=checkbox]').all())await input.check();await page.click('#nextTherapy');
 }
 test('complete independent call still produces actionable decision-quality evidence and no automatic clinical grade',async({page})=>{
  await start(page);await page.click('[data-workspace=assess]');await abc(page);await page.click('[data-field-part=circulation]');await page.getByRole('button',{name:'Pulse oximeter',exact:true}).click();await page.click('#attach');await expect(page.locator('#record')).toBeEnabled();await page.click('#record');await expect(page.locator('#fieldAssessment')).toBeVisible();await page.getByRole('button',{name:'Palpable — quality unclear',exact:true}).click();await page.getByRole('button',{name:'Record finding',exact:true}).click();await page.click('#closeFieldAssessment');

@@ -17,6 +17,7 @@ function openTreatment(key,partner=false) {
   const back = byId('editTherapy');
   const error = byId('prepError');
   let stage = 0, device, product, step;
+  const origin=document.activeElement;
   const title = med ? 'Albuterol' : 'Oxygen';
   byId('therapyTitle').textContent = partner ? 'Assign oxygen to partner' : title;
   function choice(parent,name,value,caption,selected) {
@@ -73,15 +74,30 @@ function openTreatment(key,partner=false) {
           };
         }
       } else {
-        if (med) {
-          const asked = topic => call.events.some(e=>e.topic===topic);
-          item(body,'small','Interview record • Prior inhaler use ' + (asked('rescue')?'discussed':'unconfirmed') +
-            ' • Allergies ' + (asked('allergies')?'discussed':'unconfirmed'));
-          choice(body,'','verify','I reviewed prior use, allergies and contraindications.');
-          choice(body,'','order','I verified patient, drug, expiration, dose, route and authorization against the simulated order.');
-        } else {
-          choice(body,'','order','I verified the indication, flow setting and oxygen target against local protocol.');
+        if(med){
+          const documented=topic=>call.events.filter(e=>e.topic===topic&&e.reply).at(-1);
+          const prior=documented('rescue'),allergy=documented('allergies');
+          const h=item(body,'div','');h.className='therapy-history';
+          item(h,'strong','Information actually obtained');
+          item(h,'p','Prior inhaler use: '+(prior?prior.reply:'Not established in the interview.'));
+          item(h,'p','Allergies: '+(allergy?allergy.reply:'Not established in the interview.'));
+          if(!allergy||!prior)item(h,'small','Unconfirmed information is not a verified safety check. Return to Talk or record the uncertainty for instructor review.');
+          choice(body,'','verify','I reviewed the available history; any unknowns remain unconfirmed.');
         }
+        const settings=item(body,'fieldset','');settings.id='therapySettings';item(settings,'legend',med?'Record intended medication settings':'Record intended oxygen setting');
+        item(settings,'p','The case does not supply a universal dose or flow order. Enter only a fictional plan authorized by your instructor/local protocol, or mark the settings unknown. Values are recorded for review, not validated or used to predict effects.').className='muted';
+        const group=item(settings,'div','');group.className='setting-options';
+        choice(group,'settings','recorded','Enter intended settings (not dose verification)');
+        choice(group,'settings','unknown','Settings not supplied / unknown — flag for review');
+        const unknown=group.querySelector('[value=unknown]');unknown.id='therapySettingsUnknown';
+        const fields=item(settings,'div','');fields.id='therapySettingsFields';fields.hidden=true;
+        function numberField(name,label){const wrap=item(fields,'label',label);const input=item(wrap,'input','');input.type='number';input.name=name;input.id=name;input.min='0.000001';input.step='any';input.inputMode='decimal';input.disabled=true;}
+        if(med){
+          numberField('therapyDose',product==='inhaler'?'Intended dose (puffs)':'Intended dose (mg)');
+          numberField('therapyConcentration',product==='inhaler'?'Stock label (mcg/actuation)':'Stock concentration (mg/mL)');
+        }else numberField('therapyFlow','Intended flow (L/min)');
+        for(const choice of group.querySelectorAll('input'))choice.onchange=()=>{const show=group.querySelector('[value=recorded]').checked;fields.hidden=!show;for(const input of fields.querySelectorAll('input')){input.disabled=!show;input.required=show;}};
+        choice(body,'','order',med?'I reviewed the selected medication, inhaled route and documented intended settings; actual authorization and dose correctness require clinical review.':'I reviewed the device, indication and documented intended flow; actual setting and target require local protocol review.');
         const seconds = partner ? partnerTasks[key][1] : actions[key][1];
         next.textContent = (partner ? 'Assign' : 'Start') + ' • ' + seconds + 's';
       }
@@ -103,7 +119,15 @@ function openTreatment(key,partner=false) {
       }
     }
     if (stage < 2) { stage++; render(); return; }
-    const plan = {device,product,label:(med ? preparations[product] : title) + ' • ' + equipment[device].name};
+    const values=new FormData(event.currentTarget),settings=values.get('settings');
+    if(!['recorded','unknown'].includes(settings)){error.textContent='Record intended settings or explicitly mark them unknown.';return;}
+    const ids=med?['therapyDose','therapyConcentration']:['therapyFlow'];
+    if(settings==='recorded'&&ids.some(id=>!Number.isFinite(Number(values.get(id)))||Number(values.get(id))<=0)){error.textContent='Enter positive numeric intended settings, or mark them unknown.';return;}
+    const format=med?(product==='inhaler'?['puffs','mcg/actuation']:['mg','mg/mL']):['L/min'];
+    const described=settings==='recorded'?ids.map((id,i)=>String(Number(values.get(id)))+' '+format[i]).join(' / '):'Settings unknown; no numeric verification claimed';
+    const history=med?' • Allergy history '+(call.events.some(e=>e.topic==='allergies'&&e.reply)?'discussed':'not established')+' • Prior inhaler use '+(call.events.some(e=>e.topic==='rescue'&&e.reply)?'discussed':'not established'):'';
+    const verification={settings,summary:described+history};
+    const plan = {device,product,label:(med ? preparations[product] : title) + ' • ' + equipment[device].name,verification};
     if (partner) {
       const task = delegate(call,key);
       if (!task) return;
@@ -122,14 +146,15 @@ function openTreatment(key,partner=false) {
     dialog.close();
   };
   render();
+  dialog.addEventListener('close',()=>{if(document.querySelector('dialog[open]'))return;if(origin?.isConnected&&!origin.disabled&&origin.getClientRects().length)origin.focus({preventScroll:true});else if(!byId('dockResponse').hidden)byId('dockResponse').focus({preventScroll:true});},{once:true});
   dialog.showModal();
 }
 
 function measuredBefore(treatment) {
-  const prior=findingsThrough(observedFindings(call.events),{count:call.events.indexOf(treatment),time:treatment.time}).filter(e=>e.time<treatment.time);
+  const prior=findingsThrough(observedFindings(call.events),{count:call.events.indexOf(treatment),time:treatment.time});
   const latest=key=>prior.filter(e=>e.key===key).at(-1);
   const oxygen=latest('spo2'),pulse=latest('pulse'),breathing=latest('rr');
-  return 'Before • '+(oxygen?stamp(oxygen.time)+' SpO₂ '+oxygen.value:'No baseline SpO₂')+
+  return 'Before this intervention • '+(oxygen?stamp(oxygen.time)+' SpO₂ '+oxygen.value:'No baseline SpO₂ recorded before this intervention')+
     (pulse?' • '+stamp(pulse.time)+' Pulse '+pulse.value:'')+
     ' • '+(breathing?stamp(breathing.time)+' RR '+breathing.value:'No baseline RR');
 }
@@ -139,34 +164,39 @@ function responseLine(e) {
 }
 
 function updateResponse() {
-  const treatment = call.events.filter(e=>e.plan).at(-1);
-  if (!treatment) return;
-  const panel = byId('responsePanel');
-  panel.hidden = false;
-  panel.replaceChildren();
-  item(panel,'strong',stamp(treatment.time) + ' • ' + treatment.plan.label);
-  const repeat = call.events.filter(e=>e.key==='reassess' && e.time>treatment.time).at(-1) || (typeof completedIndependentSurvey==='function' ? completedIndependentSurvey(call.events,treatment.time) : null);
-  if (!repeat) {
-    item(panel,'p',typeof fieldMode==='function'&&fieldMode()==='independent'?'Response pending. Repeat relevant observations and measurements; record your findings.':'Response pending. Use Assess → Repeat primary survey. Check vitals and lungs individually.');
-    return;
+  const treatment=call.events.filter(e=>e.plan).at(-1);
+  if(!treatment)return;
+  const panel=byId('responsePanel');
+  byId('dockResponse').hidden=false;
+  panel.hidden=false;panel.replaceChildren();
+  item(panel,'strong','Reassess response • '+treatment.plan.label);
+  const evidence=responseEvidence(call.events,treatment.time);
+  item(panel,'small',measuredBefore(treatment)).className='response-baseline';
+  const results=[...evidence.breathing,...evidence.vitals].sort((a,b)=>a.time-b.time);
+  if(!results.length&&!evidence.full)item(panel,'p','Response pending. Record what you observe and measure after care.');
+  else {
+    const latest=new Map(results.map(r=>[r.key,r]));
+    const grid=item(panel,'div','');grid.className='response-readings';for(const row of latest.values())item(grid,'p',stamp(row.time)+' • '+row.label+': '+row.value);
+    item(panel,'small',evidence.complete?'Repeat assessment recorded.':'Partial repeat assessment recorded. Continue relevant checks.');
   }
-  item(panel,'p',measuredBefore(treatment));
-  item(panel,'p','After • ' + (repeat.fieldPart?'Recorded individual observations; see patient chart.':responseLine(repeat)));
-  const recent = call.events.filter(e=>e.time>treatment.time);
-  for (const key of ['monitor','radial','respirations','bp','lungs']) {
-    const e = recent.filter(x=>x.key===key || x.examId===key).at(-1);
-    if (!e) continue;
-    const text = e.partner ? partnerResult(e) : e.examText || e.measurement || ('Your pulse estimate • '+e.estimate+' bpm'+(e.pulseRhythm?' • '+e.pulseRhythm+' rhythm':''));
-    item(panel,'p',stamp(e.time)+' • '+text);
+  if(fieldMode()==='independent'){
+    const actions=item(panel,'div','');actions.className='row';
+    const assess=item(actions,'button','Open assessment');assess.type='button';assess.onclick=()=>openFieldAssessment();
+    const oxygen=item(actions,'button','Recheck pulse oximetry');oxygen.type='button';oxygen.disabled=!!call.pending&&call.pending.key==='monitor';oxygen.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!oxygen.disabled){stopViewing();byId('action-monitor').click();}};
+    const lungs=item(actions,'button','Recheck lung sounds');lungs.type='button';lungs.disabled=!!call.pending&&call.pending.key==='lungs';lungs.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!lungs.disabled){stopViewing();byId('action-lungs').click();}};
   }
-  const label = item(panel,'label','How has the patient changed?');
-  const select = item(label,'select','');
-  select.id = 'evaluateResponse';
-  for (const value of ['','Improving','Unchanged','Worsening','Mixed or unclear']) {
-    item(select,'option',value || 'Record your impression').value = value;
-  }
-  select.value = repeat.impression || '';
-  select.onchange = () => { repeat.impression = select.value; };
+  if(!results.length&&!evidence.full)return;
+  const label=item(panel,'label','How has the patient changed?');
+  const select=item(label,'select','');select.id='evaluateResponse';
+  for(const value of ['','Improving','Unchanged','Worsening','Mixed or unclear'])item(select,'option',value||'Record your impression').value=value;
+  select.value=evidence.impression?.impression||'';
+  select.onchange=()=>{
+    // Save only an explicit learner impression against existing recorded evidence.
+    if(!select.value){select.value=responseEvidence(call.events,treatment.time).impression?.impression||'';return;}
+    if(select.value===responseEvidence(call.events,treatment.time).impression?.impression)return;
+    call.events.push({time:call.time,sceneLabel:'Response impression',impression:select.value,...condition(call)});
+    updateFieldChart();
+  };
 }
 
 function treatmentReview() {
@@ -177,15 +207,15 @@ function treatmentReview() {
     const row = item(entries,'article','');
     item(row,'h3',stamp(e.time) + (e.partner?' • Partner • ':' • ') + e.plan.label);
     item(row,'p',measuredBefore(e));
+    if(e.plan.verification)item(row,'p','Verification record • '+e.plan.verification.summary+'. Intended settings only; not clinically validated.');
     const until = treatments[index+1]?.time ?? Infinity;
-    const intervalEvents=call.events.filter(r=>r.time>e.time&&r.time<until);
-    const repeats = intervalEvents.filter(r=>r.key==='reassess'||r.bvmRecheck);
-    const independent=typeof completedIndependentSurvey==='function'?completedIndependentSurvey(intervalEvents,e.time):null;
-    if(independent&&!repeats.includes(independent))repeats.push(independent);
-    if (!repeats.length) item(row,'p',until===Infinity ? 'No repeat assessment recorded.' : 'Another treatment began before the next repeat assessment.');
-    for (const r of repeats) {
-      const evidence=r.fieldPart?stamp(r.time)+' • Completed individual ABC observations; see recorded chart.':responseLine(r);
-      item(row,'p',evidence + (r.bvmRecheck ? ' • During BVM' : ' • Your impression: ' + (r.impression || 'not recorded')));
+    const evidence=responseEvidence(call.events,e.time,until);
+    const results=[...evidence.breathing,...evidence.vitals].sort((a,b)=>a.time-b.time);
+    if(!results.length&&!evidence.full&&!evidence.impression)item(row,'p',until===Infinity?'No repeat assessment recorded.':'Another treatment began before the next repeat assessment.');
+    else {
+      if(evidence.full)item(row,'p',evidence.full.fieldPart?stamp(evidence.full.time)+' • Completed individual ABC observations; see recorded chart.':responseLine(evidence.full));
+      for(const r of results)item(row,'p',stamp(r.time)+' • '+r.label+': '+r.value+' ('+r.source+')');
+      item(row,'p',(evidence.complete?'Repeat assessment recorded.':'Partial repeat assessment recorded.')+' • Your impression: '+(evidence.impression?.impression||'not recorded'));
     }
   }
 }

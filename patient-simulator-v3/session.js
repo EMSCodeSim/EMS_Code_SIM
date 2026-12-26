@@ -71,10 +71,9 @@ function videoFailed(id,reason){
   if(id!==playbackId||!videoSession)return;
   clearVideoTimer();
   // Autoplay/codec refusal needs a fresh user tap, not an invisible retry loop.
-  const codecUnavailable=reason==='NotSupportedError'&&!clip.canPlayType('video/mp4; codecs="avc1.640028"');
-  if(videoSession.retries===0&&reason!=='NotAllowedError'&&!codecUnavailable){
+  if(videoSession.retries===0&&reason!=='NotAllowedError'){
     videoSession.retries++;
-    byId('prompt').textContent='Still loading patient video… retrying once. You can skip and continue care.';
+    byId('prompt').textContent='Trying the compatible video format… You can skip and continue care.';
     attemptPlayback(true);
     return;
   }
@@ -88,11 +87,11 @@ function armVideoWatchdog(id){
     if(id!==playbackId||!videoSession)return;
     if(!clip.ended&&(clip.paused||clip.currentTime<=current+0.05))videoFailed(id,'timeout');
     else if(!clip.ended)armVideoWatchdog(id);
-  },6000);
+  },10000);
 }
 async function attemptPlayback(reload){
   const id=++playbackId;clearVideoTimer();delete byId('portrait').dataset.videoPlaying;
-  if(reload){try{clip.src='/vitals/assets/asthma-'+clip.dataset.state+'.mp4?retry='+Date.now();clip.load();}catch{}}
+  if(reload){try{const ext=clip.src.includes('.webm')?'mp4':'webm';clip.src='/vitals/assets/asthma-'+clip.dataset.state+'.'+ext+'?retry='+Date.now();clip.load();}catch{}}
   clip.muted=true;clip.playsInline=true;
   armVideoWatchdog(id);
   try{await clip.play();}

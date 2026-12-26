@@ -94,7 +94,7 @@ for (const zone of physical.querySelectorAll('[data-zone]')) {
       item(control,'small',control.disabled?'Partner busy':'+'+(action ? actions[id][1] : seconds)+'s');
       item(control,'span',independent&&id==='effort'?'Observe chest movement and effort':label);
       control.onclick = () => {
-        if(typeof fieldMode==='function'&&fieldMode()==='independent'&&['expansion','effort','neckEffort'].includes(id)){openLinkedFieldPart('breathing');return;}
+        if(typeof fieldMode==='function'&&fieldMode()==='independent'&&['expansion','effort','neckEffort'].includes(id)){openLinkedFieldPart('airway');return;}
         if(independent&&id==='color'){openLinkedFieldPart('circulation');return;}
         if(id.startsWith('eye')){pupilExam(check);return;}
         if (action) {

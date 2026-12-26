@@ -27,7 +27,7 @@ test('free-text history comes first and optional SAMPLE/OPQRST evidence does not
   await page.press('#question','Enter');await expect(page.locator('#dialogue .patient')).toHaveCount(count+1);
   await page.click('[data-history-mode=opqrst]');await say(page,'When did this start?');
   await expect(page.locator('#focusHistoryGuide')).toContainText('20 minutes');
-  await page.click('[data-history-mode=stroke]');await expect(page.locator('[data-focus-topic=baseline]')).toBeHidden();await page.locator('#focusHistoryGuide details summary').click();
+  await page.click('[data-history-mode=all]');await page.locator('#focusHistoryTools > summary').click();await page.click('[data-history-mode=stroke]');await expect(page.locator('[data-focus-topic=baseline]')).toBeHidden();await page.locator('#focusHistoryGuide details summary').click();
   await page.click('[data-focus-topic=baseline]');await page.press('#question','Enter');
   await expect(page.locator('#dialogue .friend')).toContainText('completely normal');
   await expect(page.locator('#focusHistoryGuide')).toContainText('exact neurologic last-known-well time is not authored');

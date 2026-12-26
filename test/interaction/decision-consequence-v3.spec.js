@@ -35,7 +35,7 @@ test('compact icon dock and category shortcut remain accessible without exposing
  await start(page);
  const dock=page.locator('#workspaceDock');await expect(dock.locator('svg')).toHaveCount(6);
  const bounds=await dock.boundingBox();if(page.viewportSize().width>=375&&page.viewportSize().width<740)expect(bounds.height).toBeLessThan(75);
- for(const button of await dock.locator('button').all()){const b=await button.boundingBox();expect(b.height).toBeGreaterThanOrEqual(44);expect(b.x+b.width).toBeLessThanOrEqual(page.viewportSize().width+1);}
+ for(const button of await dock.locator('button:visible').all()){const b=await button.boundingBox();expect(b.height).toBeGreaterThanOrEqual(44);expect(b.x+b.width).toBeLessThanOrEqual(page.viewportSize().width+1);}
  await page.locator('[data-bag-item="Tourniquet"]').scrollIntoViewIfNeeded();await expect(page.locator('#bagTop')).toHaveClass(/floating/);await page.click('#bagTop');
  await expect(page.locator('#bagSearch')).toBeInViewport();await expect(page.locator('#chartCount')).toHaveText('0 findings');
 });

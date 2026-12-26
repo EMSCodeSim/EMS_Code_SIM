@@ -198,7 +198,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #therapy summary{color:#80dcff}
 #therapy small{display:block}
 #responsePanel{padding:10px 12px;margin-bottom:12px;border:1px solid #397268;border-radius:10px;background:#0c222c}
-#responsePanel p{margin:5px 0;font-size:.92rem}
+#responsePanel p{margin:5px 0;font-size:.92rem}#responsePanel{scroll-margin-block:80px 110px}#workspaceDock #dockResponse{min-height:44px;min-width:62px;flex:0 0 auto;padding:3px 6px;font-size:.73rem;color:#ffe1a2;background:#17374b;border:1px solid #4b7485;border-radius:7px;white-space:nowrap}#workspaceDock #dockResponse[hidden]{display:none}
 #responsePanel select{width:100%;min-height:46px;font-size:1rem;margin:6px 0;padding:6px;border-radius:8px}
 #therapyReview article{break-inside:avoid;padding:12px}
 #therapyReview h3{margin:0 0 8px}
@@ -377,7 +377,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #equipmentReviewDialog{width:min(95vw,500px);max-height:90dvh}#equipmentReviewForm input{display:inline;width:20px;height:20px;margin:0 6px 0 0;vertical-align:middle}#equipmentReviewForm button{display:block;margin-top:12px}#qualityRubric label{display:block;margin:8px 0}#qualityRubric select{display:block;font:inherit;min-height:44px;background:#173c4d;color:white;border:1px solid #52758d;border-radius:8px;width:100%;padding:6px}#qualityRubric textarea{min-height:55px}#qualityRubric .rating-print{display:none} @media print{body.print-instructor #report> :not(#fieldModeReview){display:none!important}body.print-instructor #report>#fieldModeReview{display:block!important}body.print-instructor #qualityRubric select,body.print-instructor #qualityRubric textarea{display:none!important}body.print-instructor #qualityRubric .rating-print{display:block!important}body.print-instructor #qualityRubric article{break-inside:avoid}body.print-instructor #fieldModeReview article{background:white;color:black;border-bottom:1px solid #999}}
 
 /* One navigation row; visual observation by default in independent mode. */
-#workspaceDock button[aria-pressed=true]{background:#65ebcf;color:#082335}body.independent #appearance,body.independent #openExam,body.independent #openFocusedAssessment{display:none!important}#patientTextAlternative{font-size:.85rem;color:#b9d5e6}#patientTextAlternative[hidden]{display:none!important}#patientTextAlternative summary{padding:5px 0;font-size:.82rem}#patientTextCue{padding:6px 0;color:#d5e8f4}#fieldObservationRows .field-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}#fieldObservationRows .field-choices button{padding:6px;font-size:.88rem;min-height:44px;text-align:center}#fieldObservationRows .field-choices [aria-pressed=true]{background:#65ebcf;color:#082335}#fieldObservationRows .field-choices [aria-pressed=true] small{color:#16434b}#fieldObservationRows .field-choices small{display:block;font-size:.72rem}#fieldObservationRows .observation-visual{margin:8px 0;background:#081724;padding:8px;border-radius:10px}#fieldObservationRows .observation-visual video,#fieldObservationRows .observation-visual img{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;margin:0 auto;background:#0b1b2b;border-radius:8px}#fieldObservationRows .observation-visual [hidden]{display:none!important}#fieldObservationRows .observation-visual button{padding:5px 10px;font-size:.88rem;margin-top:6px}#fieldObservationRows .observation-visual details summary{font-size:.8rem;color:#aec4d8;padding:6px 0}#fieldObservationRows .field-more{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}#fieldObservationRows .field-more button{font-size:.86rem;padding:8px}#fieldObservationRows .field-choices button[disabled]{opacity:.7}#fieldObservationRows .field-active{margin:6px 0;padding:10px}#fieldObservationRows .field-active h3{margin:0 0 5px}#fieldObservationRows .field-active textarea{margin:5px 0;min-height:50px}#fieldObservationRows .field-active small{display:block}#fieldObservationRows .recorded-summary{margin:8px 0;font-size:.83rem}#fieldObservationRows .recorded-summary summary{padding:5px 0}
+#workspaceDock button[aria-pressed=true]{background:#65ebcf;color:#082335}body.independent #appearance,body.independent #openExam,body.independent #openFocusedAssessment{display:none!important}#patientTextAlternative{font-size:.85rem;color:#b9d5e6}#patientTextAlternative[hidden]{display:none!important}#patientTextAlternative summary{padding:5px 0;font-size:.82rem}#patientTextCue{padding:6px 0;color:#d5e8f4}#fieldObservationRows .field-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}#fieldObservationRows .field-choices button{padding:6px;font-size:.88rem;min-height:44px;text-align:center}#fieldObservationRows .field-choices [aria-pressed=true]{background:#65ebcf;color:#082335}#fieldObservationRows .field-choices [aria-pressed=true] small{color:#16434b}#fieldObservationRows .field-choices small{display:block;font-size:.72rem}#fieldObservationRows .observation-visual{margin:8px 0;background:#081724;padding:8px;border-radius:10px}#fieldObservationRows .observation-visual video,#fieldObservationRows .observation-visual img{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;margin:0 auto;background:#0b1b2b;border-radius:8px}#fieldObservationRows .observation-visual [hidden]{display:none!important}#fieldObservationRows .observation-visual button{padding:5px 10px;font-size:.88rem;margin-top:6px}#fieldObservationRows .observation-visual details summary{font-size:.8rem;color:#aec4d8;padding:6px 0}#fieldObservationRows .field-more{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}#fieldObservationRows .field-more button{font-size:.86rem;padding:8px}#fieldObservationRows .field-choices button[disabled]{opacity:.7}#fieldObservationRows .field-active{margin:6px 0;padding:10px}#fieldObservationRows .field-active h3{margin:0 0 5px}#fieldObservationRows .field-active textarea{margin:5px 0;min-height:50px}#fieldObservationRows .field-active small{display:block}#fieldObservationRows .recorded-summary{margin:8px 0;font-size:.83rem}#fieldObservationRows .recorded-summary summary{padding:5px 0}
 @media(max-width:739px){#fieldObservationRows .observation-visual video,#fieldObservationRows .observation-visual img{max-height:210px}#fieldObservationRows .field-choices button{font-size:.77rem}#fieldAssessment{padding:10px}}
 
 /* Neutral reminder of a changed visual asset; never a clinical finding. */
@@ -773,6 +773,112 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
  .bag-meta #bagTop.floating{bottom:calc(104px + env(safe-area-inset-bottom))}
  #workspaceDock #dockStatus .dock-readout{gap:3px}
 }
+
+/* Student review: concise evidence, compact phones and landscape/tablet observation. */
+#quickDebrief{border-color:#4b887c;background:linear-gradient(135deg,#12363c,#102638);padding:14px}
+#quickDebriefTitle{font-size:1.28rem;margin:0 0 5px}#quickDebriefNote{font-size:.87rem;margin:0 0 8px}
+#quickDebriefRows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+#quickDebriefRows article{margin:0;padding:10px;background:#0c2232;border:1px solid #436a76;border-radius:9px}
+#quickDebriefRows article[data-review-gap=true]{border-left:4px solid #ffca78}
+#quickDebriefRows h3{margin:0 0 5px;font-size:.99rem}#quickDebriefRows p{font-size:.85rem;margin:5px 0;overflow-wrap:anywhere}#quickDebriefRows small{display:block;color:#b7d5df;font-size:.76rem}.quick-review-actions{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.quick-review-actions button{font-size:.83rem;min-height:44px;padding:5px 9px}
+#grade{font-size:1.65rem!important;color:#b9d3e0!important}
+#decisionFullEvidence summary,.deep-review summary{font-weight:700;color:#9cdff3;padding:8px 0}
+#decisionFullEvidence[open] summary{margin-bottom:8px}
+#responsePanel>strong,#responsePanel>.response-baseline{display:block;line-height:1.32}
+#responsePanel>.response-baseline{margin-top:5px;color:#b4d2df}
+#responsePanel .response-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#responsePanel .response-readings p{padding:5px 7px;margin:0;background:#102b3b;border-radius:6px;font-size:.8rem;line-height:1.25;overflow-wrap:anywhere}
+#monitorOutcome:not([hidden]){margin:8px 0;padding:8px 10px;color:#ffdfa2;border-left:4px solid #ffca78;background:#293342;border-radius:6px;font-weight:700;font-size:.86rem}
+#patientViewNotice:not([hidden]){border-left-width:5px;font-size:.9rem}
+#workspaceDock [data-view-change=true]{border:2px solid #ffcb67!important}
+#dockView{color:#ffdc85;font-weight:800}
+.keyboard-skip{position:absolute;left:10px;top:10px;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
+.keyboard-skip:focus-visible{position:fixed;z-index:40;clip-path:none;width:auto;height:auto;padding:8px 12px;background:#183d4c}
+#therapySettings{border:1px solid #416075;border-radius:8px;margin:9px 0;padding:8px}
+#therapySettings legend{font-size:.92rem;font-weight:700;color:#aee5db}
+#therapySettings .setting-options{display:grid;gap:5px}
+#therapySettings .setting-options label{min-height:44px}
+#therapySettingsFields:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#therapySettingsFields label{display:block;font-size:.84rem}
+#therapySettingsFields input{min-height:44px;margin:4px 0;padding:7px;width:100%;color:#102638;background:#f0f7fb;border-radius:6px}
+#therapySettingsError{color:#ffcb67}
+@media(min-width:740px) and (max-width:899px){
+ #fieldObservationRows .field-active{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start;gap:8px}
+ #fieldObservationRows .field-active h3{grid-column:1/-1}
+ #fieldObservationRows .field-visual-col{position:sticky;top:0}
+ #fieldObservationRows .observation-visual video,#fieldObservationRows .observation-visual img{max-height:26dvh}
+}
+@media(max-width:739px){
+ #quickDebriefRows{grid-template-columns:1fr;gap:6px}#quickDebriefRows article{padding:8px}
+ #quickDebriefRows p{margin:3px 0}
+ #responsePanel{padding:8px;margin-bottom:7px}#responsePanel>.row{gap:4px;margin:6px 0}
+ #responsePanel>.row button{min-height:44px;font-size:.78rem;padding:5px}
+ #responsePanel select{margin:3px 0}
+ #fieldObservationRows .field-active .field-entry-col{scroll-margin-top:4px}
+ #fieldObservationRows .field-active .findings-jump{min-height:44px;padding:5px 7px;font-size:.76rem;white-space:nowrap}
+}
+@media(max-width:355px) and (max-height:680px){
+ main{padding:8px}header{padding:4px 0 7px;gap:4px}#soundBar{margin-bottom:3px;gap:4px}
+ #dispatch{margin:5px auto;padding:10px}#dispatch h1{font-size:1.38rem}#dispatch #message{font-size:.86rem;margin:4px 0 6px}
+ #dispatch #modeControl{margin:5px 0;padding:6px}#modeControl select{padding:6px;margin:3px 0}#modeDescription{font-size:.71rem}
+ #dispatch #arrive{min-height:44px;margin:4px 0}
+ #survey{padding:7px;margin-bottom:5px}#survey .row{gap:4px;margin-bottom:3px}
+ #surveyTools{margin:2px 0;gap:4px}#surveyTools small{margin:2px 0;font-size:.73rem}
+ #surveyInfo{padding:6px}#surveyInfo p{font-size:.8rem;margin:3px 0}#survey .surveyResponse{gap:5px}
+ #survey .surveyActions{grid-template-columns:1fr 1fr;gap:4px}
+ #survey .surveyActions #contactNow,#survey .surveyActions #waitSceneSafety{min-height:48px;padding:5px;font-size:.8rem}
+ #survey #waitSceneSafety small{font-size:.65rem}
+ #fieldAssessment[open]{padding:5px;gap:3px}.assessment-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;padding-bottom:2px}.assessment-header h2{font-size:.83rem;white-space:nowrap;letter-spacing:-.035em}.assessment-header-actions{flex-wrap:nowrap;gap:3px}.assessment-header-actions button{padding:3px 5px;min-width:44px;min-height:44px;font-size:.69rem}#assessmentClock{font-size:.65rem}
+ #fieldObservationRows{gap:3px}#fieldObservationRows .field-choices button{min-height:44px;padding:4px;font-size:.74rem}
+ #fieldObservationRows .field-choices button small{font-size:.62rem}
+ #fieldObservationRows .observation-visual img,#fieldObservationRows .observation-visual video{max-height:23dvh}
+ #fieldObservationRows .observation-visual{padding:3px;margin:0}
+ #fieldObservationRows .field-savebar{gap:3px;padding-top:3px}
+ #fieldObservationRows .field-savebar small{font-size:.62rem}
+ #workspaceDock #dockStatus{gap:3px;padding:0 4px}
+ #workspaceDock #dockResponse,#workspaceDock #backToPatient{min-width:48px;font-size:.65rem;padding:3px}
+ #dockStatus .dock-readout{column-gap:4px;row-gap:0;font-size:.66rem;max-height:44px}
+ #dockStatus #dockTask,#dockStatus #dockView{font-size:.61rem;max-width:95px}
+}
+@media print{#quickDebrief,.keyboard-skip{display:none!important}}
+
+
+/* Dedicated patient history views: shared composition, live documented answers. */
+#historyQuickTabs,.history-care-access{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:none}
+#interview.worksheet-mode>.row{flex-wrap:nowrap;gap:6px}#interview.worksheet-mode #talkTitle{font-size:1rem;white-space:nowrap}
+#historyQuickTabs button,.history-care-access button{min-height:44px;padding:5px 7px;font-size:.83rem;line-height:1.12;white-space:normal}
+#historyQuickTabs button[aria-pressed=true]{background:#65ebcf;color:#082335;border-color:#65ebcf}
+#historyQuickTabs button small,.history-care-access button small{display:block;margin-top:2px;color:inherit;font:700 .69rem monospace;opacity:.86}
+.history-care-access{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0}
+.history-care-access button{color:#b7e9e0;border-color:#4c827d;background:#132e40}
+#historyWorksheet{margin:0;padding:0;border:0;border-radius:0;background:none;min-width:0}
+#historyWorksheet[hidden],#historyLatestReply[hidden]{display:none!important}
+#interview.worksheet-mode #dialogue,#interview.worksheet-mode #focusHistoryTools,#interview.worksheet-mode #talkQuestionIdeas{display:none!important}
+#interview.worksheet-mode #talkScroll{display:flex;overflow:auto;gap:4px}
+#historyWorksheet #focusHistoryGuide>h3{margin:0;font-size:1rem}
+#historyWorksheet .worksheet-intro{font-size:.78rem;line-height:1.3;color:#a9c6d9;margin:2px 0 7px}
+.worksheet-progress{display:flex;align-items:center;gap:6px;font-size:.82rem;margin:4px 0 7px;color:#a6e5d8}
+.worksheet-progress progress{flex:1;min-width:60px;height:10px;accent-color:#65ebcf}
+.worksheet-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.worksheet-card{margin:0;padding:8px;border:1px solid #45657a;border-radius:8px;background:#102334;min-width:0}
+.worksheet-card[data-recorded=true]{border-left:3px solid #65ebcf}
+.worksheet-card[data-recent=true]{border-color:#65ebcf;background:#143638}
+.worksheet-card header{padding:0;margin:0 0 4px;gap:4px;align-items:center;flex-wrap:nowrap}
+.worksheet-letter{font:800 1.02rem monospace;color:#65ebcf;background:#0b2838;border:1px solid #3e766f;border-radius:5px;padding:4px;min-width:27px;text-align:center}
+.worksheet-card h4{margin:0;flex:1;font-size:.88rem;line-height:1.2}
+.worksheet-card .worksheet-state{font-size:.66rem;color:#99dace;text-align:right;white-space:nowrap}
+.worksheet-card p{margin:3px 0;line-height:1.3;font-size:.85rem;overflow-wrap:anywhere}
+.worksheet-card .worksheet-source{font-size:.69rem;color:#aec4d8;display:block}
+.worksheet-card .worksheet-empty{color:#a7bbcc;font-style:italic;font-size:.78rem}
+.worksheet-card .worksheet-note{font-size:.7rem;color:#a8c6d8;display:block;margin-top:3px}
+.worksheet-card details{border:0!important;margin:3px 0!important;padding:0!important}
+.worksheet-card details summary{font-size:.73rem;padding:2px 0;color:#9bdad2}
+.worksheet-group+.worksheet-group{border-top:1px solid #36546a;margin-top:5px;padding-top:5px}
+.worksheet-group strong{font-size:.75rem;color:#b7d6e2}
+#historyLatestReply{max-height:80px;overflow:auto;margin:2px 0;padding:6px 8px;background:#102d39;border-left:3px solid #65ebcf;border-radius:4px;font-size:.8rem;line-height:1.28;overflow-wrap:anywhere}
+@media(max-width:739px){.worksheet-cards{grid-template-columns:1fr;gap:5px}#historyQuickTabs button{font-size:.78rem}#interview.worksheet-mode #talkScroll{min-height:75px}#interview.worksheet-mode #historyLatestReply{max-height:65px}.worksheet-card{padding:7px}}
+@media(max-height:650px) and (max-width:739px){#historyQuickTabs button{font-size:.72rem;padding:4px 2px}#interview.worksheet-mode #talkAiNotice{font-size:.66rem}#interview.worksheet-mode #historyLatestReply{max-height:47px} }
+
 </style>
 </head>
 <body>
@@ -788,9 +894,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <h1>Riverside Park</h1>
 <p id="message"></p>
 <p id="legacyCaseNotice" hidden class="lab-notice">The earlier patient simulator case selected by this link has not been migrated to Medic 2. You can start the current breathing difficulty call here or <a style="color:#65ebcf" href="/emt-scenario-practice.html">choose a guided medical or trauma decision case</a>. </p><p id="legacyResumeNotice" hidden class="lab-notice">Saved attempts in earlier versions cannot resume in Medic 2. Start a new call here; existing browser records have not been deleted.</p>
-<button id="playDispatch">Play radio dispatch</button>
-<p class="muted dispatch-clock-note">Actions advance the clock. Reading and replaying do not.</p>
-<div id="modeControl"><label for="fieldMode">Training mode</label><select id="fieldMode" aria-describedby="modeDescription"><option value="independent">Independent practice</option><option value="learning">Guided learning</option></select><small id="modeDescription">Choose your own assessment and decisions, without suggested questions.</small></div><button id="arrive" class="primary" disabled>Arrive at scene →</button><details id="howToPlay"><summary>How to use the simulator</summary><ul><li>Tap scene or patient markers to inspect.</li><li>Use Assess, Talk, Equipment, Crew, Transport and Chart to move between tools in any order.</li><li>Record your own observations. Patient returns to the current patient view.</li></ul></details><details id="reactiveLab"><summary>Case options</summary><p class="muted">Standard case or experimental variants (not clinically validated).</p><label>Reproducible case variant<select id="reactiveVariant"><option value="">Standard reviewed scenario</option><option value="A">Lab case A</option><option value="B">Lab case B</option><option value="C">Lab case C</option></select></label><div id="instructorShare"><button id="copyCaseLink" type="button">Copy assignment link</button><p id="copyCaseStatus" role="status"></p></div></details><p id="reactiveNotice" hidden class="lab-notice">Experimental case • clinical review required.</p>
+<div id="modeControl"><label for="fieldMode">Training mode</label><select id="fieldMode" aria-describedby="modeDescription"><option value="independent">Independent practice</option><option value="learning">Guided learning</option></select><small id="modeDescription">Choose your own assessment and decisions, without suggested questions.</small></div><button id="arrive" class="primary" disabled>Arrive at scene →</button><button id="playDispatch">Play radio dispatch</button><p class="muted dispatch-clock-note">Actions advance the clock. Reading and replaying do not.</p><details id="howToPlay"><summary>How to use the simulator</summary><ul><li>Tap scene or patient markers to inspect.</li><li>Use Assess, Talk, Equipment, Crew, Transport and Chart to move between tools in any order.</li><li>Record your own observations. Patient returns to the current patient view.</li></ul></details><details id="reactiveLab"><summary>Case options</summary><p class="muted">Standard case or experimental variants (not clinically validated).</p><label>Reproducible case variant<select id="reactiveVariant"><option value="">Standard reviewed scenario</option><option value="A">Lab case A</option><option value="B">Lab case B</option><option value="C">Lab case C</option></select></label><div id="instructorShare"><button id="copyCaseLink" type="button">Copy assignment link</button><p id="copyCaseStatus" role="status"></p></div></details><p id="reactiveNotice" hidden class="lab-notice">Experimental case • clinical review required.</p>
 </section>
 <section id="survey" hidden aria-labelledby="surveyTitle">
 <div class="row"><h1 id="surveyTitle" tabindex="-1">South pavilion</h1><span id="surveyClock"></span></div>
@@ -814,12 +918,13 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <button id="waitSceneSafety" type="button">Wait for scene safety <small>+30s</small></button></div>
 </div>
 </section>
-<div id="scene" hidden>
+<div id="scene" hidden><button id="jumpToWorkspace" class="keyboard-skip" type="button">Skip to field controls</button>
 <div class="row"><h1 id="locationLabel">South pavilion</h1><span id="clock"></span></div>
 <nav id="callProgress" aria-label="Call phase"><span data-phase="contact">Patient contact</span><span data-phase="transport">Transport</span><span data-phase="hospital">Hospital</span></nav>
-<nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><div class="dock-readout"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button id="backToPatient" type="button" aria-label="Return to patient view">Patient ↑</button></div><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equipment</span></button><button type="button" data-workspace="crew" data-area="crew"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 10a3 3 0 1 0 0-6 3 3 0 1 0 0 6zm-6 9v-3a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v3M15 4a3 3 0 0 1 0 6m1 2a5 5 0 0 1 5 5v2"/></svg><span class="dock-label">Crew</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
+<nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><div class="dock-readout"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button id="dockResponse" type="button" hidden aria-label="Response: reassess patient">Response</button><button id="backToPatient" type="button" aria-label="Return to patient view">Patient ↑</button></div><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equipment</span></button><button type="button" data-workspace="crew" data-area="crew"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 10a3 3 0 1 0 0-6 3 3 0 1 0 0 6zm-6 9v-3a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v3M15 4a3 3 0 0 1 0 6m1 2a5 5 0 0 1 5 5v2"/></svg><span class="dock-label">Crew</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
 <dialog id="interview" aria-labelledby="talkTitle">
 <div class="row"><h2 id="talkTitle">Call communication</h2><button id="leaveTalk">Back to care</button></div>
+<div id="historyQuickTabs" role="group" aria-label="Communication and history screens"><button type="button" data-history-mode="all" aria-pressed="true">Talk</button><button type="button" data-history-mode="sample" aria-pressed="false">SAMPLE <small data-worksheet-count="sample">0/6</small></button><button type="button" data-history-mode="opqrst" aria-pressed="false">OPQRST <small data-worksheet-count="opqrst">0/6</small></button></div>
 <div class="people" role="group" aria-label="Choose who to ask">
 <button id="askPatient" aria-pressed="true">Patient</button>
 <button id="askFriend" aria-pressed="false">Friend</button>
@@ -831,13 +936,14 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="talkScroll">
 
 <p id="talkPaused" hidden class="muted">During assisted ventilation, use the conversation log for review. Continue manual ventilation and use the radio report where available.</p>
+<section id="historyWorksheet" hidden aria-label="Dedicated patient history worksheet"></section>
 <div id="dialogue" role="log" aria-label="Call communication transcript" tabindex="0"></div>
-<div role="status" id="partnerUpdate"></div><div id="talkTasks" hidden><strong>Assign your partner</strong><div id="talkTaskButtons" class="quick-picks"></div><button id="talkManageTask" type="button" hidden>Manage current task</button></div>
-<div id="talkOrder" hidden role="status"><p id="talkOrderText"></p><button id="confirmTalkOrder" type="button" class="primary">Confirm task</button><button id="cancelTalkOrder" type="button">Cancel</button></div><details id="focusHistoryTools"><summary>Assessment notes &amp; optional prompts</summary><div id="focusHistoryTabs" class="focus-tabs" role="group" aria-label="Focused history notes"><button type="button" data-history-mode="all" aria-pressed="true">All questions</button><button type="button" data-history-mode="sample" aria-pressed="false">SAMPLE</button><button type="button" data-history-mode="opqrst" aria-pressed="false">OPQRST</button><button type="button" data-history-mode="stroke" aria-pressed="false">Stroke history</button><button type="button" data-history-mode="mental" aria-pressed="false">Orientation</button></div>
+<div role="status" id="partnerUpdate"></div><div id="talkTasks" hidden><strong>Assign your partner</strong><p class="muted">Type a task or choose a shortcut, then confirm. One active task at a time. Stretcher setup is in Transport.</p><div id="talkTaskButtons" class="quick-picks"></div><button id="talkManageTask" type="button" hidden>Manage current task</button></div>
+<div id="talkOrder" hidden role="status"><p id="talkOrderText"></p><button id="confirmTalkOrder" type="button" class="primary">Confirm task</button><button id="cancelTalkOrder" type="button">Cancel</button></div><details id="focusHistoryTools"><summary>Assessment notes &amp; optional prompts</summary><div id="focusHistoryTabs" class="focus-tabs" role="group" aria-label="Other focused history notes"><button type="button" data-history-mode="stroke" aria-pressed="false">Stroke history</button><button type="button" data-history-mode="mental" aria-pressed="false">Orientation</button></div>
 <div id="focusHistoryGuide" hidden></div></details>
 <details id="talkQuestionIdeas"><summary>Question ideas (optional)</summary><div id="suggestions"></div></details>
 <div id="voiceControls"><button data-sound aria-pressed="false">Scene audio off</button><button id="repeatVoice" disabled>Replay reply</button></div>
-</div><div id="talkComposer"><div id="talkAiControls" class="row"><small id="talkAiNotice">AI-assisted replies are on. Asking may send unmatched fictional question text and the selected role to AI. Do not enter real patient details or identifiers.</small><button id="talkLocalOnly" type="button" aria-pressed="false">Scripted replies only</button></div>
+</div><div id="talkComposer"><p id="historyLatestReply" hidden role="status"></p><div id="talkAiControls" class="row"><small id="talkAiNotice">AI-assisted replies are on. Asking may send unmatched fictional question text and the selected role to AI. Do not enter real patient details or identifiers.</small><button id="talkLocalOnly" type="button" aria-pressed="false">Scripted replies only</button></div>
 <form id="askForm">
 <label id="questionLabel" for="question">Message patient</label><input type="text" id="question" aria-label="Your question" aria-describedby="talkAiNotice talkAiStatus" placeholder="Message in your own words…" maxlength="180" autocomplete="off" required>
 <button class="primary">Ask</button>
@@ -860,8 +966,8 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div class="row"><span class="tag" id="phase">Transport</span><strong id="eta"></strong></div>
 <h2>Riverside ED</h2></div></div>
 <progress id="tripProgress" max="240" value="0" aria-label="Trip progress"></progress>
-<p id="tripStatus" role="status"></p>
-<div class="row"><button id="openRadio">Radio report</button><button id="ride">Observe • 30s</button><button hidden class="primary" id="toHandoff">Give bedside handoff</button></div>
+<p id="tripStatus" role="status"></p><p id="monitorOutcome" role="status" hidden></p>
+<div class="row"><button id="openRadio">Radio report</button><button id="ride">Monitor • 30s</button><button id="rideLong" hidden>Monitor up to 120s</button><button hidden class="primary" id="toHandoff">Give bedside handoff</button></div>
 </section>
 <dialog id="radio" aria-labelledby="radioTitle"><form id="radioForm">
 <h2 id="radioTitle">Medic 2 → Riverside ED</h2>
@@ -924,6 +1030,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </div>
 <small id="prompt">Select a body region or use Assess.</small>
 <p id="appearance"></p><details id="patientTextAlternative" hidden><summary>Text alternative for patient observation</summary><p id="patientTextCue"></p></details>
+<div id="historyCareAccess" class="history-care-access" role="group" aria-label="Patient history worksheets"><button type="button" data-history-open="sample" aria-haspopup="dialog">SAMPLE history <small data-worksheet-count="sample">0/6</small></button><button type="button" data-history-open="opqrst" aria-haspopup="dialog">OPQRST <small data-worksheet-count="opqrst">0/6</small></button></div>
 <button id="openExam" aria-haspopup="dialog">Physical exam <span>Body map →</span></button>
 <button id="openFocusedAssessment" aria-haspopup="dialog">Focused assessments <span>History · Neuro · Mental status →</span></button>
 <dialog id="fieldAssessment" aria-labelledby="fieldAssessmentTitle"><div class="assessment-header"><div><small>MEDIC 2 · ASSESS</small><h2 id="fieldAssessmentTitle">Patient assessment</h2></div><div class="assessment-header-actions"><strong id="assessmentClock" aria-label="Simulated call time"></strong><button type="button" id="assessmentOverview" hidden>Overview</button><button type="button" id="closeFieldAssessment" aria-label="Back to care">Done</button></div></div><div id="fieldObservationRows"></div></dialog><dialog id="focusAssessment" aria-labelledby="focusTitle"><div class="row"><h2 id="focusTitle">Focused assessments</h2><button id="closeFocusedAssessment">Back to care</button></div>
@@ -1003,13 +1110,13 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </dialog>
 
 <button hidden id="assistBvm" class="primary">Assist breathing • BVM</button>
+<div id="responsePanel" hidden aria-live="polite"></div>
 <div id="finding"  role="status"></div>
 <div class="row" id="areaHeading"><h2 id="areaTitle"></h2></div>
 <div id="controls" role="group" aria-labelledby="areaTitle"><div id="bagInventory" hidden>
 <div class="bag-top"><label for="bagSearch">Search equipment or choose a category</label><div class="bag-search-row"><input id="bagSearch" type="search" autocomplete="off" placeholder="Search bag…" maxlength="80"><button id="bagClear" type="button">Clear</button></div><div id="bagQuickAccess" role="group" aria-label="Common equipment" hidden><h3>Common equipment</h3><div id="bagQuickItems"></div></div><div id="bagCategories" role="group" aria-label="Bag categories"></div><div class="bag-meta"><p id="bagCount" role="status"></p><button id="bagTop" type="button">↑ Categories</button></div></div>
 <div id="bagItems"></div><p id="bagEmpty" hidden>No matching items. Try another term.</p>
 </div></div><dialog id="aedPracticeDialog" aria-labelledby="aedPracticeTitle"><div class="row"><h2 id="aedPracticeTitle">AED &amp; pads</h2><button id="closeAedPractice" type="button">Back to bag</button></div><p class="tag">Independent manikin skills station</p><div id="aedPracticeBody"></div><button id="recordAedIntent" type="button">Record intended patient use</button></dialog><dialog id="bagItemDialog" aria-labelledby="bagItemName"><p class="tag" id="bagItemCategory"></p><h2 id="bagItemName"></h2><p id="bagItemInfo"></p><button id="bagDecisionToggle" type="button">Record intended patient use</button><div id="bagDecisionPanel" hidden><h3 tabindex="-1">Patient-care decision</h3><p>This tool has no patient-use simulation for this call. Recording your intended setup advances the call by 15 simulated seconds. No treatment is delivered or credited.</p><fieldset id="bagDecisionReasons"><legend>Why are you selecting it?</legend><label><input name="bagReason" type="radio" value="Assessment / monitoring"> Assessment / monitoring</label><label><input name="bagReason" type="radio" value="Treatment / support"> Treatment / support</label><label><input name="bagReason" type="radio" value="Preparing for a possible need"> Preparing for a possible need</label><label><input name="bagReason" type="radio" value="Unsure / other"> Unsure / other</label></fieldset><div class="bag-decision-actions"><button type="button" id="bagDecisionCancel">Back to trainer</button><button type="button" class="primary" id="bagDecisionCommit" disabled>Record setup attempt • +15s</button></div></div><div id="equipmentPracticeBody"></div><button type="button" id="closeBagItem">Back to bag</button></dialog>
-<div id="responsePanel" hidden aria-live="polite"></div>
 <button type="button" id="treatmentCheck" hidden>Review active equipment / connections</button><dialog id="equipmentReviewDialog" aria-labelledby="equipmentReviewTitle"><div class="row"><h2 id="equipmentReviewTitle">Equipment check</h2><button type="button" id="cancelEquipmentReview">Back</button></div><div id="activeEquipment"></div><p class="muted">Verify the setup and patient interface. This case does not model arbitrary flow changes or repeat medication dosing. A check does not administer another treatment.</p><form id="equipmentReviewForm"><label><input id="verifyEquipment" type="checkbox" required> I inspected the active setup and connection.</label><button type="submit" class="primary">Record equipment check • +5s</button></form></dialog><div id="equipmentWarning" hidden class="lab-notice" role="status"><p>Lab equipment cue: the oxygen tubing connection was disturbed during transfer. Check and restore the simulated connection.</p><button id="restoreOxygen">Verify and reconnect • +10s</button></div>
 <dialog id="therapy" aria-labelledby="therapyTitle">
 <div class="tag" id="therapyStep"></div>
@@ -1059,19 +1166,20 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </div>
 <div id="report" hidden>
 <p class="tag">Medic 2 • Adult asthma</p>
-<div class="eval-heading"><div><p class="tag">FIELD TRAINING • AFTER ACTION</p><h1 tabindex="-1" id="reportTitle">Field training evaluation</h1><p class="muted">Review the call you actually ran, then decide what to practice next.</p></div><div class="eval-heading-actions"><button id="print" class="primary">Print / save evaluation</button></div></div>
+<div class="eval-heading"><div><p class="tag">FIELD TRAINING • AFTER ACTION</p><h1 tabindex="-1" id="reportTitle">Field training evaluation</h1><p class="muted">Review the call you actually ran, then decide what to practice next.</p></div></div>
+<section id="quickDebrief" aria-labelledby="quickDebriefTitle"><p class="tag">START HERE • THREE TAKEAWAYS</p><h2 id="quickDebriefTitle">What to learn from this call</h2><p id="quickDebriefNote" class="muted"></p><div id="quickDebriefRows"></div><div class="quick-review-actions"><a href="#decisionQuality">Review all decision evidence ↓</a><button id="print" type="button">Print / save evaluation</button></div></section>
 <nav class="eval-nav" aria-label="Evaluation sections"><a href="#outcomeCard">Call outcome</a><a href="#gradeCard">Completion</a><a href="#decisionQuality">Decision quality</a><a href="#callCoach">AI coaching</a><a href="#reportCoaching">Communication</a><a href="#decisionReplay">Decision replay</a><a href="#detailedReview">Detailed record</a></nav>
 <div class="eval-overview">
 <section id="outcomeCard" aria-labelledby="outcomeTitle"><p class="tag">01 • CALL OUTCOME</p><h2 id="outcomeTitle">Patient &amp; disposition</h2><div id="outcomeStatus"></div><div id="outcomeStages"></div><h3>Recorded vital trends</h3><p class="muted">First and last recorded readings, not assumed contact or arrival vitals. Nothing unmeasured is filled in.</p><div id="measuredTrend"></div></section>
 <section id="gradeCard" aria-labelledby="gradeTitle">
-<p class="tag">02 • PERFORMANCE</p><div class="row"><div><h2 id="gradeTitle">Objective completion</h2><strong id="gradeCount"></strong></div><strong id="grade"></strong></div>
+<p class="tag">02 • ACTION COMPLETION ONLY</p><div class="row"><div><h2 id="gradeTitle">Objective completion</h2><strong id="gradeCount"></strong></div><strong id="grade"></strong></div>
 <progress id="scoreBar" max="100" aria-label="Objectives completed"></progress>
 <div id="breakdown"></div><p id="practiceTip"></p>
 <small>One point per completed objective, including partner work. Completion is not a competency grade.</small>
 </section></div>
 <section id="caseLessonCard" hidden aria-labelledby="caseLessonCardTitle"><div class="lesson-card-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5v13m0-5-4 4m4-4 4 4M12 10c-5 0-9 8-9 14 0 4 8 4 11 0v-6m6-8c5 0 9 8 9 14 0 4-8 4-11 0v-6"/></svg></div><div class="lesson-card-intro"><p class="tag">KEEP LEARNING · <span id="caseLessonDuration"></span></p><h2 id="caseLessonCardTitle"></h2><p id="caseLessonCardIntro" class="muted"></p></div><button id="openCaseLesson" class="primary" type="button">Start case lesson →</button></section>
 <dialog id="caseLessonDialog" aria-labelledby="caseLessonTitle"><div class="lesson-header"><div class="row"><div><p class="tag" id="lessonPosition">Case lesson</p><h2 id="caseLessonTitle"></h2></div><button id="closeCaseLesson" type="button" aria-label="Back to evaluation"><span class="lesson-close-long">Back to evaluation</span><span class="lesson-close-short" aria-hidden="true">Back</span></button></div><nav id="caseLessonTabs" aria-label="Lesson chapters"></nav><select id="caseLessonChapterPicker" aria-label="Choose lesson chapter"></select></div><div id="caseLessonBody"></div><div class="lesson-footer"><button id="lessonPrevious" type="button">← Previous</button><button id="lessonNext" class="primary" type="button">Next section →</button></div></dialog>
-<section id="decisionQuality" aria-labelledby="decisionQualityTitle"><p class="tag">DECISIONS &amp; TIMING</p><h2 id="decisionQualityTitle">Decision quality review</h2><p id="decisionQualitySummary"></p><p class="muted">Evidence-based coaching from recorded simulation actions; no automatic clinical pass/fail thresholds. Missing documentation does not always mean care was omitted.</p><div id="decisionSummaryCards" class="decision-summary-cards"></div><details id="decisionAssessmentReview"><summary>Assessment coverage <span id="decisionAssessmentCount"></span></summary><div id="decisionAssessmentList"></div></details><details id="decisionTimeReview"><summary>Time spent &amp; equipment decisions</summary><div id="decisionTimeList"></div></details><div id="decisionQualityRows"></div></section>
+<section id="decisionQuality" aria-labelledby="decisionQualityTitle"><p class="tag">DECISIONS &amp; TIMING</p><h2 id="decisionQualityTitle">Decision quality review</h2><p id="decisionQualitySummary"></p><p class="muted">Evidence-based coaching from recorded simulation actions; no automatic clinical pass/fail thresholds. Missing documentation does not always mean care was omitted.</p><div id="decisionSummaryCards" class="decision-summary-cards"></div><details id="decisionAssessmentReview"><summary>Assessment coverage <span id="decisionAssessmentCount"></span></summary><div id="decisionAssessmentList"></div></details><details id="decisionTimeReview"><summary>Time spent &amp; equipment decisions</summary><div id="decisionTimeList"></div></details><details id="decisionFullEvidence"><summary>All decision evidence</summary><div id="decisionQualityRows"></div></details></section>
 <section id="callCoach" aria-labelledby="coachTitle"><p class="tag">03 • PRECEPTOR REVIEW</p><h2 id="coachTitle">Coaching &amp; next attempt</h2><p class="muted">Local evidence is ready now. Request AI coaching to prioritize your documented actions and improvements.</p>
 <div id="coachText"></div><p id="coachStatus" role="status" class="muted"></p>
 <button id="retryCoach" class="primary">Request AI coaching</button>
@@ -1083,14 +1191,14 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section id="detailedReview"><p class="tag">06 • DETAILED RECORD</p><h2 id="summary"></h2><p id="response"></p><div id="accuracy"></div><ul id="feedback"></ul></section>
 <section hidden id="bvmReport"><h2>Ventilation review</h2><p id="bvmTotals"></p><ul id="bvmLog"></ul></section>
 <section id="examReport" hidden><h2>Physical exam findings</h2><ol id="examLog"></ol></section>
-<section><h2>Changes during the call</h2><p class="muted">First observation of each change at an action or partner update. Timing and readings are fictional and accelerated for practice.</p><ol id="courseLog"></ol></section>
-<section><h2>Patient trend • simulated values</h2><p class="muted">Includes unmeasured values for debrief. Times mark action completion. RR counts spontaneous breaths only.</p>
-<table><thead><tr><th>Time</th><th>Action</th><th>RR</th><th>Pulse</th><th>SpO₂</th></tr></thead><tbody id="trend"></tbody></table></section>
+<section><details class="deep-review"><summary>Changes during the call</summary><p class="muted">First observation of each change at an action or partner update. Timing and readings are fictional and accelerated for practice.</p><ol id="courseLog"></ol></details></section>
+<section><details class="deep-review"><summary>Patient trend • simulated values</summary><p class="muted">Includes unmeasured values for debrief. Times mark action completion. RR counts spontaneous breaths only.</p>
+<table><thead><tr><th>Time</th><th>Action</th><th>RR</th><th>Pulse</th><th>SpO₂</th></tr></thead><tbody id="trend"></tbody></table></details></section>
 <section id="surveyReview"><h2>Scene assessment</h2><p id="approachTime"></p><ul id="surveyLog"></ul><p id="routeReview"></p></section>
 <section id="therapyReview" hidden><h2>Treatment and response</h2><p class="muted">Readings reflect all care and elapsed time. They cannot isolate the effect of one intervention.</p><div id="therapyEntries"></div></section>
 <section id="teamReview" hidden><h2>Partner assignments</h2><ul id="partnerReport"></ul></section>
 <section id="fieldModeReview" hidden><h2>Assessment review</h2><div id="fieldModeRows"></div><details id="qualityReviewTools"><summary>Optional evaluation rubric</summary><div id="qualityRubric"></div><button id="printInstructorReview" type="button">Print evaluation rubric</button></details></section><section id="focusAssessmentReview" hidden><h2>Focused assessment review</h2><div id="focusReviewRows"></div></section>
-<section><h2>Interview review</h2><p id="missed"></p><div id="exchanges"></div></section>
+<section><details class="deep-review"><summary>Interview review</summary><p id="missed"></p><div id="exchanges"></div></details></section>
 <section hidden id="tripReport"><h2>Transport and communication</h2><div id="tripSummary"></div><ol id="radioLog"></ol></section>
 <section><h2>Handoff review</h2><p id="note"></p><p class="muted">Compare your handoff with the timeline. Did you communicate severity, changes in air movement, and response to care? Only the bedside report at arrival counts toward completion.</p></section>
 <div class="row"><button id="retry" class="primary">Run again</button><a href="#reportTitle" style="color:#65ebcf">Back to evaluation overview ↑</a></div><section id="printSummary" class="print-only" aria-label="Printable one-page evaluation"></section>
