@@ -81,7 +81,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 .workspace svg{display:block;width:26px;height:26px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
 #toolbar svg{margin:0 auto 4px}
 #areaTitle{margin-bottom:6px}
-#backToPatient{display:none}
+
 
 #controls button[hidden]{display:none}
 #controls.bag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -94,7 +94,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #controls button:disabled small{color:#76e8d2}
 #finding{margin:0 0 12px;font-size:.94rem;border-radius:0 8px 8px 0}
 @media(max-width:739px){
-  #backToPatient{display:block;color:#80e9da;background:none;padding:4px 8px;font-size:.86rem}
+  
   #areaTitle{flex:1;min-width:0;margin:0}
   .bedside{padding:0;border:none;background:none;margin-bottom:10px}
   #portrait{max-width:440px;margin:6px auto}
@@ -125,6 +125,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #exchanges p{break-inside:avoid}
 #partnerBar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px;border:1px solid #366076;border-radius:12px;background:#102030}
 #partnerBar>div{flex:1;min-width:0}
+#partnerBar>.partner-actions{flex:0 0 auto;display:flex;gap:5px;align-items:center}#partnerBar>.partner-actions button{min-height:44px;padding:5px 8px;font-size:.8rem;line-height:1.15} @media(max-width:440px){#partnerBar{gap:5px;flex-wrap:wrap}#partnerBar>.partner-actions{flex:1 1 190px;justify-content:flex-end}#partnerBar>.partner-actions button{flex:1 1 0;white-space:normal}}
 #partnerStatus,#partnerUpdate{font-size:.9rem;line-height:1.4;margin:4px 0 0}
 #partnerUpdate:empty{display:none}#talkTasks{padding:8px;border:1px solid #52758d;border-radius:10px;margin:6px 0}#talkTasks[hidden]{display:none}#talkTaskButtons{margin:5px 0}
 #partnerUpdate{padding:8px;background:#102030;color:#8bead6}
@@ -719,7 +720,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #survey #waitSceneSafety small{display:inline;margin:0;font-size:.78rem}
 #workspaceDock #dockStatus{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:6px;min-width:155px;padding:0 3px}
 #dockStatus .dock-readout{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;min-width:0}
-#workspaceDock #backToPatient{display:flex;flex:0 0 auto;min-height:44px;min-width:60px;align-items:center;justify-content:center;padding:4px 7px;font-size:.75rem;color:#9ee9dc;background:#17374b;border:1px solid #4b7485;border-radius:7px;white-space:nowrap}
+
 #workspaceDock #backToPatient:disabled{opacity:.48}
 #patientTitle,#areaHeading,#partnerBar,#fieldChart,#trip{scroll-margin-top:80px}
 #areaHeading[hidden]{display:none!important}
@@ -737,13 +738,13 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
  #dockStatus .dock-readout{flex:1;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:wrap;line-height:1.15}
  #dockStatus #dockTask,#dockStatus #dockView{margin-left:0;font-size:.66rem}
  #dockStatus #dockView{white-space:normal}
- #workspaceDock #backToPatient{min-height:44px;padding:3px 7px;font-size:.74rem}
+ 
  #scene:not([hidden]){padding-bottom:118px}
  html{scroll-padding-bottom:122px}#careView button{scroll-margin-bottom:120px}.bag-meta #bagTop.floating{bottom:114px}
  #patientTitle,#areaHeading,#partnerBar,#fieldChart,#trip{scroll-margin-top:8px}
 }
 @media(min-width:341px) and (max-width:650px){#survey .surveyActions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}#survey .surveyActions #contactNow,#survey .surveyActions #waitSceneSafety{margin:0;min-height:54px;font-size:.88rem;padding:7px}#survey #waitSceneSafety{flex-wrap:wrap;gap:2px 5px}#survey #waitSceneSafety small{font-size:.72rem}#survey .surveyActions #contactNow:only-child{grid-column:1/-1}#survey .surveyActions:has(#waitSceneSafety[hidden]) #contactNow{grid-column:1/-1}}
-@media(max-width:340px){#scene:not([hidden]){padding-bottom:156px}html{scroll-padding-bottom:160px}#careView button{scroll-margin-bottom:160px}.bag-meta #bagTop.floating{bottom:157px}#dockStatus .dock-readout{gap:3px}#workspaceDock #backToPatient{min-width:57px}}
+@media(max-width:340px){#scene:not([hidden]){padding-bottom:156px}html{scroll-padding-bottom:160px}#careView button{scroll-margin-bottom:160px}.bag-meta #bagTop.floating{bottom:157px}#dockStatus .dock-readout{gap:3px}}
 
 /* Keep feedback with the composer rather than above a long transcript. */
 #talkComposer #talkAiStatus{margin:3px 0;padding:6px 8px;border:1px solid #e0ba72;background:#283444;color:#ffda91;border-radius:7px;font-size:.82rem;line-height:1.3}
@@ -832,7 +833,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
  #fieldObservationRows .field-savebar{gap:3px;padding-top:3px}
  #fieldObservationRows .field-savebar small{font-size:.62rem}
  #workspaceDock #dockStatus{gap:3px;padding:0 4px}
- #workspaceDock #dockResponse,#workspaceDock #backToPatient{min-width:48px;font-size:.65rem;padding:3px}
+ #workspaceDock #dockResponse{min-width:48px;font-size:.65rem;padding:3px}
  #dockStatus .dock-readout{column-gap:4px;row-gap:0;font-size:.66rem;max-height:44px}
  #dockStatus #dockTask,#dockStatus #dockView{font-size:.61rem;max-width:95px}
 }
@@ -995,7 +996,7 @@ dialog:has(>.modal-workspace-dock){scroll-padding-bottom:100px}
 <div id="scene" hidden><button id="jumpToWorkspace" class="keyboard-skip" type="button">Skip to field controls</button>
 <div class="row"><h1 id="locationLabel">South pavilion</h1><span id="clock"></span></div>
 <nav id="callProgress" aria-label="Call phase"><span data-phase="contact">Patient contact</span><span data-phase="transport">Transport</span><span data-phase="hospital">Hospital</span></nav>
-<nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><div class="dock-readout"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button id="dockResponse" type="button" hidden aria-label="Response: reassess patient">Response</button><button id="backToPatient" type="button" aria-label="Return to patient view">Patient ↑</button></div><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equipment</span></button><button type="button" data-workspace="crew" data-area="crew"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 10a3 3 0 1 0 0-6 3 3 0 1 0 0 6zm-6 9v-3a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v3M15 4a3 3 0 0 1 0 6m1 2a5 5 0 0 1 5 5v2"/></svg><span class="dock-label">Crew</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
+<nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><div class="dock-readout"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button id="dockResponse" type="button" hidden aria-label="Response: reassess patient">Response</button></div><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equipment</span></button><button id="backToPatient" type="button" data-workspace="home" aria-label="Home — current patient"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11 12 3l9 8M5 10v11h14V10M9 21v-7h6v7"/></svg><span class="dock-label">Home</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
 <dialog id="interview" aria-labelledby="talkTitle">
 <div class="row"><h2 id="talkTitle">Call communication</h2><button id="leaveTalk">Back to care</button></div>
 <div id="historyQuickTabs" role="group" aria-label="Communication and history screens"><button type="button" data-history-mode="all" aria-pressed="true">Talk</button><button type="button" data-history-mode="sample" aria-pressed="false">SAMPLE <small data-worksheet-count="sample">0/6</small></button><button type="button" data-history-mode="opqrst" aria-pressed="false">OPQRST <small data-worksheet-count="opqrst">0/6</small></button></div>
@@ -1171,7 +1172,7 @@ dialog:has(>.modal-workspace-dock){scroll-padding-bottom:100px}
 
 <div id="partnerBar">
 <div><span class="tag">EMT partner</span><p role="status" id="partnerStatus">Available</p></div>
-<button id="manage" aria-haspopup="dialog">Assign task</button>
+<div class="partner-actions"><button id="manage" aria-haspopup="dialog">Assign task</button><button id="crewResources" type="button" data-area="crew" data-workspace="crew">Crew &amp; resources</button></div>
 </div>
 <dialog id="teamDialog" aria-labelledby="teamTitle">
 <div class="row"><h2 id="teamTitle">EMT partner</h2><button id="closeTeam">Back to care</button></div>

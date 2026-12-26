@@ -9,14 +9,14 @@ const modalTargets=[
  ['assess','Assess','[data-workspace=assess]'],
  ['talk','Talk','#openTalk'],
  ['bag','Equipment','[data-workspace=bag]'],
- ['crew','Crew','[data-workspace=crew]'],
+ ['home','Home','[data-workspace=home]'],
  ['transport','Transport','[data-workspace=transport]'],
  ['chart','Chart','[data-workspace=chart]']
 ];
 function modalArea(dialog){
  if(['fieldAssessment','focusAssessment','physical','pulseDialog'].includes(dialog.id))return 'assess';
  if(dialog.id==='interview')return 'talk';
- if(dialog.id==='teamDialog')return 'crew';
+ if(dialog.id==='teamDialog')return 'home';
  if(['transfer','radio'].includes(dialog.id))return 'transport';
  if(['therapy','equipmentReviewDialog','bagItemDialog','aedPracticeDialog'].includes(dialog.id))return 'bag';
  return document.querySelector('#workspaceDock [aria-current=true]')?.dataset.workspace||'assess';
@@ -40,7 +40,7 @@ function syncModalDocks(){
     if(b.dataset.modalDestination==='assess'){
       b.dataset.viewChange=String(byId('workspaceDock').querySelector('[data-workspace=assess]').dataset.viewChange==='true');
     }
-    if(!['patient','response'].includes(b.dataset.modalDestination))b.setAttribute('aria-current',String(b.dataset.modalDestination===modalArea(dialog)));
+    if(!['response'].includes(b.dataset.modalDestination))b.setAttribute('aria-current',String(b.dataset.modalDestination===modalArea(dialog)));
   }
  }
 }
@@ -72,7 +72,7 @@ async function switchModalWorkspace(target,event){
    }));
    await Promise.all(closed);
    if(call.finished||call.stopped||call.bvm)return;
-   const canonical=target==='patient'?byId('backToPatient'):target==='response'?byId('dockResponse'):document.querySelector('#workspaceDock '+modalTargets.find(([id])=>id===target)[2]);
+   const canonical=target==='response'?byId('dockResponse'):document.querySelector('#workspaceDock '+modalTargets.find(([id])=>id===target)[2]);
    if(canonical&&!canonical.disabled)canonical.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:event.detail}));
  }finally{workspaceSwitching=false;syncModalDocks();}
 }
@@ -83,7 +83,6 @@ for(const id of modalWorkspaceIds){
  item(status,'strong','+00:00').className='modal-dock-clock';
  const message=item(status,'small','');message.className='modal-dock-message';message.setAttribute('role','status');
  const response=item(status,'button','Response');response.type='button';response.hidden=true;response.dataset.modalDestination='response';response.setAttribute('aria-label','Response: reassess patient');response.onclick=e=>switchModalWorkspace('response',e);
- const patient=item(status,'button','Patient ↑');patient.type='button';patient.dataset.modalDestination='patient';patient.setAttribute('aria-label','Return to patient view');patient.onclick=e=>switchModalWorkspace('patient',e);
  const buttons=item(nav,'div','');buttons.className='modal-dock-buttons';
  for(const [target,label,selector] of modalTargets){
    const button=item(buttons,'button','');button.type='button';button.dataset.modalDestination=target;button.setAttribute('aria-label',label);

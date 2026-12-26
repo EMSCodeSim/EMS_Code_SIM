@@ -251,7 +251,7 @@ function selectArea(area) {
     button.querySelector('span').textContent = typeof fieldMode==='function'&&fieldMode()==='independent'&&key==='primary'?'Inspect airway, breathing and circulation':typeof fieldMode==='function'&&fieldMode()==='independent'&&key==='reassess'?'Repeat individual observations':area === 'bag' && tools[key] ? tools[key][0] : actions[key][0];
     if(['primary','reassess'].includes(key))button.querySelector('small').textContent=typeof fieldMode==='function'&&fieldMode()==='independent'?'Choose checks':'+'+actions[key][1]+'s';
   }
-  if(typeof selectDockWorkspace==='function')selectDockWorkspace(area==='bag'?'bag':area==='crew'?'crew':'assess');
+  if(typeof selectDockWorkspace==='function')selectDockWorkspace(area==='bag'?'bag':area==='crew'?'home':'assess');
   if(typeof syncBagInventory==='function')syncBagInventory(area);
   if(typeof updateWorkspace==='function')updateWorkspace();
   if (byId('areaTitle').getBoundingClientRect().bottom > innerHeight - 100)
@@ -381,12 +381,14 @@ for (const button of document.querySelectorAll('[data-area]')) {
   button.onclick = () => selectArea(button.dataset.area);
 }
 selectArea('contact');
-byId("backToPatient").onclick = () => {
+function returnToPatientHome(){
   if(call.finished||call.stopped||call.bvm||byId('careView').hidden)return;
+  if(typeof selectDockWorkspace==='function')selectDockWorkspace('home');
   const target=byId('patientTitle');
   target.scrollIntoView({block:'start'});
   target.focus({preventScroll:true});
-};
+}
+byId('backToPatient').onclick=returnToPatientHome;
 byId('openTalk').onclick=()=>{if(call.bvm?.inhale)return;if(byId('regions').hidden)stopViewing();openInterview();};
 byId('finish').onclick = () => finishCall(false);
 byId('endIncomplete').onclick=()=>finishCall(true);

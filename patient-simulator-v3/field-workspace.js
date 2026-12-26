@@ -55,7 +55,7 @@ function updateWorkspace(){
   updateDockStatus();
   dock.hidden=byId('scene').hidden||call.finished;
   byId('treatmentCheck').hidden=(call.started.oxygen===undefined&&call.started.bronchodilator===undefined)||(fieldMode()==='independent'&&dock.querySelector('[data-area=bag]').getAttribute('aria-pressed')!=='true');
-  byId('manage').hidden=false;byId('manage').disabled=Boolean(call.finished||call.stopped||call.bvm);
+  byId('manage').hidden=false;byId('manage').disabled=Boolean(call.finished||call.stopped||call.bvm);byId('crewResources').disabled=byId('manage').disabled;
   for(const b of dock.querySelectorAll('[data-workspace]'))b.disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);
   if(typeof syncQuickEquipment==='function')syncQuickEquipment();byId('openTalk').disabled=false;byId('backToPatient').disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);byId('dockResponse').disabled=byId('backToPatient').disabled;syncPatientViewNotice();
 }
@@ -63,16 +63,18 @@ byId('jumpToWorkspace').onclick=()=>dock.querySelector('[data-workspace=assess]'
 for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=event=>{
   if(call.finished||call.bvm?.inhale)return;
   const target=button.dataset.workspace;
+  if(target==='home'){returnToPatientHome();return;}
   if(target==='talk'){byId('openTalk').click();return;}
   if(target==='assess'&&fieldMode()==='independent'){selectArea('contact');openFieldAssessment();return;}
   if(target==='chart'){selectDockWorkspace('chart');byId('chartDetails').open=true;byId('fieldChart').scrollIntoView({block:matchMedia('(max-width:739px)').matches?'start':'nearest'});return;}
   if(target==='transport'){selectArea('crew');selectDockWorkspace('transport');if(call.trip){if(call.time>=call.trip.due)byId('toHandoff').click();else byId('trip').scrollIntoView({block:'start'});}else byId('action-transport').click();return;}
-  selectArea(target==='assess'?'contact':target);byId(target==='crew'?'partnerBar':'areaHeading').scrollIntoView({block:matchMedia('(max-width:739px)').matches?'start':'nearest'});
+  selectArea(target==='assess'?'contact':target);byId('areaHeading').scrollIntoView({block:matchMedia('(max-width:739px)').matches?'start':'nearest'});
   if(target==='bag'&&(event.detail===0||matchMedia('(min-width:740px)').matches))byId('bagSearch').focus({preventScroll:true});
 };
 const dockObserver=new MutationObserver(updateWorkspace);dockObserver.observe(byId('scene'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('careView'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('talkBadge'),{attributes:true,childList:true,subtree:true});
 new MutationObserver(updateDockStatus).observe(byId('clock'),{childList:true,characterData:true,subtree:true});
-selectDockWorkspace('assess');updateWorkspace();
+selectDockWorkspace('home');updateWorkspace();
+byId('crewResources').onclick=()=>{if(call.finished||call.stopped||call.bvm)return;selectArea('crew');byId('partnerBar').scrollIntoView({block:matchMedia('(max-width:739px)').matches?'start':'nearest'});};
 byId('dockResponse').onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm){stopViewing();byId('responsePanel').scrollIntoView({block:'start'});}};
 // Repeatable manual primary assessment. Existing authored cues only; the
 // student's own notes are stored locally and are not transmitted to AI.

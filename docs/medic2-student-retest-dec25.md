@@ -22,3 +22,6 @@ Added the existing Assess, Talk, Equipment, Crew, Transport/Handoff and Chart co
 
 ## Patient view cleanup
 Removed redundant main-screen SAMPLE/OPQRST shortcuts and the extra Open patient assessment button. The shared bottom Assess control opens the assessment workspace, where both dedicated history screens remain reachable. Talk retains its worksheet tabs. Existing observations, chart data, clinical model and simulated time are unchanged.
+
+## Home replaces Crew in the dock
+The Home icon now replaces Crew on the main and all 13 in-dialog navigation rows. Home is the existing return-to-current-patient action (not an application reset or a fresh observation); it works on scene and during transport, without advancing the simulated clock, altering chart records, or losing the current bag search. The redundant Patient jump in the status row is removed. The main partner card offers Crew & resources next to Assign task, retaining the actual ALS request, waiting and crew actions, while Talk/Partner tasks and the Transport button remain unchanged. Clinical care and objective rules are unchanged.
