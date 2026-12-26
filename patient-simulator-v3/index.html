@@ -931,7 +931,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 .modal-dock-message{color:#bad0df;font-size:.67rem;line-height:1.15;flex:1;min-width:0}
 .modal-dock-status button{min-height:36px;flex:none;padding:4px 7px;font-size:.71rem;white-space:nowrap}
 .modal-dock-buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
-.modal-dock-buttons button{display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:3px 1px;gap:2px;font-size:clamp(.56rem,2.3vw,.73rem);line-height:1.05;overflow-wrap:anywhere;border-color:#416078}
+.modal-workspace-dock [hidden]{display:none!important}.modal-dock-buttons button{display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:3px 1px;gap:2px;font-size:clamp(.56rem,2.3vw,.73rem);line-height:1.05;overflow-wrap:anywhere;border-color:#416078}
 .modal-dock-buttons svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .modal-dock-buttons button[aria-current=true]{background:#65ebcf;color:#082335;border-color:#65ebcf}
 .modal-dock-buttons button[data-view-change=true]::after{content:'';width:7px;height:7px;position:absolute;top:3px;right:3px;background:#ffcc71;border-radius:50%}
@@ -951,6 +951,7 @@ dialog:has(>.modal-workspace-dock){scroll-padding-bottom:100px}
 @media(max-width:355px) and (max-height:680px){
  .modal-dock-status .modal-dock-message{font-size:.58rem}
  .modal-dock-buttons button{font-size:.58rem}
+ .modal-dock-buttons [data-modal-destination=transport]:not([data-arrived=true]) .modal-transport-label{font-size:0}.modal-dock-buttons [data-modal-destination=transport]:not([data-arrived=true]) .modal-transport-label::after{content:'Move';font-size:.58rem}
  .modal-dock-buttons svg{width:15px;height:15px}
  #interview[open]{padding:5px;gap:2px}
  #interview .people button,#historyQuickTabs button{min-height:44px}

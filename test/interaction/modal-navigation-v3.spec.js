@@ -33,7 +33,7 @@ test('nested body-map and treatment navigation does not reopen a prior modal or 
 });
 test('small phone keeps the new bottom row and message composer usable',async({page})=>{
  await start(page,320,568);await page.click('#openTalk');
- await dock(page,'interview');await expect(page.locator('#question')).toBeInViewport({ratio:1});await page.click('#askPartner');await page.locator('[data-talk-task=monitor]').click();await expect(page.locator('#confirmTalkOrder')).toBeInViewport({ratio:1});
+ const phoneDock=await dock(page,'interview');await expect(phoneDock.locator('.modal-talk-badge')).toBeHidden();await expect(phoneDock.locator('[data-modal-destination=bag] span')).toHaveText('Equip');await expect(page.locator('#question')).toBeInViewport({ratio:1});await page.click('#askPartner');await page.locator('[data-talk-task=monitor]').click();await expect(page.locator('#confirmTalkOrder')).toBeInViewport({ratio:1});
  await go(page,'interview','assess');await dock(page,'fieldAssessment');await expect(page.locator('#manage')).toHaveText('Assign task');await expect(page.locator('#clock')).toHaveText('+00:00');
 });
 test('all remaining care modals expose a reachable navigation row, including radio and equipment practice',async({page})=>{

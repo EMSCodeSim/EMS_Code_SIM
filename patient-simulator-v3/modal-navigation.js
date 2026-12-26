@@ -31,7 +31,7 @@ function syncModalDocks(){
   for(const b of nav.querySelectorAll('button')){
     b.disabled=blocked;
     if(b.dataset.modalDestination==='response')b.hidden=byId('dockResponse').hidden;
-    if(b.dataset.modalDestination==='transport')b.querySelector('span').textContent=call.trip&&call.time>=call.trip.due?'Handoff':'Transport';
+    if(b.dataset.modalDestination==='transport'){const arrived=Boolean(call.trip&&call.time>=call.trip.due);b.querySelector('span').textContent=arrived?'Handoff':'Transport';b.dataset.arrived=String(arrived);b.setAttribute('aria-label',arrived?'Handoff':'Transport');}
     if(b.dataset.modalDestination==='talk'){
      const badge=b.querySelector('.modal-talk-badge'),root=byId('talkBadge');
      badge.hidden=root.hidden;badge.textContent=root.textContent;
@@ -89,7 +89,7 @@ for(const id of modalWorkspaceIds){
    const button=item(buttons,'button','');button.type='button';button.dataset.modalDestination=target;button.setAttribute('aria-label',label);
    const original=document.querySelector('#workspaceDock '+selector);
    if(original?.querySelector('svg'))button.append(original.querySelector('svg').cloneNode(true));
-   item(button,'span',label);
+   const caption=item(button,'span',target==='bag'?'Equip':label);if(target==='transport')caption.className='modal-transport-label';
    if(target==='talk'){const badge=item(button,'small','');badge.hidden=true;badge.className='modal-talk-badge';}
    button.onclick=e=>switchModalWorkspace(target,e);
  }
