@@ -26,7 +26,7 @@ test('assessment tools, recorded-only vitals and record button stay accessible w
  await expect(strip.locator('[data-vital=rr] strong')).toHaveText('—');await expect(strip.locator('[data-vital=bp] strong')).toHaveText('—');
  await expect(page.getByRole('button',{name:'Pale',exact:true})).toHaveAttribute('aria-pressed','true');await visibleControl(page,save);
  await expect(page.locator('#chartCount')).toHaveText('2 findings');await save.click();await expect(page.locator('#chartCount')).toHaveText('3 findings');
- await page.click('[data-field-part=breathing]');await visibleControl(page,page.getByRole('button',{name:'Count respirations',exact:true}));await visibleControl(page,page.getByRole('button',{name:'Listen to lungs',exact:true}));await visibleControl(page,save);
+ await page.click('[data-field-part=airway]');await visibleControl(page,page.getByRole('button',{name:'Count respirations',exact:true}));await visibleControl(page,page.getByRole('button',{name:'Listen to lungs',exact:true}));await visibleControl(page,save);
 });
 async function abc(page){
  await page.click('[data-field-part=airway]');

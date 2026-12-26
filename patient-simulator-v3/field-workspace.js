@@ -77,7 +77,7 @@ byId('dockResponse').onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm){s
 byId('openPatientAssessment').onclick=()=>dock.querySelector('[data-workspace=assess]').click();
 // Repeatable manual primary assessment. Existing authored cues only; the
 // student's own notes are stored locally and are not transmitted to AI.
-const fieldParts=[['airway','Airway','head','airway'],['breathing','Breathing effort','chest','effort'],['circulation','Circulation • skin & pulse','limbs','quality']];
+const fieldParts=[['airway','Airway & breathing','head','airway'],['circulation','Circulation • skin & pulse','limbs','quality']];
 const fieldPending=new Map(),fieldDrafts=new Map(),fieldPickDrafts=new Map();
 // The same non-answer-key choices are available at every patient state.
 // These are the learner's impressions only, not authored clinical findings.
@@ -87,8 +87,7 @@ const respiratoryEffort={key:'effort',title:'Breathing effort',required:true,cho
 const respiratoryRhythm={key:'rhythm',title:'Breathing rhythm',required:true,choices:['Regular breathing','Irregular breathing','No spontaneous breaths','Unable to assess rhythm']};
 const chestRise={key:'rise',title:'Chest rise (optional)',optional:true,choices:['Equal rise','Unequal rise','Unable to assess']};
 const fieldPickGroups={
-  airway:[{key:'airway',title:'Airway status',required:true,choices:['Appears patent','Possible compromise','Obstructed','Unable to establish']},respiratoryEffort,respiratoryRhythm],
-  breathing:[respiratoryEffort,respiratoryRhythm,chestRise],
+  airway:[{key:'airway',title:'Airway status',required:true,choices:['Appears patent','Possible compromise','Obstructed','Unable to establish']},respiratoryEffort,respiratoryRhythm,chestRise],
   circulation:[{key:'skin',title:'Skin color',choices:['Usual color / pink','Pale','Blue / gray tint','Flushed','Unable to assess visually']},{key:'pulse',title:'Radial pulse quality',choices:['Palpable — strong','Palpable — weak','Palpable — quality unclear','Not palpable','Unable to assess']}]
 };
 function fieldRequiredPicks(key,picks){return fieldPickGroups[key].filter(g=>g.required&&!picks.has(g.key));}
@@ -99,10 +98,8 @@ function recordFieldFindings(event,picks,notes){
   if(event.fieldPart==='airway'){
     event.fieldFindings={
       airway:[picks.get('airway'),notes.trim()].filter(Boolean).join(' • '),
-      breathing:[picks.get('effort'),picks.get('rhythm')].filter(Boolean).join(' • ')
+      breathing:[picks.get('effort'),picks.get('rhythm'),picks.get('rise')].filter(Boolean).join(' • ')
     };
-  }else if(event.fieldPart==='breathing'){
-    event.fieldFindings={breathing:fieldRecordedText('breathing',picks,notes)};
   }
 }
 function fieldHasDraft(key){return Boolean(fieldDrafts.get(key)?.trim()||fieldPickDrafts.get(key)?.size);}
@@ -273,8 +270,8 @@ function renderFieldObservations(autoplay=false){
   byId('assessmentClock').textContent='+'+stamp(call.time);byId('assessmentOverview').hidden=!fieldActive;
   const choices=item(zone,'div','');choices.className='field-choices';choices.setAttribute('role','group');choices.setAttribute('aria-label','Assessment actions');
   for(const [key,title,region,exam] of fieldParts){
-    const btn=item(choices,'button',key==='circulation'?'Circulation':key==='breathing'?'Breathing only / recheck':'Airway + breathing');btn.type='button';btn.dataset.fieldPart=key;btn.setAttribute('aria-pressed',String(fieldActive===key));
-    const prior=call.events.filter(e=>fieldObservationRecorded(e,key)).at(-1);btn.dataset.recorded=String(Boolean(prior));item(btn,'small',fieldPending.has(key)?(fieldActive===key?'Observing':'Resume draft'):prior?'Recorded '+stamp(prior.documentedAt??prior.time)+' · repeat':key==='airway'?'Watch patient • +5s':key==='breathing'?'Watch patient again • +5s':'Inspect skin & pulse • +5s');
+    const btn=item(choices,'button',key==='circulation'?'Circulation':'Airway & breathing');btn.type='button';btn.dataset.fieldPart=key;btn.setAttribute('aria-pressed',String(fieldActive===key));
+    const prior=call.events.filter(e=>fieldObservationRecorded(e,key)).at(-1);btn.dataset.recorded=String(Boolean(prior));item(btn,'small',fieldPending.has(key)?(fieldActive===key?'Observing':'Resume draft'):prior?'Recorded '+stamp(prior.documentedAt??prior.time)+' · repeat':key==='airway'?'Watch patient • +5s':'Inspect skin & pulse • +5s');
     btn.onclick=()=>{
       if(call.finished||call.stopped||call.bvm)return;
       fieldActive=key;
@@ -293,7 +290,7 @@ function renderFieldObservations(autoplay=false){
   }
   renderFieldVitals(zone);
   const pending=fieldPending.get(fieldActive);
-  if(['airway','breathing'].includes(pending?.fieldPart))renderBreathingTools(zone);
+  if(pending?.fieldPart==='airway')renderBreathingTools(zone);
   if(pending?.fieldPart==='circulation')renderCirculationTools(zone);
   const content=item(zone,'div','');content.className='field-content';
   if(pending){
@@ -351,7 +348,8 @@ byId('equipmentReviewForm').onsubmit=event=>{
 };
 function completedIndependentSurvey(events,after=-1){
   if(fieldMode()!=='independent')return null;
-  const observations=fieldParts.map(([key])=>events.find(e=>fieldObservationRecorded(e,key)&&e.time>after));
+  // Keep the three clinical evidence requirements independent of the two UI controls.
+  const observations=['airway','breathing','circulation'].map(key=>events.find(e=>fieldObservationRecorded(e,key)&&e.time>after));
   return observations.every(Boolean)?observations.reduce((latest,e)=>e.time>latest.time?e:latest):null;
 }
 function renderFieldModeReview(){
@@ -359,13 +357,11 @@ function renderFieldModeReview(){
   byId('fieldModeReview').hidden=false;item(zone,'p','Mode: '+(fieldMode()==='independent'?'Independent field assessment':'Learning'));
   for(const [key,title] of fieldParts){
     if(fieldMode()!=='independent')continue;
-    // A combined airway/breathing observation uses one event and one
-    // reference. Display both learner findings together, not the same
-    // simulated observation twice. Standalone breathing checks stay distinct.
-    const group=ev.filter(e=>e.fieldPart===key);
-    if(key==='breathing'&&!group.length&&ev.some(e=>e.fieldPart==='airway'&&e.fieldFindings?.breathing))continue;
+    // One combined observation, separate airway and breathing chart evidence.
+    // Legacy breathing-only events remain readable in the combined section.
+    const group=ev.filter(e=>e.fieldPart===key||(key==='airway'&&e.fieldPart==='breathing'));
     const card=item(zone,'article','');card.dataset.reviewPart=key;
-    item(card,'h3',key==='airway'?'Airway & breathing':key==='breathing'?'Separate breathing checks':title);
+    item(card,'h3',title);
     if(!group.length)item(card,'p','Not observed.');
     for(const e of group){
       item(card,'p',stamp(e.time)+' • Simulated reference (may include findings not visible in footage): '+e.fieldCue);
