@@ -161,7 +161,8 @@ function responseEvidence(events,after=-1,before=Infinity){
   const vitals=rows.filter(r=>['rr','spo2','pulse','bp'].includes(r.key));
   const respiratoryVitals=vitals.filter(r=>['rr','spo2'].includes(r.key));
   const full=subsequent.find(e=>e.key==='reassess'||e.bvmRecheck)||(typeof completedIndependentSurvey==='function'?completedIndependentSurvey(subsequent,after):null);
-  const targeted=breathing.length&&respiratoryVitals.length?subsequent.find(e=>e.time===Math.max(breathing.at(-1).time,respiratoryVitals.at(-1).time)):null;
+  const latestTarget=breathing.length&&respiratoryVitals.length?[breathing.at(-1),respiratoryVitals.at(-1)].sort((a,b)=>a.time-b.time||a.eventIndex-b.eventIndex).at(-1):null;
+  const targeted=latestTarget?subsequent[latestTarget.eventIndex]:null;
   const impression=subsequent.filter(e=>e.impression).at(-1);
   return {breathing,vitals,respiratoryVitals,full,targeted,impression,complete:full||targeted};
 }

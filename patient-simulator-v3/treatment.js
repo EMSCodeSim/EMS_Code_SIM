@@ -167,9 +167,9 @@ function updateResponse() {
   select.value=evidence.impression?.impression||'';
   select.onchange=()=>{
     // Save only an explicit learner impression against existing recorded evidence.
-    const prior=evidence.impression;
-    if(prior)prior.impression=select.value;
-    else if(select.value)call.events.push({time:call.time,sceneLabel:'Response impression',impression:select.value,...condition(call)});
+    if(!select.value){select.value=responseEvidence(call.events,treatment.time).impression?.impression||'';return;}
+    if(select.value===responseEvidence(call.events,treatment.time).impression?.impression)return;
+    call.events.push({time:call.time,sceneLabel:'Response impression',impression:select.value,...condition(call)});
     updateFieldChart();
   };
 }
