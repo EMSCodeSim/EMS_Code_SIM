@@ -1,4 +1,5 @@
 'use strict';
+let lungDescriptionsPreferred=false;try{lungDescriptionsPreferred=localStorage.getItem('medic2-lung-descriptions')==='on';}catch{}
 
 // One snapshot at action completion. Canceling leaves the call untouched.
 function examine(key) {
@@ -43,19 +44,21 @@ function examine(key) {
       <p>Compare both sides of the chest. Select each side to listen.</p>
       <div class="pair"><button type="button" id="left">Left lung</button><button type="button" id="right">Right lung</button></div>
       <audio src="/vitals/Lung-Wheezing.mp3" preload="auto"></audio>
-      <button type="button" id="transcript">Use sound descriptions</button>
+      <div class="pair"><button type="button" id="transcript" aria-pressed="false">Use sound descriptions</button><button type="button" id="useLungAudio" aria-pressed="false">Use audio</button></div>
       <p id="description" role="status"></p>
       <label>What do you hear?<select required id="answer"><option value="">Choose a finding</option>
-      <option>Clear bilaterally</option><option>Bilateral wheezing</option><option>Faint wheeze with poor air entry</option><option>Crackles</option></select></label>`;
+      <option>Clear bilaterally</option><option>Bilateral wheezing</option><option>Improved air movement with residual wheezing</option><option>Faint wheeze with poor air entry</option><option>Crackles</option></select></label>`;
     audio = device.querySelector('audio');
     const heard = new Set();
     const description = byId('description');
-    let captions = false;
-    byId('transcript').onclick = () => {
-      captions = true;
-      audio.pause();
-      description.textContent = 'Select a side to read its sound description.';
+    let captions=lungDescriptionsPreferred;
+    const selectMode=(enabled,remember=false)=>{
+      captions=enabled;byId('transcript').setAttribute('aria-pressed',String(enabled));byId('useLungAudio').setAttribute('aria-pressed',String(!enabled));
+      if(enabled){audio.pause();description.textContent='Select a side to read its sound description.';}
+      else description.textContent='Select a side to listen.';
+      if(remember){lungDescriptionsPreferred=enabled;try{localStorage.setItem('medic2-lung-descriptions',enabled?'on':'off');}catch{}}
     };
+    byId('transcript').onclick=()=>selectMode(true,true);byId('useLungAudio').onclick=()=>selectMode(false,true);selectMode(captions);
     for (const side of ['left','right']) {
       byId(side).onclick = async () => {
         const label = side === 'left' ? 'Left' : 'Right';

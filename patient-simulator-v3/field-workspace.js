@@ -59,7 +59,8 @@ function updateWorkspace(){
   for(const b of dock.querySelectorAll('[data-workspace]'))b.disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);
   if(typeof syncQuickEquipment==='function')syncQuickEquipment();byId('openTalk').disabled=false;byId('backToPatient').disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);byId('dockResponse').disabled=byId('backToPatient').disabled;syncPatientViewNotice();
 }
-for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=()=>{
+byId('jumpToWorkspace').onclick=()=>dock.querySelector('[data-workspace=assess]').focus();
+for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=event=>{
   if(call.finished||call.bvm?.inhale)return;
   const target=button.dataset.workspace;
   if(target==='talk'){byId('openTalk').click();return;}
@@ -67,6 +68,7 @@ for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=()=
   if(target==='chart'){selectDockWorkspace('chart');byId('chartDetails').open=true;byId('fieldChart').scrollIntoView({block:matchMedia('(max-width:739px)').matches?'start':'nearest'});return;}
   if(target==='transport'){selectArea('crew');selectDockWorkspace('transport');if(call.trip){if(call.time>=call.trip.due)byId('toHandoff').click();else byId('trip').scrollIntoView({block:'start'});}else byId('action-transport').click();return;}
   selectArea(target==='assess'?'contact':target);byId(target==='crew'?'partnerBar':'areaHeading').scrollIntoView({block:matchMedia('(max-width:739px)').matches?'start':'nearest'});
+  if(target==='bag'&&(event.detail===0||matchMedia('(min-width:740px)').matches))byId('bagSearch').focus({preventScroll:true});
 };
 const dockObserver=new MutationObserver(updateWorkspace);dockObserver.observe(byId('scene'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('careView'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('talkBadge'),{attributes:true,childList:true,subtree:true});
 new MutationObserver(updateDockStatus).observe(byId('clock'),{childList:true,characterData:true,subtree:true});
@@ -298,6 +300,7 @@ function renderFieldObservations(autoplay=false){
     const title=fieldParts.find(([k])=>k===fieldActive)[1],card=item(content,'article','');card.className='field-active';card.dataset.observationPart=fieldActive;item(card,'h3',(fieldActive==='airway'?'Airway & breathing':title)+' • '+stamp(pending.time));
     const visualCol=item(card,'div','');visualCol.className='field-visual-col';
     const entryCol=item(card,'div','');entryCol.className='field-entry-col';
+    if(matchMedia('(max-width:739px)').matches){const jump=item(card.querySelector('h3'),'button','Findings ↓');jump.type='button';jump.className='findings-jump';jump.onclick=()=>{entryCol.scrollIntoView({block:'start'});entryCol.querySelector('button')?.focus({preventScroll:true});};}
     if(pending.fieldVisual){
       renderObservationMedia(visualCol,pending,autoplay);
       if(pending.fieldPart==='circulation'){item(visualCol,'p','Radial palpation: '+pending.fieldPulseCue).className='evidence-cue';}

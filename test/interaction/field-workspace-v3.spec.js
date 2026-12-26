@@ -36,7 +36,7 @@ test('direct oxygen order opens existing device verification without administeri
 });
 
 test('equipment review records a verified active setup without a repeat administration',async({page})=>{
-  await start(page);await page.click('[data-area=bag]');await page.click('#action-oxygen');await page.locator('input[value=cannula]').check();await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.click('#nextTherapy');await page.locator('#therapyForm input[type=checkbox]').check();await page.click('#nextTherapy');
+  await start(page);await page.click('[data-area=bag]');await page.click('#action-oxygen');await page.locator('input[value=cannula]').check();await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.click('#nextTherapy');await page.check('#therapySettingsUnknown');await page.locator('#therapyForm input[type=checkbox]').check();await page.click('#nextTherapy');
   await page.click('#treatmentCheck');await expect(page.locator('#activeEquipment')).toContainText('Nasal cannula');await page.click('#cancelEquipmentReview');await expect(page.locator('#clock')).toHaveText('+00:10');
   await page.click('#treatmentCheck');await page.check('#verifyEquipment');await page.locator('#equipmentReviewForm button[type=submit]').click();await expect(page.locator('#clock')).toHaveText('+00:15');await expect(page.locator('#action-oxygen')).toBeDisabled();
 });

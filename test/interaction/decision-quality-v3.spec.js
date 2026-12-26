@@ -38,7 +38,7 @@ async function treat(page,key,form,device){
  await page.click('[data-workspace=bag]');await page.fill('#bagSearch',key==='oxygen'?'oxygen':'albuterol');await page.click('#action-'+key);
  if(form)await page.getByLabel(form,{exact:true}).check();await page.getByLabel(device,{exact:true}).check();
  await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.click('#nextTherapy');
- for(const input of await page.locator('#therapyForm input[type=checkbox]').all())await input.check();await page.click('#nextTherapy');
+ await page.check('#therapySettingsUnknown');for(const input of await page.locator('#therapyForm input[type=checkbox]').all())await input.check();await page.click('#nextTherapy');
 }
 test('complete independent call still produces actionable decision-quality evidence and no automatic clinical grade',async({page})=>{
  await start(page);await page.click('[data-workspace=assess]');await abc(page);await page.click('[data-field-part=circulation]');await page.getByRole('button',{name:'Pulse oximeter',exact:true}).click();await page.click('#attach');await expect(page.locator('#record')).toBeEnabled();await page.click('#record');await expect(page.locator('#fieldAssessment')).toBeVisible();await page.getByRole('button',{name:'Palpable — quality unclear',exact:true}).click();await page.getByRole('button',{name:'Record finding',exact:true}).click();await page.click('#closeFieldAssessment');

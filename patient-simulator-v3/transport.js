@@ -102,6 +102,7 @@ function updateTrip() {
     : call.stopped ? 'Travel paused for airway care.' : 'Continue patient care. Monitor up to two minutes; stops early for a visible change or partner report.';
   const last = trip.reports.at(-1);
   byId('tripStatus').textContent = status + (last ? ' • Radio acknowledged '+stamp(last.time) : '');
+  const monitor=byId('monitorOutcome');monitor.hidden=!trip.lastMonitor;if(trip.lastMonitor)monitor.textContent=stamp(trip.lastMonitor.time)+' • Monitoring stopped: '+trip.lastMonitor.reason+'.';
   byId('ride').hidden = arrived || bagging || call.stopped;
   byId('ride').textContent = 'Monitor • '+Math.min(30,left)+'s';
   byId('rideLong').hidden=arrived||bagging||call.stopped||left<=30;
@@ -126,16 +127,20 @@ function monitorRide(duration){
   if(!call.trip||call.stopped||call.bvm||!byId('bvm').hidden||call.time>=call.trip.due)return;
   const start=call.time,startCount=call.events.length,startSequence=call.documentationSequence||0;
   const end=Math.min(call.trip.due,start+duration),initial=condition(call),task=call.pending;
+  const pendingView=typeof unseenPatientView!=='undefined'&&Boolean(unseenPatientView);let reason='interval ended';
   while(call.time<end){
     // The existing model still advances in ordinary 30-second checkpoints.
     const until=Math.min(end,call.time+30,task&&call.pending===task?task.due:Infinity);
     if(!advance(call,until))return;
     const current=condition(call);
-    if(current.stage!==initial.stage||current.pose!==initial.pose||current.failing||current.exhausted||(task&&!call.pending))break;
+    if(current.stage!==initial.stage||current.pose!==initial.pose||current.failing||current.exhausted){reason=current.pose!==initial.pose||viewKey(currentFieldVisual(current))!==viewKey(currentFieldVisual(initial))?'new patient view':'observation checkpoint';break;}
+    if(task&&!call.pending){reason='partner report ready';break;}
   }
-  const e={observeRide:true,time:call.time,sceneLabel:'Monitored patient in transit',timeDecision:{label:'Monitor in transit',start,startCount,startSequence,elapsed:call.time-start},...condition(call)};
+  if(call.time>=call.trip.due)reason='hospital arrival';
+  const e={observeRide:true,time:call.time,sceneLabel:'Monitored patient in transit',monitorReason:reason,unreviewedViewBeforeMonitor:pendingView,timeDecision:{label:'Monitor in transit',start,startCount,startSequence,elapsed:call.time-start},...condition(call)};
   call.events.push(e);
-  show(e,fieldMode()==='independent'?'Monitoring interval elapsed. Examine the patient to assess any change.':e.appearance);
+  const notice='Monitoring stopped • '+reason+'.';call.trip.lastMonitor={reason,time:call.time};
+  show(e,fieldMode()==='independent'?notice+' Examine the patient to assess any change.':notice+' '+e.appearance);
   if(e.failing)byId('assistBvm').scrollIntoView({block:'center'});
 }
 byId('ride').onclick=()=>monitorRide(30);

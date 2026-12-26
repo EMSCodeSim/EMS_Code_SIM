@@ -510,7 +510,7 @@ async function prepare(page,device,partner=false) {
   }
   await page.click('#nextTherapy');
   if (product) await page.check('input[value=verify]');
-  await page.check('input[value=order]');
+  await page.check('#therapySettingsUnknown');await page.check('input[value=order]');
   await page.click('#nextTherapy');
   await expect(page.locator('#therapy')).toBeHidden();
 }

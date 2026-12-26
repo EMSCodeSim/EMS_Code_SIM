@@ -35,9 +35,9 @@ const patterns = [
   ['food', /\b(eat|ate|food|meal|oral intake|drink)\b/],
   ['rescue', /inhaler|albuterol|puffs?|tried|did (that|it) help|how many times/],
   ['meds', /\b(meds?|medications?|medicines?|prescriptions?|drugs?)\b/],
-  ['medical', /asthma|medical|conditions?|history|health problems|happen(ed)? before/],
+  ['medical', /asthma|medical|conditions?|history|health problems|happen(ed)? before|had (?:it|this) before/],
   ['baseline', /baseline|normal|before this|before she/],
-  ['trigger', /trigger|were .*doing|walking|wind|dust/],
+  ['trigger', /trigger|were .*doing|walking|wind|dust|what (?:makes|made|causes?|caused) (?:it|this|your breathing|your symptoms) (?:worse|start)|aggravating|provok/],
   ['onset', /when|how long|onset|start|how did .*start/],
   ['breathing', /breath|feeling|worse|better|feel now|doing now|how are you/],
   ['complaint', /what.*(wrong|happen|going on|matter|problem)|tell me|why.*call/]
