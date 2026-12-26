@@ -74,7 +74,6 @@ const dockObserver=new MutationObserver(updateWorkspace);dockObserver.observe(by
 new MutationObserver(updateDockStatus).observe(byId('clock'),{childList:true,characterData:true,subtree:true});
 selectDockWorkspace('assess');updateWorkspace();
 byId('dockResponse').onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm){stopViewing();byId('responsePanel').scrollIntoView({block:'start'});}};
-byId('openPatientAssessment').onclick=()=>dock.querySelector('[data-workspace=assess]').click();
 // Repeatable manual primary assessment. Existing authored cues only; the
 // student's own notes are stored locally and are not transmitted to AI.
 const fieldParts=[['airway','Airway & breathing','head','airway'],['circulation','Circulation • skin & pulse','limbs','quality']];

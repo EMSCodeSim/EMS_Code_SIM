@@ -237,7 +237,6 @@ function selectArea(area) {
   const keys=independent?allKeys.filter(k=>!(['history','reassess'].includes(k)||(k==='primary'&&area==='contact')||(k==='transport'&&area==='crew'))):allKeys;
   byId('areaTitle').textContent = independent&&area==='contact'?'Patient care':title;
   byId('areaTitle').parentElement.hidden=independent&&!keys.length;
-  byId('contactWorkspaceHint').hidden=!(independent&&area==='contact');
   byId('controls').classList.toggle('bag',area === 'bag');
   for (const button of document.querySelectorAll('[data-area]')) {
     button.setAttribute('aria-pressed',String(button.dataset.area === area));

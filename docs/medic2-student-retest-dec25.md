@@ -19,3 +19,6 @@ This is a formative educational simulation, not clinical competency validation.
 
 ## Persistent care-screen navigation
 Added the existing Assess, Talk, Equipment, Crew, Transport/Handoff and Chart controls within all 13 active care dialogs, plus Patient and Response when available. All shortcuts route to the canonical workspace handlers. Recorded findings and Talk/radio drafts remain intact; switching away from an unfinished instrument/setup cancels it without committing treatment or advancing the call. Open dialogs close in order before another workspace opens; a pending fictional AI reply can finish or be canceled using the existing local-response control. Assisted ventilation and stopped-call locks remain in place. Evaluation/lesson screens keep their own navigation. Tested on desktop and narrow 320/390 CSS-pixel phone layouts, including nested body-map/assessment and instrument/treatment/transport workflows.
+
+## Patient view cleanup
+Removed redundant main-screen SAMPLE/OPQRST shortcuts and the extra Open patient assessment button. The shared bottom Assess control opens the assessment workspace, where both dedicated history screens remain reachable. Talk retains its worksheet tabs. Existing observations, chart data, clinical model and simulated time are unchanged.

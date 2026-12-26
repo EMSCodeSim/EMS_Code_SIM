@@ -717,10 +717,6 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #survey #waitSceneSafety{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:7px;padding:8px 10px}
 #survey #waitSceneSafety[hidden]{display:none!important}
 #survey #waitSceneSafety small{display:inline;margin:0;font-size:.78rem}
-#contactWorkspaceHint{padding:0 0 8px;margin:0 0 8px;border-bottom:1px solid #33536b}
-#contactWorkspaceHint[hidden]{display:none!important}
-#contactWorkspaceHint p{font-size:.83rem;line-height:1.35;margin:5px 0 0;color:#b5d1e2}
-#openPatientAssessment{width:100%;min-height:46px}
 #workspaceDock #dockStatus{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:6px;min-width:155px;padding:0 3px}
 #dockStatus .dock-readout{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;min-width:0}
 #workspaceDock #backToPatient{display:flex;flex:0 0 auto;min-height:44px;min-width:60px;align-items:center;justify-content:center;padding:4px 7px;font-size:.75rem;color:#9ee9dc;background:#17374b;border:1px solid #4b7485;border-radius:7px;white-space:nowrap}
@@ -844,13 +840,11 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 
 
 /* Dedicated patient history views: shared composition, live documented answers. */
-#historyQuickTabs,.history-care-access{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:none}
+#historyQuickTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:none}
 #interview.worksheet-mode>.row{flex-wrap:nowrap;gap:6px}#interview.worksheet-mode #talkTitle{font-size:1rem;white-space:nowrap}
-#historyQuickTabs button,.history-care-access button{min-height:44px;padding:5px 7px;font-size:.83rem;line-height:1.12;white-space:normal}
+#historyQuickTabs button{min-height:44px;padding:5px 7px;font-size:.83rem;line-height:1.12;white-space:normal}
 #historyQuickTabs button[aria-pressed=true]{background:#65ebcf;color:#082335;border-color:#65ebcf}
-#historyQuickTabs button small,.history-care-access button small{display:block;margin-top:2px;color:inherit;font:700 .69rem monospace;opacity:.86}
-.history-care-access{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0}
-.history-care-access button{color:#b7e9e0;border-color:#4c827d;background:#132e40}
+#historyQuickTabs button small{display:block;margin-top:2px;color:inherit;font:700 .69rem monospace;opacity:.86}
 #historyWorksheet{margin:0;padding:0;border:0;border-radius:0;background:none;min-width:0}
 #historyWorksheet[hidden],#historyLatestReply[hidden]{display:none!important}
 #interview.worksheet-mode #dialogue,#interview.worksheet-mode #focusHistoryTools,#interview.worksheet-mode #talkQuestionIdeas{display:none!important}
@@ -1110,7 +1104,6 @@ dialog:has(>.modal-workspace-dock){scroll-padding-bottom:100px}
 </div>
 <small id="prompt">Select a body region or use Assess.</small>
 <p id="appearance"></p><details id="patientTextAlternative" hidden><summary>Text alternative for patient observation</summary><p id="patientTextCue"></p></details>
-<div id="historyCareAccess" class="history-care-access" role="group" aria-label="Patient history worksheets"><button type="button" data-history-open="sample" aria-haspopup="dialog">SAMPLE history <small data-worksheet-count="sample">0/6</small></button><button type="button" data-history-open="opqrst" aria-haspopup="dialog">OPQRST <small data-worksheet-count="opqrst">0/6</small></button></div>
 <button id="openExam" aria-haspopup="dialog">Physical exam <span>Body map →</span></button>
 <button id="openFocusedAssessment" aria-haspopup="dialog">Focused assessments <span>History · Neuro · Mental status →</span></button>
 <dialog id="fieldAssessment" aria-labelledby="fieldAssessmentTitle"><div class="assessment-header"><div><small>MEDIC 2 · ASSESS</small><h2 id="fieldAssessmentTitle">Patient assessment</h2></div><div class="assessment-header-actions"><strong id="assessmentClock" aria-label="Simulated call time"></strong><button type="button" id="assessmentOverview" hidden>Overview</button><button type="button" id="closeFieldAssessment" aria-label="Back to care">Done</button></div></div><div id="fieldObservationRows"></div></dialog><dialog id="focusAssessment" aria-labelledby="focusTitle"><div class="row"><h2 id="focusTitle">Focused assessments</h2><button id="closeFocusedAssessment">Back to care</button></div>
@@ -1176,7 +1169,6 @@ dialog:has(>.modal-workspace-dock){scroll-padding-bottom:100px}
 </article>
 <section class="workspace">
 
-<div id="contactWorkspaceHint" hidden><button type="button" class="primary" id="openPatientAssessment">Open patient assessment</button><p>Use body markers or workspace buttons in any order.</p></div>
 <div id="partnerBar">
 <div><span class="tag">EMT partner</span><p role="status" id="partnerStatus">Available</p></div>
 <button id="manage" aria-haspopup="dialog">Assign task</button>
