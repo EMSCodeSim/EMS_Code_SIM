@@ -57,6 +57,7 @@ function observedFindings(events) {
       const [key,label]=linked[e.examId]||[e.examId,e.sceneLabel];
       add(e,key,label,e.examId==='respirations'?e.examText.replace(/^Your respiratory rate • /,''):e.examText);
     }
+    if(e.impression&&e.sceneLabel==='Response impression')add(e,'response-impression','Response impression',e.impression);
     if(e.bvmResult) add(e,'bvmRecheck','Assisted-ventilation reassessment',e.bvmResult);
     if(e.bvmProbe){add(e,'spo2','SpO₂',e.sat+'% (probe)');add(e,'pulse','Pulse',e.pulse+'/min (probe)');}
     if(e.finding&&e.sceneLabel) add(e,'scene:'+e.sceneLabel,e.sceneLabel,e.finding);

@@ -57,7 +57,7 @@ function updateWorkspace(){
   byId('treatmentCheck').hidden=(call.started.oxygen===undefined&&call.started.bronchodilator===undefined)||(fieldMode()==='independent'&&dock.querySelector('[data-area=bag]').getAttribute('aria-pressed')!=='true');
   byId('manage').hidden=false;byId('manage').disabled=Boolean(call.finished||call.stopped||call.bvm);
   for(const b of dock.querySelectorAll('[data-workspace]'))b.disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);
-  if(typeof syncQuickEquipment==='function')syncQuickEquipment();byId('openTalk').disabled=false;byId('backToPatient').disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);syncPatientViewNotice();
+  if(typeof syncQuickEquipment==='function')syncQuickEquipment();byId('openTalk').disabled=false;byId('backToPatient').disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);byId('dockResponse').disabled=byId('backToPatient').disabled;syncPatientViewNotice();
 }
 for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=()=>{
   if(call.finished||call.bvm?.inhale)return;
@@ -71,6 +71,7 @@ for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=()=
 const dockObserver=new MutationObserver(updateWorkspace);dockObserver.observe(byId('scene'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('careView'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('talkBadge'),{attributes:true,childList:true,subtree:true});
 new MutationObserver(updateDockStatus).observe(byId('clock'),{childList:true,characterData:true,subtree:true});
 selectDockWorkspace('assess');updateWorkspace();
+byId('dockResponse').onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm){stopViewing();byId('responsePanel').scrollIntoView({block:'start'});}};
 byId('openPatientAssessment').onclick=()=>dock.querySelector('[data-workspace=assess]').click();
 // Repeatable manual primary assessment. Existing authored cues only; the
 // student's own notes are stored locally and are not transmitted to AI.
@@ -140,18 +141,23 @@ function renderObservationMedia(card,event,autoplay){
     const still=item(visual,'button','Use patient still');still.type='button';still.hidden=true;
     let generation=0;
     const showStill=(message,button='Retry video')=>{if(fieldMedia!==v)return;generation++;clearTimeout(fieldMediaTimer);v.pause();v.hidden=true;photo.hidden=false;still.hidden=true;retry.hidden=false;retry.textContent=button;status.textContent=message;if(photo.complete&&photo.naturalWidth)seen();};
-    const failed=()=>showStill('Video unavailable. Observe the still, or use the text alternative.');
+    let alternate=false;
+    const failed=()=>{
+      if(fieldMedia!==v)return;
+      if(!alternate){alternate=true;start(true);return;}
+      showStill('Video unavailable. Observe the still, or use the text alternative.');
+    };
     const start=reload=>{
       if(fieldMedia!==v)return;const id=++generation;clearTimeout(fieldMediaTimer);v.hidden=false;v.classList.add('awaiting-frame');photo.hidden=false;retry.hidden=true;still.hidden=true;status.textContent='Loading patient video…';
-      v.src=event.fieldVisual.video+(reload?'?retry='+Date.now():'');v.load();
+      v.src=event.fieldVisual.video.replace(/\.mp4$/,alternate?'.webm':'.mp4')+(reload?'?retry='+Date.now():'');v.load();
       const frame=()=>{if(fieldMedia!==v||generation!==id||v.paused||v.readyState<2)return;v.classList.remove('awaiting-frame');photo.hidden=true;still.hidden=false;status.textContent='';clearTimeout(fieldMediaTimer);seen();};
       v.onplaying=()=>{if(typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(frame);};
       v.ontimeupdate=()=>{if(typeof v.requestVideoFrameCallback!=='function'&&v.currentTime>0)frame();};
-      if(autoplay||reload){fieldMediaTimer=setTimeout(()=>{if(fieldMedia===v&&generation===id&&v.classList.contains('awaiting-frame'))failed();},6500);
+      if(autoplay||reload){fieldMediaTimer=setTimeout(()=>{if(fieldMedia===v&&generation===id&&v.classList.contains('awaiting-frame'))failed();},10000);
         v.play().catch(e=>{if(generation!==id)return;if(e?.name==='NotAllowedError')showStill('Tap Play to watch the patient.','Play video');else failed();});}
       else showStill('Tap Play to watch the patient.','Play video');
     };
-    v.onerror=failed;retry.onclick=()=>start(true);still.onclick=()=>showStill('Current patient still. Choose Play video to watch moving footage.','Play video');start(false);
+    v.onerror=failed;retry.onclick=()=>{alternate=false;start(true);};still.onclick=()=>showStill('Current patient still. Choose Play video to watch moving footage.','Play video');start(false);
   }else {if(event.fieldPart!=='circulation')item(visual,'small','Current patient still; moving footage is not available for this phase. Use other assessment tools for findings the image cannot establish.');if(photo.complete&&photo.naturalWidth)seen();}
   const alt=item(visual,'details','');item(alt,'summary','Text alternative (if visual observation is unavailable)');item(alt,'p',event.fieldVisualText);alt.addEventListener('toggle',()=>{if(alt.open)seen();});
 }
@@ -374,11 +380,11 @@ function renderQualityRubric(){
   const target=byId('qualityRubric');target.replaceChildren();item(target,'h3','Instructor judgment (local, optional)');item(target,'p','Review the student’s sequence, documented findings and response. No automatic threshold or certification.');
   const e=call.events, first=key=>e.find(x=>x.key===key), at=x=>x?stamp(x.time):'Not recorded';
   const firstSurvey=first('primary')||completedIndependentSurvey(e);
-  const recorded=observedFindings(e),repeat=e.filter(x=>x.key==='reassess'||x.bvmRecheck||x.fieldPart&&x.examId&&x.time>(firstSurvey?.time??Infinity));
+  const recorded=observedFindings(e),after=Math.max(call.started.oxygen??-1,call.started.bronchodilator??-1),response=after>=0?responseEvidence(e,after):null; const repeat=response?[...new Set([...response.breathing,...response.vitals].map(r=>r.time))]:[];if(response?.full&&!repeat.includes(response.full.time))repeat.push(response.full.time);
   const domains=[
     ['Recognition & assessment','First recorded ABC: '+at(firstSurvey)+' · '+recorded.length+' chart findings.','Were immediate threats recognized from observed patient findings?'],
     ['Care & escalation','Oxygen: '+at(first('oxygen'))+' · ALS: '+at(first('als'))+' · Medication: '+at(first('bronchodilator'))+'.','Was the choice and timing of care appropriate under your local protocol?'],
-    ['Reassessment & response',repeat.length?'Recorded reassessment events: '+repeat.map(x=>stamp(x.time)).join(', '):'No completed reassessment event.','Did the student recognize change rather than rely on one value?'],
+    ['Reassessment & response',repeat.length?'Recorded reassessment events: '+repeat.sort((a,b)=>a-b).map(stamp).join(', '):'No documented repeat assessment or measurement.','Did the student recognize change rather than rely on one value?'],
     ['Crew & transport',call.assignments.length+' partner assignments · Departure '+at(first('transport'))+'.','Did team use and transport planning support continued patient care?'],
     ['Communication & handoff',(call.trip?.reports.length||0)+' radio reports · '+(call.handoffComplete?'Care transferred':'Transfer not completed')+'.','Did verbal reports accurately reflect the information available at the time?']
   ];

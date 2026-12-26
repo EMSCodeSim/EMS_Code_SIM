@@ -139,34 +139,39 @@ function responseLine(e) {
 }
 
 function updateResponse() {
-  const treatment = call.events.filter(e=>e.plan).at(-1);
-  if (!treatment) return;
-  const panel = byId('responsePanel');
-  panel.hidden = false;
-  panel.replaceChildren();
-  item(panel,'strong',stamp(treatment.time) + ' • ' + treatment.plan.label);
-  const repeat = call.events.filter(e=>e.key==='reassess' && e.time>treatment.time).at(-1) || (typeof completedIndependentSurvey==='function' ? completedIndependentSurvey(call.events,treatment.time) : null);
-  if (!repeat) {
-    item(panel,'p',typeof fieldMode==='function'&&fieldMode()==='independent'?'Response pending. Repeat relevant observations and measurements; record your findings.':'Response pending. Use Assess → Repeat primary survey. Check vitals and lungs individually.');
-    return;
+  const treatment=call.events.filter(e=>e.plan).at(-1);
+  if(!treatment)return;
+  const panel=byId('responsePanel');
+  byId('dockResponse').hidden=false;
+  panel.hidden=false;panel.replaceChildren();
+  item(panel,'strong','Reassess response • '+treatment.plan.label);
+  const evidence=responseEvidence(call.events,treatment.time);
+  item(panel,'small',measuredBefore(treatment));
+  const results=[...evidence.breathing,...evidence.vitals].sort((a,b)=>a.time-b.time);
+  if(!results.length&&!evidence.full)item(panel,'p','Response pending. Record what you observe and measure after care.');
+  else {
+    const latest=new Map(results.map(r=>[r.key,r]));
+    for(const row of latest.values())item(panel,'p',stamp(row.time)+' • '+row.label+': '+row.value);
+    item(panel,'small',evidence.complete?'Repeat assessment recorded.':'Partial repeat assessment recorded. Continue relevant checks.');
   }
-  item(panel,'p',measuredBefore(treatment));
-  item(panel,'p','After • ' + (repeat.fieldPart?'Recorded individual observations; see patient chart.':responseLine(repeat)));
-  const recent = call.events.filter(e=>e.time>treatment.time);
-  for (const key of ['monitor','radial','respirations','bp','lungs']) {
-    const e = recent.filter(x=>x.key===key || x.examId===key).at(-1);
-    if (!e) continue;
-    const text = e.partner ? partnerResult(e) : e.examText || e.measurement || ('Your pulse estimate • '+e.estimate+' bpm'+(e.pulseRhythm?' • '+e.pulseRhythm+' rhythm':''));
-    item(panel,'p',stamp(e.time)+' • '+text);
+  if(fieldMode()==='independent'){
+    const actions=item(panel,'div','');actions.className='row';
+    const assess=item(actions,'button','Open assessment');assess.type='button';assess.onclick=()=>openFieldAssessment();
+    const oxygen=item(actions,'button','Recheck pulse oximetry');oxygen.type='button';oxygen.disabled=!!call.pending&&call.pending.key==='monitor';oxygen.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!oxygen.disabled){stopViewing();byId('action-monitor').click();}};
+    const lungs=item(actions,'button','Recheck lung sounds');lungs.type='button';lungs.disabled=!!call.pending&&call.pending.key==='lungs';lungs.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!lungs.disabled){stopViewing();byId('action-lungs').click();}};
   }
-  const label = item(panel,'label','How has the patient changed?');
-  const select = item(label,'select','');
-  select.id = 'evaluateResponse';
-  for (const value of ['','Improving','Unchanged','Worsening','Mixed or unclear']) {
-    item(select,'option',value || 'Record your impression').value = value;
-  }
-  select.value = repeat.impression || '';
-  select.onchange = () => { repeat.impression = select.value; };
+  if(!results.length&&!evidence.full)return;
+  const label=item(panel,'label','How has the patient changed?');
+  const select=item(label,'select','');select.id='evaluateResponse';
+  for(const value of ['','Improving','Unchanged','Worsening','Mixed or unclear'])item(select,'option',value||'Record your impression').value=value;
+  select.value=evidence.impression?.impression||'';
+  select.onchange=()=>{
+    // Save only an explicit learner impression against existing recorded evidence.
+    const prior=evidence.impression;
+    if(prior)prior.impression=select.value;
+    else if(select.value)call.events.push({time:call.time,sceneLabel:'Response impression',impression:select.value,...condition(call)});
+    updateFieldChart();
+  };
 }
 
 function treatmentReview() {
@@ -178,14 +183,13 @@ function treatmentReview() {
     item(row,'h3',stamp(e.time) + (e.partner?' • Partner • ':' • ') + e.plan.label);
     item(row,'p',measuredBefore(e));
     const until = treatments[index+1]?.time ?? Infinity;
-    const intervalEvents=call.events.filter(r=>r.time>e.time&&r.time<until);
-    const repeats = intervalEvents.filter(r=>r.key==='reassess'||r.bvmRecheck);
-    const independent=typeof completedIndependentSurvey==='function'?completedIndependentSurvey(intervalEvents,e.time):null;
-    if(independent&&!repeats.includes(independent))repeats.push(independent);
-    if (!repeats.length) item(row,'p',until===Infinity ? 'No repeat assessment recorded.' : 'Another treatment began before the next repeat assessment.');
-    for (const r of repeats) {
-      const evidence=r.fieldPart?stamp(r.time)+' • Completed individual ABC observations; see recorded chart.':responseLine(r);
-      item(row,'p',evidence + (r.bvmRecheck ? ' • During BVM' : ' • Your impression: ' + (r.impression || 'not recorded')));
+    const evidence=responseEvidence(call.events,e.time,until);
+    const results=[...evidence.breathing,...evidence.vitals].sort((a,b)=>a.time-b.time);
+    if(!results.length&&!evidence.full&&!evidence.impression)item(row,'p',until===Infinity?'No repeat assessment recorded.':'Another treatment began before the next repeat assessment.');
+    else {
+      if(evidence.full)item(row,'p',evidence.full.fieldPart?stamp(evidence.full.time)+' • Completed individual ABC observations; see recorded chart.':responseLine(evidence.full));
+      for(const r of results)item(row,'p',stamp(r.time)+' • '+r.label+': '+r.value+' ('+r.source+')');
+      item(row,'p',(evidence.complete?'Repeat assessment recorded.':'Partial repeat assessment recorded.')+' • Your impression: '+(evidence.impression?.impression||'not recorded'));
     }
   }
 }

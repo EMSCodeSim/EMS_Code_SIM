@@ -152,11 +152,24 @@ function act(call, key) {
   return event;
 }
 
+// A targeted respiratory reassessment is documented evidence, not inferred
+// from disease snapshots or a click on Observe. Full ABC remains valid.
+function responseEvidence(events,after=-1,before=Infinity){
+  const subsequent=events.filter(e=>e.time>after&&e.time<before);
+  const rows=typeof observedFindings==='function'?observedFindings(subsequent):[];
+  const breathing=rows.filter(r=>['lungs','effort','survey','bvmRecheck'].includes(r.key));
+  const vitals=rows.filter(r=>['rr','spo2','pulse','bp'].includes(r.key));
+  const respiratoryVitals=vitals.filter(r=>['rr','spo2'].includes(r.key));
+  const full=subsequent.find(e=>e.key==='reassess'||e.bvmRecheck)||(typeof completedIndependentSurvey==='function'?completedIndependentSurvey(subsequent,after):null);
+  const targeted=breathing.length&&respiratoryVitals.length?subsequent.find(e=>e.time===Math.max(breathing.at(-1).time,respiratoryVitals.at(-1).time)):null;
+  const impression=subsequent.filter(e=>e.impression).at(-1);
+  return {breathing,vitals,respiratoryVitals,full,targeted,impression,complete:full||targeted};
+}
 function review(call) {
   const after = Math.max(call.started.oxygen ?? -1, call.started.bronchodilator ?? -1);
   const first = key => call.events.find(e => e.key === key);
   const independent = typeof completedIndependentSurvey==='function' ? completedIndependentSurvey(call.events) : null;
-  const repeat = call.events.find(e => e.bvmRecheck || (!call.bvm && e.key === 'reassess' && after >= 0 && e.time > after)) || (!call.bvm && after>=0 && typeof completedIndependentSurvey==='function' ? completedIndependentSurvey(call.events,after) : null);
+  const repeat = call.events.find(e => e.bvmRecheck) || (!call.bvm && after>=0 ? responseEvidence(call.events,after).complete : null);
   const topics = new Set();
   const history = call.events.find(event => {
     if (event.topic) topics.add(event.topic);

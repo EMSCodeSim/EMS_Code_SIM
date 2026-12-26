@@ -99,11 +99,13 @@ function updateTrip() {
   byId('tripProgress').value = tripSeconds-left;
   const status = arrived ? 'The ED team is ready. Continue care until you transfer the patient.'
     : bagging ? 'Continue assisted ventilation. Completed cycles advance the trip.'
-    : call.stopped ? 'Travel paused for airway care.' : 'Continue patient care. Each action advances the trip.';
+    : call.stopped ? 'Travel paused for airway care.' : 'Continue patient care. Monitor up to two minutes; stops early for a visible change or partner report.';
   const last = trip.reports.at(-1);
   byId('tripStatus').textContent = status + (last ? ' • Radio acknowledged '+stamp(last.time) : '');
   byId('ride').hidden = arrived || bagging || call.stopped;
-  byId('ride').textContent = 'Observe • '+Math.min(30,left)+'s';
+  byId('ride').textContent = 'Monitor • '+Math.min(30,left)+'s';
+  byId('rideLong').hidden=arrived||bagging||call.stopped||left<=30;
+  byId('rideLong').textContent='Monitor up to '+Math.min(120,left)+'s';
   byId('openRadio').hidden = arrived;
   byId('openRadio').disabled = squeeze;
   byId('openRadio').textContent = last ? 'Radio update' : 'Radio report';
@@ -120,14 +122,24 @@ function updateTrip() {
     item(byId('notes'),'li',stamp(trip.due)+' • Arrived at Riverside ED.');
   }
 }
-byId('ride').onclick = ()=>{
-  if (!call.trip || call.stopped || call.bvm || !byId('bvm').hidden || call.time>=call.trip.due) return;
-  if (!advance(call,Math.min(call.trip.due,call.time+30))) return;
-  const e = {observeRide:true,time:call.time,sceneLabel:'Observed patient in transit',...condition(call)};
+function monitorRide(duration){
+  if(!call.trip||call.stopped||call.bvm||!byId('bvm').hidden||call.time>=call.trip.due)return;
+  const start=call.time,startCount=call.events.length,startSequence=call.documentationSequence||0;
+  const end=Math.min(call.trip.due,start+duration),initial=condition(call),task=call.pending;
+  while(call.time<end){
+    // The existing model still advances in ordinary 30-second checkpoints.
+    const until=Math.min(end,call.time+30,task&&call.pending===task?task.due:Infinity);
+    if(!advance(call,until))return;
+    const current=condition(call);
+    if(current.stage!==initial.stage||current.pose!==initial.pose||current.failing||current.exhausted||(task&&!call.pending))break;
+  }
+  const e={observeRide:true,time:call.time,sceneLabel:'Monitored patient in transit',timeDecision:{label:'Monitor in transit',start,startCount,startSequence,elapsed:call.time-start},...condition(call)};
   call.events.push(e);
-  show(e,typeof fieldMode==='function'&&fieldMode()==='independent'?'Observation time elapsed. Examine the patient to assess any change.':e.appearance);
-  if (e.failing) byId('assistBvm').scrollIntoView({block:'center'});
-};
+  show(e,fieldMode()==='independent'?'Monitoring interval elapsed. Examine the patient to assess any change.':e.appearance);
+  if(e.failing)byId('assistBvm').scrollIntoView({block:'center'});
+}
+byId('ride').onclick=()=>monitorRide(30);
+byId('rideLong').onclick=()=>monitorRide(120);
 // A learner can select evidence already recorded rather than retype it.
  // No hidden model readings, unsubmitted observations, or later evidence.
  // The actual radio and transfer reports still require separate submission.
@@ -218,9 +230,9 @@ function reviewTrip() {
     (arrived ? '. Arrived '+stamp(trip.due)+(call.handoffComplete?'. Care transferred '+stamp(call.time)+'.':'. Attempt ended without transfer of care.')
       : '. Attempt ended before arrival with '+stamp(trip.due-call.time)+' remaining.'));
   const transit = call.events.filter(e=>e.time>trip.start && e.time<=trip.due);
-  const repeats = transit.filter(e=>e.key==='reassess'||e.bvmRecheck);
-  item(summary,'p',repeats.length ? 'Reassessed in transit • '+repeats.map(e=>stamp(e.time)).join(', ') :
-    'No repeat primary survey or BVM reassessment recorded in transit.');
+  const repeats = transit.filter(e=>e.key==='reassess'||e.bvmRecheck||e.examId||e.measurement||e.partner&&['monitor','lungs'].includes(e.key));
+  item(summary,'p',repeats.length ? (repeats.some(e=>e.key==='reassess'||e.bvmRecheck)?'Reassessed in transit • ':'Documented checks in transit • ')+repeats.map(e=>stamp(e.time)).join(', ') :
+    'No documented repeat assessment or measurement in transit.');
   if (!trip.reports.length) item(summary,'p','No radio report recorded.');
   for (const report of trip.reports) item(byId('radioLog'),'li',stamp(report.time)+' • ETA '+stamp(trip.due-report.time)+' • '+report.text);
   if (arrived && !call.handoffComplete) item(summary,'p','No written bedside report recorded.');

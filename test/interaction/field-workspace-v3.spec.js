@@ -10,7 +10,7 @@ test('compact workspace and independent assessment record only learner findings'
   await expect(page.locator('[data-workspace=assess]')).toBeInViewport();
   await page.click('[data-workspace=assess]');
   await expect(page.locator('#fieldAssessment')).toBeVisible();await expect(page.locator('#chartCount')).toHaveText('0 findings');
-  await page.click('[data-field-part=airway]');await expect(page.locator('#fieldObservationRows video')).toHaveAttribute('src',/asthma-arrival\.mp4/);
+  await page.click('[data-field-part=airway]');await expect(page.locator('#fieldObservationRows video')).toHaveAttribute('src',/asthma-arrival\.(mp4|webm)/);
   const video=page.locator('#fieldObservationRows video');if(await video.evaluate(v=>Boolean(v.canPlayType('video/mp4; codecs="avc1.640028"')))){await expect.poll(()=>video.evaluate(v=>v.currentTime>0||v.hidden)).toBe(true);}
   await expect(page.locator('#clock')).toHaveText('+00:05');await expect(page.locator('#fieldObservationRows .observation-visual details')).toHaveJSProperty('open',false);await expect(page.locator('#fieldObservationRows .evidence-cue')).toHaveCount(0);await expect(page.locator('#finding')).not.toContainText('No visible foreign body');await expect(page.locator('#chartCount')).toHaveText('0 findings');
   await fillFinding(page,'Airway finding','Airway open');await page.getByRole('button',{name:'Record finding'}).click();await expect(page.locator('#chartCount')).toHaveText('2 findings');
@@ -49,7 +49,7 @@ test('independent transport uses current still rather than misleading park video
 test('independent physical exam uses direct oral findings and a single visual breathing assessment',async({page})=>{
  await start(page,null);await page.click('[data-workspace=assess]');await page.getByRole('button',{name:'Physical exam / manual vitals'}).click();
  await page.click('[data-zone=head]');await page.click('[data-exam=airway]');await expect(page.locator('#examFinding')).toContainText('No visible foreign body');await expect(page.locator('#examFinding')).not.toContainText('Airway patent');
- await page.click('#allRegions');await page.click('[data-zone=chest]');await expect(page.locator('[data-exam=expansion]')).toHaveCount(0);await page.click('[data-exam=effort]');await expect(page.locator('#fieldAssessment')).toBeVisible();await expect(page.locator('#fieldObservationRows video')).toHaveAttribute('src',/asthma-arrival\.mp4/);await expect(page.locator('#fieldObservationRows .observation-visual details')).toHaveJSProperty('open',false);await expect(page.locator('#clock')).toHaveText('+00:10');
+ await page.click('#allRegions');await page.click('[data-zone=chest]');await expect(page.locator('[data-exam=expansion]')).toHaveCount(0);await page.click('[data-exam=effort]');await expect(page.locator('#fieldAssessment')).toBeVisible();await expect(page.locator('#fieldObservationRows video')).toHaveAttribute('src',/asthma-arrival\.(mp4|webm)/);await expect(page.locator('#fieldObservationRows .observation-visual details')).toHaveJSProperty('open',false);await expect(page.locator('#clock')).toHaveText('+00:10');
 });
 
 test('changed patient view is noticeable without revealing findings and clears after visual observation',async({page})=>{

@@ -10,7 +10,7 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
   const first=key=>events.find(e=>e.key===key);
   const assessment=e=>Boolean(e.examId||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.key==='monitor'||e.key==='bp'||e.key==='radial'||e.key==='capno'||e.key==='glucose'||e.key==='bodytemp'||e.bvmRecheck);
   const breathing=e=>Boolean(e.fieldPart==='breathing'&&e.examId||e.fieldFindings?.breathing||e.examId==='respirations'||e.examId==='effort'||e.key==='primary'||e.key==='reassess'||e.key==='lungs'||e.bvmRecheck);
-  const measured=new Set(['rr','pulse','spo2','bp']);
+  const measured=new Set(['rr','spo2']);
   const add=(key,title,status,evidence,feedback)=>rows.push({key,title,status,evidence,feedback});
   const firstABC=checks[0]?.[1], firstObserved=events.find(assessment);
   const oxygen=first('oxygen')||events.find(e=>e.bvmOxygen!==undefined&&e.supported);
@@ -36,12 +36,13 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
     const t=at(intervention);
     const nextBreathing=events.find(e=>at(e)>t&&breathing(e));
     const nextMeasure=readings.find(r=>r.time>t&&measured.has(r.key));
+    const otherMeasure=readings.find(r=>r.time>t&&['pulse','bp'].includes(r.key));
     const nextOxygen=readings.find(r=>r.time>t&&r.key==='spo2');
     const nextResp=readings.find(r=>r.time>t&&r.key==='rr');
     const full=checks[8]?.[1];
     const impression=events.filter(e=>at(e)>t&&e.impression).at(-1);
     const evidence=['Latest recorded intervention '+fmt(t),nextBreathing?'breathing recheck '+fmt(at(nextBreathing))+' ('+interval(at(nextBreathing),t)+' later)':'no breathing recheck recorded',
-      nextMeasure?'first repeat vital '+fmt(nextMeasure.time)+' ('+interval(nextMeasure.time,t)+' later)':'no repeat vital recorded',
+      nextMeasure?'first repeat vital '+fmt(nextMeasure.time)+' ('+interval(nextMeasure.time,t)+' later)':otherMeasure?'repeat '+otherMeasure.key+' '+otherMeasure.value+' at '+fmt(otherMeasure.time)+'; no repeat respiratory vital recorded':'no repeat vital recorded',
       nextOxygen?'SpO₂ '+nextOxygen.value+' at '+fmt(nextOxygen.time):null,
       nextResp?'RR '+nextResp.value+' at '+fmt(nextResp.time):null,full?'completed reassessment '+fmt(at(full)):null].filter(Boolean).join(' • ')+'.';
     const missing=!nextBreathing||!nextMeasure||!impression;

@@ -189,13 +189,16 @@ function decisionReview(checks){
   const objective=i=>checks[i]?.[1];
   const firstCare=events.find(e=>['oxygen','bronchodilator','als','transport'].includes(e.key));
   const firstSurvey=objective(0);
-  const after=events.filter(e=>e.key==='reassess'||e.bvmRecheck||(e.fieldPart&&e.examId&&firstSurvey&&e.time>firstSurvey.time));
+  const treatmentAt=Math.max(call.started.oxygen??-1,call.started.bronchodilator??-1);
+  const evidence=treatmentAt>=0?responseEvidence(events,treatmentAt):null;
+  const after=evidence?[...new Set([...evidence.breathing,...evidence.vitals].map(r=>r.time))]:[];
+  if(evidence?.full&&!after.includes(evidence.full.time))after.push(evidence.full.time);for(const event of events.filter(e=>e.bvmRecheck))if(!after.includes(event.time))after.push(event.time);
   const readings=observedFindings(events);
   const studentMeasures=events.filter(e=>e.measurement||e.examId==='respirations'||(e.key==='radial'&&Number.isFinite(e.estimate)));
   const rows=[
     ['Assessment & history', 'First contact '+stamp(contactTime??0)+' • ABC '+time(objective(0))+' • Baseline monitoring '+time(objective(1))+' • Lung assessment '+time(objective(2))+' • History and prior inhaler use '+time(objective(3)), 'Did the learner identify immediate threats and gather information without delaying care?'],
     ['Care decisions & timing','First recorded care or escalation '+time(firstCare)+' • Oxygen '+time(objective(4))+' • ALS '+time(objective(5))+' • Medication '+time(objective(6)), 'Review appropriateness, sequencing and local authorization with the instructor.'],
-    ['Reassessment & patient change',after.length?'Repeat checks: '+after.map(e=>stamp(e.time)).join(', ')+' • Reassessment after latest treatment: '+time(objective(8)):'No repeat assessment recorded.', 'Did the learner recognize changes in breathing effort and recorded findings?'],
+    ['Reassessment & patient change',after.length?'Repeat checks: '+after.sort((a,b)=>a-b).map(stamp).join(', ')+' • Reassessment after latest treatment: '+time(objective(8)):'No repeat assessment recorded.', 'Did the learner recognize changes in breathing effort and recorded findings?'],
     ['Measurement technique',studentMeasures.length?studentMeasures.length+' student measurements recorded; '+readings.length+' observed chart findings. Compare your entries with the simulated findings below.':'No student measurement recorded.', 'Review the student-entered readings against the simulated examples and the observation technique.'],
     ['Transport & communication', 'Transport '+time(objective(7))+' • Radio reports '+(call.trip?.reports.length||0)+' • Bedside transfer '+(call.handoffComplete?'Recorded at '+stamp(call.time):'Not completed'), 'Did the learner communicate severity, trend, care and response?']
   ];

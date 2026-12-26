@@ -954,12 +954,7 @@ test('approach starts one inline video, supports skip and replay, and keeps the 
   const video=page.locator('#clip');
   await expect(video).toHaveJSProperty('muted',true);
   await expect(video).toHaveJSProperty('playsInline',true);
-  await expect(video).toHaveAttribute('src',/asthma-arrival\.mp4$/);
-  if (!await video.evaluate(v=>v.canPlayType('video/mp4; codecs="avc1.640028"'))) {
-    await expect(page.locator('#regions [data-area=face]')).toBeVisible();
-    await expect(page.locator('#prompt')).toContainText('unavailable');
-    return;
-  }
+  await expect(video).toHaveAttribute('src',/asthma-arrival\.(mp4|webm)/);
   await expect.poll(()=>video.evaluate(v=>!v.paused && v.currentTime>0)).toBe(true);
   await expect(page.locator('#regions [data-area=face]')).toBeHidden();
   await expect(page.locator('#watch')).toHaveText('Skip video');
@@ -1227,7 +1222,7 @@ test('resting portraits follow gradual response without replacing the original r
   await checkPose(page,'park-initial');
   await observeMinutes(page,2);
   await checkPose(page,'park-easing');
-  await expect(page.locator('#clip')).toHaveAttribute('src','/vitals/assets/asthma-improved.mp4');
+  await expect(page.locator('#clip')).toHaveAttribute('src',/asthma-improved\.(mp4|webm)/);
   await observeMinutes(page,1);
   await checkPose(page,'park-calmer');
   await page.click('#action-transport');
