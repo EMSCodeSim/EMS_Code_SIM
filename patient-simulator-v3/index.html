@@ -780,7 +780,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #quickDebriefRows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
 #quickDebriefRows article{margin:0;padding:10px;background:#0c2232;border:1px solid #436a76;border-radius:9px}
 #quickDebriefRows article[data-review-gap=true]{border-left:4px solid #ffca78}
-#quickDebriefRows h3{margin:0 0 5px;font-size:.99rem}#quickDebriefRows p{font-size:.85rem;margin:5px 0;overflow-wrap:anywhere}#quickDebriefRows small{display:block;color:#b7d5df;font-size:.76rem}
+#quickDebriefRows h3{margin:0 0 5px;font-size:.99rem}#quickDebriefRows p{font-size:.85rem;margin:5px 0;overflow-wrap:anywhere}#quickDebriefRows small{display:block;color:#b7d5df;font-size:.76rem}.quick-review-actions{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.quick-review-actions button{font-size:.83rem;min-height:44px;padding:5px 9px}
 #grade{font-size:1.65rem!important;color:#b9d3e0!important}
 #decisionFullEvidence summary,.deep-review summary{font-weight:700;color:#9cdff3;padding:8px 0}
 #decisionFullEvidence[open] summary{margin-bottom:8px}
@@ -828,7 +828,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
  #survey .surveyActions{grid-template-columns:1fr 1fr;gap:4px}
  #survey .surveyActions #contactNow,#survey .surveyActions #waitSceneSafety{min-height:48px;padding:5px;font-size:.8rem}
  #survey #waitSceneSafety small{font-size:.65rem}
- #fieldAssessment[open]{padding:5px;gap:3px}
+ #fieldAssessment[open]{padding:5px;gap:3px}.assessment-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;padding-bottom:2px}.assessment-header h2{font-size:.83rem;white-space:nowrap;letter-spacing:-.035em}.assessment-header-actions{flex-wrap:nowrap;gap:3px}.assessment-header-actions button{padding:3px 5px;min-width:44px;min-height:44px;font-size:.69rem}#assessmentClock{font-size:.65rem}
  #fieldObservationRows{gap:3px}#fieldObservationRows .field-choices button{min-height:44px;padding:4px;font-size:.74rem}
  #fieldObservationRows .field-choices button small{font-size:.62rem}
  #fieldObservationRows .observation-visual img,#fieldObservationRows .observation-visual video{max-height:23dvh}
@@ -1126,8 +1126,8 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </div>
 <div id="report" hidden>
 <p class="tag">Medic 2 • Adult asthma</p>
-<div class="eval-heading"><div><p class="tag">FIELD TRAINING • AFTER ACTION</p><h1 tabindex="-1" id="reportTitle">Field training evaluation</h1><p class="muted">Review the call you actually ran, then decide what to practice next.</p></div><div class="eval-heading-actions"><button id="print" class="primary">Print / save evaluation</button></div></div>
-<section id="quickDebrief" aria-labelledby="quickDebriefTitle"><p class="tag">START HERE • THREE TAKEAWAYS</p><h2 id="quickDebriefTitle">What to learn from this call</h2><p id="quickDebriefNote" class="muted"></p><div id="quickDebriefRows"></div><a href="#decisionQuality">Review all decision evidence ↓</a></section>
+<div class="eval-heading"><div><p class="tag">FIELD TRAINING • AFTER ACTION</p><h1 tabindex="-1" id="reportTitle">Field training evaluation</h1><p class="muted">Review the call you actually ran, then decide what to practice next.</p></div></div>
+<section id="quickDebrief" aria-labelledby="quickDebriefTitle"><p class="tag">START HERE • THREE TAKEAWAYS</p><h2 id="quickDebriefTitle">What to learn from this call</h2><p id="quickDebriefNote" class="muted"></p><div id="quickDebriefRows"></div><div class="quick-review-actions"><a href="#decisionQuality">Review all decision evidence ↓</a><button id="print" type="button">Print / save evaluation</button></div></section>
 <nav class="eval-nav" aria-label="Evaluation sections"><a href="#outcomeCard">Call outcome</a><a href="#gradeCard">Completion</a><a href="#decisionQuality">Decision quality</a><a href="#callCoach">AI coaching</a><a href="#reportCoaching">Communication</a><a href="#decisionReplay">Decision replay</a><a href="#detailedReview">Detailed record</a></nav>
 <div class="eval-overview">
 <section id="outcomeCard" aria-labelledby="outcomeTitle"><p class="tag">01 • CALL OUTCOME</p><h2 id="outcomeTitle">Patient &amp; disposition</h2><div id="outcomeStatus"></div><div id="outcomeStages"></div><h3>Recorded vital trends</h3><p class="muted">First and last recorded readings, not assumed contact or arrival vitals. Nothing unmeasured is filled in.</p><div id="measuredTrend"></div></section>
