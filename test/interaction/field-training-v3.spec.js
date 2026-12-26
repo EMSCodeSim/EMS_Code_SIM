@@ -834,14 +834,15 @@ test('primary surveys keep numbers and auscultation hidden until the student per
   await expect(page.locator('#feedback')).toContainText('01:00 • Lung assessment');
 });
 
-test('chest footage loads before counting, can retry and never loops through arrest',async({page})=>{
+test('chest footage failure falls back to countable movement and never loops through arrest',async({page})=>{
   await bvmCase(page,0);
   let loads=0;await page.route('**/breathing/arrival.webp*',route=>{loads++;return loads===1?route.abort():route.continue();});
   await page.click('#openExam');
   await page.click('[data-zone=chest]');
   await page.click('[data-exam=respirations]');
   await expect(page.locator('#respClock')).toHaveText('00:00 / 00:30');
-  expect(loads).toBeGreaterThanOrEqual(2);
+  await expect(page.locator('#respVisualMode')).toContainText('footage unavailable');
+  expect(loads).toBeGreaterThanOrEqual(1);
   await expect(page.locator('#respVideo')).toBeVisible();
   expect(await page.locator('#physical').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   await page.click('#examClose');
