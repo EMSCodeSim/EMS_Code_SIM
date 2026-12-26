@@ -65,11 +65,10 @@ function openTreatment(key,partner=false) {
           prepare.onclick = () => {
             checklist.children[step].textContent = '✓ ' + kit.steps[step];
             step++;
-            if (step < kit.steps.length) prepare.textContent = kit.steps[step];
+            if (step < kit.steps.length) prepare.textContent = kit.steps[step] + ' → review';
             else {
-              prepare.hidden = true;
-              next.disabled = false;
-              next.focus();
+              stage=2;render();
+              body.querySelector('h3')?.setAttribute('tabindex','-1');body.querySelector('h3')?.focus({preventScroll:true});
             }
           };
         }
@@ -85,7 +84,7 @@ function openTreatment(key,partner=false) {
           choice(body,'','verify','I reviewed the available history; any unknowns remain unconfirmed.');
         }
         const settings=item(body,'fieldset','');settings.id='therapySettings';item(settings,'legend',med?'Record intended medication settings':'Record intended oxygen setting');
-        item(settings,'p','The case does not supply a universal dose or flow order. Enter only a fictional plan authorized by your instructor/local protocol, or mark the settings unknown. Values are recorded for review, not validated or used to predict effects.').className='muted';
+        item(settings,'p','Enter intended settings for your simulated plan, or mark unknown. Values are recorded for review, not validated or used to predict effects.').className='muted';
         const group=item(settings,'div','');group.className='setting-options';
         choice(group,'settings','recorded','Enter intended settings (not dose verification)');
         choice(group,'settings','unknown','Settings not supplied / unknown — flag for review');
@@ -182,8 +181,8 @@ function updateResponse() {
   if(fieldMode()==='independent'){
     const actions=item(panel,'div','');actions.className='row';
     const assess=item(actions,'button','Open assessment');assess.type='button';assess.onclick=()=>openFieldAssessment();
-    const oxygen=item(actions,'button','Recheck pulse oximetry');oxygen.type='button';oxygen.disabled=!!call.pending&&call.pending.key==='monitor';oxygen.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!oxygen.disabled){stopViewing();byId('action-monitor').click();}};
-    const lungs=item(actions,'button','Recheck lung sounds');lungs.type='button';lungs.disabled=!!call.pending&&call.pending.key==='lungs';lungs.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!lungs.disabled){stopViewing();byId('action-lungs').click();}};
+    const oxygen=item(actions,'button','Recheck pulse oximetry');oxygen.type='button';oxygen.disabled=byId('action-monitor').disabled;if(oxygen.disabled){oxygen.textContent+=' • '+(call.pending?.key==='monitor'?'Partner checking':'Currently unavailable');oxygen.title=call.pending?.key==='monitor'?'Wait for the partner report or cancel the task.':'This measurement is unavailable right now.';}oxygen.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!oxygen.disabled){stopViewing();byId('action-monitor').click();}};
+    const lungs=item(actions,'button','Recheck lung sounds');lungs.type='button';lungs.disabled=byId('action-lungs').disabled;if(lungs.disabled){lungs.textContent+=' • '+(call.pending?.key==='lungs'?'Partner checking':'Currently unavailable');lungs.title=call.pending?.key==='lungs'?'Wait for the partner report or cancel the task.':'This assessment is unavailable right now.';}lungs.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!lungs.disabled){stopViewing();byId('action-lungs').click();}};
   }
   if(!results.length&&!evidence.full)return;
   const label=item(panel,'label','How has the patient changed?');

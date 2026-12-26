@@ -34,7 +34,7 @@ function examine(key) {
     const [measurement,comparison] = result();
     const e = act(call,key);
     if (!e) return;
-    Object.assign(e,{measurement,comparison});
+    Object.assign(e,{measurement,comparison,instrumentReference:{...state}});
     dialog.close();
     show(e,measurement,true);
   };
@@ -59,30 +59,35 @@ function examine(key) {
       if(remember){lungDescriptionsPreferred=enabled;try{localStorage.setItem('medic2-lung-descriptions',enabled?'on':'off');}catch{}}
     };
     byId('transcript').onclick=()=>selectMode(true,true);byId('useLungAudio').onclick=()=>selectMode(false,true);selectMode(captions);
-    for (const side of ['left','right']) {
-      byId(side).onclick = async () => {
-        const label = side === 'left' ? 'Left' : 'Right';
-        if (captions) {
-          description.textContent = label + (state.exhausted ? " • Almost no airflow, barely audible wheeze." : state.critical ? ' • Very little airflow, soft whistle.' :
-            state.obstructed ? ' • Musical whistle on prolonged expiration.' : ' • More airflow with a soft whistle.');
-        } else {
-          try {
-            audio.volume = state.exhausted ? .06 : state.critical ? .18 : state.obstructed ? 1 : .48;
-            audio.currentTime = 0;
-            await audio.play();
-            if (!dialog.open || !audio.isConnected) return;
-            description.textContent = label + ' • Listening…';
-          } catch {
-            description.textContent = 'Audio unavailable. Use sound descriptions.';
-            return;
-          }
+    const describe=(label)=>label+(state.exhausted?' • Almost no airflow, barely audible wheeze.':state.critical?' • Very little airflow, soft whistle.':state.obstructed?' • Musical whistle on prolonged expiration.':' • More airflow with a soft whistle.');
+    const markSide=side=>{
+      heard.add(side);byId(side).setAttribute('aria-pressed','true');
+      record.disabled=heard.size!==2;
+      display.textContent=heard.size+' of 2 sides assessed';
+    };
+    for(const side of ['left','right']){
+      byId(side).setAttribute('aria-pressed','false');
+      byId(side).onclick=async()=>{
+        const label=side==='left'?'Left':'Right';
+        if(captions){description.textContent=describe(label);markSide(side);return;}
+        try{
+          audio.volume=state.exhausted?.06:state.critical?.18:state.obstructed?1:.48;
+          audio.currentTime=0;
+          await audio.play();
+          if(!dialog.open||!audio.isConnected)return;
+          if(captions)description.textContent=describe(label);
+          else description.textContent=label+' • Listening…';
+          markSide(side);
+        }catch{
+          if(!dialog.open||!audio.isConnected)return;
+          // Show the existing authored description on audio failure, rather
+          // than forcing the student to re-tap the same checked side.
+          selectMode(true);description.textContent=describe(label)+' (Audio unavailable; description shown.)';
+          markSide(side);
         }
-        heard.add(side);
-        byId(side).setAttribute('aria-pressed','true');
-        record.disabled = heard.size !== 2;
-        display.textContent = heard.size + ' of 2 sides assessed';
       };
     }
+
     result = () => ['Your lung finding: ' + byId('answer').value, 'Simulated exam: ' + state.sounds];
   } else if (key === 'bp') {
     device.innerHTML = `

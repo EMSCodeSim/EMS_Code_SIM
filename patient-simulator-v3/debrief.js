@@ -27,7 +27,7 @@ function renderCallOutcome(){
   }
 }
 function renderDecisionQuality(checks){
-  const result=buildDecisionQuality({events:call.events,readings:observedFindings(call.events),assignments:call.assignments,contact:call.reportContact,ended:call.time,trip:call.trip,transferred:call.handoffComplete,checks});
+  const result=buildDecisionQuality({events:call.events,readings:observedFindings(call.events),assignments:call.assignments,contact:call.reportContact,ended:call.time,trip:call.trip,transferred:call.handoffComplete,checks,reportReviews:recordedReportReview()});
   const root=byId('decisionQualityRows');root.replaceChildren();
   byId('decisionQualitySummary').textContent=result.gaps?result.gaps+' evidence gap'+(result.gaps===1?'':'s')+' to review. Objective completion is a separate measure.':'No missing evidence flagged by these checks. Review timing, observations and decisions before judging performance.';
   const coverage=result.coverage,recorded=coverage.filter(r=>r.time!==null).length;
@@ -91,7 +91,7 @@ function renderPrintSummary(objectives,score,credit,quality){
   item(right,'h2','Objectives not recorded');const missing=item(right,'ul','');for(const o of objectives.filter(o=>!o.event))item(missing,'li',o.label);
   if(!missing.children.length)item(missing,'li','All completion objectives recorded.');
   item(box,'h2','Communication & next practice');
-  item(box,'p','Radio reports: '+(call.trip?.reports.length||0)+' • Bedside transfer: '+(call.handoffComplete?'Recorded':'Not completed'));
+  item(box,'p','Radio reports: '+(call.trip?.reports.length||0)+' • Bedside transfer: '+(call.handoffComplete?'Recorded':'Not completed')+(quality.mismatchCount?' • '+quality.mismatchCount+' report statement'+(quality.mismatchCount===1?'':'s')+' to verify against evidence':' • Report accuracy requires review'));
   if(quality.equipmentAttempts.length||quality.deliberateWaits.length){item(box,'p','Recorded intended setup time: '+stamp(quality.equipmentSeconds)+' • Recorded wait time: '+stamp(quality.waitSeconds)+'. No unmodeled patient treatment credited.');}
   const priority=quality.priorities[0];
   item(box,'p',credit===objectives.length&&priority?'Decision to review: '+priority.title+' — '+priority.feedback.slice(0,190):byId('practiceTip').textContent);
@@ -137,11 +137,13 @@ function gradeAttempt(checks) {
   byId('quickDebriefNote').textContent='Your objective count is separate from decision quality. Review the evidence before interpreting the score.';
   // Lead with actual student actions, including a specific change or recheck when available.
   const leading=[...quality.priorities];
+  const communication=quality.mismatchCount?quality.rows.find(row=>row.key==='communication'):null;
+  if(communication&&!leading.includes(communication)){const gapCount=leading.filter(row=>row.status==='gap').length;if(gapCount<3)leading.splice(gapCount,0,communication);}
   const notice=quality.rows.find(row=>row.key==='monitor-notice');
   const lung=quality.rows.find(row=>row.key==='lung-evidence');
   if(notice&&!leading.includes(notice)){leading.splice(1,0,notice);}
   if(lung&&!leading.includes(lung)){const gapCount=leading.filter(row=>row.status==='gap').length;if(gapCount<3)leading.splice(Math.min(2,Math.max(gapCount,1)),0,lung);}
-  const oneStep={priority:'Review the order and timing of your initial assessment and care.',response:'Compare your repeat breathing findings and respiratory vital signs; record your impression.',change:'Revisit the patient observations around this change.', 'monitor-notice':'Inspect the updated patient view before another monitoring interval.', 'lung-evidence':'Compare the learner finding with the simulated air-entry and wheeze reference.',communication:'Practice communicating the findings, interventions and response you actually documented.',verification:'Review unresolved settings and authorization with your instructor.',equipment:'Review whether this setup choice was useful and justified the time.',waiting:'Review why you waited and what was happening during each interval.',measurement:'Compare your measurement with the simulated reference.',crew:'Review concurrent crew work and decision timing.'};
+  const oneStep={priority:'Review the order and timing of your initial assessment and care.',response:'Compare your repeat breathing findings and respiratory vital signs; record your impression.',change:'Revisit the patient observations around this change.', 'monitor-notice':'Inspect the updated patient view before another monitoring interval.', 'lung-evidence':'Compare the learner finding with the simulated air-entry and wheeze reference.',communication:quality.mismatchCount?'Open Communication to verify the flagged statements against their sources.':'Practice communicating the findings, interventions and response you actually documented.',verification:'Review unresolved settings and authorization with your instructor.',equipment:'Review whether this setup choice was useful and justified the time.',waiting:'Review why you waited and what was happening during each interval.',measurement:'Compare your measurement with the simulated reference.',crew:'Review concurrent crew work and decision timing.'};
   for(const row of leading.slice(0,3)){const card=item(quick,'article','');card.dataset.reviewGap=String(row.status==='gap');item(card,'h3',row.title);item(card,'small',row.evidence.length>180?row.evidence.slice(0,177)+'…':row.evidence);item(card,'p',oneStep[row.key]||row.feedback);}
   if(!quick.children.length){const card=item(quick,'article','');item(card,'h3','Review your documented call');item(card,'p','Compare your actual actions to the case findings, and discuss your decisions with an instructor.');}
   // Keep the long detail available without loading it all into a phone-sized overview.
@@ -271,7 +273,9 @@ function renderDecisionReplay(){
     if(later.length){const list=item(card,'ul','');for(const row of later)item(list,'li',documentedFindingTime(row)+' • '+row.label+': '+row.value);}
     else item(card,'p','No subsequent findings recorded; consider why.');
     const reference=item(card,'details','');item(reference,'summary','Reveal simulated reference at this time (may include unmeasured values)');
-    item(reference,'p',event.stage+' • RR '+event.rr+'/min • Pulse '+event.pulse+'/min • SpO₂ '+event.sat+'%. '+event.appearance+' '+event.sounds);
+    item(reference,'p',event.stage+' • RR '+event.rr+'/min • Pulse '+event.pulse+'/min • SpO₂ '+event.sat+'%. '+event.appearance+' '+event.sounds+' (model snapshot at action completion).');
+    const countReference=manualCountReference(event);
+    if(countReference!==null)item(reference,'p',(event.examId==='respirations'?'Respiratory rate':'Pulse')+' count reference: '+countReference+'/min. Student-entered count: '+event.estimate+'/min. The count reference is what the simulation presented during the observation, not the completion snapshot.');
     item(card,'p','Reflect: What did you know at this moment? What would you check or change on a repeat attempt?');
   }
 }

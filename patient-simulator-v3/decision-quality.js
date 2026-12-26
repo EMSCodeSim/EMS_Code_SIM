@@ -2,7 +2,7 @@
 // A local evidence review, not a medical scoring model. Do not introduce
 // treatment cutoffs, infer competence, or equate missing documentation with
 // omitted care. All intervals refer to recorded simulated action times.
-function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null,ended=0,trip=null,transferred=false,checks=[]}={}){
+function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null,ended=0,trip=null,transferred=false,checks=[],reportReviews=[]}={}){
   const rows=[];
   const at=e=>Number.isFinite(e?.time)?e.time:null;
   const fmt=t=>Number.isFinite(t)?String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'):'not recorded';
@@ -75,9 +75,9 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
   const settings=events.filter(e=>e.plan?.verification);
   if(settings.length)add('verification','Treatment verification record','review',settings.map(e=>fmt(e.time)+' • '+e.plan.label+': '+e.plan.verification.summary).join('; ')+'.',
     'These are recorded intentions, not validated doses or flow rates. Review any unknown settings, allergy history and actual local authorization.');
-  const manual=events.filter(e=>e.examId==='respirations'&&Number.isFinite(e.estimate)&&Number.isFinite(e.rr)||e.key==='radial'&&Number.isFinite(e.estimate)&&Number.isFinite(e.sample));
+  const manual=events.map(e=>({event:e,reference:manualCountReference(e)})).filter(({reference})=>reference!==null);
   if(manual.length){
-    const evidence=manual.map(e=>{const ref=e.examId==='respirations'?e.rr:e.sample;return fmt(e.time)+' • '+(e.examId==='respirations'?'RR':'Pulse')+' '+e.estimate+'/min vs simulated '+ref+'/min (difference '+Math.abs(e.estimate-ref)+')';}).join('; ')+'.';
+    const evidence=manual.map(({event:e,reference:ref})=>fmt(e.time)+' • '+(e.examId==='respirations'?'RR':'Pulse')+' '+e.estimate+'/min vs simulated '+ref+'/min (difference '+Math.abs(e.estimate-ref)+'); count reference'+(e.key==='radial'?' sampled at start':' sampled for this observation')+'.').join(' ');
     add('measurement','Manual measurement accuracy','review',evidence,'Compare your estimates with the reference. A 30-second respiratory count can differ by one breath/minute because of the sampling interval; discuss technique rather than assigning a pass/fail cutoff.');
   }else add('measurement','Manual measurement accuracy','unobserved','No manual respiratory or pulse count recorded.','Partner/device measurements still count as recorded findings; practice a manual count when appropriate.');
   const firstTask=assignments[0], finished=assignments.filter(t=>t.result).length;
@@ -87,9 +87,11 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
     (firstTask?'First task assigned '+fmt(firstTask.assigned)+(assignmentGap?' ('+assignmentGap+' after contact)':'')+'; '+finished+' of '+assignments.length+' completed.':'No partner task assigned.')+' '+brief('Departure',depart)+'.',
     firstTask?'Review whether earlier or different concurrent crew tasks would improve this specific call. '+(depart?'Continue repeat assessments during the trip.':'Transport was not recorded. Review disposition planning.'):'Consider whether delegating an appropriate task could free the lead EMT to assess and care for the patient.');
   const reports=trip?.reports||[];
-  add('communication','Radio & bedside communication',!reports.length||!transferred?'gap':'recorded',
-    (reports.length?'Radio '+reports.map(r=>fmt(r.time)).join(', '):'No radio report recorded')+' • '+(transferred?'Bedside transfer '+fmt(ended):'Transfer not completed')+'.',
-    !reports.length||!transferred?'Practice the missing communication step and report only what was actually obtained.':'Compare report timing and contents against the history and vital trends available then. Review omitted or inconsistent information in the communication section; recording a report is not proof of its quality.');
+  const discrepancies=reportReviews.flatMap(r=>(r.discrepancies||[]).map(d=>({title:r.report.title,label:d.label})));
+  const mismatchCount=discrepancies.length;
+  add('communication','Radio & bedside communication',!reports.length||!transferred?'gap':mismatchCount?'review':'recorded',
+    (reports.length?'Radio '+reports.map(r=>fmt(r.time)).join(', '):'No radio report recorded')+' • '+(transferred?'Bedside transfer '+fmt(ended):'Transfer not completed')+'.'+(mismatchCount?' '+mismatchCount+' recorded-evidence discrepanc'+(mismatchCount===1?'y':'ies')+' to verify ('+[...new Set(discrepancies.map(d=>d.title+': '+d.label))].join('; ')+').':''),
+    !reports.length||!transferred?'Practice the missing communication step and report only what was actually obtained.'+(mismatchCount?' Also review the flagged discrepancies.':''):mismatchCount?'Open the communication review and compare the flagged statements with their actual sources. Submitting a report earns completion credit; it does not establish report accuracy.':'Compare report timing and contents against the history and vital trends available then. Review omitted or inconsistent information in the communication section; recording a report is not proof of its quality.');
   // Evidence coverage is deliberately separate from the objective grade. Where
   // appropriate, partner and instrument data satisfy the same documentary item.
   const measuredAt=key=>readings.find(r=>r.key===key)?.time;
@@ -102,7 +104,7 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
     ['Pulse',measuredAt('pulse')],
     ['Oxygen saturation',measuredAt('spo2')],
     ['Blood pressure',measuredAt('bp')],
-    ['Mental status / orientation',observationAt(e=>e.focusMentalKey&&e.examId||e.speaker==='Patient'&&['name','orientationPlace','orientationTime','orientationEvent'].includes(e.topic))],
+    ['Mental status / orientation',observationAt(e=>e.focusMentalKey&&e.examId||e.speaker==='Patient'&&['orientationPlace','orientationTime','orientationEvent'].includes(e.topic)&&typeof e.reply==='string')],
     ['History / prior inhaler use',at(checks[3]?.[1])],
     ['Repeat assessment after care',at(checks[8]?.[1])]
   ].map(([label,time])=>({label,time:Number.isFinite(time)?time:null}));
@@ -129,6 +131,18 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
   const rank=['priority','monitor-notice','change','response','lung-evidence','communication','verification','equipment','waiting','measurement','crew'];
   const priorityRows=rows.filter(r=>r.status==='gap'||r.status==='review');
   const priorities=priorityRows.sort((a,b)=>(a.status==='gap'?0:1)-(b.status==='gap'?0:1)||rank.indexOf(a.key)-rank.indexOf(b.key)).slice(0,3);
-  return {rows,priorities,gaps:rows.filter(r=>r.status==='gap').length,coverage,equipmentAttempts,deliberateWaits,equipmentSeconds,waitSeconds};
+  return {rows,priorities,mismatchCount,gaps:rows.filter(r=>r.status==='gap').length,coverage,equipmentAttempts,deliberateWaits,equipmentSeconds,waitSeconds};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={buildDecisionQuality};
+// The count reference represents the rate the visual/sound simulation used,
+// not an actual learner measurement and not the changing action-end snapshot.
+function manualCountReference(event){
+  if(!Number.isFinite(event?.estimate))return null;
+  const value=event.examId==='respirations'?(event.measurementReference??event.rr):event.key==='radial'?event.sample:null;
+  return Number.isFinite(value)?value:null;
+}
+function trendReference(event,key){
+  const ref=manualCountReference(event);
+  const relevant=event.examId==='respirations'&&key==='rr'||event.key==='radial'&&key==='pulse';
+  return relevant&&ref!==null&&ref!==event[key]?ref+' (count reference; '+event[key]+' at completion)':String(event[key]);
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={buildDecisionQuality,manualCountReference,trendReference};

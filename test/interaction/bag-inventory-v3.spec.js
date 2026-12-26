@@ -7,7 +7,7 @@ async function start(page){
 test('full equipment bag can be searched and categorized without changing the call',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await start(page);await expect(page.locator('#bagInventory')).toBeVisible();
- const total=await page.locator('#bagItems [data-bag-item]').count();expect(total).toBeGreaterThanOrEqual(70);
+ const total=await page.locator('#bagInventory [data-bag-item]').count();expect(total).toBeGreaterThanOrEqual(70);
  await expect(page.locator('#bagCount')).toHaveText(total+' items');
  await expect(page.locator('#action-bronchodilator small')).toBeHidden();
  await expect(page.locator('#bagItems [data-bag-group]')).toHaveCount(8);
@@ -36,7 +36,7 @@ test('full equipment bag can be searched and categorized without changing the ca
 test('original bag actions retain verification and completion across filters and body views',async({page})=>{
  await start(page);
  await page.locator('[data-bag-category=airway]').click();await page.click('#action-oxygen');
- await page.locator('input[value=cannula]').check();await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.click('#nextTherapy');await page.check('#therapySettingsUnknown');await page.locator('#therapyForm input[type=checkbox]').check();await page.click('#nextTherapy');
+ await page.locator('input[value=cannula]').check();await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.check('#therapySettingsUnknown');await page.locator('#therapyForm input[type=checkbox]').check();await page.click('#nextTherapy');
  await expect(page.locator('#clock')).toHaveText('+00:10');await expect(page.locator('#action-oxygen')).toBeDisabled();
  await page.locator('[data-bag-category=medications]').click();await expect(page.locator('#action-oxygen')).toBeHidden();
  await page.locator('[data-area=face]').click();await expect(page.locator('#action-oxygen')).toBeVisible();await expect(page.locator('#action-oxygen')).toBeDisabled();

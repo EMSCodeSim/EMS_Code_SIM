@@ -25,7 +25,7 @@ test('dedicated SAMPLE and OPQRST fill from out-of-order replies in different ch
  await expect(row(page,'P')).toContainText('Partial');await say(page,'What helps?');await expect(row(page,'P')).toContainText(/barely helped|no relief/i);
  await say(page,'When did this start?');await expect(row(page,'O')).toContainText('20 minutes');await expect(row(page,'T')).toContainText('20 minutes');
  await page.click('[data-history-mode=all]');await expect(page.locator('#dialogue')).toBeVisible();await page.click('#askFriend');await say(page,'How was she before this?');
- await page.click('[data-history-mode=sample]');await expect(row(page,'P')).toContainText('completely normal');await expect(row(page,'P')).toContainText('Friend');
+ await page.click('[data-history-mode=sample]');await expect(row(page,'P')).not.toContainText('completely normal');await expect(row(page,'E')).toContainText('completely normal');await expect(row(page,'E')).toContainText('Friend');
  await expect(row(page,'E')).toContainText(/dust/i);await expect(row(page,'M')).toContainText(/barely helped|no relief/i);await expect(row(page,'A')).toContainText('No drug allergies');
  await expect(page.locator('#clock')).toHaveText('+01:00');await page.click('#leaveTalk');await expect(page.locator('#fieldAssessment')).toBeVisible();await page.click('#closeFieldAssessment');
  await expect(page.locator('#clock')).toHaveText('+01:00');
@@ -40,4 +40,63 @@ test('worksheet cannot invent an answer or numeric severity; shared talk draft s
  await page.click('[data-history-mode=opqrst]');await expect(page.locator('#historyWorksheet .worksheet-progress')).toContainText('0 of 6');
  await page.click('[data-history-mode=all]');await expect(page.locator('#dialogue')).toContainText('albuterol inhaler');await expect(page.locator('#clock')).toHaveText('+00:20');
  await page.click('#leaveTalk');await page.click('#openTalk');await expect(page.locator('[data-history-mode=sample]')).toContainText('1/6');await page.click('[data-history-mode=sample]');await expect(row(page,'M')).toContainText('albuterol inhaler');
+});
+
+for(const snapshotFirst of [true,false]){
+ test('current symptom does not establish severity or time course '+(snapshotFirst?'before':'after')+' onset',async({page})=>{
+  await start(page);await page.click('#openTalk');
+  const snapshot='How is your breathing right now?',onset='When did this start?';
+  await say(page,snapshotFirst?snapshot:onset);
+  await page.click('[data-history-mode=opqrst]');
+  if(snapshotFirst){
+   await expect(row(page,'Q').locator('.worksheet-state')).toHaveText('Partial');
+   await expect(row(page,'S').locator('.worksheet-state')).toHaveText('Unknown');
+   await expect(row(page,'T').locator('.worksheet-state')).toHaveText('Unknown');
+   await expect(page.locator('#historyWorksheet .worksheet-progress')).toContainText('1 of 6');
+  }else await expect(row(page,'T').locator('.worksheet-state')).toHaveText('Partial');
+  await say(page,snapshotFirst?onset:snapshot);
+  await expect(row(page,'Q').locator('.worksheet-state')).toHaveText('Partial');
+  await expect(row(page,'S').locator('.worksheet-state')).toHaveText('Unknown');
+  await expect(row(page,'T').locator('.worksheet-state')).toHaveText('Partial');
+  await expect(row(page,'T').locator('.worksheet-group').nth(1)).toContainText('Not established');
+  await expect(row(page,'T')).toContainText('20 minutes');
+  await expect(row(page,'T')).not.toContainText('It’s hard to breathe');
+  await say(page,'How severe is your breathing?');
+  await expect(row(page,'S').locator('.worksheet-state')).toHaveText('Partial');
+  await expect(row(page,'S')).toContainText('few words');
+  await say(page,'How has your breathing changed?');
+  await expect(row(page,'T').locator('.worksheet-state')).toHaveText('Partial'); // Reply still lacks comparative evidence.
+  // Repeated conversational actions advance the actual authored model. An
+  // explicit question after deterioration can establish a real change.
+  await page.click('[data-history-mode=all]');
+  for(let i=0;i<8;i++)await say(page,'Any allergies?');
+  await page.click('[data-history-mode=opqrst]');
+  await say(page,'How has your breathing changed?');
+  await expect(row(page,'T').locator('.worksheet-state')).toHaveText('Recorded');
+  await expect(row(page,'T').locator('.worksheet-group').nth(1)).toContainText(/tired|harder|worse/i);
+  await page.click('#leaveTalk');page.once('dialog',d=>d.accept());await page.click('#endIncomplete');
+  await expect(page.locator('#focusReviewRows')).toContainText('T • Time / course — Recorded');
+ });
+}
+test('medication usage cannot establish a name; clarification obtains name without duplicating evidence',async({page})=>{
+ await start(page);await page.click('#openTalk');await page.click('[data-history-mode=sample]');
+ await say(page,'Have you tried your inhaler?');
+ await expect(row(page,'M').locator('.worksheet-state')).toHaveText('Partial');
+ await expect(row(page,'M')).toContainText('Medication name not established');
+ await expect(row(page,'M')).toContainText(/3 times|three times/i);
+ await say(page,'Have you tried your inhaler?');
+ await expect(row(page,'M').locator('.worksheet-group').nth(1).locator('p')).toHaveCount(1);
+ await say(page,"What is it called?");
+ await expect(row(page,'M').locator('.worksheet-state')).toHaveText('Recorded');
+ await expect(row(page,'M').locator('.worksheet-group').first()).toContainText('albuterol inhaler');
+ await expect(row(page,'M')).not.toContainText('Jordan Hale');
+ await say(page,"What's the name of your inhaler?");
+ await expect(row(page,'M').locator('.worksheet-group').first().locator('p')).toHaveCount(1);
+ await say(page,'What medications are you allergic to?');
+ await expect(row(page,'A')).toContainText('No drug allergies');
+ await expect(row(page,'L').locator('.worksheet-state')).toHaveText('Unknown');
+ await page.click('#leaveTalk');page.once('dialog',d=>d.accept());await page.click('#endIncomplete');
+ await expect(page.locator('#missed')).toContainText('patient name');
+ await expect(page.locator('#missed')).not.toContainText('medication name');
+ await expect(page.locator('#focusReviewRows')).toContainText('M • Medications — Recorded');
 });

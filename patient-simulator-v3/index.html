@@ -81,7 +81,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 .workspace svg{display:block;width:26px;height:26px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
 #toolbar svg{margin:0 auto 4px}
 #areaTitle{margin-bottom:6px}
-#backToPatient{display:none}
+
 
 #controls button[hidden]{display:none}
 #controls.bag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -94,7 +94,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #controls button:disabled small{color:#76e8d2}
 #finding{margin:0 0 12px;font-size:.94rem;border-radius:0 8px 8px 0}
 @media(max-width:739px){
-  #backToPatient{display:block;color:#80e9da;background:none;padding:4px 8px;font-size:.86rem}
+  
   #areaTitle{flex:1;min-width:0;margin:0}
   .bedside{padding:0;border:none;background:none;margin-bottom:10px}
   #portrait{max-width:440px;margin:6px auto}
@@ -125,6 +125,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #exchanges p{break-inside:avoid}
 #partnerBar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px;border:1px solid #366076;border-radius:12px;background:#102030}
 #partnerBar>div{flex:1;min-width:0}
+#partnerBar>.partner-actions{flex:0 0 auto;display:flex;gap:5px;align-items:center}#partnerBar>.partner-actions button{min-height:44px;padding:5px 8px;font-size:.8rem;line-height:1.15} @media(max-width:440px){#partnerBar{gap:5px;flex-wrap:wrap}#partnerBar>.partner-actions{flex:1 1 190px;justify-content:flex-end}#partnerBar>.partner-actions button{flex:1 1 0;white-space:normal}}
 #partnerStatus,#partnerUpdate{font-size:.9rem;line-height:1.4;margin:4px 0 0}
 #partnerUpdate:empty{display:none}#talkTasks{padding:8px;border:1px solid #52758d;border-radius:10px;margin:6px 0}#talkTasks[hidden]{display:none}#talkTaskButtons{margin:5px 0}
 #partnerUpdate{padding:8px;background:#102030;color:#8bead6}
@@ -717,13 +718,9 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #survey #waitSceneSafety{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:7px;padding:8px 10px}
 #survey #waitSceneSafety[hidden]{display:none!important}
 #survey #waitSceneSafety small{display:inline;margin:0;font-size:.78rem}
-#contactWorkspaceHint{padding:0 0 8px;margin:0 0 8px;border-bottom:1px solid #33536b}
-#contactWorkspaceHint[hidden]{display:none!important}
-#contactWorkspaceHint p{font-size:.83rem;line-height:1.35;margin:5px 0 0;color:#b5d1e2}
-#openPatientAssessment{width:100%;min-height:46px}
 #workspaceDock #dockStatus{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:6px;min-width:155px;padding:0 3px}
 #dockStatus .dock-readout{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;min-width:0}
-#workspaceDock #backToPatient{display:flex;flex:0 0 auto;min-height:44px;min-width:60px;align-items:center;justify-content:center;padding:4px 7px;font-size:.75rem;color:#9ee9dc;background:#17374b;border:1px solid #4b7485;border-radius:7px;white-space:nowrap}
+
 #workspaceDock #backToPatient:disabled{opacity:.48}
 #patientTitle,#areaHeading,#partnerBar,#fieldChart,#trip{scroll-margin-top:80px}
 #areaHeading[hidden]{display:none!important}
@@ -741,13 +738,13 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
  #dockStatus .dock-readout{flex:1;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:wrap;line-height:1.15}
  #dockStatus #dockTask,#dockStatus #dockView{margin-left:0;font-size:.66rem}
  #dockStatus #dockView{white-space:normal}
- #workspaceDock #backToPatient{min-height:44px;padding:3px 7px;font-size:.74rem}
+ 
  #scene:not([hidden]){padding-bottom:118px}
  html{scroll-padding-bottom:122px}#careView button{scroll-margin-bottom:120px}.bag-meta #bagTop.floating{bottom:114px}
  #patientTitle,#areaHeading,#partnerBar,#fieldChart,#trip{scroll-margin-top:8px}
 }
 @media(min-width:341px) and (max-width:650px){#survey .surveyActions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}#survey .surveyActions #contactNow,#survey .surveyActions #waitSceneSafety{margin:0;min-height:54px;font-size:.88rem;padding:7px}#survey #waitSceneSafety{flex-wrap:wrap;gap:2px 5px}#survey #waitSceneSafety small{font-size:.72rem}#survey .surveyActions #contactNow:only-child{grid-column:1/-1}#survey .surveyActions:has(#waitSceneSafety[hidden]) #contactNow{grid-column:1/-1}}
-@media(max-width:340px){#scene:not([hidden]){padding-bottom:156px}html{scroll-padding-bottom:160px}#careView button{scroll-margin-bottom:160px}.bag-meta #bagTop.floating{bottom:157px}#dockStatus .dock-readout{gap:3px}#workspaceDock #backToPatient{min-width:57px}}
+@media(max-width:340px){#scene:not([hidden]){padding-bottom:156px}html{scroll-padding-bottom:160px}#careView button{scroll-margin-bottom:160px}.bag-meta #bagTop.floating{bottom:157px}#dockStatus .dock-readout{gap:3px}}
 
 /* Keep feedback with the composer rather than above a long transcript. */
 #talkComposer #talkAiStatus{margin:3px 0;padding:6px 8px;border:1px solid #e0ba72;background:#283444;color:#ffda91;border-radius:7px;font-size:.82rem;line-height:1.3}
@@ -836,7 +833,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
  #fieldObservationRows .field-savebar{gap:3px;padding-top:3px}
  #fieldObservationRows .field-savebar small{font-size:.62rem}
  #workspaceDock #dockStatus{gap:3px;padding:0 4px}
- #workspaceDock #dockResponse,#workspaceDock #backToPatient{min-width:48px;font-size:.65rem;padding:3px}
+ #workspaceDock #dockResponse{min-width:48px;font-size:.65rem;padding:3px}
  #dockStatus .dock-readout{column-gap:4px;row-gap:0;font-size:.66rem;max-height:44px}
  #dockStatus #dockTask,#dockStatus #dockView{font-size:.61rem;max-width:95px}
 }
@@ -844,13 +841,11 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 
 
 /* Dedicated patient history views: shared composition, live documented answers. */
-#historyQuickTabs,.history-care-access{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:none}
+#historyQuickTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:none}
 #interview.worksheet-mode>.row{flex-wrap:nowrap;gap:6px}#interview.worksheet-mode #talkTitle{font-size:1rem;white-space:nowrap}
-#historyQuickTabs button,.history-care-access button{min-height:44px;padding:5px 7px;font-size:.83rem;line-height:1.12;white-space:normal}
+#historyQuickTabs button{min-height:44px;padding:5px 7px;font-size:.83rem;line-height:1.12;white-space:normal}
 #historyQuickTabs button[aria-pressed=true]{background:#65ebcf;color:#082335;border-color:#65ebcf}
-#historyQuickTabs button small,.history-care-access button small{display:block;margin-top:2px;color:inherit;font:700 .69rem monospace;opacity:.86}
-.history-care-access{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0}
-.history-care-access button{color:#b7e9e0;border-color:#4c827d;background:#132e40}
+#historyQuickTabs button small{display:block;margin-top:2px;color:inherit;font:700 .69rem monospace;opacity:.86}
 #historyWorksheet{margin:0;padding:0;border:0;border-radius:0;background:none;min-width:0}
 #historyWorksheet[hidden],#historyLatestReply[hidden]{display:none!important}
 #interview.worksheet-mode #dialogue,#interview.worksheet-mode #focusHistoryTools,#interview.worksheet-mode #talkQuestionIdeas{display:none!important}
@@ -878,6 +873,114 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #historyLatestReply{max-height:80px;overflow:auto;margin:2px 0;padding:6px 8px;background:#102d39;border-left:3px solid #65ebcf;border-radius:4px;font-size:.8rem;line-height:1.28;overflow-wrap:anywhere}
 @media(max-width:739px){.worksheet-cards{grid-template-columns:1fr;gap:5px}#historyQuickTabs button{font-size:.78rem}#interview.worksheet-mode #talkScroll{min-height:75px}#interview.worksheet-mode #historyLatestReply{max-height:65px}.worksheet-card{padding:7px}}
 @media(max-height:650px) and (max-width:739px){#historyQuickTabs button{font-size:.72rem;padding:4px 2px}#interview.worksheet-mode #talkAiNotice{font-size:.66rem}#interview.worksheet-mode #historyLatestReply{max-height:47px} }
+
+
+/* Student retest: readable headers, unique common equipment and shorter care controls. */
+#bagQuickItems button .bag-disabled-reason,#bagItems button .bag-disabled-reason{display:block;color:#ffd28c;font-size:.68rem;line-height:1.2;text-align:left;white-space:normal}
+#controls.bag #bagQuickItems button{min-height:52px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;line-height:1.17}
+#controls.bag #bagQuickItems button:not(:disabled)>small{display:none}#bagQuickItems button small{display:block;width:100%;font-size:.65rem;line-height:1.1;text-align:center}
+#bagQuickItems button:disabled,#bagItems button:disabled{opacity:.82}
+#therapy .therapy-footer{position:sticky;bottom:0;background:#112538;z-index:2;margin:0;padding:8px 0 2px;border-top:1px solid #355269}
+#therapy .therapy-footer #nextTherapy{flex:1;min-height:44px}
+#therapy #prepareDevice{width:100%;min-height:44px;margin:6px 0}
+#therapy .therapy-history p{margin:4px 0;font-size:.84rem}
+#therapy fieldset{margin:6px 0}
+#therapy label{margin:4px 0;min-height:44px}
+.report-evidence-check{border:1px solid #4c827d;border-radius:8px;padding:8px;margin:8px 0;background:#102b37}.report-discrepancy{border-left:3px solid #ffca78;padding:6px 8px;margin:6px 0;background:#24343e}.report-discrepancy p{font-size:.87rem;margin:3px 0;overflow-wrap:anywhere}.report-discrepancy strong{color:#ffdc9e}
+#talkScroll #talkOrder:not([hidden]){order:-4}
+#talkScroll #talkTasks:not([hidden]){order:-3}
+#talkScroll #partnerUpdate:not(:empty){order:-2}
+@media(max-width:739px){
+ .assessment-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+ .assessment-header>div:first-child{min-width:0}
+ .assessment-header h2{white-space:normal;overflow-wrap:anywhere;letter-spacing:normal;font-size:1rem}
+ .assessment-header-actions{display:grid;grid-template-columns:auto auto;align-items:center;gap:3px;max-width:100%}
+ #assessmentClock{grid-column:1/-1;text-align:right;font-size:.75rem;line-height:1.1}
+ #closeFieldAssessment{grid-column:2;min-width:44px}
+ #interview>.row,#interview.worksheet-mode>.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+ #interview h2,#interview.worksheet-mode #talkTitle{min-width:0;font-size:1.08rem;white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+ #leaveTalk{min-height:44px;max-width:120px;padding:6px 8px;white-space:normal;font-size:.83rem}
+ #talkScroll #talkTasks .quick-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #talkScroll #talkOrder button{min-height:44px}
+ #talkComposer #talkAiControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ #talkComposer #talkAiNotice{min-width:0;font-size:.68rem}
+ #talkComposer #talkLocalOnly{max-width:116px;white-space:normal}
+ #therapy[open]{width:min(95vw,470px);max-height:94dvh;padding:10px}
+ #therapy h2{font-size:1.25rem}
+ #therapy .therapy-footer button{padding:6px 8px}
+ #therapy label{padding:6px;font-size:.86rem;line-height:1.2}
+ #quickDebrief{padding:9px}
+ #quickDebriefRows{gap:4px}
+ #quickDebriefRows article{padding:6px}
+ #report .eval-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:thin;padding:5px 0}
+ #report .eval-nav a{flex:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+}
+@media(max-width:355px) and (max-height:680px){#talkScroll #talkTasks:not([hidden]),#talkScroll #partnerUpdate:not(:empty){order:0}}
+@media(max-width:355px){.assessment-header h2{font-size:.92rem}#assessmentClock{font-size:.68rem}#interview h2,#interview.worksheet-mode #talkTitle{font-size:.94rem}#leaveTalk{max-width:100px;font-size:.72rem}}
+
+
+/* Persistent field controls inside native care dialogs. */
+.modal-workspace-dock{position:sticky;bottom:0;z-index:6;flex:none;background:#0b2131;border:1px solid #405f74;border-radius:10px;padding:4px;margin:8px 0 0;box-shadow:0 -3px 12px #08131d90}
+.modal-dock-status{display:flex;align-items:center;gap:6px;padding:1px 2px 3px}
+.modal-dock-clock{font:700 .78rem monospace;color:#ffda8e;white-space:nowrap}
+.modal-dock-message{color:#bad0df;font-size:.67rem;line-height:1.15;flex:1;min-width:0}
+.modal-dock-status button{min-height:36px;flex:none;padding:4px 7px;font-size:.71rem;white-space:nowrap}
+.modal-dock-buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.modal-workspace-dock [hidden]{display:none!important}.modal-dock-buttons button{display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:3px 1px;gap:2px;font-size:clamp(.56rem,2.3vw,.73rem);line-height:1.05;overflow-wrap:anywhere;border-color:#416078}
+.modal-dock-buttons svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.modal-dock-buttons button[aria-current=true]{background:#65ebcf;color:#082335;border-color:#65ebcf}
+.modal-dock-buttons button[data-view-change=true]::after{content:'';width:7px;height:7px;position:absolute;top:3px;right:3px;background:#ffcc71;border-radius:50%}
+.modal-talk-badge{position:absolute;top:-5px;right:1px;background:#ffcf80;color:#092331;font-size:.6rem;border-radius:8px;padding:2px}
+dialog:has(>.modal-workspace-dock){scroll-padding-bottom:100px}
+#fieldAssessment>.modal-workspace-dock,#interview>.modal-workspace-dock{position:relative;bottom:auto;margin:0;flex:none}
+#therapy .therapy-footer{position:relative;bottom:auto}
+#pulseDialog #pulseForm .row{position:relative;bottom:auto}
+@media(max-width:739px){
+ .modal-workspace-dock{padding:3px 3px max(3px,env(safe-area-inset-bottom));margin:4px 0 0}
+ .modal-dock-status button{min-height:32px}
+ .modal-dock-buttons button{font-size:.65rem;min-height:44px}
+ .modal-dock-message{font-size:.62rem}
+ #interview[open],#fieldAssessment[open]{gap:3px}
+}
+@media(max-width:355px){dialog:has(>.modal-workspace-dock)[open]{box-sizing:border-box;width:100vw!important;max-width:100vw!important;padding-left:6px!important;padding-right:6px!important}}
+@media(max-width:355px) and (max-height:680px){
+ .modal-dock-status .modal-dock-message{font-size:.58rem}
+ .modal-dock-buttons button{font-size:.58rem}
+ .modal-dock-buttons [data-modal-destination=transport]:not([data-arrived=true]) .modal-transport-label{font-size:0}.modal-dock-buttons [data-modal-destination=transport]:not([data-arrived=true]) .modal-transport-label::after{content:'Move';font-size:.58rem}
+ .modal-dock-buttons svg{width:15px;height:15px}
+ #interview[open]{padding:5px;gap:2px}
+ #interview .people button,#historyQuickTabs button{min-height:44px}
+ #talkComposer #talkAiNotice{font-size:.60rem}
+ #talkComposer>small{font-size:.60rem}
+}
+
+
+/* Patient-side command center: information already obtained, not a live monitor. */
+body:has(#workspaceDock [data-workspace=home][aria-current=true]) #bagTop.floating{display:none!important}
+#homeReadings{background:#102334;border:1px solid #3b5a70;border-radius:9px;padding:6px;margin:7px 0;min-width:0}
+.home-readings-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 5px;color:#a7d7da}
+.home-readings-heading strong{font-size:.82rem;color:#e2f2f8}.home-readings-heading small{font-size:.65rem;color:#9bb6cb}
+#homeVitals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.home-vital{padding:5px 4px;min-width:0;background:#0b1e2d;border-radius:6px;border:1px solid #345165;line-height:1.12}
+.home-vital-label{display:block;font:700 .66rem monospace;color:#9edacf;white-space:nowrap}
+.home-vital strong{display:block;font:800 clamp(.92rem,3.5vw,1.28rem) monospace;margin:2px 0;color:#f1f8fa;white-space:normal;overflow-wrap:anywhere}
+.home-vital-time,.home-vital-previous{display:block;font-size:.62rem;line-height:1.22;color:#acc6d6;overflow-wrap:anywhere}
+.home-vital-previous{color:#93c0c6;margin-top:3px}
+#homeOtherVitals:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:4px;padding-top:4px}
+.home-extra-vital{display:grid;gap:3px;padding:4px;border:1px solid #345165;border-radius:5px;font-size:.75rem;overflow-wrap:anywhere}
+.home-extra-vital small{font-size:.65rem;color:#aac7d8}
+.home-empty{font-size:.73rem;color:#9cb9c9;margin:4px 0}
+#partnerBar{display:grid;grid-template-columns:1fr;gap:6px;padding:9px;margin:0 0 8px}
+#partnerBar>div:first-child{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+#partnerBar>div:first-child .tag{white-space:nowrap}
+#partnerStatus{margin:0;min-width:0;font-size:.83rem;overflow-wrap:anywhere}
+#partnerBar>.partner-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;justify-content:stretch}
+#partnerBar>.partner-actions button,#homeCareActions button{min-height:44px;padding:5px 4px;font-size:.76rem;line-height:1.15}
+#homeMessages{min-height:44px;padding:6px;color:#081b29;background:#ffd388;border:1px solid #ffe2a5;font-size:.84rem;font-weight:700}
+#homeCareActions:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#homeOtherVitals[hidden],#homeTreatmentEmpty[hidden],#homeCareActions[hidden],#homeMessages[hidden],#homeCareActions button[hidden]{display:none!important}
+#bedsideTreatment .home-treatment-detail{font-size:.68rem;line-height:1.25;color:#b7d8df}
+@media(max-width:355px){.home-vital strong{font-size:.86rem}.home-vital-time,.home-vital-previous{font-size:.56rem}.home-vital{padding:4px 3px}.home-readings-heading small{font-size:.6rem}#partnerBar>.partner-actions button{font-size:.7rem}}
 
 </style>
 </head>
@@ -921,7 +1024,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="scene" hidden><button id="jumpToWorkspace" class="keyboard-skip" type="button">Skip to field controls</button>
 <div class="row"><h1 id="locationLabel">South pavilion</h1><span id="clock"></span></div>
 <nav id="callProgress" aria-label="Call phase"><span data-phase="contact">Patient contact</span><span data-phase="transport">Transport</span><span data-phase="hospital">Hospital</span></nav>
-<nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><div class="dock-readout"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button id="dockResponse" type="button" hidden aria-label="Response: reassess patient">Response</button><button id="backToPatient" type="button" aria-label="Return to patient view">Patient ↑</button></div><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equipment</span></button><button type="button" data-workspace="crew" data-area="crew"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 10a3 3 0 1 0 0-6 3 3 0 1 0 0 6zm-6 9v-3a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v3M15 4a3 3 0 0 1 0 6m1 2a5 5 0 0 1 5 5v2"/></svg><span class="dock-label">Crew</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
+<nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><div class="dock-readout"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button id="dockResponse" type="button" hidden aria-label="Response: reassess patient">Response</button></div><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equipment</span></button><button id="backToPatient" type="button" data-workspace="home" aria-label="Home — current patient"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11 12 3l9 8M5 10v11h14V10M9 21v-7h6v7"/></svg><span class="dock-label">Home</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
 <dialog id="interview" aria-labelledby="talkTitle">
 <div class="row"><h2 id="talkTitle">Call communication</h2><button id="leaveTalk">Back to care</button></div>
 <div id="historyQuickTabs" role="group" aria-label="Communication and history screens"><button type="button" data-history-mode="all" aria-pressed="true">Talk</button><button type="button" data-history-mode="sample" aria-pressed="false">SAMPLE <small data-worksheet-count="sample">0/6</small></button><button type="button" data-history-mode="opqrst" aria-pressed="false">OPQRST <small data-worksheet-count="opqrst">0/6</small></button></div>
@@ -1018,6 +1121,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div class="split" id="careView">
 <article class="bedside">
 <div class="row"><h2 id="patientTitle" tabindex="-1">Patient contact</h2><button id="watch">▶︎ Watch patient</button></div>
+<section id="homeReadings" aria-labelledby="homeReadingsTitle"><div class="home-readings-heading"><strong id="homeReadingsTitle">Recorded vitals</strong><small>Last measured · not live</small></div><div id="homeVitals" role="group" aria-label="Latest recorded vital signs"></div><div id="homeOtherVitals" hidden></div></section>
 <p id="patientViewNotice" hidden role="status">Patient view updated</p><div id="portrait">
 <video id="clip" playsinline muted preload="auto" aria-label="Patient seated on a park bench"></video>
 <img id="patientStill" alt="">
@@ -1028,9 +1132,8 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <button data-area="hand">Hand</button>
 </div>
 </div>
-<small id="prompt">Select a body region or use Assess.</small>
+<small id="prompt">Select a body region or use Assess.</small><p id="homeTreatmentEmpty" class="home-empty">No treatment recorded</p>
 <p id="appearance"></p><details id="patientTextAlternative" hidden><summary>Text alternative for patient observation</summary><p id="patientTextCue"></p></details>
-<div id="historyCareAccess" class="history-care-access" role="group" aria-label="Patient history worksheets"><button type="button" data-history-open="sample" aria-haspopup="dialog">SAMPLE history <small data-worksheet-count="sample">0/6</small></button><button type="button" data-history-open="opqrst" aria-haspopup="dialog">OPQRST <small data-worksheet-count="opqrst">0/6</small></button></div>
 <button id="openExam" aria-haspopup="dialog">Physical exam <span>Body map →</span></button>
 <button id="openFocusedAssessment" aria-haspopup="dialog">Focused assessments <span>History · Neuro · Mental status →</span></button>
 <dialog id="fieldAssessment" aria-labelledby="fieldAssessmentTitle"><div class="assessment-header"><div><small>MEDIC 2 · ASSESS</small><h2 id="fieldAssessmentTitle">Patient assessment</h2></div><div class="assessment-header-actions"><strong id="assessmentClock" aria-label="Simulated call time"></strong><button type="button" id="assessmentOverview" hidden>Overview</button><button type="button" id="closeFieldAssessment" aria-label="Back to care">Done</button></div></div><div id="fieldObservationRows"></div></dialog><dialog id="focusAssessment" aria-labelledby="focusTitle"><div class="row"><h2 id="focusTitle">Focused assessments</h2><button id="closeFocusedAssessment">Back to care</button></div>
@@ -1096,10 +1199,11 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </article>
 <section class="workspace">
 
-<div id="contactWorkspaceHint" hidden><button type="button" class="primary" id="openPatientAssessment">Open patient assessment</button><p>Use body markers or workspace buttons in any order.</p></div>
 <div id="partnerBar">
 <div><span class="tag">EMT partner</span><p role="status" id="partnerStatus">Available</p></div>
-<button id="manage" aria-haspopup="dialog">Assign task</button>
+<div class="partner-actions"><button id="manage" aria-haspopup="dialog">Assign task</button><button id="homeALS" type="button">Request ALS</button><button id="crewResources" type="button" data-area="crew" data-workspace="crew">Crew &amp; resources</button></div>
+<button id="homeMessages" type="button" hidden></button>
+<div id="homeCareActions" hidden role="group" aria-label="Treatment follow-up"><button id="homeResponse" type="button" hidden>Reassess response</button><button id="homeEquipment" type="button" hidden>Check equipment</button></div>
 </div>
 <dialog id="teamDialog" aria-labelledby="teamTitle">
 <div class="row"><h2 id="teamTitle">EMT partner</h2><button id="closeTeam">Back to care</button></div>
@@ -1121,11 +1225,11 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <dialog id="therapy" aria-labelledby="therapyTitle">
 <div class="tag" id="therapyStep"></div>
 <h2 id="therapyTitle"></h2>
-<small>Device choice is recorded; relative device effectiveness is not modeled.</small>
+<small>Document your device and intended settings. The case models treatment response, not device-specific settings.</small>
 <form id="therapyForm">
 <div id="therapyBody"></div>
 <div id="prepError" role="alert"></div>
-<div class="row"><button type="button" id="cancelTherapy">Cancel</button><button type="button" id="editTherapy">Back</button><button type="submit" id="nextTherapy" class="primary">Continue</button></div>
+<div class="row therapy-footer"><button type="button" id="cancelTherapy">Cancel</button><button type="button" id="editTherapy">Back</button><button type="submit" id="nextTherapy" class="primary">Continue</button></div>
 </form>
 </dialog>
 
@@ -1192,7 +1296,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section hidden id="bvmReport"><h2>Ventilation review</h2><p id="bvmTotals"></p><ul id="bvmLog"></ul></section>
 <section id="examReport" hidden><h2>Physical exam findings</h2><ol id="examLog"></ol></section>
 <section><details class="deep-review"><summary>Changes during the call</summary><p class="muted">First observation of each change at an action or partner update. Timing and readings are fictional and accelerated for practice.</p><ol id="courseLog"></ol></details></section>
-<section><details class="deep-review"><summary>Patient trend • simulated values</summary><p class="muted">Includes unmeasured values for debrief. Times mark action completion. RR counts spontaneous breaths only.</p>
+<section><details class="deep-review"><summary>Patient trend • simulated values</summary><p class="muted">Includes unmeasured model snapshots. Times mark action completion; manual-count rows show the count reference when it differs. RR counts spontaneous breaths only.</p>
 <table><thead><tr><th>Time</th><th>Action</th><th>RR</th><th>Pulse</th><th>SpO₂</th></tr></thead><tbody id="trend"></tbody></table></details></section>
 <section id="surveyReview"><h2>Scene assessment</h2><p id="approachTime"></p><ul id="surveyLog"></ul><p id="routeReview"></p></section>
 <section id="therapyReview" hidden><h2>Treatment and response</h2><p class="muted">Readings reflect all care and elapsed time. They cannot isolate the effect of one intervention.</p><div id="therapyEntries"></div></section>
@@ -1229,6 +1333,8 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <script src="bag-inventory.js"></script>
 <script src="aed-practice.js"></script>
 <script src="case-lesson.js"></script>
+<script src="modal-navigation.js"></script>
+<script src="home-command.js"></script>
 <script>if (document.getElementById("arrive").onclick) document.getElementById("arrive").disabled = false;</script>
 </body>
 </html>

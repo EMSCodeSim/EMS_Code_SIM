@@ -17,9 +17,13 @@ test('first-time launch makes mode and start obvious without exposing hidden fin
  await expect(page.locator('#contactNow')).toBeInViewport({ratio:1});await expect(page.locator('#waitSceneSafety')).toBeInViewport({ratio:1});
  await page.click('[data-check=environment]');await expect(page.locator('#surveyClock')).toHaveText('+00:05');
  await page.click('#contactNow');await expect(page.locator('#scene')).toBeVisible();await expect(page.locator('#chartCount')).toHaveText('1 finding');
- await expect(page.locator('#openPatientAssessment')).toBeVisible();
- await page.click('#openPatientAssessment');await expect(page.locator('#fieldAssessment')).toBeVisible();await expect(page.locator('#clock')).toHaveText('+00:05');
- await page.click('#closeFieldAssessment');
+ await expect(page.locator('#openPatientAssessment,#historyCareAccess,#contactWorkspaceHint')).toHaveCount(0);
+ const assess=page.locator('#workspaceDock [data-workspace=assess]');await expect(assess).toBeInViewport({ratio:1});
+ await assess.click();await expect(page.locator('#fieldAssessment')).toBeVisible();await expect(page.locator('#clock')).toHaveText('+00:05');
+ await expect(page.locator('[data-assessment-launch=history-sample]')).toBeVisible();await expect(page.locator('[data-assessment-launch=history-opqrst]')).toBeVisible();
+ await page.locator('[data-assessment-launch=history-sample]').click();await expect(page.locator('#historyWorksheet')).toBeVisible();await page.click('#leaveTalk');
+ await page.locator('[data-assessment-launch=history-opqrst]').click();await expect(page.locator('#talkTitle')).toHaveText('OPQRST history');await page.click('#leaveTalk');
+ await page.click('#closeFieldAssessment');await expect(page.locator('#clock')).toHaveText('+00:05');
 });
 test('persistent Patient jump returns to current patient without losing equipment filters or spending time',async({page})=>{
  await ready(page);
@@ -38,8 +42,8 @@ test('persistent Patient jump returns to current patient without losing equipmen
 });
 test('small phone patient shortcut and six field controls fit without clipping',async({page})=>{
  await page.setViewportSize({width:320,height:568});await ready(page);
- const buttons=page.locator('#workspaceDock button:visible');await expect(buttons).toHaveCount(7);
+ const buttons=page.locator('#workspaceDock button:visible');await expect(buttons).toHaveCount(6);
  for(const b of await buttons.all()){const box=await b.boundingBox();expect(box.height).toBeGreaterThanOrEqual(44);expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(321);}
- await expect(page.locator('#backToPatient')).toBeInViewport({ratio:1});
+ await expect(page.locator('#backToPatient')).toBeInViewport({ratio:1});await expect(page.locator('#backToPatient')).toHaveText('Home');await expect(page.locator('#workspaceDock [data-workspace=crew]')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

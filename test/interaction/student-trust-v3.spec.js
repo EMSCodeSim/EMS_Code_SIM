@@ -10,7 +10,7 @@ async function lungs(page){await bag(page);await page.click('#action-lungs');awa
 async function treat(page,key,device){
  await bag(page);await page.click('#action-'+key);
  if(device==='nebulizer')await page.check('input[value=vial]');
- await page.check('input[value='+device+']');await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.click('#nextTherapy');
+ await page.check('input[value='+device+']');await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');
  if(device==='nebulizer')await page.check('input[value=verify]');await page.check('#therapySettingsUnknown');await page.check('input[value=order]');await page.click('#nextTherapy');
 }
 test('original moving footage plays through compatible format when MP4 fails at contact and focused exam',async({page})=>{

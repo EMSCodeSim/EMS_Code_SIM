@@ -11,6 +11,116 @@ const reportCriteria={
   ongoingNeeds:['Ongoing care / transfer needs','Close with current condition, ongoing support or concerns relevant to the receiving team.'],
   evidence:['Evidence match','Compare your report with the chart at this moment. Correct any conflicting claim rather than adding unmeasured findings.']
 };
+// Local evidence comparisons are deliberately narrow, explain their source,
+// and never infer absent history or treat a completion mark as accuracy.
+// All comparisons use only history actually answered and findings documented
+// before this particular report (not the final chart or the hidden model).
+const reportDurationWords={a:1,an:1,one:1,two:2,three:3,four:4,five:5,ten:10,fifteen:15,twenty:20,thirty:30,forty:40,fifty:50,sixty:60};
+const reportDurationPattern='(\\d+|an?|one|two|three|four|five|ten|fifteen|twenty|thirty|forty|fifty|sixty)\\s*(minutes?|mins?|hours?|hrs?)';
+function durationMinutes(match){
+  const number=/^\d+$/.test(match[1])?Number(match[1]):reportDurationWords[match[1].toLowerCase()];
+  return Number.isFinite(number)?number*(/^h/i.test(match[2])?60:1):null;
+}
+function compareRecordedReport({text='',time=0,count=Infinity,sequence=Infinity},events=[],readings=[]){
+  const result={checks:0,discrepancies:[]};
+  const prefix=events.slice(0,count).filter(e=>e.time<=time&&(e.documentedAt??e.time)<=time&&(e.documentedAfter??0)<=count&&(e.documentedSequence??0)<=sequence);
+  const history=prefix.filter(e=>e.key==='history'&&['Patient','Friend'].includes(e.speaker)&&e.topic&&typeof e.reply==='string');
+  result.nameEstablished=history.some(e=>e.topic==='name'&&e.speaker==='Patient'&&e.reply.trim());
+  const rows=readings.filter(r=>r.time<=time&&(r.documentedAt??r.time)<=time&&(r.documentedAfter??0)<=count&&(r.documentedSequence??0)<=sequence);
+  const note=(label,claim,evidence,source)=>result.discrepancies.push({label,claim,evidence,source});
+  const norm=text.toLowerCase().replace(/[–—→]/g,' to ').replace(/[’]/g,"'");
+  // Phrases with uncertainty, alternatives, negation, quoted questions, or
+  // conditional plans are not assertions. Skip those clauses, not the report.
+  const assertions=(norm.match(/[^•;.!?\n]+[.!?]?/g)||[]).map(c=>c.trim()).filter(c=>c&&!c.endsWith('?')&&!/\b(?:not|no|denies|denied|unknown|unsure|maybe|might|may|possibly|uncertain|unclear|whether|if|or|rather than)\b/.test(c));
+  const historySource=e=>e.speaker+' • +'+formatReportTime(e.time);
+  const onset=history.filter(e=>e.topic==='onset'&&/before (?:you (?:arrived|came)|arrival)/i.test(e.reply)).at(-1);
+  const onsetReference=onset&&onset.reply.match(new RegExp(reportDurationPattern,'i'));
+  if(onsetReference){
+    const minutes=durationMinutes(onsetReference);
+    for(const c of assertions){
+      const claimed=c.match(new RegExp('\\b(?:onset(?:\\s+(?:was|is|of symptoms))?|began|started|for)\\s*[:=]?\\s*(?:(?:about|around|approximately|roughly|~)\\s*)?'+reportDurationPattern+'\\b','i'));
+      // "for" is meaningful only when the clause states a symptom duration.
+      if(!claimed||(/^for\b/.test(claimed[0])&&!/\b(?:shortness of breath|difficulty breathing|breathing difficulty|dyspnea|symptoms)\s+for\s/.test(c)))continue;
+      const reported=durationMinutes(claimed);
+      if(!Number.isFinite(reported)||!Number.isFinite(minutes))continue;
+      result.checks++;
+      const anchored=/before (?:our |ems |you |we )?(?:arrival|arrived|came)/i.test(c);
+      // A broad tolerance permits rounded times. An unanchored claim could
+      // be measured relative to arrival or now, so accept either interpretation
+      // plus elapsed simulation time; do not insist on an exact minute.
+      const upper=minutes+(anchored?0:time/60);
+      if(reported<minutes-10||reported>upper+10){
+        note('Symptom onset',claimed[0]+' in report',onset.reply,historySource(onset));
+        break;
+      }
+    }
+  }
+  // This asthma case's authored activity at onset is walking. Only check
+  // clearly asserted onset activity, not references to equipment "running,"
+  // prior exercise, a question, denial, or general patient history.
+  const activity=history.filter(e=>['trigger','orientationEvent'].includes(e.topic)&&/\bwalking\b/i.test(e.reply)).at(-1);
+  if(activity){
+    for(const c of assertions){
+      if(/\b(?:was|while|when|had been)\s+running\b|\brunning\s+(?:in|at|through)\s+(?:the\s+)?park\b|\bonset\s+(?:while\s+)?running\b|\bonset[^;.!?]*,\s*running(?:[.!]?$| in the park)|^running[.!]?$/.test(c)&&!/\brunning\s+(?:oxygen|iv|nebulizer|albuterol|at\s+\d)/.test(c)){
+        result.checks++;note('Activity at onset',c,activity.reply,historySource(activity));break;
+      }
+      if(/\bwalking\b/.test(c))result.checks++;
+    }
+  }
+  // Compare clearly labeled baseline/current readings or explicit directional
+  // numeric pairs. A report may cite any earlier measured pair (in order);
+  // unqualified numbers and unsupported values are not declared incorrect.
+  const vitalSpecs=[
+    ['spo2','SpO₂','(?:spo[₂2]|o[₂2]\\s*sat(?:uration)?|oxygen\\s+sat(?:uration)?)','(\\d{1,3})\\s*%?'],
+    ['pulse','Pulse','(?:pulse(?:\\s+rate)?|hr|heart\\s+rate)','(\\d{1,3})\\s*(?:bpm|/min)?'],
+    ['rr','Respiratory rate','(?:rr|respiratory\\s+rate|respirations)','(\\d{1,3})\\s*(?:bpm|/min|breaths(?:/| per )min(?:ute)?)?']
+  ];
+  const valueOf=r=>Number(String(r?.value??'').match(/^\s*(\d+)\b/)?.[1]??NaN);
+  for(const [key,label,term,num] of vitalSpecs){
+    const known=rows.filter(r=>r.key===key&&Number.isFinite(valueOf(r))).sort((a,b)=>a.time-b.time);
+    if(!known.length)continue;
+    const pairExpression=new RegExp('\\b'+term+'\\s*(?:rose|fell|increased|decreased|changed|improved)?\\s*(?:from\\s*)?[:=]?\\s*'+num+'\\s*to\\s*'+num+'\\b','i');
+    const explicitExpression=new RegExp('\\b(initial|baseline|first|latest|current|last|now)\\s+'+term+'\\s*(?:was|is|of|at|:|=)?\\s*'+num+'\\b|\\b'+term+'\\s+(initially|at baseline|now|currently|latest|last)\\s*(?:was|is|of|at|:|=)?\\s*'+num+'\\b','i');
+    const describe=r=>r.label+' '+r.value+' • +'+formatReportTime(r.time)+' ('+r.source+')';
+    for(const c of assertions){
+      const pair=c.match(pairExpression);
+      if(pair){
+        const first=Number(pair[1]),last=Number(pair[2]);
+        if(known.some(r=>valueOf(r)===first)&&known.some(r=>valueOf(r)===last)){
+          result.checks++;
+          const ordered=known.some((r,i)=>valueOf(r)===first&&known.slice(i+1).some(next=>valueOf(next)===last));
+          const reversed=known.some((r,i)=>valueOf(r)===last&&known.slice(i+1).some(next=>valueOf(next)===first));
+          if(!ordered&&reversed)note(label+' trend',pair[0],describe(known.find(r=>valueOf(r)===last))+'; '+describe(known.find(r=>valueOf(r)===first)),'Recorded chart');
+        }
+        continue;
+      }
+      // If the statement names an earlier/later time outside these simple
+      // labels, abstain rather than confuse a historical report with current.
+      if(/\bbefore|\bafter|\bprior to|\ben route|\bat \d|\(\+/.test(c))continue;
+      const explicit=c.match(explicitExpression);
+      if(!explicit)continue;
+      const qualifier=explicit[1]||explicit[3],claim=Number(explicit[2]||explicit[4]);
+      const earliest=/initial|baseline|first/.test(qualifier);
+      const reference=earliest?known[0]:known.at(-1);
+      result.checks++;
+      if(claim!==valueOf(reference))note(label+' '+(earliest?'earliest recorded reading':'latest recorded reading'),explicit[0],describe(reference),'Recorded chart');
+    }
+  }
+  // Avoid repeated alerts when the same claim appears more than once.
+  result.discrepancies=result.discrepancies.filter((entry,index,all)=>all.findIndex(x=>x.label===entry.label&&x.claim===entry.claim)===index);
+  return result;
+}
+function formatReportTime(time){return String(Math.floor(time/60)).padStart(2,'0')+':'+String(time%60).padStart(2,'0');}
+function reportsForReview(){
+  const reports=(call.trip?.reports||[]).map((r,i)=>({kind:'radio',title:'Radio report '+(i+1),text:r.text,time:r.time,count:r.eventCount,sequence:r.documentationSequence}));
+  const handoff=byId('handoff').value.trim();
+  if(handoff)reports.push({kind:'handoff',title:call.handoffComplete?'Bedside handoff':'Bedside draft • transfer incomplete',text:handoff,time:call.time,count:call.events.length,sequence:call.documentationSequence||0});
+  return reports;
+}
+function recordedReportReview(reports=reportsForReview()){
+  const findings=observedFindings(call.events);
+  return reports.map(report=>({report,...compareRecordedReport(report,call.events,findings)}));
+}
 function buildReportRequest(kind,text,time,count=call.events.length,sequence=call.documentationSequence||0){
   const events=call.events.slice(0,count);
   const actions=events.flatMap(e=>{
@@ -46,17 +156,21 @@ function addRecordedReportExample(card,r){
 function renderReportCoaching(){
   const panel=byId('reportCoaching'),zone=byId('reportCards');
   zone.replaceChildren();
-  const trip=call.trip;
-  const reports=(trip?.reports||[]).map((r,i)=>({kind:'radio',title:'Radio report '+(i+1),text:r.text,time:r.time,count:r.eventCount,sequence:r.documentationSequence}));
+  const reviews=recordedReportReview();
+  const reports=reviews.map(review=>review.report);
   const handoff=byId('handoff').value.trim();
-  if(handoff)reports.push({kind:'handoff',title:call.handoffComplete?'Bedside handoff':'Bedside draft • transfer incomplete',text:handoff,time:call.time});
   if(!reports.some(r=>r.kind==='radio'))item(zone,'p','Radio report: not recorded. Practice communicating with the receiving facility during transport.');
   if(!handoff)item(zone,'p','Bedside handoff: not recorded. Practice a concise transfer of care after arrival.');
-  for(const r of reports){
+  for(const {report:r,checks,discrepancies,nameEstablished} of reviews){
     const card=item(zone,'article','');card.className='report-coach-card';
     item(card,'h3',r.title+' • '+stamp(r.time));
     const source=item(card,'p',r.text);source.className='report-source';
     const fields=[...['concern','findings','trend','care','response'],r.kind==='radio'?'etaNeeds':'ongoingNeeds'];
+    const local=item(card,'div','');local.className='report-evidence-check';
+    item(local,'h4','Recorded-evidence check • separate from completion');
+    item(local,'p',discrepancies.length?discrepancies.length+' statement'+(discrepancies.length===1?'':'s')+' to verify against your recorded evidence. Your communication objective counts submitting a report, not its accuracy.':checks?'No clear discrepancies in the limited comparable statements. Other claims still require review.':'No comparable explicit claims found by the limited local check. Review the recorded evidence below.');
+    for(const d of discrepancies){const row=item(local,'div','');row.className='report-discrepancy';item(row,'strong',d.label);item(row,'p','Report: '+d.claim);item(row,'p','Recorded evidence: '+d.evidence+' ('+d.source+'). Check your wording and correct the report if needed.');}
+    if(!nameEstablished)item(local,'small','Patient name not established through recorded conversation before this report. Identify the patient with verified information when available.');
     addRecordedReportExample(card,r);
     const checklist=item(card,'details','');item(checklist,'summary','Private self-review checklist');
     for(const key of fields)item(checklist,'p',reportCriteria[key][0]+' — '+reportCriteria[key][1]);
@@ -103,3 +217,5 @@ function renderReportCoaching(){
   }
   panel.hidden=false;
 }
+
+if(typeof module!=='undefined'&&module.exports)module.exports={compareRecordedReport};

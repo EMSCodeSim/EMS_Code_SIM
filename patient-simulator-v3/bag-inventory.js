@@ -57,42 +57,65 @@ function useBagItem(name,group,special){
   }
   inspectBagItem(name,group);
 }
-// Scenario-neutral shortcuts use the exact same canonical controls and state.
-const quickEquipment=['Stethoscope','BP cuff','Pulse oximeter','Glucometer & supplies','Oxygen','Bag-valve-mask (BVM)','AED & pads','Tourniquet','Sterile dressings'];
+// Common tools appear once in the combined view, using their actual action
+// controls. Search and category filters place those same controls in results.
+const quickEquipment=['Stethoscope','BP cuff','Pulse oximeter','Oxygen','Albuterol','Bag-valve-mask (BVM)','Glucometer & supplies','AED & pads','Tourniquet','Sterile dressings'];
+function bagDisabledReason(key){
+ if(call.finished||call.stopped)return 'Call is closed';
+ if(call.bvm)return 'Finish assisted ventilation first';
+ if(call.pending?.key===key)return 'Partner is performing this task';
+ if(['oxygen','bronchodilator'].includes(key)&&Object.hasOwn(call.started,key))return 'Already started • check active equipment';
+ return 'Unavailable at this phase of the call';
+}
 function syncQuickEquipment(){
- const root=byId('bagQuickAccess'),grid=byId('bagQuickItems');if(!root||!grid)return;
- root.hidden=!bagActive||bagCategory!=='all'||Boolean(bagSearch.value.trim());if(root.hidden)return;
- if(!grid.childElementCount)for(const name of quickEquipment){
-   const group=bagCategories.find(g=>g.items.some(row=>row[0]===name)),entry=group.items.find(row=>row[0]===name);
-   const button=item(grid,'button',name);button.type='button';button.dataset.quickEquipment=name;
-   if(entry[1])button.dataset.canonicalAction=entry[1];
-   button.onclick=()=>{if(button.disabled||call.finished||call.stopped||call.bvm)return;if(entry[1])byId('action-'+entry[1]).click();else useBagItem(name,group,entry[3]);};
+ if(!bagActive)return;
+ for(const button of bagRoot.querySelectorAll('button[data-bag-item]')){
+   const key=button.id.startsWith('action-')?button.id.slice(7):null;
+   if(!key)button.disabled=Boolean(call.finished||call.stopped||call.bvm);
+   let hint=button.querySelector('.bag-disabled-reason');
+   if(button.disabled){
+     const reason=bagDisabledReason(key);
+     if(!hint){hint=item(button,'span','');hint.className='bag-disabled-reason';}
+     hint.textContent=reason;button.title=reason;
+   }else{hint?.remove();button.removeAttribute('title');}
  }
- for(const button of grid.querySelectorAll('button'))button.disabled=Boolean(call.finished||call.stopped||call.bvm||(button.dataset.canonicalAction&&byId('action-'+button.dataset.canonicalAction).disabled));
+}
+function bagControl(entry,group,grid,quick=false){
+ const [name,action,,special]=entry;
+ let control;
+ if(action){control=byId('action-'+action);control.hidden=false;grid.append(control);}
+ else{control=item(grid,'button','');control.type='button';bagIcon(control,group.icon);item(control,'span',name);control.onclick=()=>useBagItem(name,group,special);}
+ control.dataset.bagItem=name;
+ if(quick)control.dataset.quickEquipment=name;
+ else delete control.dataset.quickEquipment;
 }
 function renderBag(){
-  // Move, never clone, the same live buttons with their current disabled
-  // state, treatment verification handlers and recorded completion status.
-  for(const key of inventoryActions) byId('controls').append(byId('action-'+key));
+  // Move, never clone, actual action buttons so all entry points share state.
+  for(const key of inventoryActions){const button=byId('action-'+key);byId('controls').append(button);delete button.dataset.quickEquipment;button.querySelector('.bag-disabled-reason')?.remove();}
   bagList.replaceChildren();
+  const quickRoot=byId('bagQuickAccess'),quickGrid=byId('bagQuickItems');
+  quickGrid.replaceChildren();
   const query=bagSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const showQuick=bagCategory==='all'&&!query.length;
+  quickRoot.hidden=!showQuick;
+  if(showQuick)for(const name of quickEquipment){
+    const group=bagCategories.find(g=>g.items.some(row=>row[0]===name));
+    bagControl(group.items.find(row=>row[0]===name),group,quickGrid,true);
+  }
   let count=0;
   for(const group of bagCategories){
     if(bagCategory!=='all'&&bagCategory!==group.id)continue;
-    const matches=group.items.filter(([name,,aliases])=>query.every(word=>(name+' '+aliases+' '+group.title).toLowerCase().includes(word)));
-    if(!matches.length)continue;count+=matches.length;
+    const matching=group.items.filter(([name,,aliases])=>query.every(word=>(name+' '+aliases+' '+group.title).toLowerCase().includes(word)));
+    count+=matching.length;
+    const matches=matching.filter(([name])=>!showQuick||!quickEquipment.includes(name));
+    if(!matches.length)continue;
     const section=item(bagList,'section','');section.className='bag-section';section.dataset.bagGroup=group.id;
     const header=item(section,'h3','');bagIcon(header,group.icon);item(header,'span',group.title);item(header,'small',String(matches.length));
     const grid=item(section,'div','');grid.className='bag-grid';
-    for(const [name,action,aliases,special] of matches){
-      if(action){const control=byId('action-'+action);control.hidden=false;control.dataset.bagItem=name;grid.append(control);}
-      else{const control=item(grid,'button','');control.type='button';control.dataset.bagItem=name;bagIcon(control,group.icon);item(control,'span',name);control.onclick=()=>useBagItem(name,group,special);}
-    }
+    for(const entry of matches)bagControl(entry,group,grid);
   }
-  // Filtered actions remain connected so other workspaces and partner state
-  // can update them. Hide outside current results.
   for(const key of inventoryActions){
-    const button=byId('action-'+key);if(!bagList.contains(button))button.hidden=true;
+    const button=byId('action-'+key);if(!bagList.contains(button)&&!quickGrid.contains(button))button.hidden=true;
   }
   byId('bagCount').textContent=count+' item'+(count===1?'':'s');
   byId('bagEmpty').hidden=count>0;
@@ -106,7 +129,7 @@ function syncBagInventory(area){
     if(!bagActive){bagCategory='all';bagSearch.value='';}
     bagActive=true;renderBag();
   }else if(bagActive){
-    for(const key of inventoryActions)byId('controls').append(byId('action-'+key));
+    for(const key of inventoryActions){const control=byId('action-'+key);byId('controls').append(control);delete control.dataset.quickEquipment;control.querySelector('.bag-disabled-reason')?.remove();control.removeAttribute('title');}
     bagRoot.hidden=true;bagActive=false;byId('bagTop').classList.remove('floating');
   }
 }

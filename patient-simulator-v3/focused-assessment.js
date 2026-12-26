@@ -14,7 +14,7 @@ const focusedHistory={
     ['O / T • Onset and time course','onset','Patient','When did the difficulty begin?'],
     ['P • Provocation','trigger','Patient','What were you doing when this started?'],
     ['P • Palliation','rescue','Patient','What have you tried to help your breathing?'],
-    ['Q / S • Quality and descriptive severity','breathing','Patient','Describe what your breathing feels like.','Use the actual description; a numeric severity rating is not authored.'],
+    ['Q • Quality','breathing','Patient','Describe what your breathing feels like.','Ask about severity and change over time separately; a numeric severity rating is not authored.'],
     ['R • Region / radiation','pain','Patient','Are you having any chest discomfort?','Related chest discomfort only; radiation is not separately modeled in this case.'],
   ]},
   mental:{title:'Orientation • conversation notes',fields:[
@@ -28,24 +28,45 @@ const focusedHistory={
     ['Prior baseline / last-known-well inquiry','baseline','Friend','When was she last known to be normal?','Friend can report prior baseline; an exact neurologic last-known-well time is not authored.']
   ]}
 };
-// The shared conversation log is the only source of worksheet data. Fields
-// gather accepted authored replies across topics, roles and call phases.
+// The shared conversation log is the only source of worksheet data. Authored
+// topic routing selects a response, not a field completion. A single reply may
+// contain evidence for one or more fields, but each field checks its own intent
+// and actual evidence; broad complaint/current-status questions never infer
+// severity or change over time.
+const isBreathingHistory=e=>['breathing','complaint'].includes(e.topic);
+const historyIntent=e=>breathingQuestionIntent(e.question||'');
+const describesQuality=e=>/\b(?:tight(?:ness)?|pressure|burn(?:ing)?|sharp|dull|aching|stabbing|squeez(?:ing|ed))\b/i.test(e.reply);
+const describesSeverity=e=>/\b(?:hard(?:er)? to breathe|few words|short of breath|can't.{0,12}get air|getting[. …]*tired|tired|tight(?:ness)?)\b/i.test(e.reply);
+const describesCourse=e=>/\b(?:better|worse|harder|steadier|improv\w*|worsen\w*|getting[. …]*(?:tired|harder)|can talk more|same as before|no change|unchanged)\b/i.test(e.reply);
 const worksheetFields={
  sample:[
   {letter:'S',label:'Signs & symptoms',groups:[{topics:['complaint','breathing','pain','fever']}]},
   {letter:'A',label:'Allergies',groups:[{topics:['allergies']}]},
-  {letter:'M',label:'Medications',groups:[{topics:['meds','rescue']}]},
-  {letter:'P',label:'Pertinent history',groups:[{topics:['medical','hospital','tube','baseline']}]},
+  {letter:'M',label:'Medications',groups:[
+    {label:'Medication name(s)',topics:['meds'],empty:'Medication name not established'},
+    {label:'Recent use / reported response',topics:['rescue'],optional:true}
+  ],note:'A report of taking an inhaler does not establish the medication name. Ask about other medications if unknown.'},
+  {letter:'P',label:'Pertinent history',groups:[{topics:['medical','hospital','tube']}]},
   {letter:'L',label:'Last oral intake',groups:[{topics:['food']}]},
-  {letter:'E',label:'Events leading up to call',groups:[{topics:['trigger','onset']}]}
+  {letter:'E',label:'Events leading up to call',groups:[
+    {topics:['trigger','onset']},
+    {label:'Prior baseline reported by witness',topics:['baseline'],optional:true}
+  ]}
  ],
  opqrst:[
   {letter:'O',label:'Onset',groups:[{topics:['onset']}]},
   {letter:'P',label:'Provocation / palliation',groups:[{label:'Provocation / context',topics:['trigger']},{label:'Palliation / attempted relief',topics:['rescue']}]},
-  {letter:'Q',label:'Quality',groups:[{topics:['pain','complaint','breathing']}],note:'Patient’s own description; do not assign a diagnostic interpretation.'},
-  {letter:'R',label:'Region / radiation',groups:[{topics:['pain']}],note:'Related discomfort only; radiation is not separately authored.',partial:true},
-  {letter:'S',label:'Severity',groups:[{topics:['breathing','complaint']}],note:'Descriptive severity only; a numeric rating is not authored.',partial:true},
-  {letter:'T',label:'Time / course',groups:[{label:'Onset / duration report',topics:['onset']},{label:'Reported changes over time',topics:['breathing','complaint']}]}
+  {letter:'Q',label:'Quality',groups:[{
+    topics:['pain','complaint','breathing'],
+    accept:e=>historyIntent(e)==='quality'||(isBreathingHistory(e)&&historyIntent(e)==='snapshot'),
+    complete:e=>historyIntent(e)==='quality'&&describesQuality(e)
+  }],note:'A current symptom description is partial evidence of quality only; ask about the character of the symptom. Do not assign a diagnostic interpretation.'},
+  {letter:'R',label:'Region / radiation',groups:[{topics:['pain'],accept:e=>historyIntent(e)!=='quality'}],note:'Related discomfort only; radiation is not separately authored.',partial:true},
+  {letter:'S',label:'Severity',groups:[{topics:['breathing','complaint','pain'],accept:e=>historyIntent(e)==='severity'&&describesSeverity(e)}],note:'Descriptive severity only; a numeric rating is not authored.',partial:true},
+  {letter:'T',label:'Time / course',groups:[
+    {label:'Onset / duration report',topics:['onset']},
+    {label:'Reported changes over time',topics:['breathing','complaint'],accept:e=>historyIntent(e)==='course'&&describesCourse(e)}
+  ],note:'Current-status replies alone do not establish a change over time.'}
  ]
 };
 let focusedHistoryMode='all',lastWorksheetReply=null;
@@ -54,7 +75,13 @@ function evidenceFor(topic,role){
   return call.events.filter(e=>e.key==='history'&&topics.includes(e.topic)&&e.speaker===role&&typeof e.reply==='string');
 }
 function worksheetEvidence(group){
-  return call.events.filter(e=>e.key==='history'&&group.topics.includes(e.topic)&&['Patient','Friend'].includes(e.speaker)&&typeof e.reply==='string'&&e.reply.trim());
+  return call.events.filter(e=>e.key==='history'&&group.topics.includes(e.topic)&&['Patient','Friend'].includes(e.speaker)&&typeof e.reply==='string'&&e.reply.trim()&&(!group.accept||group.accept(e)));
+}
+function worksheetStatus(field){
+  const captured=field.groups.map(group=>({group,entries:worksheetEvidence(group)}));
+  if(!captured.some(({entries})=>entries.length))return 'Unknown';
+  if(field.partial||captured.some(({group,entries})=>(!group.optional&&!entries.length)||(group.complete&&entries.length&&!entries.some(group.complete))))return 'Partial';
+  return 'Recorded';
 }
 function worksheetCount(mode){
   return (worksheetFields[mode]||[]).filter(field=>field.groups.some(group=>worksheetEvidence(group).length)).length;
@@ -69,18 +96,25 @@ function renderWorksheetGroup(card,group){
   const body=item(card,'div','');body.className='worksheet-group';
   if(group.label)item(body,'strong',group.label);
   const entries=worksheetEvidence(group);
-  if(!entries.length){item(body,'p','Not established').className='worksheet-empty';return;}
+  if(!entries.length){item(body,'p',group.empty||'Not established').className='worksheet-empty';return;}
   // Keep the most recent actual reply for each related fact/source, retaining
   // earlier different replies for inspection. No inferred severity or timing.
   const latest=new Map();
   for(const entry of entries)latest.set(entry.topic+'|'+entry.speaker,entry);
   const current=[...latest.values()].sort((a,b)=>a.time-b.time);
-  const unique=current.filter((entry,index)=>current.findIndex(other=>other.speaker===entry.speaker&&other.reply===entry.reply)===index);
-  for(const entry of unique){
+  // Keep repeats in the original conversation transcript but do not duplicate
+  // the same evidence in the worksheet or its earlier-reply drawer. Distinct
+  // sources are kept independently, and later actual changes are preserved.
+  const replyKey=e=>e.speaker+'|'+e.reply.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const byReply=new Map();
+  for(const entry of current)byReply.set(replyKey(entry),entry);
+  for(const entry of [...byReply.values()].sort((a,b)=>a.time-b.time)){
     item(body,'p',entry.reply);
     item(body,'small',stamp(entry.time)+' • '+entry.speaker).className='worksheet-source';
   }
-  const older=entries.filter(entry=>!current.includes(entry)&&!current.some(x=>x.speaker===entry.speaker&&x.reply===entry.reply));
+  const earlier=new Map();
+  for(const entry of entries)if(!byReply.has(replyKey(entry)))earlier.set(replyKey(entry),entry);
+  const older=[...earlier.values()].sort((a,b)=>a.time-b.time);
   if(older.length){const history=item(body,'details','');item(history,'summary','Earlier replies ('+older.length+')');for(const entry of older)item(history,'p',stamp(entry.time)+' • '+entry.speaker+': '+entry.reply);}
 }
 function renderWorksheet(zone,mode){
@@ -95,7 +129,7 @@ function renderWorksheet(zone,mode){
     const card=item(cards,'article','');card.className='worksheet-card';card.dataset.historyField=field.letter;card.dataset.recorded=String(captured>0);
     card.dataset.recent=String(field.groups.some(group=>worksheetEvidence(group).some(e=>e.time===call.time)));
     const heading=item(card,'header','');item(heading,'span',field.letter).className='worksheet-letter';item(heading,'h4',field.label);
-    item(heading,'span',captured===0?'Unknown':captured<field.groups.length||field.partial?'Partial':'Recorded').className='worksheet-state';
+    item(heading,'span',worksheetStatus(field)).className='worksheet-state';
     for(const group of field.groups)renderWorksheetGroup(card,group);
     if(field.note)item(card,'small',field.note).className='worksheet-note';
   }
@@ -224,7 +258,7 @@ function renderFocusedAssessmentReview(){
   const section=byId('focusAssessmentReview'),zone=byId('focusReviewRows');zone.replaceChildren();
   for(const [key,mode] of Object.entries(focusedHistory)){
     const details=item(zone,'details','');item(details,'summary',mode.title+' • recorded conversation evidence');
-    if(Object.hasOwn(worksheetFields,key)){for(const field of worksheetFields[key]){const section=item(details,'article','');section.className='focus-history-row';item(section,'h4',field.letter+' • '+field.label);for(const group of field.groups)renderWorksheetGroup(section,group);if(field.note)item(section,'small',field.note);}continue;}
+    if(Object.hasOwn(worksheetFields,key)){for(const field of worksheetFields[key]){const section=item(details,'article','');section.className='focus-history-row';item(section,'h4',field.letter+' • '+field.label+' — '+worksheetStatus(field));for(const group of field.groups)renderWorksheetGroup(section,group);if(field.note)item(section,'small',field.note);}continue;}
     for(const [label,topic,role,,note] of mode.fields){
       const last=evidenceFor(topic,role).at(-1);
       item(details,'p',label+': '+(last?stamp(last.time)+' • '+role+' • '+last.reply:'No related reply recorded.')+(note?' '+note:''));

@@ -37,7 +37,7 @@ async function abc(page){
 async function treat(page,key,form,device){
  await page.click('[data-workspace=bag]');await page.fill('#bagSearch',key==='oxygen'?'oxygen':'albuterol');await page.click('#action-'+key);
  if(form)await page.getByLabel(form,{exact:true}).check();await page.getByLabel(device,{exact:true}).check();
- await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.click('#nextTherapy');
+ await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');
  await page.check('#therapySettingsUnknown');for(const input of await page.locator('#therapyForm input[type=checkbox]').all())await input.check();await page.click('#nextTherapy');
 }
 test('complete independent call still produces actionable decision-quality evidence and no automatic clinical grade',async({page})=>{
