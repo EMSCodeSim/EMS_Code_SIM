@@ -250,6 +250,15 @@ function renderAssessmentOverview(content){
   item(overview,'h3','Assessment tools');
   item(overview,'p','Only the findings you record populate the chart.');
   const group=(title)=>{const section=item(overview,'section','');section.className='assessment-tool-group';item(section,'h3',title);const grid=item(section,'div','');grid.className='assessment-tool-grid';return grid;};
+  const history=group('Patient history');
+  for(const [mode,label] of [['sample','SAMPLE'],['opqrst','OPQRST'],['stroke','Symptom timeline']]){
+    const button=item(history,'button',label);button.type='button';button.dataset.assessmentLaunch='history-'+mode;
+    if(mode!=='stroke'){item(button,'small',(typeof worksheetCount==='function'?worksheetCount(mode):0)+'/6 with information').dataset.worksheetCount=mode;}
+    button.onclick=()=>{
+      if(call.finished||call.stopped||call.bvm)return;
+      returnToFieldAssessment(byId('interview'));openFocusedHistory(mode);
+    };
+  }
   const vitals=group('Vital signs');
   for(const [label,id,region] of [['Count respirations','respirations','chest'],['Count radial pulse','radial','limbs'],['Manual blood pressure','bp','limbs'],['Pulse oximeter','monitor','limbs'],['Capnography','capno'],['Temperature','bodytemp'],['Blood glucose','glucose']])assessmentShortcut(vitals,label,id,region);
   const exam=group('Hands-on checks');
@@ -257,13 +266,7 @@ function renderAssessmentOverview(content){
   const focused=group('Focused exams');
   assessmentShortcut(focused,'Mental status','mental',null,'Responsiveness / orientation');
   assessmentShortcut(focused,'Stroke screen','stroke',null,'Face · arms · speech');
-  const history=group('Patient history');
-  for(const [mode,label] of [['sample','SAMPLE'],['opqrst','OPQRST'],['stroke','Symptom timeline']]){
-    const button=item(history,'button',label);button.type='button';button.dataset.assessmentLaunch='history-'+mode;button.onclick=()=>{
-      if(call.finished||call.stopped||call.bvm)return;
-      returnToFieldAssessment(byId('interview'));openFocusedHistory(mode);
-    };
-  }
+
 }
 function renderFieldObservations(autoplay=false){
   stopFieldMedia();const zone=byId('fieldObservationRows');zone.replaceChildren();

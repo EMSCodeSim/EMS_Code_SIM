@@ -33,14 +33,14 @@ const patterns = [
   ['fever', /fever|temperature/],
   ['pain', /pain|hurt|chest tight/],
   ['food', /\b(eat|ate|food|meal|oral intake|drink)\b/],
-  ['rescue', /inhaler|albuterol|puffs?|tried|did (that|it) help|how many times/],
+  ['rescue', /inhaler|albuterol|puffs?|tried|did (that|it) help|how many times|what (helps|helped|relieves|makes? (?:it|this|your breathing) better)|palliat/],
   ['meds', /\b(meds?|medications?|medicines?|prescriptions?|drugs?)\b/],
   ['medical', /asthma|medical|conditions?|history|health problems|happen(ed)? before|had (?:it|this) before/],
   ['baseline', /baseline|normal|before this|before she/],
   ['trigger', /trigger|were .*doing|walking|wind|dust|what (?:makes|made|causes?|caused) (?:it|this|your breathing|your symptoms) (?:worse|start)|aggravating|provok/],
   ['onset', /when|how long|onset|start|how did .*start/],
-  ['breathing', /breath|feeling|worse|better|feel now|doing now|how are you/],
-  ['complaint', /what.*(wrong|happen|going on|matter|problem)|tell me|why.*call/]
+  ['breathing', /breath|feeling|worse|better|feel now|feel like|doing now|how are you|describe (?:it|the feeling|your symptoms)|how (?:severe|bad) (?:is|are)|severity/],
+  ['complaint', /what.*(wrong|happen|going on|matter|problem|symptoms)|chief complaint|what brings you|tell me|why.*call/]
 ];
 const reviewTopics = {
   onset:'onset', trigger:'circumstances', medical:'medical history',

@@ -28,43 +28,133 @@ const focusedHistory={
     ['Prior baseline / last-known-well inquiry','baseline','Friend','When was she last known to be normal?','Friend can report prior baseline; an exact neurologic last-known-well time is not authored.']
   ]}
 };
-let focusedHistoryMode='all';
+// The shared conversation log is the only source of worksheet data. Fields
+// gather accepted authored replies across topics, roles and call phases.
+const worksheetFields={
+ sample:[
+  {letter:'S',label:'Signs & symptoms',groups:[{topics:['complaint','breathing','pain','fever']}]},
+  {letter:'A',label:'Allergies',groups:[{topics:['allergies']}]},
+  {letter:'M',label:'Medications',groups:[{topics:['meds','rescue']}]},
+  {letter:'P',label:'Pertinent history',groups:[{topics:['medical','hospital','tube','baseline']}]},
+  {letter:'L',label:'Last oral intake',groups:[{topics:['food']}]},
+  {letter:'E',label:'Events leading up to call',groups:[{topics:['trigger','onset']}]}
+ ],
+ opqrst:[
+  {letter:'O',label:'Onset',groups:[{topics:['onset']}]},
+  {letter:'P',label:'Provocation / palliation',groups:[{label:'Provocation / context',topics:['trigger']},{label:'Palliation / attempted relief',topics:['rescue']}]},
+  {letter:'Q',label:'Quality',groups:[{topics:['pain','complaint','breathing']}],note:'Patient’s own description; do not assign a diagnostic interpretation.'},
+  {letter:'R',label:'Region / radiation',groups:[{topics:['pain']}],note:'Related discomfort only; radiation is not separately authored.',partial:true},
+  {letter:'S',label:'Severity',groups:[{topics:['breathing','complaint']}],note:'Descriptive severity only; a numeric rating is not authored.',partial:true},
+  {letter:'T',label:'Time / course',groups:[{label:'Onset / duration report',topics:['onset']},{label:'Reported changes over time',topics:['breathing','complaint']}]}
+ ]
+};
+let focusedHistoryMode='all',lastWorksheetReply=null;
 function evidenceFor(topic,role){
   const topics=topic==='complaint'?['complaint','breathing']: [topic];
   return call.events.filter(e=>e.key==='history'&&topics.includes(e.topic)&&e.speaker===role&&typeof e.reply==='string');
 }
+function worksheetEvidence(group){
+  return call.events.filter(e=>e.key==='history'&&group.topics.includes(e.topic)&&['Patient','Friend'].includes(e.speaker)&&typeof e.reply==='string'&&e.reply.trim());
+}
+function worksheetCount(mode){
+  return (worksheetFields[mode]||[]).filter(field=>field.groups.some(group=>worksheetEvidence(group).length)).length;
+}
+function renderWorksheetCounts(){
+  for(const element of document.querySelectorAll('[data-worksheet-count]')){
+    const mode=element.dataset.worksheetCount;
+    element.textContent=worksheetCount(mode)+'/6'+(element.closest('.assessment-tool-grid')?' with information':'');
+  }
+}
+function renderWorksheetGroup(card,group){
+  const body=item(card,'div','');body.className='worksheet-group';
+  if(group.label)item(body,'strong',group.label);
+  const entries=worksheetEvidence(group);
+  if(!entries.length){item(body,'p','Not established').className='worksheet-empty';return;}
+  // Keep the most recent actual reply for each related fact/source, retaining
+  // earlier different replies for inspection. No inferred severity or timing.
+  const latest=new Map();
+  for(const entry of entries)latest.set(entry.topic+'|'+entry.speaker,entry);
+  const current=[...latest.values()].sort((a,b)=>a.time-b.time);
+  const unique=current.filter((entry,index)=>current.findIndex(other=>other.speaker===entry.speaker&&other.reply===entry.reply)===index);
+  for(const entry of unique){
+    item(body,'p',entry.reply);
+    item(body,'small',stamp(entry.time)+' • '+entry.speaker).className='worksheet-source';
+  }
+  const older=entries.filter(entry=>!current.includes(entry)&&!current.some(x=>x.speaker===entry.speaker&&x.reply===entry.reply));
+  if(older.length){const history=item(body,'details','');item(history,'summary','Earlier replies ('+older.length+')');for(const entry of older)item(history,'p',stamp(entry.time)+' • '+entry.speaker+': '+entry.reply);}
+}
+function renderWorksheet(zone,mode){
+  item(zone,'h3',focusedHistory[mode].title);
+  item(zone,'p','Ask in any order, here or in Talk. Only recorded patient or witness replies fill the worksheet.').className='worksheet-intro';
+  const progress=item(zone,'div','');progress.className='worksheet-progress';
+  const count=worksheetCount(mode);
+  item(progress,'strong',count+' of 6 fields with recorded information');const bar=item(progress,'progress','');bar.max=6;bar.value=count;bar.setAttribute('aria-label','History fields with recorded information');
+  const cards=item(zone,'div','');cards.className='worksheet-cards';
+  for(const field of worksheetFields[mode]){
+    const captured=field.groups.filter(group=>worksheetEvidence(group).length).length;
+    const card=item(cards,'article','');card.className='worksheet-card';card.dataset.historyField=field.letter;card.dataset.recorded=String(captured>0);
+    card.dataset.recent=String(field.groups.some(group=>worksheetEvidence(group).some(e=>e.time===call.time)));
+    const heading=item(card,'header','');item(heading,'span',field.letter).className='worksheet-letter';item(heading,'h4',field.label);
+    item(heading,'span',captured===0?'Unknown':captured<field.groups.length||field.partial?'Partial':'Recorded').className='worksheet-state';
+    for(const group of field.groups)renderWorksheetGroup(card,group);
+    if(field.note)item(card,'small',field.note).className='worksheet-note';
+  }
+}
 function setFocusedHistory(mode){
-  if(mode!==focusedHistoryMode){const ideas=byId('focusHistoryGuide').querySelector('details');if(ideas)ideas.open=false;}
+  if(mode!==focusedHistoryMode){const ideas=byId('focusHistoryGuide').querySelector('.history-ideas');if(ideas)ideas.open=false;}
   focusedHistoryMode=Object.hasOwn(focusedHistory,mode)?mode:'all';
+  // Place dedicated forms at the top of the communication view. Other notes
+  // retain their previous optional location.
+  const dedicated=Object.hasOwn(worksheetFields,focusedHistoryMode),zone=byId('focusHistoryGuide');
+  const container=byId(dedicated?'historyWorksheet':'focusHistoryTools');
+  if(zone.parentNode!==container)container.append(zone);
+  byId('historyWorksheet').hidden=!dedicated;
+  byId('interview').classList.toggle('worksheet-mode',dedicated);
+  byId('talkTitle').textContent=dedicated?focusedHistoryMode.toUpperCase()+' history':'Call communication';
+  lastWorksheetReply=call.events.filter(e=>e.key==='history'&&typeof e.reply==='string').at(-1)||null;
+  byId('talkScroll').scrollTop=0;
   renderFocusedHistory();
 }
 function renderFocusedHistory(){
   const zone=byId('focusHistoryGuide');
   if(!zone)return;
-  byId('openFocusedAssessment').disabled=Boolean(call.finished||call.bvm||call.stopped);
-  for(const button of byId('focusHistoryTabs').querySelectorAll('[data-history-mode]'))button.setAttribute('aria-pressed',String(button.dataset.historyMode===focusedHistoryMode));
-  const mode=focusedHistory[focusedHistoryMode];
-  zone.hidden=!mode;byId('suggestions').parentElement.hidden=Boolean(mode)||Boolean(call.stopped||call.bvm||call.finished);byId('suggestions').hidden=Boolean(mode)||Boolean(call.stopped||call.bvm||call.finished);
-  if(!mode)return;
-  const wasOpen=Boolean(zone.querySelector('details')?.open);
-  zone.replaceChildren();
-  item(zone,'h3',mode.title);
-  const documented=mode.fields.flatMap(([label,topic,role])=>{
-    const last=evidenceFor(topic,role).at(-1);return last?[{label,last}]:[];
-  });
-  if(!documented.length)item(zone,'p','No related replies recorded yet. Talk to the patient in your own words.').className='muted';
-  for(const {label,last} of documented){
-    const row=item(zone,'div','');row.className='focus-history-row';
-    item(row,'strong',label);item(row,'small',stamp(last.time)+' • '+last.speaker+': '+last.reply).className='focus-evidence';
-  }
-  const ideas=item(zone,'details','');ideas.open=wasOpen;item(ideas,'summary','Optional question ideas');
   const locked=Boolean(call.stopped||call.bvm||call.finished);
+  byId('openFocusedAssessment').disabled=locked;
+  for(const button of document.querySelectorAll('[data-history-open]'))button.disabled=locked;
+  for(const button of byId('interview').querySelectorAll('[data-history-mode]'))button.setAttribute('aria-pressed',String(button.dataset.historyMode===focusedHistoryMode));
+  renderWorksheetCounts();
+  const mode=focusedHistory[focusedHistoryMode],dedicated=Object.hasOwn(worksheetFields,focusedHistoryMode);
+  zone.hidden=!mode;byId('suggestions').parentElement.hidden=Boolean(mode)||locked;byId('suggestions').hidden=Boolean(mode)||locked;
+  const latestReply=call.events.filter(e=>e.key==='history'&&typeof e.reply==='string').at(-1);
+  const replyBox=byId('historyLatestReply');replyBox.hidden=!(dedicated&&latestReply);
+  if(dedicated&&latestReply)replyBox.textContent='Latest reply · '+stamp(latestReply.time)+' • '+latestReply.speaker+': '+latestReply.reply;
+  if(!mode)return;
+  const wasOpen=Boolean(zone.querySelector('.history-ideas')?.open);
+  zone.replaceChildren();
+  if(dedicated){
+    renderWorksheet(zone,focusedHistoryMode);
+    if(latestReply&&latestReply!==lastWorksheetReply){
+      lastWorksheetReply=latestReply;
+      const activeMode=focusedHistoryMode;
+      const field=worksheetFields[activeMode].find(row=>row.groups.some(group=>worksheetEvidence(group).includes(latestReply)));
+      if(field&&byId('interview').open)requestAnimationFrame(()=>{
+        if(focusedHistoryMode===activeMode&&byId('interview').open)zone.querySelector('[data-history-field='+field.letter+']')?.scrollIntoView({block:'nearest'});
+      });
+    }
+  }
+  else {
+    item(zone,'h3',mode.title);
+    const documented=mode.fields.flatMap(([label,topic,role])=>{const last=evidenceFor(topic,role).at(-1);return last?[{label,last}]:[];});
+    if(!documented.length)item(zone,'p','No related replies recorded yet. Talk to the patient in your own words.').className='muted';
+    for(const {label,last} of documented){const row=item(zone,'div','');row.className='focus-history-row';item(row,'strong',label);item(row,'small',stamp(last.time)+' • '+last.speaker+': '+last.reply).className='focus-evidence';}
+  }
+  const ideas=item(zone,'details','');ideas.className='history-ideas';ideas.open=wasOpen;item(ideas,'summary','Optional question ideas');
   for(const [label,topic,role,question,note] of mode.fields){
     const card=item(ideas,'div','');card.className='focus-history-row';item(card,'strong',label);
     if(note)item(card,'small',note).className='muted';
-    const previous=evidenceFor(topic,role).at(-1);
+    const previous=dedicated?worksheetEvidence({topics:topic==='complaint'?['complaint','breathing']:[topic]}).at(-1):evidenceFor(topic,role).at(-1);
     const button=item(card,'button',(previous?'Ask again':'Draft for '+role.toLowerCase())+': '+question);
-    if(previous)item(card,'small','Already recorded at '+stamp(previous.time)+'; repeat only if you want a fresh answer.').className='muted';
+    if(previous)item(card,'small','Already recorded at '+stamp(previous.time)+' • '+previous.speaker+'; repeat only if you want a fresh answer.').className='muted';
     button.type='button';button.dataset.focusTopic=topic;button.disabled=locked||(role==='Friend'&&Boolean(call.trip));
     button.onclick=()=>{
       if(aiPending||call.stopped||call.bvm||call.finished||(role==='Friend'&&call.trip))return;
@@ -75,7 +165,10 @@ function renderFocusedHistory(){
 }
 function openFocusedHistory(mode){
   if(call.stopped||call.bvm||call.finished)return;
-  openInterview();setFocusedHistory(mode);byId('focusHistoryTools').open=true;byId('question').focus();
+  if(!byId('interview').open)openInterview();
+  setFocusedHistory(mode);if(!Object.hasOwn(worksheetFields,mode))byId('focusHistoryTools').open=true;
+  // Do not pop up the phone keyboard merely from opening a worksheet.
+  if(!matchMedia('(max-width:739px)').matches)byId('question').focus({preventScroll:true});
 }
 // A narrow, authored face/arms/speech skills practice. New fictional findings
 // require instructor review. Difficulty participating is NOT a negative screen.
@@ -131,6 +224,7 @@ function renderFocusedAssessmentReview(){
   const section=byId('focusAssessmentReview'),zone=byId('focusReviewRows');zone.replaceChildren();
   for(const [key,mode] of Object.entries(focusedHistory)){
     const details=item(zone,'details','');item(details,'summary',mode.title+' • recorded conversation evidence');
+    if(Object.hasOwn(worksheetFields,key)){for(const field of worksheetFields[key]){const section=item(details,'article','');section.className='focus-history-row';item(section,'h4',field.letter+' • '+field.label);for(const group of field.groups)renderWorksheetGroup(section,group);if(field.note)item(section,'small',field.note);}continue;}
     for(const [label,topic,role,,note] of mode.fields){
       const last=evidenceFor(topic,role).at(-1);
       item(details,'p',label+': '+(last?stamp(last.time)+' • '+role+' • '+last.reply:'No related reply recorded.')+(note?' '+note:''));
@@ -157,6 +251,7 @@ byId('closeFocusedAssessment').onclick=()=>byId('focusAssessment').close();
 byId('showStrokeExam').onclick=()=>{byId('focusMentalPanel').hidden=true;byId('focusStrokePanel').hidden=false;renderStrokeScreen();};
 byId('showMentalExam').onclick=()=>{byId('focusStrokePanel').hidden=true;byId('focusMentalPanel').hidden=false;renderMentalScreen();};
 for(const button of document.querySelectorAll('[data-open-history]'))button.onclick=()=>openFocusedHistory(button.dataset.openHistory);
-for(const button of byId('focusHistoryTabs').querySelectorAll('[data-history-mode]'))button.onclick=()=>{if(!aiPending)setFocusedHistory(button.dataset.historyMode);};
+for(const button of byId('interview').querySelectorAll('[data-history-mode]'))button.onclick=()=>{if(!aiPending)setFocusedHistory(button.dataset.historyMode);};
+for(const button of document.querySelectorAll('[data-history-open]'))button.onclick=()=>openFocusedHistory(button.dataset.historyOpen);
 byId('interview').querySelector('.people').addEventListener('click',()=>renderFocusedHistory());
 byId('interview').addEventListener('close',()=>setFocusedHistory('all'));

@@ -842,6 +842,43 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 }
 @media print{#quickDebrief,.keyboard-skip{display:none!important}}
 
+
+/* Dedicated patient history views: shared composition, live documented answers. */
+#historyQuickTabs,.history-care-access{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:none}
+#interview.worksheet-mode>.row{flex-wrap:nowrap;gap:6px}#interview.worksheet-mode #talkTitle{font-size:1rem;white-space:nowrap}
+#historyQuickTabs button,.history-care-access button{min-height:44px;padding:5px 7px;font-size:.83rem;line-height:1.12;white-space:normal}
+#historyQuickTabs button[aria-pressed=true]{background:#65ebcf;color:#082335;border-color:#65ebcf}
+#historyQuickTabs button small,.history-care-access button small{display:block;margin-top:2px;color:inherit;font:700 .69rem monospace;opacity:.86}
+.history-care-access{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0}
+.history-care-access button{color:#b7e9e0;border-color:#4c827d;background:#132e40}
+#historyWorksheet{margin:0;padding:0;border:0;border-radius:0;background:none;min-width:0}
+#historyWorksheet[hidden],#historyLatestReply[hidden]{display:none!important}
+#interview.worksheet-mode #dialogue,#interview.worksheet-mode #focusHistoryTools,#interview.worksheet-mode #talkQuestionIdeas{display:none!important}
+#interview.worksheet-mode #talkScroll{display:flex;overflow:auto;gap:4px}
+#historyWorksheet #focusHistoryGuide>h3{margin:0;font-size:1rem}
+#historyWorksheet .worksheet-intro{font-size:.78rem;line-height:1.3;color:#a9c6d9;margin:2px 0 7px}
+.worksheet-progress{display:flex;align-items:center;gap:6px;font-size:.82rem;margin:4px 0 7px;color:#a6e5d8}
+.worksheet-progress progress{flex:1;min-width:60px;height:10px;accent-color:#65ebcf}
+.worksheet-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.worksheet-card{margin:0;padding:8px;border:1px solid #45657a;border-radius:8px;background:#102334;min-width:0}
+.worksheet-card[data-recorded=true]{border-left:3px solid #65ebcf}
+.worksheet-card[data-recent=true]{border-color:#65ebcf;background:#143638}
+.worksheet-card header{padding:0;margin:0 0 4px;gap:4px;align-items:center;flex-wrap:nowrap}
+.worksheet-letter{font:800 1.02rem monospace;color:#65ebcf;background:#0b2838;border:1px solid #3e766f;border-radius:5px;padding:4px;min-width:27px;text-align:center}
+.worksheet-card h4{margin:0;flex:1;font-size:.88rem;line-height:1.2}
+.worksheet-card .worksheet-state{font-size:.66rem;color:#99dace;text-align:right;white-space:nowrap}
+.worksheet-card p{margin:3px 0;line-height:1.3;font-size:.85rem;overflow-wrap:anywhere}
+.worksheet-card .worksheet-source{font-size:.69rem;color:#aec4d8;display:block}
+.worksheet-card .worksheet-empty{color:#a7bbcc;font-style:italic;font-size:.78rem}
+.worksheet-card .worksheet-note{font-size:.7rem;color:#a8c6d8;display:block;margin-top:3px}
+.worksheet-card details{border:0!important;margin:3px 0!important;padding:0!important}
+.worksheet-card details summary{font-size:.73rem;padding:2px 0;color:#9bdad2}
+.worksheet-group+.worksheet-group{border-top:1px solid #36546a;margin-top:5px;padding-top:5px}
+.worksheet-group strong{font-size:.75rem;color:#b7d6e2}
+#historyLatestReply{max-height:80px;overflow:auto;margin:2px 0;padding:6px 8px;background:#102d39;border-left:3px solid #65ebcf;border-radius:4px;font-size:.8rem;line-height:1.28;overflow-wrap:anywhere}
+@media(max-width:739px){.worksheet-cards{grid-template-columns:1fr;gap:5px}#historyQuickTabs button{font-size:.78rem}#interview.worksheet-mode #talkScroll{min-height:75px}#interview.worksheet-mode #historyLatestReply{max-height:65px}.worksheet-card{padding:7px}}
+@media(max-height:650px) and (max-width:739px){#historyQuickTabs button{font-size:.72rem;padding:4px 2px}#interview.worksheet-mode #talkAiNotice{font-size:.66rem}#interview.worksheet-mode #historyLatestReply{max-height:47px} }
+
 </style>
 </head>
 <body>
@@ -887,6 +924,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><div class="dock-readout"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button id="dockResponse" type="button" hidden aria-label="Response: reassess patient">Response</button><button id="backToPatient" type="button" aria-label="Return to patient view">Patient ↑</button></div><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equipment</span></button><button type="button" data-workspace="crew" data-area="crew"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 10a3 3 0 1 0 0-6 3 3 0 1 0 0 6zm-6 9v-3a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v3M15 4a3 3 0 0 1 0 6m1 2a5 5 0 0 1 5 5v2"/></svg><span class="dock-label">Crew</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
 <dialog id="interview" aria-labelledby="talkTitle">
 <div class="row"><h2 id="talkTitle">Call communication</h2><button id="leaveTalk">Back to care</button></div>
+<div id="historyQuickTabs" role="group" aria-label="Communication and history screens"><button type="button" data-history-mode="all" aria-pressed="true">Talk</button><button type="button" data-history-mode="sample" aria-pressed="false">SAMPLE <small data-worksheet-count="sample">0/6</small></button><button type="button" data-history-mode="opqrst" aria-pressed="false">OPQRST <small data-worksheet-count="opqrst">0/6</small></button></div>
 <div class="people" role="group" aria-label="Choose who to ask">
 <button id="askPatient" aria-pressed="true">Patient</button>
 <button id="askFriend" aria-pressed="false">Friend</button>
@@ -898,13 +936,14 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <div id="talkScroll">
 
 <p id="talkPaused" hidden class="muted">During assisted ventilation, use the conversation log for review. Continue manual ventilation and use the radio report where available.</p>
+<section id="historyWorksheet" hidden aria-label="Dedicated patient history worksheet"></section>
 <div id="dialogue" role="log" aria-label="Call communication transcript" tabindex="0"></div>
 <div role="status" id="partnerUpdate"></div><div id="talkTasks" hidden><strong>Assign your partner</strong><p class="muted">Type a task or choose a shortcut, then confirm. One active task at a time. Stretcher setup is in Transport.</p><div id="talkTaskButtons" class="quick-picks"></div><button id="talkManageTask" type="button" hidden>Manage current task</button></div>
-<div id="talkOrder" hidden role="status"><p id="talkOrderText"></p><button id="confirmTalkOrder" type="button" class="primary">Confirm task</button><button id="cancelTalkOrder" type="button">Cancel</button></div><details id="focusHistoryTools"><summary>Assessment notes &amp; optional prompts</summary><div id="focusHistoryTabs" class="focus-tabs" role="group" aria-label="Focused history notes"><button type="button" data-history-mode="all" aria-pressed="true">All questions</button><button type="button" data-history-mode="sample" aria-pressed="false">SAMPLE</button><button type="button" data-history-mode="opqrst" aria-pressed="false">OPQRST</button><button type="button" data-history-mode="stroke" aria-pressed="false">Stroke history</button><button type="button" data-history-mode="mental" aria-pressed="false">Orientation</button></div>
+<div id="talkOrder" hidden role="status"><p id="talkOrderText"></p><button id="confirmTalkOrder" type="button" class="primary">Confirm task</button><button id="cancelTalkOrder" type="button">Cancel</button></div><details id="focusHistoryTools"><summary>Assessment notes &amp; optional prompts</summary><div id="focusHistoryTabs" class="focus-tabs" role="group" aria-label="Other focused history notes"><button type="button" data-history-mode="stroke" aria-pressed="false">Stroke history</button><button type="button" data-history-mode="mental" aria-pressed="false">Orientation</button></div>
 <div id="focusHistoryGuide" hidden></div></details>
 <details id="talkQuestionIdeas"><summary>Question ideas (optional)</summary><div id="suggestions"></div></details>
 <div id="voiceControls"><button data-sound aria-pressed="false">Scene audio off</button><button id="repeatVoice" disabled>Replay reply</button></div>
-</div><div id="talkComposer"><div id="talkAiControls" class="row"><small id="talkAiNotice">AI-assisted replies are on. Asking may send unmatched fictional question text and the selected role to AI. Do not enter real patient details or identifiers.</small><button id="talkLocalOnly" type="button" aria-pressed="false">Scripted replies only</button></div>
+</div><div id="talkComposer"><p id="historyLatestReply" hidden role="status"></p><div id="talkAiControls" class="row"><small id="talkAiNotice">AI-assisted replies are on. Asking may send unmatched fictional question text and the selected role to AI. Do not enter real patient details or identifiers.</small><button id="talkLocalOnly" type="button" aria-pressed="false">Scripted replies only</button></div>
 <form id="askForm">
 <label id="questionLabel" for="question">Message patient</label><input type="text" id="question" aria-label="Your question" aria-describedby="talkAiNotice talkAiStatus" placeholder="Message in your own words…" maxlength="180" autocomplete="off" required>
 <button class="primary">Ask</button>
@@ -991,6 +1030,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 </div>
 <small id="prompt">Select a body region or use Assess.</small>
 <p id="appearance"></p><details id="patientTextAlternative" hidden><summary>Text alternative for patient observation</summary><p id="patientTextCue"></p></details>
+<div id="historyCareAccess" class="history-care-access" role="group" aria-label="Patient history worksheets"><button type="button" data-history-open="sample" aria-haspopup="dialog">SAMPLE history <small data-worksheet-count="sample">0/6</small></button><button type="button" data-history-open="opqrst" aria-haspopup="dialog">OPQRST <small data-worksheet-count="opqrst">0/6</small></button></div>
 <button id="openExam" aria-haspopup="dialog">Physical exam <span>Body map →</span></button>
 <button id="openFocusedAssessment" aria-haspopup="dialog">Focused assessments <span>History · Neuro · Mental status →</span></button>
 <dialog id="fieldAssessment" aria-labelledby="fieldAssessmentTitle"><div class="assessment-header"><div><small>MEDIC 2 · ASSESS</small><h2 id="fieldAssessmentTitle">Patient assessment</h2></div><div class="assessment-header-actions"><strong id="assessmentClock" aria-label="Simulated call time"></strong><button type="button" id="assessmentOverview" hidden>Overview</button><button type="button" id="closeFieldAssessment" aria-label="Back to care">Done</button></div></div><div id="fieldObservationRows"></div></dialog><dialog id="focusAssessment" aria-labelledby="focusTitle"><div class="row"><h2 id="focusTitle">Focused assessments</h2><button id="closeFocusedAssessment">Back to care</button></div>
