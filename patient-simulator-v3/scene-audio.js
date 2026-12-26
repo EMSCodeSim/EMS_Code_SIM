@@ -7,9 +7,12 @@
   const level = byId('soundLevel');
   const status = byId('audioStatus');
   const toggles = document.querySelectorAll('[data-sound]');
+  const dispatchPlay=byId('playDispatch');
+  const dispatchPlaybackStatus=item(dispatchPlay.parentElement,'small','');dispatchPlay.after(dispatchPlaybackStatus);
+  dispatchPlaybackStatus.id='dispatchPlaybackStatus';dispatchPlaybackStatus.setAttribute('role','status');dispatchPlaybackStatus.style.display='block';
   const tracks = new Map();
   let enabled = false, context, current, lastReply, radioUntil = 0;
-  let voiceFault = false, trackFault = false, speechTimer;
+  let voiceFault = false, trackFault = false, speechTimer,voiceStartTimer;
   const active = () => enabled && !document.hidden && !call.finished;
   const volume = () => Number(level.value)/100;
 
@@ -19,6 +22,8 @@
       button.textContent = enabled ? 'Scene audio on' : 'Scene audio off';
     }
     byId('repeatVoice').disabled = !lastReply || !enabled;
+    dispatchPlay.textContent=current?.dispatch?'Stop radio dispatch':'Play radio dispatch';
+    dispatchPlay.setAttribute('aria-pressed',String(Boolean(current?.dispatch)));
     status.textContent = !enabled ? 'Optional ambience and device voices. Exam sounds are separate.' :
       [trackFault ? 'Some background sounds are unavailable.' : '',
        voiceFault ? 'Voice unavailable. Read the on-screen text.' : '',
@@ -26,10 +31,11 @@
   }
 
   function stopVoice() {
-    clearTimeout(speechTimer);
+    clearTimeout(speechTimer);clearTimeout(voiceStartTimer);
     if (!current) return;
+    if(current.dispatch)dispatchPlaybackStatus.textContent='Radio playback stopped. The written dispatch is available.';
     current = null;
-    reader.cancel();
+    reader?.cancel();updateControls();
   }
 
   function mix() {
@@ -113,21 +119,26 @@
       utterance.pitch = role === 'Dispatch' ? .88 : role === 'Patient' ? 1.08 : 1;
       const request = {dispatch:role === 'Dispatch',utterance};
       current = request;
+      if(request.dispatch){dispatchPlaybackStatus.textContent='Starting radio voice…';updateControls();}
       function done(failed) {
         if (current !== request) return;
-        clearTimeout(speechTimer);
+        clearTimeout(speechTimer);clearTimeout(voiceStartTimer);
         current = null;
+        if(request.dispatch)dispatchPlaybackStatus.textContent=failed?'Radio voice unavailable. Read the written dispatch.':'Radio dispatch playback complete.';
         voiceFault = failed;
         updateControls();
         mix();
       }
+      utterance.onstart=()=>{if(current!==request)return;clearTimeout(voiceStartTimer);if(request.dispatch)dispatchPlaybackStatus.textContent='Playing radio dispatch…';};
+      if(request.dispatch)voiceStartTimer=setTimeout(()=>{if(current===request){done(true);reader?.cancel();}},3500);
       utterance.onend = () => done(false);
       utterance.onerror = () => done(true);
       speechTimer = setTimeout(()=>{ if (current===request) { done(true); reader.cancel(); } },30000);
       mix();
       reader.speak(utterance);
     } catch {
-      current = null;
+      current = null;clearTimeout(voiceStartTimer);clearTimeout(speechTimer);
+      if(role==='Dispatch')dispatchPlaybackStatus.textContent='Radio voice unavailable. Read the written dispatch.';
       voiceFault = true;
       updateControls();
       mix();
@@ -143,7 +154,8 @@
   }
   for (const button of toggles) button.onclick = () => setAudio(!enabled);
   level.oninput = () => { stopVoice(); mix(); };
-  byId('playDispatch').onclick = () => {
+  dispatchPlay.onclick = () => {
+    if(current?.dispatch){stopVoice();mix();return;}
     if (!volume()) level.value = 60;
     setAudio(true);
     radioUntil = performance.now()+1500;

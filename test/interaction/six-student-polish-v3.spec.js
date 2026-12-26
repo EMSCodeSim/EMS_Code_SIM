@@ -7,7 +7,7 @@ async function start(page,w=390,h=844){
 async function openTherapy(page,key,device){
  await page.click('[data-workspace=bag]');await page.click('#action-'+key);
  if(device==='nebulizer')await page.check('input[value=vial]');
- await page.check('input[value='+device+']');await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.click('#nextTherapy');
+ await page.check('input[value='+device+']');await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');
 }
 async function unknownTreatment(page,key,device){
  await openTherapy(page,key,device);await page.check('#therapySettingsUnknown');

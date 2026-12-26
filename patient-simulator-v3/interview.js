@@ -43,6 +43,7 @@ const patterns = [
   ['complaint', /what.*(wrong|happen|going on|matter|problem|symptoms)|chief complaint|what brings you|tell me|why.*call/]
 ];
 const reviewTopics = {
+  name:'patient name', meds:'medication name', food:'last oral intake',
   onset:'onset', trigger:'circumstances', medical:'medical history',
   rescue:'inhaler use and response', allergies:'allergies', hospital:'prior hospitalizations',
   tube:'previous intubation'
@@ -248,7 +249,40 @@ document.getElementById('confirmTalkOrder').onclick=()=>{
 };
 document.getElementById('cancelTalkOrder').onclick=clearTalkOrder;
 document.getElementById('interview').addEventListener('close',clearTalkOrder);
-function topicFor(question,role){let topic=patterns.find(([,rule])=>rule.test(question.toLowerCase()))?.[0];if(role==='Friend'&&topic==='complaint')topic='trigger';if(role==='Friend'&&topic==='meds')topic='rescue';return topic;}
+// Routing identifies an authored answer; intent separately controls what that
+// answer can establish in the worksheet. In particular a current snapshot
+// must not be silently promoted to severity or a longitudinal time course.
+function breathingQuestionIntent(question=''){
+  const q=question.toLowerCase().replace(/[’]/g,"'");
+  if(/\b(?:how (?:severe|bad)|severity|(?:on|using) (?:a |the )?scale|(?:rate|score) (?:your|the|this|it))\b/.test(q))return 'severity';
+  if(/\b(?:is|are|do)\b.*\b(?:better|worse)\s*[?.!]*$/.test(q))return 'course';
+  if(/\b(?:getting (?:better|worse)|(?:better or worse|worse or better)|(?:become|been|grown|gotten) (?:better|worse)|(?:better|worse) (?:than|since|over)|(?:has|have|how) .*\b(?:changed|improved|worsened|progressed)|(?:course|progression|over time)|(?:is|are) .*\b(?:improving|worsening|changing)|(?:is|are|do) .*\b(?:better|worse) (?:now|today)|(?:is|does) .*\b(?:medicine|medication|treatment) (?:help|helping|working))\b/.test(q))return 'course';
+  if(/\b(?:describe|quality|what (?:kind|type) of|what .*feel(?:s)? like|how .*feel(?:s)? like|what does it feel like)\b/.test(q))return 'quality';
+  return 'snapshot';
+}
+function topicFor(question,role){
+  const q=question.toLowerCase().replace(/[’]/g,"'");
+  // A question asking an inhaler's name is not a request for the patient's
+  // name. Never use the medication name implied by the learner's wording as
+  // evidence; the authored answer must supply it.
+  if(!/\ballerg/.test(q)&&/\b(?:what|which|name|called)\b/.test(q)&&/\b(?:inhaler|meds?|medication|medications|medicine|medicines|prescription|drug)\b/.test(q)&&
+    /\b(?:name|called|which|what (?:kind|type)|what (?:is|are) (?:your|the)|what (?:inhaler|meds?|medications?|medicines?|prescriptions?|drugs?))\b/.test(q)){
+    return role==='Friend'?'rescue':/\b(?:tried|used|taken|take today|how many|last dose)\b/.test(q)&&!/\b(?:name|called|which)\b/.test(q)?'rescue':'meds';
+  }
+  const preceding=call.events.filter(e=>e.key==='history'&&e.speaker===role&&e.topic).at(-1);
+  if(role==='Patient'&&preceding?.topic==='rescue'&&/\b(?:what(?:'s| is) (?:its name|it called)|which one(?: is it)?)\b/i.test(q))return 'meds';
+  let topic=patterns.find(([,rule])=>rule.test(q))?.[0];
+  if(role==='Patient'&&call.started.bronchodilator!==undefined&&/\b(?:medicine|medication|treatment|nebulizer|breathing treatment)\b/.test(q)&&/\b(?:helping|helped|working|better)\b/.test(q))topic='breathing';
+  // Explicit comparison and severity questions can otherwise hit broad
+  // history/onset patterns. Preserve distinct authored trigger, rescue,
+  // medication and orientation topics.
+  if(role==='Patient'&&['course','severity','quality'].includes(breathingQuestionIntent(q))&&
+    /\b(?:breath\w*|feel(?:ing|s)?|symptoms?|tight(?:ness)?|it|this)\b/.test(q)&&
+    [undefined,'baseline','onset','complaint','breathing'].includes(topic))topic='breathing';
+  if(role==='Friend'&&topic==='complaint')topic='trigger';
+  if(role==='Friend'&&topic==='meds')topic='rescue';
+  return topic;
+}
 async function ask(question,topic) {
   if(call.stopped||call.bvm||call.finished||aiPending)return;
   const status=byId('talkAiStatus');status.hidden=true;

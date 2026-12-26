@@ -1,0 +1,18 @@
+# Medic 2 V3 — student retest refinements (December 25)
+
+Based on a completed simulated first-time student call on a 390 × 844 viewport.
+This is a formative educational simulation, not clinical competency validation.
+
+## What changed
+- Keep the existing patient media. While loading or when codecs, autoplay or networking fail, show a clearly labeled animated schematic with the case's existing breathing state and rate. The respiratory count uses the snapshot acquired when counting begins and works without decoding the video. No answer is displayed while counting. Documented equipment appears as a labeled illustration, not an alteration of the patient photo or proof of delivery/flow. Lung sound failures expose the existing written description immediately, without pretending audio played. Dispatch provides playback status.
+- SAMPLE medication name is distinct from rescue use/response. Witness baseline belongs with events leading to the call. A current symptom snapshot can be partial quality evidence but cannot establish severity or a time trend. Course and severity require their own supported evidence. Original messages remain in the transcript; repeated identical evidence is not duplicated in the worksheet.
+- Radio/handoff review uses only documented history and measurements available at each report's timestamp and documentation sequence. Clear discrepancies in stated onset/activity and explicitly labeled readings/trends are identified separately from objective completion. Uncertain/unsupported claims are not automatically deemed wrong, and absence of a verified patient name is made visible. The local comparison is limited, not a substitute for instructor review. Manual count reference values are consistent in the review; modeled completion snapshots remain separately labeled and never replace student measurements. No change to objective point rules, treatment parameters or patient physiology.
+- Common equipment lists oxygen and albuterol directly, removing duplicates from the combined view but keeping all 99 tools and canonical shared state. A completed setup moves directly to review; it still requires selection, explicit preparation actions, documented intended settings or uncertainty, and confirmation. Repeat measurements are available after a partner report; pending tasks and completed treatment explain disabled controls.
+- Compact phone headers, partner task placement and evaluation navigation; no new scenario.
+
+## Release gates
+- Test original and blocked media paths, canceled counts, recorded measurement timing, treatment illustrations, audio fallback, and replay/recheck.
+- Test history questions in either order across conversations, name vs use and deduplication, unasked fields, and explicit comparisons.
+- Test reports before/after evidence, correct and contradictory wording, and no real AI requests during automated runs.
+- Test 99 unique searchable equipment items, shared state, compact 320/390 px controls and full call paths; check desktop, mobile and production build.
+- Keep publication gated by David's review of educational/clinical presentation and exact GitHub and Netlify success. No new clinical protocol, dose calculation, modeled treatment change, or claim of real-device validation.

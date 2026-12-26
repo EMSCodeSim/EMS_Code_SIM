@@ -91,7 +91,7 @@ for (const zone of physical.querySelectorAll('[data-zone]')) {
       control.dataset.exam = id;
       const action = byId('action-'+id);
       control.disabled = Boolean(action?.disabled);
-      item(control,'small',control.disabled?'Partner busy':'+'+(action ? actions[id][1] : seconds)+'s');
+      item(control,'small',control.disabled?'Partner working — wait or cancel':'+'+(action ? actions[id][1] : seconds)+'s');
       item(control,'span',independent&&id==='effort'?'Observe chest movement and effort':label);
       control.onclick = () => {
         if(typeof fieldMode==='function'&&fieldMode()==='independent'&&['expansion','effort','neckEffort'].includes(id)){openLinkedFieldPart('airway');return;}
@@ -127,12 +127,13 @@ function openLinkedFieldPart(part){
   }
   field.querySelector('[data-field-part='+part+']')?.click();
 }
-function recordExam([id,label,read,seconds=5],estimate,observations) {
+function recordExam([id,label,read,seconds=5],estimate,observations,measurementReference) {
   clearExamTask();
   if (!advance(call,call.time+seconds)) return;
   const e = {time:call.time,sceneLabel:label,examId:id,...condition(call)};
   if (id==='respirations') {
     e.estimate = estimate;
+    if(Number.isFinite(measurementReference))e.measurementReference=measurementReference;
     e.examText = 'Your respiratory rate • '+estimate+'/min'+(observations.length?' • '+observations.join(' • '):'');
   } else if (id==='refill') {
     e.examText = 'Your refill finding • '+estimate;
@@ -188,24 +189,14 @@ function pupilExam(check){
 // seam. Use elapsed time, not frame counts or video end/seek events, for pace.
 function breathFrame(elapsed,rate,irregular=false) {
   if (rate<=0) return 0;
-  const period = 60000/rate;
-  // At low rates allow a resting interval instead of extreme slow motion.
-  const active = Math.min(period,3000);
-  let within = elapsed % period;
-  // Respiratory failure has unequal pauses. Keep each pair exactly two
-  // periods long so variation never changes the average target rate.
-  if (irregular) {
-    const pair = elapsed % (2*period);
-    const split = 1.22*period;
-    within = pair < split ? pair : pair-split;
-  }
-  return within >= active ? 0 : Math.floor(36*within/active);
+  return Math.min(35,Math.floor(36*breathingPhase(elapsed,rate,irregular)));
 }
 
 function respiratoryExam(check,sample) {
   const stopIn = (arrestTime(call)-call.time)*1000;
   const duration = check[3]*1000;
-  const view = sample.exhausted ? 'arrival' : sample.clip;
+  const view=sample.clip;
+  const footageAvailable=!call.trip&&!sample.exhausted&&!sample.failing&&!sample.arrest&&!sample.supported&&['arrival','improved','worsening'].includes(view);
   // Only when the learner just recorded an independent visual breathing
   // assessment is a rate-only measurement offered. Never carry old answers
   // forward as newly observed or set a finding on the learner's behalf.
@@ -214,53 +205,41 @@ function respiratoryExam(check,sample) {
   item(examTask,'p',prior?'Watch the chest for 30 seconds and count each rise. You already recorded breathing effort and rhythm; record the rate alone or make new observations.':'Watch the chest for 30 seconds. Count each rise, then enter breaths per minute, rhythm and effort.');
   const screen = item(examTask,'canvas','Patient breathing');
   screen.id = 'respVideo';
-  screen.hidden=true;
+  screen.hidden=false;
   screen.width = 360;
   screen.height = 240;
-  screen.setAttribute('aria-label','Close view of the patient’s chest');
+  screen.setAttribute('aria-label','Close view of simulated chest movement');
   const ctx = screen.getContext('2d');
-  const clock = item(examTask,'strong','Loading patient footage…');
+  const mode=item(examTask,'small','Animated chest view • simulated movement');mode.id='respVisualMode';
+  const clock = item(examTask,'strong','00:00 / 00:30');
   clock.id = 'respClock';
   const start = item(examTask,'button','Start counting');
   start.id = 'startExam';
-  start.disabled = true;
-  let sheet,last=-1,attempt=0,loadToken=0,loadTimer;
-  function paint(frame){
-    if(last===frame)return;
-    ctx.drawImage(sheet,(frame%6)*360,Math.floor(frame/6)*240,360,240,0,0,360,240);
-    last=frame;
+  // The schematic is instantly available, even if the footage asset fails.
+  // If the real chest sprite arrives before Start, prefer it; never switch
+  // sources mid-count. The sampled rate and source are frozen for the count.
+  let sheet,last=-1,decoded=false,counting=false;
+  function paint(elapsed){
+    if(decoded){
+      const frame=breathFrame(elapsed,sample.rr,sample.failing);
+      if(last!==frame){ctx.drawImage(sheet,(frame%6)*360,Math.floor(frame/6)*240,360,240,0,0,360,240);last=frame;}
+    }else paintBreathingDiagram(screen,sample,elapsed);
   }
-  function unavailable(){
-    if(!screen.isConnected||!physical.open)return;
-    clock.textContent='Footage unavailable. No time recorded.';
-    screen.hidden=true;start.disabled=false;start.textContent='Retry loading';
-    start.onclick=()=>{clearExamTask();timedExam(check);};
-  }
-  function loadFootage(){
-    const token=++loadToken;clearTimeout(loadTimer);
-    sheet=new Image();last=-1;
-    const fail=()=>{
-      if(token!==loadToken||!screen.isConnected||!physical.open)return;
-      clearTimeout(loadTimer);sheet.onload=sheet.onerror=null;
-      if(attempt===0){attempt++;clock.textContent='Still loading patient footage… retrying.';loadFootage();}
-      else unavailable();
-    };
-    sheet.onerror=fail;
+  paint(0);
+  if(footageAvailable&&ctx){
+    sheet=new Image();
     sheet.onload=()=>{
-      if(token!==loadToken||!screen.isConnected||!physical.open)return;
-      clearTimeout(loadTimer);
-      if(sheet.naturalWidth!==2160||sheet.naturalHeight!==1440)return fail();
-      paint(0);screen.hidden=false;clock.textContent='00:00 / 00:30';start.disabled=false;
+      if(counting||!screen.isConnected||!physical.open||sheet.naturalWidth!==2160||sheet.naturalHeight!==1440)return;
+      decoded=true;mode.textContent='Patient chest footage • paced to the current observation';paint(0);
     };
-    loadTimer=setTimeout(fail,5000);
-    sheet.src='breathing/'+view+'.webp'+(attempt?'?retry='+Date.now():'');
+    sheet.onerror=()=>{if(!counting&&screen.isConnected&&physical.open)mode.textContent='Animated chest view • footage unavailable';};
+    sheet.src='breathing/'+view+'.webp';
   }
-  loadFootage();
 
   function response() {
     clock.textContent = '00:30 • Observation complete';
     start.hidden = true;
-    screen.hidden = true;
+    screen.hidden = true;mode.hidden=true;
     const answer = item(examTask,'input','');
     answer.id = 'examAnswer';
     answer.type = 'number';
@@ -294,11 +273,11 @@ function respiratoryExam(check,sample) {
       examTask.insertBefore(earlier,rhythm);
     }
     for (const input of [answer,rhythm,effort]) input.oninput = validate;
-    save.onclick = ()=>recordExam(check,answer.valueAsNumber,rateOnly?[]:[rhythm.value,effort.value]);
+    save.onclick = ()=>recordExam(check,answer.valueAsNumber,rateOnly?[]:[rhythm.value,effort.value],sample.rr);
     answer.focus();
   }
   start.onclick = ()=>{
-    start.disabled = true;
+    start.disabled = true;counting=true;
     const t = performance.now();
     function tick() {
       if (!physical.open || !screen.isConnected) return;
@@ -308,7 +287,7 @@ function respiratoryExam(check,sample) {
         return;
       }
       if (elapsed>=duration) return response();
-      paint(breathFrame(elapsed,sample.rr,sample.failing));
+      paint(elapsed);
       const time = stamp(Math.floor(elapsed/1000))+' / 00:30';
       if (clock.textContent!==time) clock.textContent=time;
       examFrame = requestAnimationFrame(tick);
@@ -362,7 +341,7 @@ function timedExam(check) {
 function physicalReview() {
   for (const e of call.events.filter(x=>x.examId)) {
     byId('examReport').hidden = false;
-    const comparison = e.examId==='respirations' ? ' • Simulated RR '+e.rr+'/min'+(e.rr%2 ? ' (a 30-second count can differ by one breath/min)' : '') :
+    const comparison = e.examId==='respirations' ? ' • Simulated RR '+(e.measurementReference??e.rr)+'/min'+((e.measurementReference??e.rr)%2 ? ' (a 30-second count can differ by one breath/min)' : '') :
       e.examId==='refill' ? ' • Simulated refill '+(e.exhausted?'3.2':'1.4')+' seconds' : e.eyeReference?' • Simulated exam: '+e.eyeReference:'';
     item(byId('examLog'),'li',stamp(e.time)+' • '+e.sceneLabel+' • '+e.examText+comparison);
   }

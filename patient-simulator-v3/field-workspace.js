@@ -132,32 +132,35 @@ function currentFieldVisual(state){
 }
 function renderObservationMedia(card,event,autoplay){
   const visual=item(card,'div','');visual.className='observation-visual';
-  const photo=item(visual,'img','');photo.src=event.fieldVisual.photo;photo.alt='Simulated patient at the time of this observation';
+  const stage=item(visual,'div','');stage.className='observation-media-stage';
+  const photo=item(stage,'img','');photo.src=event.fieldVisual.photo;photo.alt='Simulated patient at the time of this observation';
   const seen=()=>acknowledgePatientView(event.fieldVisual,event.time);photo.addEventListener('load',()=>{if(!photo.hidden)seen();});
+  const fallback=event.fieldPart==='circulation'?null:makeBreathingCue(stage,event);
+  const treatment=item(card,'div','');renderTreatmentView(treatment,event.time);
   if(event.fieldVisual.video&&event.fieldPart!=='circulation'){
-    const v=item(visual,'video','');v.controls=true;v.muted=true;v.playsInline=true;v.preload='metadata';v.poster=photo.src;v.classList.add('awaiting-frame');v.setAttribute('aria-label','Patient observation video');fieldMedia=v;
+    const v=item(stage,'video','');v.controls=true;v.muted=true;v.playsInline=true;v.preload='metadata';v.poster=photo.src;v.classList.add('awaiting-frame');v.setAttribute('aria-label','Patient observation video');fieldMedia=v;
     const status=item(visual,'small','');status.setAttribute('role','status');const retry=item(visual,'button','Retry video');retry.type='button';retry.hidden=true;
     const still=item(visual,'button','Use patient still');still.type='button';still.hidden=true;
     let generation=0;
-    const showStill=(message,button='Retry video')=>{if(fieldMedia!==v)return;generation++;clearTimeout(fieldMediaTimer);v.pause();v.hidden=true;photo.hidden=false;still.hidden=true;retry.hidden=false;retry.textContent=button;status.textContent=message;if(photo.complete&&photo.naturalWidth)seen();};
+    const showStill=(message,button='Retry video')=>{if(fieldMedia!==v)return;generation++;clearTimeout(fieldMediaTimer);v.pause();v.hidden=true;photo.hidden=false;if(fallback)fallback.node.hidden=false;still.hidden=true;retry.hidden=false;retry.textContent=button;status.textContent=message;if(photo.complete&&photo.naturalWidth)seen();};
     let alternate=false;
     const failed=()=>{
       if(fieldMedia!==v)return;
       if(!alternate){alternate=true;start(true);return;}
-      showStill('Video unavailable. Observe the still, or use the text alternative.');
+      showStill('Video unavailable. Observe the still and simulated chest movement, or use the text alternative.');
     };
     const start=reload=>{
-      if(fieldMedia!==v)return;const id=++generation;clearTimeout(fieldMediaTimer);v.hidden=false;v.classList.add('awaiting-frame');photo.hidden=false;retry.hidden=true;still.hidden=true;status.textContent='Loading patient video…';
+      if(fieldMedia!==v)return;const id=++generation;clearTimeout(fieldMediaTimer);v.hidden=false;v.classList.add('awaiting-frame');photo.hidden=false;if(fallback)fallback.node.hidden=false;retry.hidden=true;still.hidden=true;status.textContent='Loading video… simulated chest movement available.';
       v.src=event.fieldVisual.video.replace(/\.mp4$/,alternate?'.webm':'.mp4')+(reload?'?retry='+Date.now():'');v.load();
-      const frame=()=>{if(fieldMedia!==v||generation!==id||v.paused||v.readyState<2)return;v.classList.remove('awaiting-frame');photo.hidden=true;still.hidden=false;status.textContent='';clearTimeout(fieldMediaTimer);seen();};
+      const frame=()=>{if(fieldMedia!==v||generation!==id||v.paused||v.readyState<2)return;v.classList.remove('awaiting-frame');photo.hidden=true;if(fallback)fallback.node.hidden=true;still.hidden=false;status.textContent='';clearTimeout(fieldMediaTimer);seen();};
       v.onplaying=()=>{if(typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(frame);};
       v.ontimeupdate=()=>{if(typeof v.requestVideoFrameCallback!=='function'&&v.currentTime>0)frame();};
-      if(autoplay||reload){fieldMediaTimer=setTimeout(()=>{if(fieldMedia===v&&generation===id&&v.classList.contains('awaiting-frame'))failed();},10000);
+      if(autoplay||reload){fieldMediaTimer=setTimeout(()=>{if(fieldMedia===v&&generation===id&&v.classList.contains('awaiting-frame'))failed();},3500);
         v.play().catch(e=>{if(generation!==id)return;if(e?.name==='NotAllowedError')showStill('Tap Play to watch the patient.','Play video');else failed();});}
       else showStill('Tap Play to watch the patient.','Play video');
     };
-    v.onerror=failed;retry.onclick=()=>{alternate=false;start(true);};still.onclick=()=>showStill('Current patient still. Choose Play video to watch moving footage.','Play video');start(false);
-  }else {if(event.fieldPart!=='circulation')item(visual,'small','Current patient still; moving footage is not available for this phase. Use other assessment tools for findings the image cannot establish.');if(photo.complete&&photo.naturalWidth)seen();}
+    v.onerror=failed;retry.onclick=()=>{alternate=false;start(true);};still.onclick=()=>showStill('Current patient still with simulated chest movement. Choose Play video for footage.','Play video');start(false);
+  }else {if(event.fieldPart!=='circulation')item(visual,'small','Current patient still with simulated chest movement for this phase. Use other assessment tools for findings the image cannot establish.');if(photo.complete&&photo.naturalWidth)seen();}
   const alt=item(visual,'details','');item(alt,'summary','Text alternative (if visual observation is unavailable)');item(alt,'p',event.fieldVisualText);alt.addEventListener('toggle',()=>{if(alt.open)seen();});
 }
 function renderFieldVitals(zone){
@@ -196,7 +199,7 @@ function renderBreathingTools(zone){
     const target=byId('physical');returnToFieldAssessment(target);
     byId('openExam').click();target.querySelector('[data-zone=chest]').click();byId('examButtons').querySelector('[data-exam=respirations]').click();
   };
-  const lungs=item(measure,'button','Listen to lungs');lungs.type='button';lungs.dataset.assessmentLaunch='lungs';lungs.disabled=byId('action-lungs').disabled;lungs.onclick=()=>{
+  const lungs=item(measure,'button','Listen to lungs');lungs.type='button';lungs.dataset.assessmentLaunch='lungs';lungs.disabled=byId('action-lungs').disabled;if(lungs.disabled)item(lungs,'small','Partner working — wait or cancel');lungs.onclick=()=>{
     if(lungs.disabled)return;returnToFieldAssessment(byId('instrument'));openMeasurement('lungs');
   };
 }
@@ -211,6 +214,7 @@ function renderCirculationTools(card){
   for(const [label,region,id] of options){
     const button=item(tools,'button',label);button.type='button';button.dataset.assessmentLaunch=id;const action=byId('action-'+id);
     button.disabled=Boolean(action?.disabled);
+    if(button.disabled)item(button,'small','Partner working — wait or cancel');
     button.onclick=()=>{
       if(call.finished||call.stopped||call.bvm||button.disabled)return;
       // Reuse the existing instrument and exam controllers; no extra time
@@ -233,6 +237,7 @@ function assessmentShortcut(zone,label,id,region=null,description=''){
   if(last){const recorded=item(button,'small','Recorded +'+stamp(last.time)+' · '+last.source);recorded.className='assessment-tool-recorded';recorded.id='assessment-recorded-'+id;button.setAttribute('aria-label',description?label+' '+description:label);button.setAttribute('aria-describedby',recorded.id);}
   const action=byId('action-'+id);
   button.disabled=Boolean(action?.disabled);
+  if(button.disabled)item(button,'small','Partner working — wait or cancel');
   button.onclick=()=>{
     if(call.finished||call.stopped||call.bvm||button.disabled)return;
     if(id==='mental'||id==='stroke'){
@@ -304,7 +309,7 @@ function renderFieldObservations(autoplay=false){
     if(pending.fieldVisual){
       renderObservationMedia(visualCol,pending,autoplay);
       if(pending.fieldPart==='circulation'){item(visualCol,'p','Radial palpation: '+pending.fieldPulseCue).className='evidence-cue';}
-      else item(visualCol,'small','Use Talk or direct examination for findings the video cannot show.');
+      else item(visualCol,'small','Use Talk or direct examination for findings visual observation cannot establish.');
       if(lastPatientView&&(pending.time<lastPatientView.at||viewKey(pending.fieldVisual)!==lastPatientView.key)){
         const refresh=item(visualCol,'button','Observe current patient • +5s');refresh.type='button';refresh.onclick=()=>{if(call.finished||call.stopped||call.bvm)return;if(fieldHasDraft(pending.fieldPart)&&!confirm('Start a fresh observation? Unsaved choices and notes will be cleared.'))return;fieldPending.delete(pending.fieldPart);fieldDrafts.delete(pending.fieldPart);fieldPickDrafts.delete(pending.fieldPart);zone.querySelector('[data-field-part='+pending.fieldPart+']').click();};
       }

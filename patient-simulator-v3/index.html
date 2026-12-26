@@ -879,6 +879,50 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 @media(max-width:739px){.worksheet-cards{grid-template-columns:1fr;gap:5px}#historyQuickTabs button{font-size:.78rem}#interview.worksheet-mode #talkScroll{min-height:75px}#interview.worksheet-mode #historyLatestReply{max-height:65px}.worksheet-card{padding:7px}}
 @media(max-height:650px) and (max-width:739px){#historyQuickTabs button{font-size:.72rem;padding:4px 2px}#interview.worksheet-mode #talkAiNotice{font-size:.66rem}#interview.worksheet-mode #historyLatestReply{max-height:47px} }
 
+
+/* Student retest: readable headers, unique common equipment and shorter care controls. */
+#bagQuickItems button .bag-disabled-reason,#bagItems button .bag-disabled-reason{display:block;color:#ffd28c;font-size:.68rem;line-height:1.2;text-align:left;white-space:normal}
+#controls.bag #bagQuickItems button{min-height:52px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;line-height:1.17}
+#controls.bag #bagQuickItems button:not(:disabled)>small{display:none}#bagQuickItems button small{display:block;width:100%;font-size:.65rem;line-height:1.1;text-align:center}
+#bagQuickItems button:disabled,#bagItems button:disabled{opacity:.82}
+#therapy .therapy-footer{position:sticky;bottom:0;background:#112538;z-index:2;margin:0;padding:8px 0 2px;border-top:1px solid #355269}
+#therapy .therapy-footer #nextTherapy{flex:1;min-height:44px}
+#therapy #prepareDevice{width:100%;min-height:44px;margin:6px 0}
+#therapy .therapy-history p{margin:4px 0;font-size:.84rem}
+#therapy fieldset{margin:6px 0}
+#therapy label{margin:4px 0;min-height:44px}
+.report-evidence-check{border:1px solid #4c827d;border-radius:8px;padding:8px;margin:8px 0;background:#102b37}.report-discrepancy{border-left:3px solid #ffca78;padding:6px 8px;margin:6px 0;background:#24343e}.report-discrepancy p{font-size:.87rem;margin:3px 0;overflow-wrap:anywhere}.report-discrepancy strong{color:#ffdc9e}
+#talkScroll #talkOrder:not([hidden]){order:-4}
+#talkScroll #talkTasks:not([hidden]){order:-3}
+#talkScroll #partnerUpdate:not(:empty){order:-2}
+@media(max-width:739px){
+ .assessment-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+ .assessment-header>div:first-child{min-width:0}
+ .assessment-header h2{white-space:normal;overflow-wrap:anywhere;letter-spacing:normal;font-size:1rem}
+ .assessment-header-actions{display:grid;grid-template-columns:auto auto;align-items:center;gap:3px;max-width:100%}
+ #assessmentClock{grid-column:1/-1;text-align:right;font-size:.75rem;line-height:1.1}
+ #closeFieldAssessment{grid-column:2;min-width:44px}
+ #interview>.row,#interview.worksheet-mode>.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+ #interview h2,#interview.worksheet-mode #talkTitle{min-width:0;font-size:1.08rem;white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+ #leaveTalk{min-height:44px;max-width:120px;padding:6px 8px;white-space:normal;font-size:.83rem}
+ #talkScroll #talkTasks .quick-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #talkScroll #talkOrder button{min-height:44px}
+ #talkComposer #talkAiControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ #talkComposer #talkAiNotice{min-width:0;font-size:.68rem}
+ #talkComposer #talkLocalOnly{max-width:116px;white-space:normal}
+ #therapy[open]{width:min(95vw,470px);max-height:94dvh;padding:10px}
+ #therapy h2{font-size:1.25rem}
+ #therapy .therapy-footer button{padding:6px 8px}
+ #therapy label{padding:6px;font-size:.86rem;line-height:1.2}
+ #quickDebrief{padding:9px}
+ #quickDebriefRows{gap:4px}
+ #quickDebriefRows article{padding:6px}
+ #report .eval-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:thin;padding:5px 0}
+ #report .eval-nav a{flex:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+}
+@media(max-width:355px) and (max-height:680px){#talkScroll #talkTasks:not([hidden]),#talkScroll #partnerUpdate:not(:empty){order:0}}
+@media(max-width:355px){.assessment-header h2{font-size:.92rem}#assessmentClock{font-size:.68rem}#interview h2,#interview.worksheet-mode #talkTitle{font-size:.94rem}#leaveTalk{max-width:100px;font-size:.72rem}}
+
 </style>
 </head>
 <body>
@@ -1121,11 +1165,11 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <dialog id="therapy" aria-labelledby="therapyTitle">
 <div class="tag" id="therapyStep"></div>
 <h2 id="therapyTitle"></h2>
-<small>Device choice is recorded; relative device effectiveness is not modeled.</small>
+<small>Document your device and intended settings. The case models treatment response, not device-specific settings.</small>
 <form id="therapyForm">
 <div id="therapyBody"></div>
 <div id="prepError" role="alert"></div>
-<div class="row"><button type="button" id="cancelTherapy">Cancel</button><button type="button" id="editTherapy">Back</button><button type="submit" id="nextTherapy" class="primary">Continue</button></div>
+<div class="row therapy-footer"><button type="button" id="cancelTherapy">Cancel</button><button type="button" id="editTherapy">Back</button><button type="submit" id="nextTherapy" class="primary">Continue</button></div>
 </form>
 </dialog>
 
@@ -1192,7 +1236,7 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 <section hidden id="bvmReport"><h2>Ventilation review</h2><p id="bvmTotals"></p><ul id="bvmLog"></ul></section>
 <section id="examReport" hidden><h2>Physical exam findings</h2><ol id="examLog"></ol></section>
 <section><details class="deep-review"><summary>Changes during the call</summary><p class="muted">First observation of each change at an action or partner update. Timing and readings are fictional and accelerated for practice.</p><ol id="courseLog"></ol></details></section>
-<section><details class="deep-review"><summary>Patient trend • simulated values</summary><p class="muted">Includes unmeasured values for debrief. Times mark action completion. RR counts spontaneous breaths only.</p>
+<section><details class="deep-review"><summary>Patient trend • simulated values</summary><p class="muted">Includes unmeasured model snapshots. Times mark action completion; manual-count rows show the count reference when it differs. RR counts spontaneous breaths only.</p>
 <table><thead><tr><th>Time</th><th>Action</th><th>RR</th><th>Pulse</th><th>SpO₂</th></tr></thead><tbody id="trend"></tbody></table></details></section>
 <section id="surveyReview"><h2>Scene assessment</h2><p id="approachTime"></p><ul id="surveyLog"></ul><p id="routeReview"></p></section>
 <section id="therapyReview" hidden><h2>Treatment and response</h2><p class="muted">Readings reflect all care and elapsed time. They cannot isolate the effect of one intervention.</p><div id="therapyEntries"></div></section>

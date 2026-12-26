@@ -49,7 +49,7 @@ async function pulseOx(page){
 }
 test('reuse only selected recorded chart rows without retyping or duplicating; handoff stays a distinct report',async({page})=>{
  await contact(page);await pulseOx(page);await page.click('[data-workspace=bag]');await page.click('#action-bronchodilator');
- await page.check('input[value=vial]');await page.check('input[value=nebulizer]');await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.click('#nextTherapy');await page.check('input[value=verify]');await page.check('#therapySettingsUnknown');await page.check('input[value=order]');await page.click('#nextTherapy');
+ await page.check('input[value=vial]');await page.check('input[value=nebulizer]');await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.check('input[value=verify]');await page.check('#therapySettingsUnknown');await page.check('input[value=order]');await page.click('#nextTherapy');
  await page.click('[data-workspace=transport]');await page.check('#transferForm input[value=crew]');await page.check('#secureCot');await page.click('#depart');
  await pulseOx(page);
  const clock=await page.locator('#clock').textContent(),count=await page.locator('#chartCount').textContent();

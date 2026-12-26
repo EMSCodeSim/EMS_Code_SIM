@@ -66,3 +66,57 @@ test('setup evidence respects documentation order when the observation and decis
  ]});
  assert.deepEqual(q.equipmentAttempts[0].known.map(r=>r.key),['airway']);
 });
+
+test('manual-count references are distinct from changing completion snapshots',()=>{
+ const {manualCountReference,trendReference}=require('../patient-simulator-v3/decision-quality.js');
+ const pulse={key:'radial',time:40,sample:112,pulse:132,estimate:116};
+ const resp={examId:'respirations',time:55,measurementReference:34,rr:38,estimate:28};
+ const q=buildDecisionQuality({events:[pulse,resp]});
+ assert.match(q.rows.find(r=>r.key==='measurement').evidence,/116\/min vs simulated 112\/min \(difference 4\)/);
+ assert.match(q.rows.find(r=>r.key==='measurement').evidence,/28\/min vs simulated 34\/min \(difference 6\)/);
+ assert.equal(manualCountReference(pulse),112);assert.equal(manualCountReference(resp),34);
+ assert.equal(trendReference(pulse,'pulse'),'112 (count reference; 132 at completion)');
+ assert.equal(trendReference(resp,'rr'),'34 (count reference; 38 at completion)');
+ assert.equal(trendReference({key:'monitor',pulse:130},'pulse'),'130');
+});
+
+test('local report evidence checks clear onset/activity/trend discrepancies, retaining source and actual recorded values',()=>{
+ const {compareRecordedReport}=require('../patient-simulator-v3/report-coach.js');
+ const events=[{key:'history',topic:'onset',speaker:'Patient',time:5,reply:'About 20 minutes before you arrived.'},
+ {key:'history',topic:'trigger',speaker:'Friend',time:10,reply:'We were walking near the field.'},
+ {key:'history',topic:'name',speaker:'Patient',time:15,reply:'Fictional Name'}];
+ const readings=[{key:'spo2',label:'SpO₂',value:'88%',source:'Student',time:20},{key:'spo2',label:'SpO₂',value:'94%',source:'Partner',time:60}];
+ const report={title:'Radio report 1',text:'Onset about an hour; she was running in the park • SpO₂ 94% to 88% • Current SpO₂ 85%',time:180,count:3};
+ const comparison=compareRecordedReport(report,events,readings);
+ assert.equal(comparison.discrepancies.length,4);
+ assert.equal(comparison.nameEstablished,true);
+ assert.deepEqual(comparison.discrepancies.map(d=>d.label),['Symptom onset','Activity at onset','SpO₂ trend','SpO₂ latest recorded reading']);
+ assert.match(comparison.discrepancies[0].evidence,/20 minutes/);
+ assert.match(comparison.discrepancies[1].source,/Friend/);
+ assert.match(comparison.discrepancies[2].evidence,/88%.*94%/);
+ const quality=buildDecisionQuality({trip:{reports:[report]},transferred:true,reportReviews:[{report,...comparison}]});
+ assert.equal(quality.mismatchCount,4);
+ assert.equal(quality.rows.find(r=>r.key==='communication').status,'review');
+ assert.match(quality.rows.find(r=>r.key==='communication').feedback,/completion credit/);
+ assert.ok(!Object.hasOwn(quality,'score'));
+ assert.equal(quality.coverage.find(r=>r.label==='Mental status / orientation').time,null);
+});
+
+test('report comparison abstains on unavailable, ambiguous, uncertain or correctly qualified evidence',()=>{
+ const {compareRecordedReport}=require('../patient-simulator-v3/report-coach.js');
+ const events=[{key:'history',topic:'onset',speaker:'Patient',time:60,reply:'Twenty minutes… before you came.'},
+ {key:'history',topic:'trigger',speaker:'Friend',time:60,reply:'We were walking near the field.'}];
+ const readings=[{key:'spo2',label:'SpO₂',value:'88%',source:'Student',time:55,documentedAt:75,documentedAfter:4,documentedSequence:2},
+ {key:'spo2',label:'SpO₂',value:'94%',source:'Partner',time:90,documentedAfter:5,documentedSequence:3}];
+ const reports=[
+ {text:'Onset about an hour; running in park; current SpO₂ 85%',time:60,count:0}, // facts unavailable
+ {text:'Current SpO₂ 85%',time:70,count:4,sequence:2}, // reading not yet documented
+ {text:'Current SpO₂ 85%',time:90,count:5,sequence:1}, // sequence boundary (same time)
+ {text:'Maybe onset an hour; not running; could be unclear; SpO₂ 88%',time:100,count:5,sequence:3},
+ {text:'Started approximately 20 minutes before arrival; she was walking; SpO₂ 88% to 94%; current SpO₂ 94%',time:100,count:5,sequence:3},
+ {text:'Onset 26 minutes ago; SpO₂ 88% before oxygen; running nebulizer',time:360,count:5,sequence:3},
+ {text:'SpO₂ 75 to 85',time:100,count:5,sequence:3}, // not recorded pair; no claim of correctness
+ {text:'Difficulty breathing; oxygen for 2 hours',time:100,count:5,sequence:3} // oxygen duration, not onset
+ ];
+ for(const report of reports)assert.deepEqual(compareRecordedReport(report,events,readings).discrepancies,[],report.text);
+});

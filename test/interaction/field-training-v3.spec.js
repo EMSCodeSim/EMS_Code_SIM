@@ -502,13 +502,12 @@ async function prepare(page,device,partner=false) {
   if (product) await page.check('input[value='+product+']');
   await page.check('input[value='+device+']');
   await page.click('#nextTherapy');
-  if (partner) await page.check('input[value=brief]');
+  if (partner) {await page.check('input[value=brief]');await page.click('#nextTherapy');}
   else {
     await expect(page.locator('#nextTherapy')).toBeDisabled();
     await page.click('#prepareDevice');
     await page.click('#prepareDevice');
   }
-  await page.click('#nextTherapy');
   if (product) await page.check('input[value=verify]');
   await page.check('#therapySettingsUnknown');await page.check('input[value=order]');
   await page.click('#nextTherapy');
@@ -530,7 +529,6 @@ test('device mismatch and cancel cannot administer medication; repeat assessment
   await page.click('#nextTherapy');
   await page.click('#prepareDevice');
   await page.click('#prepareDevice');
-  await page.click('#nextTherapy');
   await page.click('#nextTherapy');
   await expect(page.locator('#therapy')).toBeVisible();
   await page.click('#cancelTherapy');
@@ -996,16 +994,17 @@ test('patient video retries a transient start failure and permits manual recover
   await expect(page.locator('#clip')).toHaveCount(1);
 });
 
-test('chest animation load errors offer retry without charging simulated time',async({page})=>{
+test('chest footage failure leaves countable simulated movement without charging canceled time',async({page})=>{
   await bvmCase(page,0);
   await page.route('**/breathing/arrival.webp*',route=>route.abort());
   await page.click('#openExam');await page.click('[data-zone=chest]');await page.click('[data-exam=respirations]');
-  await expect(page.locator('#respClock')).toContainText('unavailable');
-  await expect(page.locator('#startExam')).toHaveText('Retry loading');
-  await page.unroute('**/breathing/arrival.webp*');
-  await page.click('#startExam');
+  await expect(page.locator('#respVisualMode')).toContainText('Animated chest view');
+  await expect(page.locator('#startExam')).toHaveText('Start counting');
   await expect(page.locator('#respClock')).toHaveText('00:00 / 00:30');
   await expect(page.locator('#respVideo')).toBeVisible();
+  const initial=await page.locator('#respVideo').evaluate(c=>c.toDataURL());
+  await page.click('#startExam');
+  await expect.poll(()=>page.locator('#respVideo').evaluate(c=>c.toDataURL())).not.toBe(initial);
   await page.click('#examClose');
   await expect(page.locator('#clock')).toHaveText('+00:00');
 });

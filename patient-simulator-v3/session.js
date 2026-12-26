@@ -43,6 +43,109 @@ const tools = {
   oxygen:['Oxygen','M9 6V3h6v3M7 11h10M9 6h6l2 3v12H7V9zM11 3V1h7'],
   bronchodilator:['Albuterol','M7 3h9v4H7zM6 7h11v9h4v5H6zM6 13h11']
 };
+
+// A lightweight schematic provides countable movement even when video or
+// image codecs, slow connections, or autoplay prevent moving footage.
+// It depicts the authored snapshot, never generates a new finding.
+function breathingPhase(elapsed,rate,irregular=false){
+  if(!Number.isFinite(rate)||rate<=0)return 0;
+  const nominal=60000/rate;
+  let period=nominal,within=elapsed%nominal;
+  if(irregular){
+    const pair=elapsed%(2*nominal),first=1.22*nominal;
+    period=pair<first?first:2*nominal-first;
+    within=pair<first?pair:pair-first;
+  }
+  const active=Math.min(period,3000);
+  return within>=active?0:within/active;
+}
+function paintBreathingDiagram(canvas,state,elapsed=0){
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  const w=canvas.width,h=canvas.height;
+  const period=breathingPhase(elapsed,state.rr,Boolean(state.failing));
+  // Slow rise, longer expiration. For very weak breathing, movement is
+  // smaller; no spontaneous chest rise in the authored arrest state.
+  const inhale=.36;
+  const breath=state.arrest||state.supported?0:period<inhale?Math.sin(Math.PI/2*period/inhale)**2:Math.cos(Math.PI/2*(period-inhale)/(1-inhale))**2;
+  const weak=Boolean(state.exhausted||state.failing);
+  const lift=breath*(weak?4:state.critical||state.obstructed?10:7);
+  const widen=breath*(weak?2.6:8);
+  ctx.save();ctx.scale(w/360,h/180);
+  ctx.clearRect(0,0,360,180);
+  ctx.fillStyle='#0b2332';ctx.fillRect(0,0,360,180);
+  // Deliberately schematic neck, shoulders and clothed torso, not a claimed
+  // patient photograph. Both sides expand during the same simulated breath.
+  ctx.lineWidth=2;ctx.strokeStyle='#91afbe';ctx.fillStyle='#1f465a';
+  ctx.beginPath();ctx.moveTo(162,0);ctx.lineTo(162,20-lift*.6);ctx.quadraticCurveTo(140,31-lift,87-widen,45-lift);ctx.quadraticCurveTo(66-widen,56,68-widen,103);ctx.lineTo(87,177);ctx.lineTo(273,177);ctx.lineTo(292+widen,103);ctx.quadraticCurveTo(294+widen,56,273+widen,45-lift);ctx.quadraticCurveTo(220,31-lift,198,20-lift*.6);ctx.lineTo(198,0);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#c5dce5';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(119-widen,36-lift);ctx.quadraticCurveTo(146,57-lift,180,54-lift);ctx.quadraticCurveTo(214,57-lift,241+widen,36-lift);ctx.stroke();
+  ctx.strokeStyle='#5fe4ce';ctx.lineWidth=3;
+  // Moving chest contour (not a numeric waveform or pace indicator).
+  ctx.beginPath();ctx.moveTo(99-widen,106-lift);ctx.quadraticCurveTo(140-widen/2,71-lift,180,83-lift);ctx.quadraticCurveTo(220+widen/2,71-lift,261+widen,106-lift);ctx.stroke();
+  ctx.strokeStyle='#81aac0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(102-widen,136-lift*.55);ctx.quadraticCurveTo(180,108-lift,258+widen,136-lift*.55);ctx.stroke();
+  ctx.restore();
+}
+function makeBreathingCue(parent,state){
+  const wrap=item(parent,'div','');wrap.className='breathing-cue';wrap.setAttribute('role','group');wrap.setAttribute('aria-label','Simulated breathing movement');
+  const canvas=item(wrap,'canvas','');canvas.width=360;canvas.height=180;canvas.setAttribute('aria-label','Animated chest movement — schematic');
+  item(wrap,'small','Simulated chest movement');
+  let snapshot={...state},start=performance.now(),frame,lastPaint=0;
+  function tick(now){
+    if(!wrap.isConnected)return;
+    if(now-lastPaint>=40){lastPaint=now;if(!wrap.hidden&&wrap.getClientRects().length)paintBreathingDiagram(canvas,snapshot,now-start);}
+    frame=requestAnimationFrame(tick);
+  }
+  paintBreathingDiagram(canvas,snapshot,0);frame=requestAnimationFrame(tick);
+  return {node:wrap,canvas,update(next){snapshot={...next};start=performance.now();paintBreathingDiagram(canvas,snapshot,0);},stop(){cancelAnimationFrame(frame);}};
+}
+function treatmentVisualsAt(time){
+  return call.events.filter(e=>e.time<=time&&e.plan?.device&&['oxygen','bronchodilator'].includes(e.key))
+    .filter((e,i,all)=>!all.slice(i+1).some(x=>x.key===e.key))
+    .map(e=>{
+      const names={mask:'Non-rebreather mask',cannula:'Nasal cannula',nebulizer:'Nebulizer',spacer:'Inhaler with spacer'};
+      const gap=e.key==='oxygen'&&call.reactiveOxygenGaps?.some(g=>g.start<=time&&(g.end===undefined||g.end>time));
+      return {device:e.plan.device,name:names[e.plan.device]||e.plan.label,status:gap?'Connection needs check':e.key==='oxygen'?'Setup recorded':'Treatment started',time:e.time};
+    });
+}
+function renderTreatmentView(parent,time){
+  const records=treatmentVisualsAt(time);
+  if(!records.length){parent.hidden=true;return;}
+  parent.hidden=false;parent.replaceChildren();parent.className='treatment-visual';parent.setAttribute('aria-label','Documented treatment setup');
+  for(const record of records){
+    const badge=item(parent,'div','');badge.className='treatment-visual-item';badge.dataset.device=record.device;
+    // Icons are illustrations of the documented interface, not edits to
+    // photographs or proof of ongoing flow, seal, mist or effectiveness.
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 56 56');svg.setAttribute('aria-hidden','true');
+    const face='<path fill="#e1b99d" stroke="#ad7f66" stroke-width="1.6" d="M13 8Q36 2 42 18L45 28 39 31Q42 41 28 45L25 54H16L19 41Q7 31 13 8Z"/><circle cx="33" cy="21" r="1.6" fill="#3f342f"/>';
+    const equipmentMarkup=record.device==='mask'?'<path d="M20 26L39 24 44 33 36 43 20 38Z" fill="#a3e7d9" stroke="#367d80" stroke-width="2"/><path d="M19 29L10 24M31 43V47" stroke="#367d80" stroke-width="2"/><rect x="24" y="47" width="12" height="8" rx="4" fill="#d4e9ed" stroke="#367d80"/>':record.device==='cannula'?'<path d="M8 23Q25 23 38 29L40 28V25M36 29V26M39 31Q42 45 48 54" fill="none" stroke="#6ce3ce" stroke-width="3" stroke-linecap="round"/>':record.device==='nebulizer'?'<path d="M24 30L38 26 43 34 36 42 24 37Z" fill="#a3e7d9" stroke="#367d80" stroke-width="2"/><path d="M33 40V45H42V54H29V45H33" fill="#c1e3e1" stroke="#367d80" stroke-width="1.5"/>':'<path d="M39 29H48V35H39" fill="#c1e3e1" stroke="#367d80" stroke-width="2"/><rect x="46" y="27" width="8" height="11" rx="2" fill="#83e4d0" stroke="#367d80"/>';
+    svg.innerHTML=face+equipmentMarkup;badge.append(svg);
+    const label=item(badge,'span','');item(label,'strong',record.name);item(label,'small',record.status+' • +'+stamp(record.time));
+  }
+  item(parent,'small','Equipment illustration · recorded setup only').className='treatment-visual-caption';
+}
+const visualFallbackStyle=document.createElement('style');
+visualFallbackStyle.textContent=`
+.breathing-cue{background:#0b2332;border:1px solid #476577;border-radius:8px;color:#e3f1f4;padding:3px;text-align:center;overflow:hidden}
+.breathing-cue canvas{display:block;width:100%;height:auto;margin:0 auto}
+.breathing-cue small{display:block;font-size:.67rem;line-height:1.2}
+#portrait>.breathing-cue{position:absolute;right:4px;bottom:5px;width:min(42%,138px);pointer-events:none;z-index:1}
+#regions{position:absolute;inset:0;z-index:2;pointer-events:none}#regions button{pointer-events:auto}
+#portrait[data-video-playing=true]>.breathing-cue{display:none}
+#fieldObservationRows .observation-media-stage{position:relative}#fieldObservationRows .observation-visual .breathing-cue{width:min(40%,142px);position:absolute;right:4px;bottom:4px;pointer-events:none}
+#fieldObservationRows .observation-visual .breathing-cue[hidden]{display:none!important}
+.treatment-visual[hidden]{display:none!important}.treatment-visual{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;align-items:center}
+.treatment-visual-item{display:flex;gap:4px;align-items:center;padding:3px 5px;border-radius:7px;background:#17394a;border:1px solid #426679;flex:1;min-width:120px}
+.treatment-visual-item svg{width:38px;height:38px;flex:none}
+.treatment-visual-item span{min-width:0;font-size:.76rem;line-height:1.2}
+.treatment-visual-item strong,.treatment-visual-item small{display:block}
+.treatment-visual-item small,.treatment-visual-caption{font-size:.68rem;color:#bfdce5;line-height:1.2}
+.treatment-visual-caption{flex:1 1 100%}
+#respVisualMode{font-size:.78rem;color:#c5dce5}
+#respVideo{display:block;max-height:36dvh;object-fit:contain}#respVideo[hidden]{display:none!important}
+#instrument #left[aria-pressed=true],#instrument #right[aria-pressed=true]{border-color:#65ebcf;color:#a3f2e1;background:#123e43}
+`;
+document.head.append(visualFallbackStyle);
+const bedsideBreathing=makeBreathingCue(byId('portrait'),condition(call));
+const bedsideTreatment=item(byId('portrait').parentElement,'div','');bedsideTreatment.id='bedsideTreatment';byId('portrait').after(bedsideTreatment);bedsideTreatment.hidden=true;
 const clip = byId('clip');
 const watch = byId('watch');
 const examPrompt = 'Select a body region or use Assess.';
@@ -65,7 +168,7 @@ function stopViewing(message){
   watch.disabled=false;
   watch.textContent=videoRetryNeeded?'↻ Retry video':'▶︎ Watch patient';
   if(call.trip)return;
-  byId('prompt').textContent=message||(videoRetryNeeded?'Clip unavailable. Retry video or continue your exam.':examPrompt);
+  byId('prompt').textContent=message||(videoRetryNeeded?'Video unavailable. Observe simulated chest movement, retry video or continue your exam.':examPrompt);
 }
 function videoFailed(id,reason){
   if(id!==playbackId||!videoSession)return;
@@ -73,12 +176,12 @@ function videoFailed(id,reason){
   // Autoplay/codec refusal needs a fresh user tap, not an invisible retry loop.
   if(videoSession.retries===0&&reason!=='NotAllowedError'){
     videoSession.retries++;
-    byId('prompt').textContent='Trying the compatible video format… You can skip and continue care.';
+    byId('prompt').textContent='Trying the compatible video format… Simulated chest movement is available.';
     attemptPlayback(true);
     return;
   }
   videoRetryNeeded=true;
-  stopViewing('Clip unavailable or interrupted. Tap Retry video, or continue your exam.');
+  stopViewing('Video unavailable or interrupted. Observe simulated chest movement, retry video or continue your exam.');
 }
 function armVideoWatchdog(id){
   clearVideoTimer();
@@ -87,7 +190,7 @@ function armVideoWatchdog(id){
     if(id!==playbackId||!videoSession)return;
     if(!clip.ended&&(clip.paused||clip.currentTime<=current+0.05))videoFailed(id,'timeout');
     else if(!clip.ended)armVideoWatchdog(id);
-  },10000);
+  },3500);
 }
 async function attemptPlayback(reload){
   const id=++playbackId;clearVideoTimer();delete byId('portrait').dataset.videoPlaying;
@@ -103,7 +206,7 @@ function playPatient(intro=false){
   videoSession={retries:0};
   byId('regions').hidden=true;watch.disabled=false;
   watch.textContent=intro?'Skip video':'Back to exam';
-  byId('prompt').textContent='Loading patient video… the call clock is paused.';
+  byId('prompt').textContent='Loading patient video… Simulated chest movement is available; the call clock is paused.';
   attemptPlayback(reload);
 }
 watch.onclick=()=>videoSession?stopViewing():playPatient();
@@ -112,7 +215,7 @@ clip.onerror=()=>{
   if(videoSession){videoFailed(playbackId,clip.error?.code===4?'NotSupportedError':'network');return;}
   // A failed preload must never disable the replay control.
   videoRetryNeeded=true;watch.disabled=false;watch.textContent='↻ Retry video';
-  if(!call.trip&&!byId('scene').hidden)byId('prompt').textContent='Clip unavailable. Retry video or continue your exam.';
+  if(!call.trip&&!byId('scene').hidden)byId('prompt').textContent='Video unavailable. Observe simulated chest movement, retry video or continue your exam.';
 };
 function revealPatientFrame(id){
   if(id!==playbackId||!videoSession||clip.paused||clip.readyState<2)return;
@@ -192,7 +295,7 @@ function showPose(e, stopped = false) {
 }
 function show(e, text, keepPosition=false) {
   byId('assistBvm').hidden = !e.failing;
-  showPose(e);
+  showPose(e);bedsideBreathing.update(e);renderTreatmentView(bedsideTreatment,e.time);
   if(typeof trackPatientView==='function')trackPatientView(e);
   watch.hidden = e.exhausted || Boolean(call.trip);
   if (e.exhausted) stopViewing();
@@ -343,16 +446,17 @@ function finishCall(incomplete) {
   for (const e of call.events.filter(e => e.measurement)) {
     item(byId('accuracy'),'p',stamp(e.time) + ' • ' + e.measurement + ' — ' + e.comparison);
   }
-  for (const e of call.events.filter(e => e.key === 'radial')) {
+  for (const e of call.events.filter(e => e.key === 'radial'&&manualCountReference(e)!==null)) {
+    const reference=manualCountReference(e);
     item(byId('accuracy'),'p',stamp(e.time) + ' • Your pulse estimate: ' + e.estimate +
-      ' bpm. Simulated rate: ' + e.sample + ' bpm. Difference: ' + Math.abs(e.sample-e.estimate) + ' bpm.' + (e.pulseRhythm?' Your rhythm finding: '+e.pulseRhythm+'. Simulated rhythm: regular.':''));
+      ' bpm. Simulated rate: ' + reference + ' bpm (count reference sampled at start). Difference: ' + Math.abs(reference-e.estimate) + ' bpm.' + (e.pulseRhythm?' Your rhythm finding: '+e.pulseRhythm+'. Simulated rhythm: regular.':''));
   }
   for (const [label,event,prompt] of checks) {
     item(byId('feedback'),'li',event ? stamp(event.time) + (event.partner ? ' • Partner • ' : ' • ') + label : 'Review • ' + label + '. ' + prompt);
   }
   for (const e of [{time:0,...initial}, ...call.events]) {
     const tr = item(byId('trend'),'tr','');
-    for (const value of [stamp(e.time),e.sceneLabel || (e.partner ? 'Partner • ' + partnerTasks[e.key][0] : e.key ? actions[e.key][0] : 'Arrival'), e.rr, e.pulse, e.sat + '%']) item(tr,'td',value);
+    for (const value of [stamp(e.time),e.sceneLabel || (e.partner ? 'Partner • ' + partnerTasks[e.key][0] : e.key ? actions[e.key][0] : 'Arrival'), trendReference(e,'rr'), trendReference(e,'pulse'), e.sat + '%']) item(tr,'td',value);
   }
   byId('note').textContent = byId('handoff').value.trim() || 'No handoff recorded.';
   renderCallOutcome();
@@ -458,9 +562,10 @@ function updatePartner() {
   byId('partnerUpdate').textContent = 'Partner • ' + message;
   byId('manage').textContent = call.pending ? 'Manage' : 'Assign task';
   for(const key of Object.keys(partnerTasks)){
-    const button=byId('action-'+key),busy=call.pending?.key===key,started=Object.hasOwn(call.started,key);
+    const button=byId('action-'+key),busy=call.pending?.key===key,oneTime=key==='als'||key==='oxygen',started=oneTime&&Object.hasOwn(call.started,key);
     button.disabled=busy||started;
-    button.querySelector('small').textContent=busy?'Partner':started?'✓ '+stamp(call.started[key]):'+'+actions[key][1]+'s';
+    button.querySelector('small').textContent=busy?'Partner working':started?'✓ '+stamp(call.started[key]):'+'+actions[key][1]+'s';
+    button.title=busy?'Partner is performing this assessment or setup. Wait for the report or cancel the task.':started?'Already completed in this call.':'';
   }
   if(typeof renderTalkTasks==='function')renderTalkTasks();
   if(typeof updateDockStatus==='function')updateDockStatus();
