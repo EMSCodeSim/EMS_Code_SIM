@@ -121,7 +121,7 @@ function openLinkedFieldPart(part){
     const region=[...physical.querySelectorAll('[data-zone]')].find(z=>z.textContent===byId('regionTitle').textContent);
     physical.close();
     field.addEventListener('close',()=>{
-      if(!call.stopped&&!call.finished&&!call.bvm&&!physical.open){physical.showModal();region?.click();}
+      if(!call.stopped&&!call.finished&&!call.bvm&&!physical.open&&!(typeof workspaceSwitching!=='undefined'&&workspaceSwitching)){physical.showModal();region?.click();}
     },{once:true});
     openFieldAssessment();
   }

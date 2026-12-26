@@ -197,7 +197,7 @@ function lockTalk(locked){
   byId('leaveTalk').disabled=locked;
   byId('talkLocalOnly').disabled=locked;
   for(const button of byId('suggestions').querySelectorAll('button')) button.disabled=locked;
-  byId('cancelTalkAi').hidden=!locked;renderTalkTasks();
+  byId('cancelTalkAi').hidden=!locked;renderTalkTasks();if(typeof syncModalDocks==='function')syncModalDocks();
 }
 let pendingTalkOrder=null;
 function clearTalkOrder(){pendingTalkOrder=null;byId('talkOrder').hidden=true;}
