@@ -144,7 +144,7 @@ function setFocusedHistory(mode){
   if(zone.parentNode!==container)container.append(zone);
   byId('historyWorksheet').hidden=!dedicated;
   byId('interview').classList.toggle('worksheet-mode',dedicated);
-  byId('talkTitle').textContent=dedicated?focusedHistoryMode.toUpperCase()+' history':'Call communication';
+  byId('talkTitle').textContent=dedicated?focusedHistoryMode.toUpperCase()+' history':'Talk';
   lastWorksheetReply=call.events.filter(e=>e.key==='history'&&typeof e.reply==='string').at(-1)||null;
   byId('talkScroll').scrollTop=0;
   renderFocusedHistory();
@@ -200,7 +200,7 @@ function renderFocusedHistory(){
 function openFocusedHistory(mode){
   if(call.stopped||call.bvm||call.finished)return;
   if(!byId('interview').open)openInterview();
-  setFocusedHistory(mode);if(!Object.hasOwn(worksheetFields,mode))byId('focusHistoryTools').open=true;
+  setFocusedHistory(mode);if(!Object.hasOwn(worksheetFields,mode)){byId('talkExtras').open=true;byId('focusHistoryTools').open=true;}
   // Do not pop up the phone keyboard merely from opening a worksheet.
   if(!matchMedia('(max-width:739px)').matches)byId('question').focus({preventScroll:true});
 }

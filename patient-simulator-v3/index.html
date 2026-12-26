@@ -982,6 +982,46 @@ body:has(#workspaceDock [data-workspace=home][aria-current=true]) #bagTop.floati
 #bedsideTreatment .home-treatment-detail{font-size:.68rem;line-height:1.25;color:#b7d8df}
 @media(max-width:355px){.home-vital strong{font-size:.86rem}.home-vital-time,.home-vital-previous{font-size:.56rem}.home-vital{padding:4px 3px}.home-readings-heading small{font-size:.6rem}#partnerBar>.partner-actions button{font-size:.7rem}}
 
+
+/* Messaging layout: one transcript, one recipient row next to the composer.
+   History worksheets and secondary options remain in reach without consuming
+   the default phone chat viewport. */
+#interview[open]{gap:5px}
+#interview>.row{align-items:center}
+#interview #leaveTalk{min-width:68px;min-height:44px;padding:5px 12px;font-size:.84rem}
+#interview #historyQuickTabs{gap:4px}
+#interview #historyQuickTabs button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font-size:.79rem;padding:4px 2px}
+#interview #historyQuickTabs button small{display:inline;margin:0;font-size:.67rem}
+body.independent #interview #talkContext{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#interview #talkContext{font-size:.73rem}
+#interview #talkScroll{gap:4px}
+#interview #talkScroll #dialogue{flex:1 0 100px;min-height:100px;padding:7px}
+#interview #dialogue p{font-size:.92rem;margin:3px 15px 6px 0;padding:7px 9px;line-height:1.32}
+#interview #dialogue p.student{margin:3px 0 6px 24px}
+#interview #partnerUpdate:not(:empty){padding:5px 7px;font-size:.75rem;line-height:1.2;border-radius:6px}
+#interview #talkExtras{margin:0;padding:0;border:0}
+#interview #talkExtras>summary{min-height:44px;display:flex;align-items:center;color:#a6c6d8;font-size:.79rem;cursor:pointer;padding:5px 8px;border-bottom:0}
+#interview #talkExtras>summary::before{content:'▸';margin-right:7px;color:#8fdfd1}
+#interview #talkExtras[open]>summary::before{content:'▾'}
+#interview #talkExtras[open]{padding-bottom:5px}
+#interview #talkExtras #talkAiControls{margin:0 0 4px}
+#interview #talkExtras #talkLocalOnly{min-height:44px;padding:6px 10px}
+#interview #talkComposer{padding-top:4px;border-top:1px solid #355269}
+#interview #talkComposer .people{margin:0 0 4px;gap:3px}
+#interview #talkComposer .people button{min-height:44px;padding:5px 2px;font-size:clamp(.66rem,2.6vw,.85rem)}
+#interview #questionLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#interview #talkComposer #askForm{margin:0 0 3px;gap:5px}
+#interview #talkComposer #askForm[hidden]{display:none}
+#interview #talkComposer #askForm button{min-height:46px;padding:6px 12px}
+#interview #talkComposer>small{font-size:.72rem;line-height:1.24;margin:2px 0;color:#b1c9da}
+#interview #talkComposer #talkAiNotice{font-size:.7rem;color:#a8bfce}
+#interview .modal-dock-message:empty{display:none}
+@media(max-width:355px){
+ #interview[open]{gap:2px}
+ #interview #historyQuickTabs button{font-size:.72rem;gap:3px}
+ #interview #talkComposer>small{font-size:.67rem}
+ #interview #talkComposer #talkAiNotice{font-size:.64rem}
+}
 </style>
 </head>
 <body>
@@ -1026,15 +1066,8 @@ body:has(#workspaceDock [data-workspace=home][aria-current=true]) #bagTop.floati
 <nav id="callProgress" aria-label="Call phase"><span data-phase="contact">Patient contact</span><span data-phase="transport">Transport</span><span data-phase="hospital">Hospital</span></nav>
 <nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><div class="dock-readout"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button id="dockResponse" type="button" hidden aria-label="Response: reassess patient">Response</button></div><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equipment</span></button><button id="backToPatient" type="button" data-workspace="home" aria-label="Home — current patient"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11 12 3l9 8M5 10v11h14V10M9 21v-7h6v7"/></svg><span class="dock-label">Home</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
 <dialog id="interview" aria-labelledby="talkTitle">
-<div class="row"><h2 id="talkTitle">Call communication</h2><button id="leaveTalk">Back to care</button></div>
+<div class="row"><h2 id="talkTitle">Talk</h2><button id="leaveTalk" aria-label="Back to care">Done</button></div>
 <div id="historyQuickTabs" role="group" aria-label="Communication and history screens"><button type="button" data-history-mode="all" aria-pressed="true">Talk</button><button type="button" data-history-mode="sample" aria-pressed="false">SAMPLE <small data-worksheet-count="sample">0/6</small></button><button type="button" data-history-mode="opqrst" aria-pressed="false">OPQRST <small data-worksheet-count="opqrst">0/6</small></button></div>
-<div class="people" role="group" aria-label="Choose who to ask">
-<button id="askPatient" aria-pressed="true">Patient</button>
-<button id="askFriend" aria-pressed="false">Friend</button>
-<button id="askPartner" aria-pressed="false">Partner</button>
-<button id="askDispatch" aria-pressed="false">Dispatch</button>
-<button id="askFire" aria-pressed="false">Fire crew</button>
-</div>
 <small id="talkContext"></small>
 <div id="talkScroll">
 
@@ -1042,17 +1075,24 @@ body:has(#workspaceDock [data-workspace=home][aria-current=true]) #bagTop.floati
 <section id="historyWorksheet" hidden aria-label="Dedicated patient history worksheet"></section>
 <div id="dialogue" role="log" aria-label="Call communication transcript" tabindex="0"></div>
 <div role="status" id="partnerUpdate"></div><div id="talkTasks" hidden><strong>Assign your partner</strong><p class="muted">Type a task or choose a shortcut, then confirm. One active task at a time. Stretcher setup is in Transport.</p><div id="talkTaskButtons" class="quick-picks"></div><button id="talkManageTask" type="button" hidden>Manage current task</button></div>
-<div id="talkOrder" hidden role="status"><p id="talkOrderText"></p><button id="confirmTalkOrder" type="button" class="primary">Confirm task</button><button id="cancelTalkOrder" type="button">Cancel</button></div><details id="focusHistoryTools"><summary>Assessment notes &amp; optional prompts</summary><div id="focusHistoryTabs" class="focus-tabs" role="group" aria-label="Other focused history notes"><button type="button" data-history-mode="stroke" aria-pressed="false">Stroke history</button><button type="button" data-history-mode="mental" aria-pressed="false">Orientation</button></div>
+<div id="talkOrder" hidden role="status"><p id="talkOrderText"></p><button id="confirmTalkOrder" type="button" class="primary">Confirm task</button><button id="cancelTalkOrder" type="button">Cancel</button></div><details id="talkExtras"><summary>More options</summary><div id="talkAiControls"><button id="talkLocalOnly" type="button" aria-pressed="false">Scripted replies only</button></div><details id="focusHistoryTools"><summary>Assessment notes</summary><div id="focusHistoryTabs" class="focus-tabs" role="group" aria-label="Other focused history notes"><button type="button" data-history-mode="stroke" aria-pressed="false">Stroke history</button><button type="button" data-history-mode="mental" aria-pressed="false">Orientation</button></div>
 <div id="focusHistoryGuide" hidden></div></details>
 <details id="talkQuestionIdeas"><summary>Question ideas (optional)</summary><div id="suggestions"></div></details>
-<div id="voiceControls"><button data-sound aria-pressed="false">Scene audio off</button><button id="repeatVoice" disabled>Replay reply</button></div>
-</div><div id="talkComposer"><p id="historyLatestReply" hidden role="status"></p><div id="talkAiControls" class="row"><small id="talkAiNotice">AI-assisted replies are on. Asking may send unmatched fictional question text and the selected role to AI. Do not enter real patient details or identifiers.</small><button id="talkLocalOnly" type="button" aria-pressed="false">Scripted replies only</button></div>
+<div id="voiceControls"><button data-sound aria-pressed="false">Scene audio off</button><button id="repeatVoice" disabled>Replay reply</button></div></details>
+</div><div id="talkComposer"><p id="historyLatestReply" hidden role="status"></p><div class="people" role="group" aria-label="Choose who to ask">
+<button id="askPatient" aria-pressed="true">Patient</button>
+<button id="askFriend" aria-pressed="false">Friend</button>
+<button id="askPartner" aria-pressed="false">Partner</button>
+<button id="askDispatch" aria-pressed="false">Dispatch</button>
+<button id="askFire" aria-pressed="false">Fire crew</button>
+</div>
+
 <form id="askForm">
-<label id="questionLabel" for="question">Message patient</label><input type="text" id="question" aria-label="Your question" aria-describedby="talkAiNotice talkAiStatus" placeholder="Message in your own words…" maxlength="180" autocomplete="off" required>
+<label id="questionLabel" for="question">Message patient</label><input type="text" id="question" aria-label="Your question" aria-describedby="talkAiNotice talkAiStatus" placeholder="Message patient…" maxlength="180" autocomplete="off" required>
 <button class="primary">Ask</button>
 </form>
 <p id="talkAiStatus" role="status" hidden></p><button id="cancelTalkAi" type="button" hidden>Use local response now</button>
-<small>10 simulated seconds per question. Up to 3 questions separated by question marks. Confirm partner assignments.</small>
+<small id="talkRules">10s per question · Up to 3 questions (separate with ?)</small><small id="talkAiNotice">AI-assisted replies are on. Unmatched questions and selected role may go to AI. Do not enter real patient details.</small>
 </div>
 </dialog>
 <dialog id="transfer" aria-labelledby="transferTitle"><form id="transferForm">

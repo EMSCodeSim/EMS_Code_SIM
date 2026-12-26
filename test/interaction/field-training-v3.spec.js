@@ -1,6 +1,6 @@
 const {test,expect} = require('@playwright/test');
 const {clearSiteStorage} = require('./helpers');
-async function askSuggested(page,topic){await page.locator('#talkQuestionIdeas').evaluate(el=>el.open=true);await page.click('[data-topic='+topic+']');await page.press('#question','Enter');}
+async function askSuggested(page,topic){await page.locator('#talkExtras').evaluate(el=>el.open=true);await page.locator('#talkQuestionIdeas').evaluate(el=>el.open=true);await page.click('[data-topic='+topic+']');await page.press('#question','Enter');}
 
 test('V3 keeps findings hidden and distinguishes oxygenation from breathing effort', async ({page}) => {
   await clearSiteStorage(page);
@@ -457,7 +457,7 @@ test('optional scene audio follows location, pauses for exams and reads only scr
   await page.fill('#question','Any medical conditions?');
   await page.press('#question','Enter');
   await expect.poll(()=>page.evaluate(()=>spoken.at(-1))).toBe('I have asthma.');
-  await page.click('#repeatVoice');
+  await page.locator('#talkExtras').evaluate(el=>el.open=true);await page.click('#repeatVoice');
   expect(await page.evaluate(()=>spoken.filter(t=>t==='I have asthma.').length)).toBe(2);
   expect(await page.evaluate(()=>spoken.join(' '))).not.toContain('Any medical conditions?');
   await page.click('#leaveTalk');
@@ -492,7 +492,7 @@ test('dispatch and interviews work without a speech reader',async ({page})=>{
   await page.click('#action-history');
   await askSuggested(page,'medical');
   await expect(page.locator('#dialogue')).toContainText('I have asthma.');
-  await page.click('#voiceControls [data-sound]');
+  await page.locator('#talkExtras').evaluate(el=>el.open=true);await page.click('#voiceControls [data-sound]');
   await page.click('#leaveTalk');
   await expect(page.locator('#sceneSound')).toHaveAttribute('aria-pressed','false');
 });
@@ -1245,7 +1245,7 @@ test('practice grade survives an AI outage and retry sends only structured evide
   await page.click('[data-area=face]');
   await page.click('#action-primary');
   await page.click('#openTalk');
-  await page.click('#talkLocalOnly');
+  await page.locator('#talkExtras').evaluate(el=>el.open=true);await page.click('#talkLocalOnly');
   await page.fill('#question','PRIVATE TEXT');
   await page.press('#question','Enter');
   await page.click('#leaveTalk');
@@ -1459,7 +1459,7 @@ test('AI fallback is automatic for unmatched fictional questions, supports scrip
   await expect(page.locator('#talkAiStatus')).toContainText('Nothing was sent');
   expect(sent).toHaveLength(3);
   await expect(page.locator('#dialogue')).not.toContainText('example@example.com');
-  await page.click('#talkLocalOnly');
+  await page.locator('#talkExtras').evaluate(el=>el.open=true);await page.click('#talkLocalOnly');
   await expect(page.locator('#talkAiNotice')).toContainText('no conversation AI request');
   await expect(page.locator('#talkLocalOnly')).toHaveAttribute('aria-pressed','true');
   await page.fill('#question','Do you have a long-term illness?');await page.press('#question','Enter');
@@ -1469,7 +1469,7 @@ test('AI fallback is automatic for unmatched fictional questions, supports scrip
   await expect(page.locator('#clock')).toHaveText('+00:50');
   await page.click('#openTalk');
   await expect(page.locator('#talkLocalOnly')).toHaveAttribute('aria-pressed','true');
-  await page.click('#talkLocalOnly');
+  await page.locator('#talkExtras').evaluate(el=>el.open=true);await page.click('#talkLocalOnly');
   await page.fill('#question','Any chronic illness?');await page.press('#question','Enter');
   await expect(page.locator('#cancelTalkAi')).toBeVisible();
   await page.click('#cancelTalkAi');
