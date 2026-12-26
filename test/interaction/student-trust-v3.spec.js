@@ -33,7 +33,7 @@ test('actual focused rechecks earn objective credit, separately record response 
  expect(await page.evaluate(()=>Boolean(review(call)[8][1]))).toBe(false);
  await lungs(page);
  await expect(page.locator('#responsePanel')).toContainText('Repeat assessment recorded');
- await page.click('#dockResponse');await expect(page.locator('#evaluateResponse')).toBeVisible();
+ const responseButton=page.locator('#dockResponse');await expect(responseButton).toBeVisible();const box=await responseButton.boundingBox();expect(box.height).toBeGreaterThanOrEqual(44);expect(box.x+box.width).toBeLessThanOrEqual(390);await responseButton.click();await expect(page.locator('#evaluateResponse')).toBeVisible();
  const before=await page.locator('#clock').innerText();
  await page.selectOption('#evaluateResponse','Improving');await expect(page.locator('#clock')).toHaveText(before);
  expect(await page.evaluate(()=>Boolean(review(call)[8][1]))).toBe(true);
