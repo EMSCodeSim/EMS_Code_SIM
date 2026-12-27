@@ -1071,7 +1071,18 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 #homeExamMap .map-hint{display:block;margin:0 0 4px;text-align:center;font-size:.76rem;color:#b5cad9}
 #homeExamMap #anatomy{width:100%;max-width:min(100%,300px);margin:auto}
 #scene.travel #homeExamMap #anatomy{max-width:100%}
-#careView[data-patient-view=body] :is(#portrait,#watch,#prompt){display:none!important}
+#careView[data-patient-view=body] :is(#portrait,#watch,#prompt,#homeInitialChecks){display:none!important}
+/* Initial assessment stays at the bedside. All controls launch the existing
+   observations or instruments, never record a finding for the student. */
+#homeInitialChecks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 6px}
+#homeInitialChecks button{min-height:44px;padding:4px 5px;font-size:.78rem;line-height:1.15;background:#183648;border-color:#45687c}
+#homeInitialChecks button[data-recorded=true]{border-color:#68b7ac}
+#homeInitialChecks button small{display:block;font-size:.62rem;line-height:1.15;color:#a8c8d5;margin-top:2px}
+#homeVitals button.home-vital{text-align:left;min-height:44px;cursor:pointer}
+#homeVitals button.home-vital:hover,#homeVitals button.home-vital:focus-visible{border-color:#65ebcf;background:#153748}
+#homeVitals button.home-vital:disabled{opacity:.65;cursor:not-allowed}
+#homeVitals .home-vital-label::after{content:' ↗';color:#7cb9c0;font-family:system-ui}
+@media(max-width:355px){#homeInitialChecks button{font-size:.71rem;padding:4px 2px}}
 @media(max-width:739px){
  #careView .patient-view-actions{gap:3px}
  #homeViewSwitch{font-size:.74rem;padding:5px 7px}
@@ -1222,7 +1233,12 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 <div class="split" id="careView">
 <article class="bedside">
 <div class="row"><h2 id="patientTitle" tabindex="-1">Patient contact</h2><div class="patient-view-actions"><button id="homeViewSwitch" type="button" aria-expanded="false" aria-controls="homeExamMap">Body map</button><button id="watch">▶︎ Watch patient</button></div></div>
-<section id="homeReadings" aria-labelledby="homeReadingsTitle"><div class="home-readings-heading"><strong id="homeReadingsTitle">Latest recorded vitals</strong><small>Last measured · not live</small></div><div id="homeVitals" role="group" aria-label="Latest recorded vital signs"></div><div id="homeOtherVitals" hidden></div><button id="homeResponse" type="button" hidden>Reassess response</button></section>
+<section id="homeReadings" aria-labelledby="homeReadingsTitle"><div class="home-readings-heading"><strong id="homeReadingsTitle">Latest recorded vitals</strong><small>Tap to measure · not live</small></div><div id="homeVitals" role="group" aria-label="Latest recorded vital signs"></div><div id="homeOtherVitals" hidden></div><button id="homeResponse" type="button" hidden>Reassess response</button></section>
+<div id="homeInitialChecks" role="group" aria-label="Initial assessment">
+<button type="button" data-home-check="mental" aria-haspopup="dialog">Mental status<small></small></button>
+<button type="button" data-home-check="airway" aria-haspopup="dialog">Airway &amp; breathing<small></small></button>
+<button type="button" data-home-check="circulation" aria-haspopup="dialog">Circulation<small></small></button>
+</div>
 <p id="patientViewNotice" hidden role="status">Patient view updated</p><div id="portrait">
 <video id="clip" playsinline muted preload="auto" aria-label="Patient seated on a park bench"></video>
 <img id="patientStill" alt="">
@@ -1233,7 +1249,7 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 <button data-area="hand">Hand</button>
 </div>
 </div>
-<div id="homeExamMap" hidden aria-label="Full-body patient assessment view"><small class="map-hint">Tap a region to examine the patient.</small></div>
+<div id="homeExamMap" hidden aria-label="Full-body patient assessment view"><small class="map-hint">Detailed exam · tap a body region.</small></div>
 <small id="prompt">Select a body region or use Assess.</small><p id="homeTreatmentEmpty" class="home-empty">No treatment recorded</p>
 <p id="appearance"></p><details id="patientTextAlternative" hidden><summary>Text alternative for patient observation</summary><p id="patientTextCue"></p></details>
 <button id="openExam" aria-haspopup="dialog">Physical exam <span>Body map →</span></button>
