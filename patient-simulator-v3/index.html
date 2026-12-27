@@ -65,16 +65,21 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #watch{font-size:.86rem;padding:6px 10px;background:transparent;color:#80e9da}
 #portrait{position:relative;margin:10px 0 6px;background:#08131e;border-radius:12px}
 #clip{display:block;aspect-ratio:4/3;max-height:none;object-fit:cover;margin:0}
-#regions button{position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);background:transparent;border:none;padding:0;width:46px;height:46px;font-size:0}
-#regions button::before{content:"";position:absolute;inset:15px;border-radius:50%;background:#64f5d3;border:3px solid #092132;box-shadow:0 0 0 2px white,0 0 0 7px #0a223271}
-#regions button::after{content:attr(aria-label);position:absolute;top:50%;transform:translateY(-50%);left:38px;padding:4px 8px;border-radius:7px;font:700 13px system-ui;color:white;background:#061727e8;box-shadow:0 0 0 1px #ffffff88}
-#regions [data-area=face]{--x:49%;--y:13%}
-#regions [data-area=chest]{--x:32%;--y:76%}
-#regions [data-area=arm]{--x:19%;--y:50%}
-#regions [data-area=hand]{--x:46%;--y:60%}
-#regions [data-area=chest]::after{left:auto;right:38px}
-#regions button[aria-pressed=true]::after,#toolbar button[aria-pressed=true]{background:#65ebcf;color:#082335}
-#regions button[aria-pressed=true]::before{background:#ffbd56}
+/* Each initial-assessment photo tag is a single accessible target: both
+   the pin and its label can be tapped. Labels don't expose clinical findings. */
+#regions button{position:absolute;top:var(--y);left:var(--x);transform:translate(-15px,-50%);display:flex;align-items:center;gap:5px;min-height:44px;max-width:125px;background:transparent;border:none;padding:3px 4px;font-size:.76rem;line-height:1.12;text-align:left;touch-action:manipulation}
+#regions button::before{content:"";width:20px;height:20px;flex:0 0 20px;border-radius:50%;background:#64f5d3;border:3px solid #092132;box-shadow:0 0 0 2px white,0 0 0 5px #0a223271;box-sizing:border-box}
+#regions button span{display:block;padding:5px 6px;max-width:96px;border-radius:6px;font-weight:700;color:white;background:#061727f5;box-shadow:0 0 0 1px #ffffff88;overflow-wrap:normal}
+#regions button[data-side=left]{transform:translate(calc(-100% + 15px),-50%);flex-direction:row-reverse;text-align:right}
+#regions button[data-recorded=true]::before{box-shadow:0 0 0 2px #6ce6cf,0 0 0 5px #0a223271}
+#regions button[data-draft=true]::before{background:#ffcc71}
+#regions button:focus-visible span{outline:2px solid #ffcc71;outline-offset:2px}
+#regions button:disabled{opacity:.66}
+#regions [data-home-check=mental]{--x:49%;--y:13%}
+#regions [data-home-check=airway]{--x:46%;--y:67%}
+#regions [data-home-check=circulation]{--x:19%;--y:43%}
+#toolbar button[aria-pressed=true]{background:#65ebcf;color:#082335}
+@media(max-width:355px){#regions button{font-size:.69rem;gap:4px}#regions button span{padding:5px 4px;max-width:88px}}
 #appearance{margin:8px 0 0;font-weight:600}
 #toolbar{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:6px;margin-bottom:14px}
 #toolbar button{padding:9px 3px;font-size:.84rem}
@@ -208,13 +213,11 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #patientStill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none}
 #portrait[data-video-playing=true]:has(#regions[hidden]) #patientStill{display:none}
 #stopPhoto{width:min(100%,310px);border-radius:10px}
-#scene:not(.travel) #portrait[data-pose=slumped] [data-area=face]{--x:22%;--y:11%}
-#scene:not(.travel) #portrait[data-pose=slumped] [data-area=arm]{--x:23%;--y:51%}
-#scene:not(.travel) #portrait:is([data-pose=slumped],[data-pose=calmer]) [data-area=hand]{--x:61%;--y:91%}
-#scene:not(.travel) #portrait:is([data-pose=slumped],[data-pose=calmer]) [data-area=chest]{--x:44%;--y:62%}
-#scene:not(.travel) #portrait:not([data-pose=initial],[data-pose=slumped]) [data-area=face]{--x:51%;--y:13%}
-#scene:not(.travel) #portrait:is([data-pose=slumped],[data-pose=calmer]) [data-area=chest]::after{left:38px;right:auto}
-#scene:not(.travel) #portrait[data-pose=calmer] [data-area=arm]{--x:30%;--y:48%}
+#scene:not(.travel) #portrait[data-pose=slumped] [data-home-check=mental]{--x:22%;--y:13%}
+#scene:not(.travel) #portrait[data-pose=slumped] [data-home-check=airway]{--x:48%;--y:52%}
+#scene:not(.travel) #portrait[data-pose=slumped] [data-home-check=circulation]{--x:24%;--y:83%}
+#scene:not(.travel) #portrait[data-pose=calmer] [data-home-check=circulation]{--x:29%;--y:43%}
+#scene:not(.travel) #portrait:not([data-pose=initial],[data-pose=slumped]) [data-home-check=mental]{--x:51%;--y:13%}
 #courseLog{padding-left:1.4rem}
 #courseLog li{margin:.55rem 0}
 #courseLog strong{display:block}
@@ -294,11 +297,9 @@ input{display:block;width:100%;padding:12px;font-size:16px;margin:10px 0}
 #scene.travel #clip,#scene.travel #watch{display:none}
 #scene.travel #portrait{aspect-ratio:4/3;background:linear-gradient(#102739,#17384b) center/cover}
 
-#scene.travel [data-area=face]{--x:20%;--y:10%}
-#scene.travel [data-area=chest]{--x:36%;--y:42%}
-#scene.travel [data-area=arm]{--x:15%;--y:57%}
-#scene.travel [data-area=hand]{--x:48%;--y:86%}
-#scene.travel #regions [data-area=chest]::after{left:38px;right:auto}
+#scene.travel #regions [data-home-check=mental]{--x:20%;--y:13%}
+#scene.travel #regions [data-home-check=airway]{--x:47%;--y:43%}
+#scene.travel #regions [data-home-check=circulation]{--x:16%;--y:74%}
 #scene.travel #anatomy:not(.fallback){display:grid;grid-template-columns:1fr 1fr;gap:7px;aspect-ratio:auto;background:transparent}
 #scene.travel #anatomy::after{display:none}
 #scene.travel #anatomy button{position:static;transform:none;text-align:left;counter-increment:examZone}
@@ -1071,18 +1072,11 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 #homeExamMap .map-hint{display:block;margin:0 0 4px;text-align:center;font-size:.76rem;color:#b5cad9}
 #homeExamMap #anatomy{width:100%;max-width:min(100%,300px);margin:auto}
 #scene.travel #homeExamMap #anatomy{max-width:100%}
-#careView[data-patient-view=body] :is(#portrait,#watch,#prompt,#homeInitialChecks){display:none!important}
-/* Initial assessment stays at the bedside. All controls launch the existing
-   observations or instruments, never record a finding for the student. */
-#homeInitialChecks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 6px}
-#homeInitialChecks button{min-height:44px;padding:4px 5px;font-size:.78rem;line-height:1.15;background:#183648;border-color:#45687c}
-#homeInitialChecks button[data-recorded=true]{border-color:#68b7ac}
-#homeInitialChecks button small{display:block;font-size:.62rem;line-height:1.15;color:#a8c8d5;margin-top:2px}
+#careView[data-patient-view=body] :is(#portrait,#watch,#prompt){display:none!important}
 #homeVitals button.home-vital{text-align:left;min-height:44px;cursor:pointer}
 #homeVitals button.home-vital:hover,#homeVitals button.home-vital:focus-visible{border-color:#65ebcf;background:#153748}
 #homeVitals button.home-vital:disabled{opacity:.65;cursor:not-allowed}
 #homeVitals .home-vital-label::after{content:' ↗';color:#7cb9c0;font-family:system-ui}
-@media(max-width:355px){#homeInitialChecks button{font-size:.71rem;padding:4px 2px}}
 @media(max-width:739px){
  #careView .patient-view-actions{gap:3px}
  #homeViewSwitch{font-size:.74rem;padding:5px 7px}
@@ -1234,23 +1228,17 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 <article class="bedside">
 <div class="row"><h2 id="patientTitle" tabindex="-1">Patient contact</h2><div class="patient-view-actions"><button id="homeViewSwitch" type="button" aria-expanded="false" aria-controls="homeExamMap">Body map</button><button id="watch">▶︎ Watch patient</button></div></div>
 <section id="homeReadings" aria-labelledby="homeReadingsTitle"><div class="home-readings-heading"><strong id="homeReadingsTitle">Latest recorded vitals</strong><small>Tap to measure · not live</small></div><div id="homeVitals" role="group" aria-label="Latest recorded vital signs"></div><div id="homeOtherVitals" hidden></div><button id="homeResponse" type="button" hidden>Reassess response</button></section>
-<div id="homeInitialChecks" role="group" aria-label="Initial assessment">
-<button type="button" data-home-check="mental" aria-haspopup="dialog">Mental status<small></small></button>
-<button type="button" data-home-check="airway" aria-haspopup="dialog">Airway &amp; breathing<small></small></button>
-<button type="button" data-home-check="circulation" aria-haspopup="dialog">Circulation<small></small></button>
-</div>
 <p id="patientViewNotice" hidden role="status">Patient view updated</p><div id="portrait">
 <video id="clip" playsinline muted preload="auto" aria-label="Patient seated on a park bench"></video>
 <img id="patientStill" alt="">
-<div id="regions" role="group" aria-label="Examine a body region">
-<button data-area="face">Face</button>
-<button data-area="chest">Chest</button>
-<button data-area="arm">Arm</button>
-<button data-area="hand">Hand</button>
+<div id="regions" role="group" aria-label="Initial assessment on the patient photo">
+<button type="button" data-home-check="mental" aria-haspopup="dialog"><span>Mental status</span></button>
+<button type="button" data-home-check="airway" data-side="left" aria-haspopup="dialog"><span>Airway &amp; breathing</span></button>
+<button type="button" data-home-check="circulation" aria-haspopup="dialog"><span>Circulation</span></button>
 </div>
 </div>
 <div id="homeExamMap" hidden aria-label="Full-body patient assessment view"><small class="map-hint">Detailed exam · tap a body region.</small></div>
-<small id="prompt">Select a body region or use Assess.</small><p id="homeTreatmentEmpty" class="home-empty">No treatment recorded</p>
+<small id="prompt">Tap the patient to assess.</small><p id="homeTreatmentEmpty" class="home-empty">No treatment recorded</p>
 <p id="appearance"></p><details id="patientTextAlternative" hidden><summary>Text alternative for patient observation</summary><p id="patientTextCue"></p></details>
 <button id="openExam" aria-haspopup="dialog">Physical exam <span>Body map →</span></button>
 <button id="openFocusedAssessment" aria-haspopup="dialog">Focused assessments <span>History · Neuro · Mental status →</span></button>

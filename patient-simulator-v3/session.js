@@ -153,7 +153,7 @@ const bedsideBreathing=makeBreathingCue(byId('portrait'),condition(call));
 const bedsideTreatment=item(byId('portrait').parentElement,'div','');bedsideTreatment.id='bedsideTreatment';byId('portrait').after(bedsideTreatment);bedsideTreatment.hidden=true;
 const clip = byId('clip');
 const watch = byId('watch');
-const examPrompt = 'Select a body region or use Assess.';
+const examPrompt = 'Tap the patient to assess.';
 // One bounded attempt per opening, shared across patient and assessment views.
 // A blocked clip stays on its animated fallback for this call until a learner
 // deliberately retries. Successful compatible formats are reused across views.

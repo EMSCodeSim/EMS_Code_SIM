@@ -61,7 +61,8 @@ function syncHomeAssessment(locked){
   const draft=key!=='mental'&&fieldPending.has(key);
   button.disabled=locked;button.dataset.recorded=String(Boolean(last));
   const caption=draft?'Resume draft':last?'Recorded +'+stamp(last.documentedAt??last.time):key==='mental'?'Responsiveness':key==='airway'?'Observe +5s':'Inspect +5s';
-  if(button.querySelector('small').textContent!==caption)button.querySelector('small').textContent=caption;
+  button.dataset.draft=String(Boolean(draft));
+  button.title=caption;button.setAttribute('aria-label',button.textContent.trim()+' · '+caption);
  }
  for(const button of document.querySelectorAll('[data-home-tool]')){
   const busy=Boolean(byId('action-'+button.dataset.homeTool)?.disabled);
