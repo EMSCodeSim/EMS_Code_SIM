@@ -25,17 +25,42 @@ const partnerTasks = {
   als: ['Request ALS support',10]
 };
 
-function delegate(call,key) {
-  if (call.bvm || call.stopped || call.finished || call.pending || !Object.hasOwn(partnerTasks,key) || Object.hasOwn(call.started,key)) return;
-  const task = {key,assigned:call.time,due:call.time+partnerTasks[key][1]};
-  call.assignments.push(task);
-  call.pending = task;
+// A confirmed list is sequential: there is only one partner, and only the
+// currently active task can complete. No task is credited when merely queued.
+function delegatedKey(call,key){
+  return call.pending?.key===key||(call.partnerQueue||[]).some(task=>task.key===key);
+}
+function startNextPartnerTask(call){
+  const task=(call.partnerQueue||[]).shift();
+  if(!task)return null;
+  task.began=call.time;task.due=call.time+partnerTasks[task.key][1];
+  call.pending=task;
   return task;
 }
-
+function delegateTasks(call,orders){
+  if(call.bvm||call.stopped||call.finished||call.pending||!orders.length||
+    new Set(orders.map(order=>order.key)).size!==orders.length||
+    orders.some(order=>!Object.hasOwn(partnerTasks,order.key)||Object.hasOwn(call.started,order.key)))return;
+  let due=call.time;
+  const tasks=orders.map(order=>{
+    due+=partnerTasks[order.key][1];
+    const task={key:order.key,assigned:call.time,due};
+    if(order.plan)task.plan=order.plan;
+    return task;
+  });
+  call.assignments.push(...tasks);
+  call.partnerQueue=tasks.slice();
+  startNextPartnerTask(call);
+  return tasks;
+}
+function delegate(call,key) {
+  return delegateTasks(call,[{key}])?.[0];
+}
 function cancelTask(call) {
   if (!call.pending || call.finished) return;
   call.pending.canceled = call.time;
+  for(const task of call.partnerQueue||[])task.canceled=call.time;
+  call.partnerQueue=[];
   call.pending = null;
 }
 
@@ -43,14 +68,15 @@ function advance(call,until) {
   if (call.bvm || call.stopped || call.finished) return false;
   const stop = arrestTime(call,until);
   until = Math.min(until,stop);
-  const task = call.pending;
-  if (task && task.due <= until && task.due < stop) {
+  while (call.pending && call.pending.due <= until && call.pending.due < stop) {
+    const task=call.pending;
     call.time = task.due;
     call.pending = null;
     if (task.key === 'als' || task.key === 'oxygen') call.started[task.key] = call.time;
     task.result = {key:task.key,time:call.time,partner:true,...condition(call)};
     if (task.plan) task.result.plan = task.plan;
     call.events.push(task.result);
+    startNextPartnerTask(call);
   }
   call.time = until;
   if (until === stop) {
@@ -64,7 +90,7 @@ function advance(call,until) {
 }
 
 function newCall(reactiveVariant) {
-  return { time: 0, events: [], assignments: [], pending: null, started: {}, finished: false, reactiveVariant:typeof reactiveCases!=='undefined'&&Object.hasOwn(reactiveCases,reactiveVariant)?reactiveVariant:null };
+  return { time: 0, events: [], assignments: [], pending: null, partnerQueue: [], started: {}, finished: false, reactiveVariant:typeof reactiveCases!=='undefined'&&Object.hasOwn(reactiveCases,reactiveVariant)?reactiveVariant:null };
 }
 
 // Accelerated scenario pacing, in simulated seconds. These are authored
@@ -141,7 +167,7 @@ function condition(call) {
 
 function act(call, key) {
   if (call.bvm || call.stopped || call.finished || !Object.hasOwn(actions,key) || Object.hasOwn(call.started,key)) return;
-  if (call.pending?.key === key) return;
+  if (delegatedKey(call,key)) return;
   if (key === 'bronchodilator' && condition(call).failing) return;
   const start=call.time,startCount=call.events.length,startSequence=call.documentationSequence||0;
   if (!advance(call,call.time + actions[key][1])) return;
@@ -176,11 +202,17 @@ function review(call) {
     if (event.topic) topics.add(event.topic);
     return topics.has('medical') && topics.has('rescue');
   });
+  // Keep the original combined monitor objective and score weight; explain
+  // individual baseline findings truthfully, including a manual pulse.
+  const before=Math.min(call.started.oxygen??Infinity,call.started.bronchodilator??Infinity);
+  const baselineEvent=call.events.find(e=>e.key==='monitor'&&e.time<before);
+  const readings=typeof observedFindings==='function'?observedFindings(call.events):[];
+  const baseline=typeof baselineVitalEvidence==='function'?baselineVitalEvidence(readings,before):null;
+  const baselineLabel='Baseline pulse and oxygen saturation'+(!baselineEvent&&baseline&&(baseline.pulse||baseline.spo2)?' set incomplete ('+(baseline.pulse?'pulse recorded':'pulse not recorded')+'; '+(baseline.spo2?'SpO₂ recorded':'SpO₂ not recorded')+')':'');
+  const baselineHint=(typeof baselineVitalDescription==='function'?baselineVitalDescription(readings,before)+' ':'')+'Discuss what baseline information was available without delaying urgent care.';
   return [
     ['Initial ABC check',first('primary') || independent,'Review immediate threats and describe respiratory effort.'],
-    ['Baseline pulse and oxygen saturation',call.events.find(e => e.key === 'monitor' &&
-      e.time < Math.min(call.started.oxygen ?? Infinity,call.started.bronchodilator ?? Infinity)),
-      'Discuss what baseline information was available without delaying urgent care.'],
+    [baselineLabel,baselineEvent,baselineHint],
     ['Lung assessment',first('lungs'),'Compare air entry on both sides.'],
     ['History and prior inhaler use',history,'Review prior attempts and response with the crew.'],
     ['Oxygen support',first('oxygen') || call.events.find(e=>e.bvmOxygen),'Discuss hypoxemia and oxygen targets under local protocol.'],

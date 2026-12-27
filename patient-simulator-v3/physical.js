@@ -210,7 +210,7 @@ function respiratoryExam(check,sample) {
   screen.height = 240;
   screen.setAttribute('aria-label','Close view of simulated chest movement');
   const ctx = screen.getContext('2d');
-  const mode=item(examTask,'small','Animated chest view • simulated movement');mode.id='respVisualMode';
+  const mode=item(examTask,'small','Animated chest view • count each rise');mode.id='respVisualMode';
   const clock = item(examTask,'strong','00:00 / 00:30');
   clock.id = 'respClock';
   const start = item(examTask,'button','Start counting');
@@ -218,9 +218,15 @@ function respiratoryExam(check,sample) {
   // The schematic is instantly available, even if the footage asset fails.
   // If the real chest sprite arrives before Start, prefer it; never switch
   // sources mid-count. The sampled rate and source are frozen for the count.
-  let sheet,last=-1,decoded=false,counting=false;
+  let sheet,last=-1,decoded=false,useFootage=false,counting=false;
+  const switchView=item(examTask,'button','Use animated chest view');switchView.type='button';switchView.id='respSwitchVisual';switchView.hidden=true;
+  switchView.onclick=()=>{
+    if(counting||!decoded)return;
+    useFootage=!useFootage;last=-1;mode.textContent=useFootage?'Patient chest footage • count each rise':'Animated chest view • count each rise';
+    switchView.textContent=useFootage?'Use animated chest view':'Use patient chest footage';paint(0);
+  };
   function paint(elapsed){
-    if(decoded){
+    if(useFootage){
       const frame=breathFrame(elapsed,sample.rr,sample.failing);
       if(last!==frame){ctx.drawImage(sheet,(frame%6)*360,Math.floor(frame/6)*240,360,240,0,0,360,240);last=frame;}
     }else paintBreathingDiagram(screen,sample,elapsed);
@@ -230,7 +236,9 @@ function respiratoryExam(check,sample) {
     sheet=new Image();
     sheet.onload=()=>{
       if(counting||!screen.isConnected||!physical.open||sheet.naturalWidth!==2160||sheet.naturalHeight!==1440)return;
-      decoded=true;mode.textContent='Patient chest footage • paced to the current observation';paint(0);
+      decoded=true;useFootage=!videoWasBlocked('/vitals/assets/asthma-'+view+'.mp4');
+      mode.textContent=useFootage?'Patient chest footage • count each rise':'Animated chest view • count each rise';
+      switchView.hidden=false;switchView.textContent=useFootage?'Use animated chest view':'Use patient chest footage';paint(0);
     };
     sheet.onerror=()=>{if(!counting&&screen.isConnected&&physical.open)mode.textContent='Animated chest view • footage unavailable';};
     sheet.src='breathing/'+view+'.webp';
@@ -238,7 +246,7 @@ function respiratoryExam(check,sample) {
 
   function response() {
     clock.textContent = '00:30 • Observation complete';
-    start.hidden = true;
+    start.hidden = true;switchView.hidden=true;
     screen.hidden = true;mode.hidden=true;
     const answer = item(examTask,'input','');
     answer.id = 'examAnswer';
@@ -261,15 +269,16 @@ function respiratoryExam(check,sample) {
     const save = item(examTask,'button','Record finding');
     save.id = 'saveExam';
     save.disabled = true;
-    let rateOnly=false;
+    let rateOnly=Boolean(prior);
     const validate=()=>{save.disabled=!(answer.validity.valid&&(rateOnly||Boolean(rhythm.value&&effort.value)));};
     if(prior){
       const earlier=item(examTask,'div','');earlier.className='prior-breathing';earlier.setAttribute('aria-label','Earlier recorded breathing observation');
       item(earlier,'strong','Already recorded • +'+stamp(prior.time));
       item(earlier,'p',prior.fieldFindings.breathing);
-      const choice=item(earlier,'button','Record rate only');choice.type='button';choice.id='respRateOnly';choice.setAttribute('aria-pressed','false');
-      const status=item(earlier,'small','Select rate only, or document new effort and rhythm below.');status.setAttribute('role','status');
-      choice.onclick=()=>{rateOnly=!rateOnly;choice.setAttribute('aria-pressed',String(rateOnly));status.textContent=rateOnly?'Rate only selected. Your earlier observation stays unchanged.':'Document fresh effort and rhythm below.';rhythm.disabled=effort.disabled=rateOnly;rhythm.hidden=effort.hidden=rateOnly;validate();};
+      const choice=item(earlier,'button','Update effort and rhythm');choice.type='button';choice.id='respRateOnly';choice.setAttribute('aria-expanded','false');
+      const status=item(earlier,'small','Record the rate only, or update effort and rhythm if they changed.');status.setAttribute('role','status');
+      const sync=()=>{choice.setAttribute('aria-expanded',String(!rateOnly));choice.textContent=rateOnly?'Update effort and rhythm':'Keep earlier observation';status.textContent=rateOnly?'Record the rate only, or update effort and rhythm if they changed.':'Choose fresh effort and rhythm below.';rhythm.disabled=effort.disabled=rateOnly;rhythm.hidden=effort.hidden=rateOnly;validate();};
+      choice.onclick=()=>{rateOnly=!rateOnly;sync();};sync();
       examTask.insertBefore(earlier,rhythm);
     }
     for (const input of [answer,rhythm,effort]) input.oninput = validate;
@@ -277,7 +286,8 @@ function respiratoryExam(check,sample) {
     answer.focus();
   }
   start.onclick = ()=>{
-    start.disabled = true;counting=true;
+    start.disabled = true;counting=true;switchView.hidden=true;
+    screen.scrollIntoView({block:'nearest'});
     const t = performance.now();
     function tick() {
       if (!physical.open || !screen.isConnected) return;

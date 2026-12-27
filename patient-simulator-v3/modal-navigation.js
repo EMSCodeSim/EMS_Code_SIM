@@ -6,10 +6,10 @@ const modalWorkspaceIds=['fieldAssessment','focusAssessment','physical','instrum
 let workspaceSwitching=false;
 const modalWorkspaceDocks=new Map();
 const modalTargets=[
+ ['home','Home','[data-workspace=home]'],
  ['assess','Assess','[data-workspace=assess]'],
  ['talk','Talk','#openTalk'],
  ['bag','Equipment','[data-workspace=bag]'],
- ['home','Home','[data-workspace=home]'],
  ['transport','Transport','[data-workspace=transport]'],
  ['chart','Chart','[data-workspace=chart]']
 ];
@@ -22,12 +22,12 @@ function modalArea(dialog){
  return document.querySelector('#workspaceDock [aria-current=true]')?.dataset.workspace||'assess';
 }
 function syncModalDocks(){
- const blocked=workspaceSwitching||call.finished||call.stopped||Boolean(call.bvm)||Boolean(aiPending);
+ const blocked=workspaceSwitching||call.finished||call.stopped||Boolean(call.bvm);
  for(const [dialog,nav] of modalWorkspaceDocks){
   if(!dialog.open)continue;
   nav.querySelector('.modal-dock-clock').textContent='+'+stamp(call.time);
   const message=nav.querySelector('.modal-dock-message');
-  message.textContent=aiPending?'Wait for the reply or choose Use local response now.':call.bvm||call.stopped?'Return to ventilation or emergency care.':['instrument','pulseDialog','physical','therapy','transfer','equipmentReviewDialog','bagItemDialog','aedPracticeDialog'].includes(dialog.id)?'Switching cancels unfinished tool work; recorded findings stay.':dialog.id==='interview'?'':'Switch care screens without advancing the call.';
+  message.textContent=aiPending?'A reply is pending; continue care.':call.bvm||call.stopped?'Return to ventilation or emergency care.':['instrument','pulseDialog','physical','therapy','transfer','equipmentReviewDialog','bagItemDialog','aedPracticeDialog'].includes(dialog.id)?'Switching cancels unfinished tool work; recorded findings stay.':dialog.id==='interview'?'':'Switch care screens without advancing the call.';
   for(const b of nav.querySelectorAll('button')){
     b.disabled=blocked;
     if(b.dataset.modalDestination==='response')b.hidden=byId('dockResponse').hidden;
@@ -45,7 +45,7 @@ function syncModalDocks(){
  }
 }
 async function switchModalWorkspace(target,event){
- if(workspaceSwitching||call.finished||call.stopped||call.bvm||aiPending)return;
+ if(workspaceSwitching||call.finished||call.stopped||call.bvm)return;
  const source=event.currentTarget.closest('dialog');
  if(!source?.open)return;
  // The selected direct assessment/Talk tab stays in its current mode.

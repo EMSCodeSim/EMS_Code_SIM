@@ -117,7 +117,10 @@ function approachPatient() {
   byId('scene').hidden = false;
   show({time:call.time,...condition(call)},first ? 'Patient contact at the park bench.' : 'Returned to patient care.');
   // Keep playback in the Approach patient tap for inline mobile video.
-  if (first) playPatient(true);
+  if (first) {
+    if(matchMedia('(max-width:739px)').matches)byId('chartDetails').open=false;
+    playPatient(true);
+  }
   byId('locationLabel').tabIndex = -1;
   byId('locationLabel').focus();
   window.scrollTo(0,0);

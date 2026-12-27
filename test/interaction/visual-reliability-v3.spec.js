@@ -37,7 +37,7 @@ test('treatment illustration shows only completed device setup and persists in o
  await start(page);
  await expect(page.locator('#bedsideTreatment')).toBeHidden();
  await page.click('[data-workspace=bag]');await page.click('#action-oxygen');await page.check('input[value=mask]');await page.click('#nextTherapy');
- await page.click('#prepareDevice');await page.click('#prepareDevice');
+ await page.check('input[value=prepare]');
  await expect(page.locator('#bedsideTreatment')).toBeHidden();
  await page.check('#therapySettingsUnknown');await page.check('input[value=order]');await page.click('#nextTherapy');
  await expect(page.locator('#bedsideTreatment [data-device=mask]')).toBeVisible();
@@ -65,4 +65,86 @@ test('dispatch button visibly acknowledges playback, can stop, and reports unava
  await page.click('#playDispatch');await expect(page.locator('#dispatchPlaybackStatus')).toContainText('stopped');
  await page.click('#playDispatch');await page.clock.fastForward(4000);
  await expect(page.locator('#dispatchPlaybackStatus')).toContainText('unavailable');await expect(page.locator('#playDispatch')).toHaveText('Play radio dispatch');
+});
+
+test('failed contact clip uses its immediate fallback in later assessment without another automatic video attempt',async({page})=>{
+ let requests=0;
+ await page.route(/\/vitals\/assets\/asthma-.*\.(mp4|webm)/,r=>{requests++;return r.abort();});
+ await start(page);
+ await expect(page.locator('#watch')).toContainText('Retry video');
+ await expect(page.locator('#portrait .breathing-cue canvas')).toBeVisible();
+ const prior=requests;
+ await page.click('[data-workspace=assess]');await page.click('[data-field-part=airway]');
+ await expect(page.locator('#fieldObservationRows .breathing-cue canvas')).toBeVisible();
+ const retry=page.getByRole('button',{name:'Retry video',exact:true});await expect(retry).toBeVisible();
+ expect(requests).toBe(prior);
+ await expect(page.locator('#fieldObservationRows video')).toBeHidden();
+ await retry.click();
+ await expect.poll(()=>requests).toBeGreaterThan(prior);
+ await expect(retry).toBeVisible();
+ await expect(page.locator('#fieldObservationRows .breathing-cue canvas')).toBeVisible();
+ await expect(page.locator('#clock')).toHaveText('+00:05');
+});
+
+test('stalled assessment video returns control within one 2.5-second budget',async({page})=>{
+ await start(page);
+ // Let contact footage work normally; simulate a focused video that
+ // never presents even its first frame, including on a codec retry.
+ await page.evaluate(()=>{
+   const play=HTMLMediaElement.prototype.play;window.focusedAttempts=0;
+   HTMLMediaElement.prototype.play=function(){if(this.tagName==='VIDEO'&&this.id!=='clip'){window.focusedAttempts++;return new Promise(()=>{});}return play.call(this);};
+ });
+ await page.clock.install();
+ await page.click('[data-workspace=assess]');await page.click('[data-field-part=airway]');
+ await expect(page.locator('#fieldObservationRows .breathing-cue canvas')).toBeVisible();
+ await page.clock.fastForward(2700);
+ await expect(page.getByRole('button',{name:'Retry video',exact:true})).toBeVisible();
+ await expect(page.locator('#fieldObservationRows video')).toBeHidden();
+ expect(await page.evaluate(()=>window.focusedAttempts)).toBe(1);
+ await expect(page.locator('#clock')).toHaveText('+00:05');
+});
+
+test('fallback chest rises and count pulses use countable visual cycles without exposing numeric answers',async({page})=>{
+ await page.route(/\/vitals\/assets\/asthma-.*\.(mp4|webm)/,r=>r.abort());
+ await page.route('**/breathing/*.webp',r=>r.abort());
+ await start(page);
+ // Verify the actual painted contour reaches one peak per sampled breath,
+ // including on small displays, rather than a static or irregular still.
+ const cycles=await page.evaluate(()=>{
+   const canvas=document.createElement('canvas');canvas.width=360;canvas.height=180;
+   const ctx=canvas.getContext('2d');
+   const state=condition(call);
+   const contour=()=>{
+     const data=ctx.getImageData(180,45,1,65).data;
+     for(let y=0;y<65;y++){const i=y*4;if(data[i]<130&&data[i+1]>180&&data[i+2]>160)return y;}
+     throw Error('Chest contour not rendered');
+   };
+   paintBreathingDiagram(canvas,state,0);
+   const baseline=contour();let wasHigh=false,peaks=0;
+   for(let t=0;t<30000;t+=20){
+     paintBreathingDiagram(canvas,state,t);
+     const high=contour()<baseline-4;
+     if(high&&!wasHigh)peaks++;
+     wasHigh=high;
+   }
+   return {peaks,rate:state.rr};
+ });
+ expect(Math.abs(cycles.peaks-cycles.rate/2)).toBeLessThanOrEqual(1);
+ await page.click('[data-workspace=assess]');
+ await page.locator('[data-assessment-launch=radial]').click();
+ await page.clock.install();
+ await page.evaluate(()=>{
+   const beat=document.getElementById('beat');window.visualPulses=0;
+   new MutationObserver(()=>{if(beat.classList.contains('on'))window.visualPulses++;}).observe(beat,{attributes:true,attributeFilter:['class']});
+ });
+ await page.click('#count');
+ await expect(page.locator('#estimate')).toBeDisabled();
+ await expect(page.locator('#estimate')).toHaveValue('');
+ await page.clock.runFor(15016);
+ const count=await page.evaluate(()=>({peaks:window.visualPulses,sample}));
+ expect(Math.abs(count.peaks-count.sample/4)).toBeLessThanOrEqual(1);
+ await expect(page.locator('#estimate')).toHaveValue('');
+ await page.fill('#estimate',String(count.peaks*4));
+ await page.getByRole('button',{name:'Regular',exact:true}).click();await page.click('#save');
+ expect(await page.evaluate(()=>call.events.find(e=>e.key==='radial').sample)).toBe(count.sample);
 });

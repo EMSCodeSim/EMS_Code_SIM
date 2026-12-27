@@ -133,6 +133,7 @@ test('manual cuff and capnography share one timeline, cancel leaves no result', 
   await expect(page.locator('#finding')).toContainText('140/84');
   await expect(page.locator('#clock')).toHaveText('+01:00');
   await page.click('[data-area=bag]');
+  await page.click('[data-bag-category=assessment]');
   await page.click('#action-capno');
   await page.click('#attach');
   await expect(page.locator('#record')).toBeDisabled();
@@ -163,6 +164,7 @@ test('V3 patient regions and equipment share actions and never advance time on n
     const choice=page.locator('[data-area='+area+']');
     expect((await choice.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await choice.click();
+    if(area==='bag')await page.click('#bagFullToggle');
     await expect(choice).toHaveAttribute('aria-pressed','true');
     await expect(page.locator('#controls button[id^=action-]:visible')).toHaveCount(keys.length);
     for (const key of keys) await expect(page.locator('#action-'+key)).toBeVisible();
@@ -502,11 +504,10 @@ async function prepare(page,device,partner=false) {
   if (product) await page.check('input[value='+product+']');
   await page.check('input[value='+device+']');
   await page.click('#nextTherapy');
-  if (partner) {await page.check('input[value=brief]');await page.click('#nextTherapy');}
+  if (partner) {await page.check('input[value=brief]');}
   else {
     await expect(page.locator('#nextTherapy')).toBeDisabled();
-    await page.click('#prepareDevice');
-    await page.click('#prepareDevice');
+    await page.check('input[value=prepare]');
   }
   if (product) await page.check('input[value=verify]');
   await page.check('#therapySettingsUnknown');await page.check('input[value=order]');
@@ -527,9 +528,8 @@ test('device mismatch and cancel cannot administer medication; repeat assessment
   await expect(page.locator('#prepError')).toContainText('do not match');
   await page.check('input[value=inhaler]');
   await page.click('#nextTherapy');
-  await page.click('#prepareDevice');
-  await page.click('#prepareDevice');
-  await page.click('#nextTherapy');
+  await page.check('input[value=prepare]');
+  await expect(page.locator('#nextTherapy')).toBeDisabled();
   await expect(page.locator('#therapy')).toBeVisible();
   await page.click('#cancelTherapy');
   await expect(page.locator('#clock')).toHaveText('+00:00');
@@ -1013,14 +1013,13 @@ test('chest footage failure leaves countable simulated movement without charging
   await expect(page.locator('#clock')).toHaveText('+00:00');
 });
 
-test('a stalled opening video retries once then returns control with clock unchanged',async({page})=>{
+test('a stalled opening video falls back in one bounded attempt with clock unchanged',async({page})=>{
   await clearSiteStorage(page);await page.goto('/patient-simulator-v3/?mode=learning');
   await page.evaluate(()=>{const v=document.getElementById('clip');window.stalledAttempts=0;v.play=()=>{window.stalledAttempts++;return new Promise(()=>{});};});
   await page.clock.install();
   await page.click('#arrive');await page.click('#contactNow');
-  await page.clock.fastForward(6100);
-  await expect.poll(()=>page.evaluate(()=>window.stalledAttempts)).toBe(2);
-  await page.clock.fastForward(6100);
+  await page.clock.fastForward(2700);
+  await expect.poll(()=>page.evaluate(()=>window.stalledAttempts)).toBe(1);
   await expect(page.locator('#regions [data-area=face]')).toBeVisible();
   await expect(page.locator('#watch')).toContainText('Retry video');
   await expect(page.locator('#clock')).toHaveText('+00:00');

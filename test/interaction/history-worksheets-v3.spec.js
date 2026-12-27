@@ -52,13 +52,16 @@ for(const snapshotFirst of [true,false]){
    await expect(row(page,'Q').locator('.worksheet-state')).toHaveText('Partial');
    await expect(row(page,'S').locator('.worksheet-state')).toHaveText('Unknown');
    await expect(row(page,'T').locator('.worksheet-state')).toHaveText('Unknown');
-   await expect(page.locator('#historyWorksheet .worksheet-progress')).toContainText('1 of 6');
+   await expect(page.locator('#historyWorksheet .worksheet-progress')).toContainText('0 of 6 recorded · 1 partial');
+   await expect(page.locator('[data-history-mode=opqrst]')).toContainText('0/6 recorded · 1 partial');
+   await expect(page.locator('#historyWorksheet progress')).toHaveJSProperty('value',0);
   }else await expect(row(page,'T').locator('.worksheet-state')).toHaveText('Partial');
   await say(page,snapshotFirst?onset:snapshot);
   await expect(row(page,'Q').locator('.worksheet-state')).toHaveText('Partial');
   await expect(row(page,'S').locator('.worksheet-state')).toHaveText('Unknown');
   await expect(row(page,'T').locator('.worksheet-state')).toHaveText('Partial');
   await expect(row(page,'T').locator('.worksheet-group').nth(1)).toContainText('Not established');
+  await expect(page.locator('#historyWorksheet .worksheet-progress')).toContainText('1 of 6 recorded · 2 partial');
   await expect(row(page,'T')).toContainText('20 minutes');
   await expect(row(page,'T')).not.toContainText('It’s hard to breathe');
   await say(page,'How severe is your breathing?');
@@ -89,6 +92,8 @@ test('medication usage cannot establish a name; clarification obtains name witho
  await say(page,"What is it called?");
  await expect(row(page,'M').locator('.worksheet-state')).toHaveText('Recorded');
  await expect(row(page,'M').locator('.worksheet-group').first()).toContainText('albuterol inhaler');
+ await expect(row(page,'M').locator('.worksheet-note')).toContainText('Medication name documented');
+ await expect(row(page,'M').locator('.worksheet-note')).not.toContainText('does not establish');
  await expect(row(page,'M')).not.toContainText('Jordan Hale');
  await say(page,"What's the name of your inhaler?");
  await expect(row(page,'M').locator('.worksheet-group').first().locator('p')).toHaveCount(1);

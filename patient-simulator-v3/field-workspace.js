@@ -59,7 +59,7 @@ function updateWorkspace(){
   for(const b of dock.querySelectorAll('[data-workspace]'))b.disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);
   if(typeof syncQuickEquipment==='function')syncQuickEquipment();byId('openTalk').disabled=false;byId('backToPatient').disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);byId('dockResponse').disabled=byId('backToPatient').disabled;syncPatientViewNotice();if(typeof syncHomeActions==='function')syncHomeActions();
 }
-byId('jumpToWorkspace').onclick=()=>dock.querySelector('[data-workspace=assess]').focus();
+byId('jumpToWorkspace').onclick=()=>dock.querySelector('[data-workspace=home]').focus();
 for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=event=>{
   if(call.finished||call.bvm?.inhale)return;
   const target=button.dataset.workspace;
@@ -135,33 +135,59 @@ function renderObservationMedia(card,event,autoplay){
   const visual=item(card,'div','');visual.className='observation-visual';
   const stage=item(visual,'div','');stage.className='observation-media-stage';
   const photo=item(stage,'img','');photo.src=event.fieldVisual.photo;photo.alt='Simulated patient at the time of this observation';
-  const seen=()=>acknowledgePatientView(event.fieldVisual,event.time);photo.addEventListener('load',()=>{if(!photo.hidden)seen();});
+  const seen=()=>acknowledgePatientView(event.fieldVisual,event.time);
+  photo.addEventListener('load',()=>{stage.classList.remove('photo-unavailable');if(!photo.hidden)seen();});
+  photo.addEventListener('error',()=>stage.classList.add('photo-unavailable'));
   const fallback=event.fieldPart==='circulation'?null:makeBreathingCue(stage,event);
   const treatment=item(card,'div','');renderTreatmentView(treatment,event.time);
   if(event.fieldVisual.video&&event.fieldPart!=='circulation'){
     const v=item(stage,'video','');v.controls=true;v.muted=true;v.playsInline=true;v.preload='metadata';v.poster=photo.src;v.classList.add('awaiting-frame');v.setAttribute('aria-label','Patient observation video');fieldMedia=v;
     const status=item(visual,'small','');status.setAttribute('role','status');const retry=item(visual,'button','Retry video');retry.type='button';retry.hidden=true;
     const still=item(visual,'button','Use patient still');still.type='button';still.hidden=true;
-    let generation=0;
-    const showStill=(message,button='Retry video')=>{if(fieldMedia!==v)return;generation++;clearTimeout(fieldMediaTimer);v.pause();v.hidden=true;photo.hidden=false;if(fallback)fallback.node.hidden=false;still.hidden=true;retry.hidden=false;retry.textContent=button;status.textContent=message;if(photo.complete&&photo.naturalWidth)seen();};
-    let alternate=false;
-    const failed=()=>{
+    let generation=0,session=null;
+    const showStill=(message,button='Retry video')=>{
       if(fieldMedia!==v)return;
-      if(!alternate){alternate=true;start(true);return;}
-      showStill('Video unavailable. Observe the still and simulated chest movement, or use the text alternative.');
+      generation++;session=null;clearTimeout(fieldMediaTimer);v.pause();v.hidden=true;
+      photo.hidden=false;if(fallback)fallback.node.hidden=false;still.hidden=true;retry.hidden=false;retry.textContent=button;status.textContent=message;
+      // The animated chart is the current simulated observation. Allow the
+      // student to proceed even when the photo itself was unavailable.
+      if((photo.complete&&photo.naturalWidth)||fallback)seen();
     };
-    const start=reload=>{
-      if(fieldMedia!==v)return;const id=++generation;clearTimeout(fieldMediaTimer);v.hidden=false;v.classList.add('awaiting-frame');photo.hidden=false;if(fallback)fallback.node.hidden=false;retry.hidden=true;still.hidden=true;status.textContent='Loading video… simulated chest movement available.';
-      v.src=event.fieldVisual.video.replace(/\.mp4$/,alternate?'.webm':'.mp4')+(reload?'?retry='+Date.now():'');v.load();
-      const frame=()=>{if(fieldMedia!==v||generation!==id||v.paused||v.readyState<2)return;v.classList.remove('awaiting-frame');photo.hidden=true;if(fallback)fallback.node.hidden=true;still.hidden=false;status.textContent='';clearTimeout(fieldMediaTimer);seen();};
-      v.onplaying=()=>{if(typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(frame);};
-      v.ontimeupdate=()=>{if(typeof v.requestVideoFrameCallback!=='function'&&v.currentTime>0)frame();};
-      if(autoplay||reload){fieldMediaTimer=setTimeout(()=>{if(fieldMedia===v&&generation===id&&v.classList.contains('awaiting-frame'))failed();},3500);
-        v.play().catch(e=>{if(generation!==id)return;if(e?.name==='NotAllowedError')showStill('Tap Play to watch the patient.','Play video');else failed();});}
-      else showStill('Tap Play to watch the patient.','Play video');
+    const failed=(id,reason)=>{
+      if(fieldMedia!==v||generation!==id||!session)return;
+      if(!session.revealed&&reason!=='timeout'&&reason!=='NotAllowedError'&&session.index+1<session.sources.length&&performance.now()+150<session.deadline){
+        session.index++;attempt(true);return;
+      }
+      if(reason!=='NotAllowedError')rememberVideoResult(event.fieldVisual.video,false);
+      showStill(reason==='NotAllowedError'?'Watch simulated chest movement or tap Play video.':'Video unavailable. Observe the simulated chest movement or use the text alternative.',reason==='NotAllowedError'?'Play video':'Retry video');
     };
-    v.onerror=failed;retry.onclick=()=>{alternate=false;start(true);};still.onclick=()=>showStill('Current patient still with simulated chest movement. Choose Play video for footage.','Play video');start(false);
-  }else {if(event.fieldPart!=='circulation')item(visual,'small','Current patient still with simulated chest movement for this phase. Use other assessment tools for findings the image cannot establish.');if(photo.complete&&photo.naturalWidth)seen();}
+    const attempt=reload=>{
+      if(fieldMedia!==v||!session)return;
+      const id=++generation;clearTimeout(fieldMediaTimer);v.hidden=false;v.classList.add('awaiting-frame');photo.hidden=false;
+      if(fallback)fallback.node.hidden=false;retry.hidden=true;still.hidden=true;status.textContent='Observe chest movement while the video loads.';
+      v.src=session.sources[session.index]+(reload?'?retry='+Date.now():'');v.load();
+      const frame=()=>{
+        if(fieldMedia!==v||generation!==id||!session||session.revealed||v.paused||v.readyState<2)return;
+        session.revealed=true;rememberVideoResult(v.src,true);
+        v.classList.remove('awaiting-frame');photo.hidden=true;if(fallback)fallback.node.hidden=true;still.hidden=false;status.textContent='';clearTimeout(fieldMediaTimer);seen();
+      };
+      v.onplaying=()=>{clearTimeout(fieldMediaTimer);if(session&&!session.revealed){fieldMediaTimer=setTimeout(()=>failed(id,'timeout'),Math.max(0,session.deadline-performance.now()));if(typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(frame);}};
+      v.ontimeupdate=()=>{if(v.currentTime>0)frame();};
+      v.onwaiting=()=>{if(session?.revealed&&!v.paused)fieldMediaTimer=setTimeout(()=>failed(id,'timeout'),VIDEO_START_BUDGET);};
+      v.onerror=()=>failed(id,'network');
+      fieldMediaTimer=setTimeout(()=>failed(id,'timeout'),Math.max(0,session.deadline-performance.now()));
+      v.play().catch(e=>failed(id,e?.name));
+    };
+    function start(reload){
+      if(!reload&&videoWasBlocked(event.fieldVisual.video)){
+        showStill('Video unavailable. Observe the simulated chest movement or use the text alternative.');return;
+      }
+      if(!autoplay&&!reload){showStill('Current patient still with simulated chest movement. Choose Play video for footage.','Play video');return;}
+      session={sources:videoSources(event.fieldVisual.video,v),index:0,revealed:false,deadline:performance.now()+VIDEO_START_BUDGET};
+      attempt(reload);
+    }
+    retry.onclick=()=>start(true);still.onclick=()=>showStill('Current patient still with simulated chest movement. Choose Play video for footage.','Play video');start(false);
+  }else {if(event.fieldPart!=='circulation')item(visual,'small','Current patient still with simulated chest movement for this phase. Use other assessment tools for findings the image cannot establish.');if((photo.complete&&photo.naturalWidth)||fallback)seen();}
   const alt=item(visual,'details','');item(alt,'summary','Text alternative (if visual observation is unavailable)');item(alt,'p',event.fieldVisualText);alt.addEventListener('toggle',()=>{if(alt.open)seen();});
 }
 function renderFieldVitals(zone){
@@ -259,7 +285,7 @@ function renderAssessmentOverview(content){
   const history=group('Patient history');
   for(const [mode,label] of [['sample','SAMPLE'],['opqrst','OPQRST'],['stroke','Symptom timeline']]){
     const button=item(history,'button',label);button.type='button';button.dataset.assessmentLaunch='history-'+mode;
-    if(mode!=='stroke'){item(button,'small',(typeof worksheetCount==='function'?worksheetCount(mode):0)+'/6 with information').dataset.worksheetCount=mode;}
+    if(mode!=='stroke'){item(button,'small',typeof worksheetCountLabel==='function'?worksheetCountLabel(mode):'0/6 recorded').dataset.worksheetCount=mode;}
     button.onclick=()=>{
       if(call.finished||call.stopped||call.bvm)return;
       returnToFieldAssessment(byId('interview'));openFocusedHistory(mode);

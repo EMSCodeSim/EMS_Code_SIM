@@ -978,7 +978,7 @@ body:has(#workspaceDock [data-workspace=home][aria-current=true]) #bagTop.floati
 #partnerBar>.partner-actions button,#homeCareActions button{min-height:44px;padding:5px 4px;font-size:.76rem;line-height:1.15}
 #homeMessages{min-height:44px;padding:6px;color:#081b29;background:#ffd388;border:1px solid #ffe2a5;font-size:.84rem;font-weight:700}
 #homeCareActions:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-#homeOtherVitals[hidden],#homeTreatmentEmpty[hidden],#homeCareActions[hidden],#homeMessages[hidden],#homeCareActions button[hidden]{display:none!important}
+#homeResponse[hidden],#homeOtherVitals[hidden],#homeTreatmentEmpty[hidden],#homeCareActions[hidden],#homeMessages[hidden],#homeCareActions button[hidden]{display:none!important}
 #bedsideTreatment .home-treatment-detail{font-size:.68rem;line-height:1.25;color:#b7d8df}
 @media(max-width:355px){.home-vital strong{font-size:.86rem}.home-vital-time,.home-vital-previous{font-size:.56rem}.home-vital{padding:4px 3px}.home-readings-heading small{font-size:.6rem}#partnerBar>.partner-actions button{font-size:.7rem}}
 
@@ -1022,6 +1022,20 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
  #interview #talkComposer>small{font-size:.67rem}
  #interview #talkComposer #talkAiNotice{font-size:.64rem}
 }
+
+/* Home-first navigation: compact one-line labels inside every care screen. */
+#homeResponse:not([hidden]){width:100%;min-height:44px;margin-top:5px;padding:5px 7px;font-size:.82rem}
+.modal-workspace-dock{container-type:inline-size}
+.modal-dock-buttons button span,#workspaceDock .dock-label{white-space:nowrap;overflow-wrap:normal}
+.modal-dock-buttons button{overflow-wrap:normal;font-size:clamp(.53rem,2.4cqw,.73rem)}
+@container (max-width:315px){
+ .modal-dock-buttons button{font-size:.56rem;gap:1px}
+ .modal-dock-buttons [data-modal-destination=transport]:not([data-arrived=true]) .modal-transport-label{font-size:0}
+ .modal-dock-buttons [data-modal-destination=transport]:not([data-arrived=true]) .modal-transport-label::after{content:'Move';font-size:.56rem}
+}
+@media(max-width:355px){
+ #workspaceDock button[data-workspace],#workspaceDock #openTalk{font-size:.56rem}
+}
 </style>
 </head>
 <body>
@@ -1037,7 +1051,7 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 <h1>Riverside Park</h1>
 <p id="message"></p>
 <p id="legacyCaseNotice" hidden class="lab-notice">The earlier patient simulator case selected by this link has not been migrated to Medic 2. You can start the current breathing difficulty call here or <a style="color:#65ebcf" href="/emt-scenario-practice.html">choose a guided medical or trauma decision case</a>. </p><p id="legacyResumeNotice" hidden class="lab-notice">Saved attempts in earlier versions cannot resume in Medic 2. Start a new call here; existing browser records have not been deleted.</p>
-<div id="modeControl"><label for="fieldMode">Training mode</label><select id="fieldMode" aria-describedby="modeDescription"><option value="independent">Independent practice</option><option value="learning">Guided learning</option></select><small id="modeDescription">Choose your own assessment and decisions, without suggested questions.</small></div><button id="arrive" class="primary" disabled>Arrive at scene →</button><button id="playDispatch">Play radio dispatch</button><p class="muted dispatch-clock-note">Actions advance the clock. Reading and replaying do not.</p><details id="howToPlay"><summary>How to use the simulator</summary><ul><li>Tap scene or patient markers to inspect.</li><li>Use Assess, Talk, Equipment, Crew, Transport and Chart to move between tools in any order.</li><li>Record your own observations. Patient returns to the current patient view.</li></ul></details><details id="reactiveLab"><summary>Case options</summary><p class="muted">Standard case or experimental variants (not clinically validated).</p><label>Reproducible case variant<select id="reactiveVariant"><option value="">Standard reviewed scenario</option><option value="A">Lab case A</option><option value="B">Lab case B</option><option value="C">Lab case C</option></select></label><div id="instructorShare"><button id="copyCaseLink" type="button">Copy assignment link</button><p id="copyCaseStatus" role="status"></p></div></details><p id="reactiveNotice" hidden class="lab-notice">Experimental case • clinical review required.</p>
+<div id="modeControl"><label for="fieldMode">Training mode</label><select id="fieldMode" aria-describedby="modeDescription"><option value="independent">Independent practice</option><option value="learning">Guided learning</option></select><small id="modeDescription">Choose your own assessment and decisions, without suggested questions.</small></div><button id="arrive" class="primary" disabled>Arrive at scene →</button><button id="playDispatch">Play radio dispatch</button><p class="muted dispatch-clock-note">Actions advance the clock. Reading and replaying do not.</p><details id="howToPlay"><summary>How to use the simulator</summary><ul><li>Tap scene or patient markers to inspect.</li><li>Use Home, Assess, Talk, Equip, Transport and Chart to move between care screens. Home also has Crew &amp; resources and Request ALS.</li><li>Record your own observations. Home shows the patient and latest recorded vitals; Chart holds the full record.</li></ul></details><details id="reactiveLab"><summary>Case options</summary><p class="muted">Standard case or experimental variants (not clinically validated).</p><label>Reproducible case variant<select id="reactiveVariant"><option value="">Standard reviewed scenario</option><option value="A">Lab case A</option><option value="B">Lab case B</option><option value="C">Lab case C</option></select></label><div id="instructorShare"><button id="copyCaseLink" type="button">Copy assignment link</button><p id="copyCaseStatus" role="status"></p></div></details><p id="reactiveNotice" hidden class="lab-notice">Experimental case • clinical review required.</p>
 </section>
 <section id="survey" hidden aria-labelledby="surveyTitle">
 <div class="row"><h1 id="surveyTitle" tabindex="-1">South pavilion</h1><span id="surveyClock"></span></div>
@@ -1064,7 +1078,7 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 <div id="scene" hidden><button id="jumpToWorkspace" class="keyboard-skip" type="button">Skip to field controls</button>
 <div class="row"><h1 id="locationLabel">South pavilion</h1><span id="clock"></span></div>
 <nav id="callProgress" aria-label="Call phase"><span data-phase="contact">Patient contact</span><span data-phase="transport">Transport</span><span data-phase="hospital">Hospital</span></nav>
-<nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><div class="dock-readout"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button id="dockResponse" type="button" hidden aria-label="Response: reassess patient">Response</button></div><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equipment</span></button><button id="backToPatient" type="button" data-workspace="home" aria-label="Home — current patient"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11 12 3l9 8M5 10v11h14V10M9 21v-7h6v7"/></svg><span class="dock-label">Home</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
+<nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><div class="dock-readout"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button id="dockResponse" type="button" hidden aria-label="Response: reassess patient">Response</button></div><button id="backToPatient" type="button" data-workspace="home" aria-label="Home — current patient"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11 12 3l9 8M5 10v11h14V10M9 21v-7h6v7"/></svg><span class="dock-label">Home</span></button><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag" aria-label="Equipment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equip</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart" aria-label="Chart" title="Full recorded patient chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
 <dialog id="interview" aria-labelledby="talkTitle">
 <div class="row"><h2 id="talkTitle">Talk</h2><button id="leaveTalk" aria-label="Back to care">Done</button></div>
 <div id="historyQuickTabs" role="group" aria-label="Communication and history screens"><button type="button" data-history-mode="all" aria-pressed="true">Talk</button><button type="button" data-history-mode="sample" aria-pressed="false">SAMPLE <small data-worksheet-count="sample">0/6</small></button><button type="button" data-history-mode="opqrst" aria-pressed="false">OPQRST <small data-worksheet-count="opqrst">0/6</small></button></div>
@@ -1161,7 +1175,7 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 <div class="split" id="careView">
 <article class="bedside">
 <div class="row"><h2 id="patientTitle" tabindex="-1">Patient contact</h2><button id="watch">▶︎ Watch patient</button></div>
-<section id="homeReadings" aria-labelledby="homeReadingsTitle"><div class="home-readings-heading"><strong id="homeReadingsTitle">Recorded vitals</strong><small>Last measured · not live</small></div><div id="homeVitals" role="group" aria-label="Latest recorded vital signs"></div><div id="homeOtherVitals" hidden></div></section>
+<section id="homeReadings" aria-labelledby="homeReadingsTitle"><div class="home-readings-heading"><strong id="homeReadingsTitle">Latest recorded vitals</strong><small>Last measured · not live</small></div><div id="homeVitals" role="group" aria-label="Latest recorded vital signs"></div><div id="homeOtherVitals" hidden></div><button id="homeResponse" type="button" hidden>Reassess response</button></section>
 <p id="patientViewNotice" hidden role="status">Patient view updated</p><div id="portrait">
 <video id="clip" playsinline muted preload="auto" aria-label="Patient seated on a park bench"></video>
 <img id="patientStill" alt="">
@@ -1243,7 +1257,7 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 <div><span class="tag">EMT partner</span><p role="status" id="partnerStatus">Available</p></div>
 <div class="partner-actions"><button id="manage" aria-haspopup="dialog">Assign task</button><button id="homeALS" type="button">Request ALS</button><button id="crewResources" type="button" data-area="crew" data-workspace="crew">Crew &amp; resources</button></div>
 <button id="homeMessages" type="button" hidden></button>
-<div id="homeCareActions" hidden role="group" aria-label="Treatment follow-up"><button id="homeResponse" type="button" hidden>Reassess response</button><button id="homeEquipment" type="button" hidden>Check equipment</button></div>
+<div id="homeCareActions" hidden role="group" aria-label="Treatment follow-up"><button id="homeEquipment" type="button" hidden>Check equipment</button></div>
 </div>
 <dialog id="teamDialog" aria-labelledby="teamTitle">
 <div class="row"><h2 id="teamTitle">EMT partner</h2><button id="closeTeam">Back to care</button></div>
@@ -1293,7 +1307,7 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 </section>
 </div>
 <aside id="fieldChart" aria-label="Patient chart">
-<details id="chartDetails" open><summary><strong>Patient chart</strong> <span class="tag" id="chartCount">0 findings</span></summary>
+<details id="chartDetails" open><summary><strong>Patient chart · full record</strong> <span class="tag" id="chartCount">0 findings</span></summary>
 <p class="muted">Only observed or recorded findings. Not a live automated monitor.</p>
 <div id="chartLatest" aria-live="polite"></div>
 <details id="chartHistory"><summary>Full recorded history</summary><ol id="chartLog"></ol></details>

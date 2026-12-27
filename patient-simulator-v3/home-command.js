@@ -43,10 +43,10 @@ function syncHomeAlerts(){
 function syncHomeActions(){
  const locked=Boolean(call.finished||call.stopped||call.bvm||byId('careView').hidden);
  const als=byId('homeALS'),canonical=byId('action-als');
- const requested=Object.hasOwn(call.started,'als'),pending=call.pending?.key==='als';
+ const requested=Object.hasOwn(call.started,'als'),pending=delegatedKey(call,'als'),active=call.pending?.key==='als';
  als.disabled=locked||canonical.disabled||requested||pending;
- als.textContent=requested?'ALS requested':pending?'ALS • Partner working':'Request ALS';
- als.title=requested?'ALS request recorded at +'+stamp(call.started.als):pending?'Partner is requesting ALS':'Request ALS • +'+actions.als[1]+'s';
+ als.textContent=requested?'ALS requested':pending?(active?'ALS • Partner working':'ALS • Partner queued'):'Request ALS';
+ als.title=requested?'ALS request recorded at +'+stamp(call.started.als):pending?(active?'Partner is requesting ALS':'Partner will request ALS after the active task'):'Request ALS • +'+actions.als[1]+'s';
  const treated=call.events.some(e=>e.plan);
  byId('homeResponse').hidden=byId('dockResponse').hidden;
  byId('homeEquipment').hidden=!treated;

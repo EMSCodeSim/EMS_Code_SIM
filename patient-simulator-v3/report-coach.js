@@ -24,7 +24,7 @@ function durationMinutes(match){
 function compareRecordedReport({text='',time=0,count=Infinity,sequence=Infinity},events=[],readings=[]){
   const result={checks:0,discrepancies:[]};
   const prefix=events.slice(0,count).filter(e=>e.time<=time&&(e.documentedAt??e.time)<=time&&(e.documentedAfter??0)<=count&&(e.documentedSequence??0)<=sequence);
-  const history=prefix.filter(e=>e.key==='history'&&['Patient','Friend'].includes(e.speaker)&&e.topic&&typeof e.reply==='string');
+  const history=prefix.filter(e=>e.key==='history'&&['Patient','Friend'].includes(e.speaker)&&e.topic&&typeof e.reply==='string').sort((a,b)=>(a.documentedAt??a.time)-(b.documentedAt??b.time)||(a.documentedSequence??0)-(b.documentedSequence??0)||a.time-b.time);
   result.nameEstablished=history.some(e=>e.topic==='name'&&e.speaker==='Patient'&&e.reply.trim());
   const rows=readings.filter(r=>r.time<=time&&(r.documentedAt??r.time)<=time&&(r.documentedAfter??0)<=count&&(r.documentedSequence??0)<=sequence);
   const note=(label,claim,evidence,source)=>result.discrepancies.push({label,claim,evidence,source});
@@ -32,7 +32,7 @@ function compareRecordedReport({text='',time=0,count=Infinity,sequence=Infinity}
   // Phrases with uncertainty, alternatives, negation, quoted questions, or
   // conditional plans are not assertions. Skip those clauses, not the report.
   const assertions=(norm.match(/[^•;.!?\n]+[.!?]?/g)||[]).map(c=>c.trim()).filter(c=>c&&!c.endsWith('?')&&!/\b(?:not|no|denies|denied|unknown|unsure|maybe|might|may|possibly|uncertain|unclear|whether|if|or|rather than)\b/.test(c));
-  const historySource=e=>e.speaker+' • +'+formatReportTime(e.time);
+  const historySource=e=>e.speaker+' • +'+formatReportTime(e.documentedAt??e.time)+((e.documentedAt??e.time)!==e.time?' (question at +'+formatReportTime(e.time)+')':'');
   const onset=history.filter(e=>e.topic==='onset'&&/before (?:you (?:arrived|came)|arrival)/i.test(e.reply)).at(-1);
   const onsetReference=onset&&onset.reply.match(new RegExp(reportDurationPattern,'i'));
   if(onsetReference){
@@ -170,7 +170,7 @@ function renderReportCoaching(){
     item(local,'h4','Recorded-evidence check • separate from completion');
     item(local,'p',discrepancies.length?discrepancies.length+' statement'+(discrepancies.length===1?'':'s')+' to verify against your recorded evidence. Your communication objective counts submitting a report, not its accuracy.':checks?'No clear discrepancies in the limited comparable statements. Other claims still require review.':'No comparable explicit claims found by the limited local check. Review the recorded evidence below.');
     for(const d of discrepancies){const row=item(local,'div','');row.className='report-discrepancy';item(row,'strong',d.label);item(row,'p','Report: '+d.claim);item(row,'p','Recorded evidence: '+d.evidence+' ('+d.source+'). Check your wording and correct the report if needed.');}
-    if(!nameEstablished)item(local,'small','Patient name not established through recorded conversation before this report. Identify the patient with verified information when available.');
+    if(!nameEstablished)item(local,'small','Patient name not established through recorded conversation before this report. Use confirmed identification if available; if the patient cannot answer, report the identifying details you actually have. This is not a scored omission.');
     addRecordedReportExample(card,r);
     const checklist=item(card,'details','');item(checklist,'summary','Private self-review checklist');
     for(const key of fields)item(checklist,'p',reportCriteria[key][0]+' — '+reportCriteria[key][1]);

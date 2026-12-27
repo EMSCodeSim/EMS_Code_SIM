@@ -9,14 +9,22 @@ const equipment = {
   spacer: {name:'Metered-dose inhaler with spacer',product:'inhaler',steps:['Check and prepare inhaler per label','Connect inhaler to spacer and check seal']}
 };
 const preparations = {vial:'Albuterol inhalation solution',inhaler:'Albuterol metered-dose inhaler'};
-function openTreatment(key,partner=false) {
+const treatmentStyles=document.createElement('style');document.head.append(treatmentStyles);
+treatmentStyles.textContent=`
+ #therapy #nextTherapy:disabled{background:#243744;color:#b4bec8;border:1px solid #627584;opacity:1;cursor:not-allowed}
+ #therapy #therapyReadiness{padding:5px 7px;margin:3px 0 5px;font-size:.8rem;line-height:1.25}
+ #therapy .therapy-setup{padding-left:1.45em;margin:4px 0;font-size:.88rem}
+ #therapy .therapy-setup li{margin:3px 0}
+ #therapy #therapyBody>h3,#therapy #therapyBody>p{margin:4px 0}
+`;
+function openTreatment(key,partner=false,partnerOrders=null) {
   const med = key === 'bronchodilator';
   const dialog = byId('therapy');
   const body = byId('therapyBody');
   const next = byId('nextTherapy');
   const back = byId('editTherapy');
   const error = byId('prepError');
-  let stage = 0, device, product, step;
+  let stage = 0, device, product;
   const origin=document.activeElement;
   const title = med ? 'Albuterol' : 'Oxygen';
   byId('therapyTitle').textContent = partner ? 'Assign oxygen to partner' : title;
@@ -35,12 +43,33 @@ function openTreatment(key,partner=false) {
     item(group,'legend',legend);
     for (const [value,text] of entries) choice(group,name,value,text,selected);
   }
+  // Keep the actual setup actions visible together with intended settings and
+  // separate verification controls, rather than requiring two staged clicks.
+  // This does not change patient effects, eligible actions, or simulated time.
+  let readiness=byId('therapyReadiness');
+  if(!readiness){readiness=item(body.parentElement,'p','');readiness.id='therapyReadiness';readiness.className='muted';readiness.setAttribute('role','status');error.after(readiness);}
+  function updateReadiness(){
+    const values=new FormData(byId('therapyForm'));
+    let reason='';
+    if(!stage){
+      if(med&&!values.get('product'))reason='Choose the medication form.';
+      else if(!values.get('device'))reason='Choose a delivery device.';
+    }else{
+      if(!values.has(partner?'brief':'prepare'))reason=partner?'Confirm the partner briefing.':'Confirm you prepared the selected device.';
+      else if(med&&!values.has('verify'))reason='Review the documented history or acknowledge the unknowns.';
+      else if(!values.get('settings'))reason='Enter intended settings or explicitly mark them unknown.';
+      else if(values.get('settings')==='recorded'&&(med?['therapyDose','therapyConcentration']:['therapyFlow']).some(id=>!Number.isFinite(Number(values.get(id)))||Number(values.get(id))<=0))reason='Enter positive intended settings, or explicitly mark them unknown.';
+      else if(!values.has('order'))reason='Confirm your final review of the selected treatment and settings.';
+    }
+    next.disabled=Boolean(reason);
+    next.setAttribute('aria-describedby','therapyReadiness');
+    readiness.textContent=reason||(!stage?'Ready to review setup.':'Ready to record the selected treatment.');
+  }
   function render() {
     body.replaceChildren();
     error.textContent = '';
-    byId('therapyStep').textContent = ['1 / 3 • Select','2 / 3 • Prepare','3 / 3 • Review'][stage];
+    byId('therapyStep').textContent = ['1 / 2 • Select','2 / 2 • Prepare & review'][stage];
     back.hidden = !stage;
-    next.disabled = false;
     next.textContent = 'Continue';
     if (!stage) {
       if (med) options('product','Medication form',Object.entries(preparations),product);
@@ -50,29 +79,14 @@ function openTreatment(key,partner=false) {
       const kit = equipment[device];
       item(body,'h3',kit.name);
       item(body,'p',med ? preparations[product] + ' • Inhaled' : 'Supplemental oxygen');
-      if (stage===1) {
-        if (partner) {
-          item(body,'p','Your partner will prepare the selected device and report when oxygen starts.');
-          choice(body,'','brief','Confirm the delivery device and target with your partner');
-        } else {
-          step = 0;
-          const checklist = item(body,'ol','');
-          for (const text of kit.steps) item(checklist,'li',text);
-          const prepare = item(body,'button',kit.steps[0]);
-          prepare.type = 'button';
-          prepare.id = 'prepareDevice';
-          next.disabled = true;
-          prepare.onclick = () => {
-            checklist.children[step].textContent = '✓ ' + kit.steps[step];
-            step++;
-            if (step < kit.steps.length) prepare.textContent = kit.steps[step] + ' → review';
-            else {
-              stage=2;render();
-              body.querySelector('h3')?.setAttribute('tabindex','-1');body.querySelector('h3')?.focus({preventScroll:true});
-            }
-          };
-        }
+      if (partner) {
+        item(body,'p','Your partner will prepare the selected device and report when oxygen starts.');
+        choice(body,'','brief','Confirm the delivery device and target with your partner');
       } else {
+        const checklist=item(body,'ol','');checklist.className='therapy-setup';
+        for(const text of kit.steps)item(checklist,'li',text);
+        choice(body,'','prepare','I completed both device setup steps above.');
+      }
         if(med){
           const documented=topic=>call.events.filter(e=>e.topic===topic&&e.reply).at(-1);
           const prior=documented('rescue'),allergy=documented('allergies');
@@ -99,10 +113,15 @@ function openTreatment(key,partner=false) {
         choice(body,'','order',med?'I reviewed the selected medication, inhaled route and documented intended settings; actual authorization and dose correctness require clinical review.':'I reviewed the device, indication and documented intended flow; actual setting and target require local protocol review.');
         const seconds = partner ? partnerTasks[key][1] : actions[key][1];
         next.textContent = (partner ? 'Assign' : 'Start') + ' • ' + seconds + 's';
-      }
     }
+    // Checkbox inputs lack a name in the original markup; identify them by
+    // their unique stable value while preserving explicit required validation.
+    for(const input of body.querySelectorAll('input[type=checkbox]'))input.name=input.value;
+    updateReadiness();
     dialog.scrollTop=0;
   }
+  byId('therapyForm').oninput=updateReadiness;
+  byId('therapyForm').onchange=updateReadiness;
   byId('cancelTherapy').onclick = () => dialog.close();
   back.onclick = () => { stage--; render(); };
   byId('therapyForm').onsubmit = event => {
@@ -117,8 +136,9 @@ function openTreatment(key,partner=false) {
         return;
       }
     }
-    if (stage < 2) { stage++; render(); return; }
+    if (!stage) { stage=1; render(); return; }
     const values=new FormData(event.currentTarget),settings=values.get('settings');
+    if(!values.has(partner?'brief':'prepare')||!values.has('order')||(med&&!values.has('verify'))){error.textContent='Complete the setup and safety checks before starting.';return;}
     if(!['recorded','unknown'].includes(settings)){error.textContent='Record intended settings or explicitly mark them unknown.';return;}
     const ids=med?['therapyDose','therapyConcentration']:['therapyFlow'];
     if(settings==='recorded'&&ids.some(id=>!Number.isFinite(Number(values.get(id)))||Number(values.get(id))<=0)){error.textContent='Enter positive numeric intended settings, or mark them unknown.';return;}
@@ -128,11 +148,9 @@ function openTreatment(key,partner=false) {
     const verification={settings,summary:described+history};
     const plan = {device,product,label:(med ? preparations[product] : title) + ' • ' + equipment[device].name,verification};
     if (partner) {
-      const task = delegate(call,key);
-      if (!task) return;
-      task.plan = plan;
-      item(byId('notes'),'li',stamp(call.time) + ' • Partner accepted: ' + plan.label);
-      appendTalk('Partner','Accepted: '+plan.label,call.time,'reply');updatePartner();
+      const tasks=delegateTasks(call,(partnerOrders||[key]).map(taskKey=>({key:taskKey,...(taskKey===key?{plan}:{})})));
+      if(!tasks)return;
+      announcePartnerTasks(tasks);
     } else {
       const e = act(call,key);
       if (!e) return;
@@ -181,8 +199,8 @@ function updateResponse() {
   if(fieldMode()==='independent'){
     const actions=item(panel,'div','');actions.className='row';
     const assess=item(actions,'button','Open assessment');assess.type='button';assess.onclick=()=>openFieldAssessment();
-    const oxygen=item(actions,'button','Recheck pulse oximetry');oxygen.type='button';oxygen.disabled=byId('action-monitor').disabled;if(oxygen.disabled){oxygen.textContent+=' • '+(call.pending?.key==='monitor'?'Partner checking':'Currently unavailable');oxygen.title=call.pending?.key==='monitor'?'Wait for the partner report or cancel the task.':'This measurement is unavailable right now.';}oxygen.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!oxygen.disabled){stopViewing();byId('action-monitor').click();}};
-    const lungs=item(actions,'button','Recheck lung sounds');lungs.type='button';lungs.disabled=byId('action-lungs').disabled;if(lungs.disabled){lungs.textContent+=' • '+(call.pending?.key==='lungs'?'Partner checking':'Currently unavailable');lungs.title=call.pending?.key==='lungs'?'Wait for the partner report or cancel the task.':'This assessment is unavailable right now.';}lungs.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!lungs.disabled){stopViewing();byId('action-lungs').click();}};
+    const oxygen=item(actions,'button','Recheck pulse oximetry');oxygen.type='button';oxygen.disabled=byId('action-monitor').disabled;if(oxygen.disabled){oxygen.textContent+=' • '+(delegatedKey(call,'monitor')?'Partner assigned':'Currently unavailable');oxygen.title=delegatedKey(call,'monitor')?'Wait for the partner report or cancel the task.':'This measurement is unavailable right now.';}oxygen.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!oxygen.disabled){stopViewing();byId('action-monitor').click();}};
+    const lungs=item(actions,'button','Recheck lung sounds');lungs.type='button';lungs.disabled=byId('action-lungs').disabled;if(lungs.disabled){lungs.textContent+=' • '+(delegatedKey(call,'lungs')?'Partner assigned':'Currently unavailable');lungs.title=delegatedKey(call,'lungs')?'Wait for the partner report or cancel the task.':'This assessment is unavailable right now.';}lungs.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!lungs.disabled){stopViewing();byId('action-lungs').click();}};
   }
   if(!results.length&&!evidence.full)return;
   const label=item(panel,'label','How has the patient changed?');

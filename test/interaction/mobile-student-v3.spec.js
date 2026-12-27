@@ -20,7 +20,7 @@ async function abc(page,circulation=true){
 async function pulseOx(page){await page.click('[data-workspace=bag]');await page.click('[data-quick-equipment="Pulse oximeter"]');await page.click('#attach');await page.click('#record');}
 async function prepare(page,device){
  const product={nebulizer:'vial'}[device];if(product)await page.check('input[value='+product+']');
- await page.check('input[value='+device+']');await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');
+ await page.check('input[value='+device+']');await page.click('#nextTherapy');await page.check('input[value=prepare]');
  if(product)await page.check('input[value=verify]');await page.check('#therapySettingsUnknown');await page.check('input[value=order]');await page.click('#nextTherapy');
 }
 test('full independent phone call reaches evaluation; measure trusted control clicks',async({page})=>{
