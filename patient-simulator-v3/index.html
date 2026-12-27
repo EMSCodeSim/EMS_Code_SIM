@@ -1036,16 +1036,40 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 @media(max-width:355px){
  #workspaceDock button[data-workspace],#workspaceDock #openTalk{font-size:.56rem}
 }
+
+/* On a phone, keep the patient and measured vitals above the fold.
+   The fixed workspace already carries call time and phase. */
+#fieldTop{display:contents}
+@media(max-width:739px){
+ body:has(#workspaceDock:not([hidden])) #fieldTop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 3px;min-width:0}
+ body:has(#workspaceDock:not([hidden])) #fieldTop header{padding:0;margin:0;gap:3px;flex:0 0 auto;font-size:.82rem;line-height:1.15}
+ body:has(#workspaceDock:not([hidden])) #fieldTop header>span:first-child small,
+ body:has(#workspaceDock:not([hidden])) #fieldTop .case-tag,
+ body:has(#workspaceDock:not([hidden])) #fieldTop .volume-label,
+ body:has(#workspaceDock:not([hidden])) #callProgress{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+ body:has(#workspaceDock:not([hidden])) #fieldTop:has(#labHeader:not([hidden])){flex-wrap:wrap}
+ body:has(#workspaceDock:not([hidden])) #fieldTop #soundBar{margin:0;flex:1 1 auto;flex-wrap:nowrap;justify-content:flex-end;gap:6px;min-width:0}
+ body:has(#workspaceDock:not([hidden])) #fieldTop #sceneSound{min-height:44px;padding:4px 7px;font-size:.72rem;white-space:nowrap;flex:none}
+ body:has(#workspaceDock:not([hidden])) #fieldTop #soundBar label{min-width:0;flex:0 1 100px}
+ body:has(#workspaceDock:not([hidden])) #fieldTop #soundLevel{width:100%;min-width:55px;max-width:100px;min-height:44px;margin:0;padding:0}
+ body:has(#workspaceDock:not([hidden])) #scene>.row{gap:5px;margin:0 0 2px}
+ body:has(#workspaceDock:not([hidden])) #locationLabel{font-size:1.08rem;line-height:1.25}
+ body:has(#workspaceDock:not([hidden])) #clock{font-size:1.03rem}
+ body:has(#workspaceDock:not([hidden])) #careView .bedside>.row{gap:5px;flex-wrap:nowrap}
+ body:has(#workspaceDock:not([hidden])) #patientTitle{font-size:1rem;line-height:1.2;min-width:0}
+ body:has(#workspaceDock:not([hidden])) #watch{font-size:.78rem;min-height:44px;padding:5px 9px;flex:none}
+ body:has(#workspaceDock:not([hidden])) #homeReadings{margin:3px 0 5px}
+}
 </style>
 </head>
 <body>
 <main>
-<header><span>EMSCodeSim <small>/ Field training</small></span><span class="tag">V3 • Breathing difficulty</span><span id="labHeader" hidden class="tag" style="color:#ffcb67">Experimental case</span></header>
+<div id="fieldTop"><header><span>EMSCodeSim <small>/ Field training</small></span><span class="tag case-tag">V3 • Breathing difficulty</span><span id="labHeader" hidden class="tag" style="color:#ffcb67">Experimental case</span></header>
 <div id="soundBar">
 <button data-sound id="sceneSound" aria-pressed="false">Scene audio off</button>
-<label>Volume<input type="range" id="soundLevel" min="0" max="100" value="60"></label>
+<label><span class="volume-label">Volume</span><input type="range" id="soundLevel" aria-label="Scene audio volume" min="0" max="100" value="60"></label>
 <small id="audioStatus" role="status">Optional ambience and device voices. Exam sounds are separate.</small>
-</div>
+</div></div>
 <section id="dispatch">
 <p class="tag">Dispatch • Medic 2 • Tue Apr 14, 2026 • 14:02 (fictional)</p>
 <h1>Riverside Park</h1>
