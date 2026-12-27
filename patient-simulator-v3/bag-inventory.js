@@ -33,7 +33,8 @@ const bagCategories = [
   ]}
 ];
 const bagRoot=byId('bagInventory'),bagList=byId('bagItems'),bagSearch=byId('bagSearch'),categoryBar=byId('bagCategories');
-let bagCategory='all',bagActive=false,bagExpanded=false;
+let bagCategory='all',bagActive=false,bagExpanded=false,bagResume=null;
+function rememberBagView(){if(bagActive)bagResume={category:bagCategory,query:bagSearch.value,expanded:bagExpanded};}
 const fullBagToggle=item(bagRoot.querySelector('.bag-top'),'button','');
 fullBagToggle.id='bagFullToggle';
 fullBagToggle.type='button';
@@ -151,7 +152,7 @@ function syncBagInventory(area){
   if(area==='bag'){
     bagRoot.hidden=false;
     // Reopening a bag gives the complete inventory, not a stale filter.
-    if(!bagActive){bagCategory='all';bagSearch.value='';bagExpanded=false;}
+    if(!bagActive){bagCategory=bagResume?.category||'all';bagSearch.value=bagResume?.query||'';bagExpanded=Boolean(bagResume?.expanded);bagResume=null;}
     bagActive=true;renderBag();
   }else if(bagActive){
     for(const key of inventoryActions){const control=byId('action-'+key);byId('controls').append(control);delete control.dataset.quickEquipment;control.querySelector('.bag-disabled-reason')?.remove();control.removeAttribute('title');}

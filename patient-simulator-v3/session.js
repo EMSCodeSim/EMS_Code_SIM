@@ -416,6 +416,7 @@ for (const button of document.querySelectorAll('[data-area]')) {
 selectArea('contact');
 function returnToPatientHome(){
   if(call.finished||call.stopped||call.bvm||byId('careView').hidden)return;
+  if(typeof rememberBagView==='function')rememberBagView();
   selectArea('contact');
   if(typeof selectDockWorkspace==='function')selectDockWorkspace('home');
   if(matchMedia('(max-width:739px)').matches)byId('chartDetails').open=false;
