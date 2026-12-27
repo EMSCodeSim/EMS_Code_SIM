@@ -1060,6 +1060,29 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
  body:has(#workspaceDock:not([hidden])) #watch{font-size:.78rem;min-height:44px;padding:5px 9px;flex:none}
  body:has(#workspaceDock:not([hidden])) #homeReadings{margin:3px 0 5px}
 }
+
+/* Home can use either the original patient view or the single, shared
+   interactive physical-exam map. Opening a region uses the existing tool. */
+.patient-view-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:none;max-width:100%}
+#homeViewSwitch{min-height:44px;padding:5px 9px;font-size:.82rem;color:#a4ecd9;border-color:#42697b;background:#142c3d;white-space:nowrap}
+#homeViewSwitch[aria-expanded=true]{color:#092532;background:#65ebcf;border-color:#65ebcf}
+#homeExamMap[hidden]{display:none!important}
+#homeExamMap{margin:5px 0;min-width:0}
+#homeExamMap .map-hint{display:block;margin:0 0 4px;text-align:center;font-size:.76rem;color:#b5cad9}
+#homeExamMap #anatomy{width:100%;max-width:min(100%,300px);margin:auto}
+#scene.travel #homeExamMap #anatomy{max-width:100%}
+#careView[data-patient-view=body] :is(#portrait,#watch,#prompt){display:none!important}
+@media(max-width:739px){
+ #careView .patient-view-actions{gap:3px}
+ #homeViewSwitch{font-size:.74rem;padding:5px 7px}
+ #careView #patientTitle{flex:1;overflow-wrap:normal}
+ #homeExamMap #anatomy{max-width:min(100%,280px)}
+}
+@media(max-width:355px){
+ #homeViewSwitch{font-size:.68rem;padding:4px 5px}
+ #careView .patient-view-actions #watch{padding:4px 5px;font-size:.71rem}
+ #homeExamMap #anatomy{max-width:min(100%,235px)}
+}
 </style>
 </head>
 <body>
@@ -1198,7 +1221,7 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 </section>
 <div class="split" id="careView">
 <article class="bedside">
-<div class="row"><h2 id="patientTitle" tabindex="-1">Patient contact</h2><button id="watch">▶︎ Watch patient</button></div>
+<div class="row"><h2 id="patientTitle" tabindex="-1">Patient contact</h2><div class="patient-view-actions"><button id="homeViewSwitch" type="button" aria-expanded="false" aria-controls="homeExamMap">Body map</button><button id="watch">▶︎ Watch patient</button></div></div>
 <section id="homeReadings" aria-labelledby="homeReadingsTitle"><div class="home-readings-heading"><strong id="homeReadingsTitle">Latest recorded vitals</strong><small>Last measured · not live</small></div><div id="homeVitals" role="group" aria-label="Latest recorded vital signs"></div><div id="homeOtherVitals" hidden></div><button id="homeResponse" type="button" hidden>Reassess response</button></section>
 <p id="patientViewNotice" hidden role="status">Patient view updated</p><div id="portrait">
 <video id="clip" playsinline muted preload="auto" aria-label="Patient seated on a park bench"></video>
@@ -1210,6 +1233,7 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 <button data-area="hand">Hand</button>
 </div>
 </div>
+<div id="homeExamMap" hidden aria-label="Full-body patient assessment view"><small class="map-hint">Tap a region to examine the patient.</small></div>
 <small id="prompt">Select a body region or use Assess.</small><p id="homeTreatmentEmpty" class="home-empty">No treatment recorded</p>
 <p id="appearance"></p><details id="patientTextAlternative" hidden><summary>Text alternative for patient observation</summary><p id="patientTextCue"></p></details>
 <button id="openExam" aria-haspopup="dialog">Physical exam <span>Body map →</span></button>

@@ -47,6 +47,23 @@ if (examPatient.complete && !examPatient.naturalWidth) useExamLabels();
 const examTask = byId('examTask');
 const examFinding = byId('examFinding');
 let examFrame;
+const anatomy=byId('anatomy'),homeExamMap=byId('homeExamMap'),homeViewSwitch=byId('homeViewSwitch');
+let homeMapOrigin=null;
+function isHomeBodyView(){return byId('careView').dataset.patientView==='body';}
+function placeExamMap(inHome){
+  const host=inHome?homeExamMap:byId('examMap');
+  if(anatomy.parentElement!==host)host.append(anatomy);
+}
+function setHomePatientView(body){
+  if(call.finished||call.stopped||call.bvm||byId('scene').hidden||byId('careView').hidden)return;
+  if(body)stopViewing();
+  byId('careView').dataset.patientView=body?'body':'patient';
+  homeExamMap.hidden=!body;
+  homeViewSwitch.textContent=body?'Patient view':'Body map';
+  homeViewSwitch.setAttribute('aria-expanded',String(body));
+  placeExamMap(body&&!physical.open);
+}
+homeViewSwitch.onclick=()=>setHomePatientView(!isHomeBodyView());
 function clearExamTask() {
   cancelAnimationFrame(examFrame);
   examTask.replaceChildren();byId('backExamRegion').hidden=true;
@@ -54,28 +71,44 @@ function clearExamTask() {
   byId('examButtons').style.display = '';
 }
 function examMap() {
+  placeExamMap(false);
   clearExamTask();
   byId('examDetail').hidden = true;
   byId('examMap').hidden = false;
   physical.scrollTop = 0;
 }
-byId('openExam').onclick = () => {
+function openPhysicalExam(origin=null){
+  if(call.finished||call.stopped||call.bvm||byId('careView').hidden)return false;
+  homeMapOrigin=origin;
   stopViewing();
   examMap();
-  physical.showModal();
-};
+  if(!physical.open)physical.showModal();
+  return true;
+}
+byId('openExam').onclick=()=>openPhysicalExam();
 byId('examClose').onclick = () => physical.close();
-physical.addEventListener('close',clearExamTask);
+physical.addEventListener('close',()=>{
+  clearExamTask();
+  if(isHomeBodyView())placeExamMap(true);
+  if(homeMapOrigin&&!document.querySelector('dialog[open]')&&!(typeof workspaceSwitching!=='undefined'&&workspaceSwitching)){
+    const origin=homeMapOrigin;homeMapOrigin=null;
+    requestAnimationFrame(()=>{
+      if(isHomeBodyView()&&!call.finished&&!call.stopped&&!call.bvm&&!document.querySelector('dialog[open]'))origin.focus({preventScroll:true});
+    });
+  }
+});
 byId('allRegions').onclick = examMap;byId('backExamRegion').onclick=()=>{clearExamTask();examFinding.textContent='';byId('regionTitle').focus();};
 document.addEventListener('visibilitychange',()=>{
   if (document.hidden && physical.open) physical.close();
 });
 byId('anatomy').addEventListener('click',event=>{
   const site = event.target.closest('[data-site]');
-  if (site) physical.querySelector('[data-zone="'+site.dataset.site+'"]').click();
+  if (site) anatomy.querySelector('[data-zone="'+site.dataset.site+'"]').click();
 });
-for (const zone of physical.querySelectorAll('[data-zone]')) {
+for (const zone of anatomy.querySelectorAll('[data-zone]')) {
   zone.onclick = () => {
+    if(!physical.open&&!openPhysicalExam(zone))return;
+    placeExamMap(false);
     byId('examMap').hidden = true;
     byId('examDetail').hidden = false;
     byId('regionTitle').textContent = zone.textContent;
