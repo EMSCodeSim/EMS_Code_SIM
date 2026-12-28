@@ -50,12 +50,14 @@ function updateDockStatus(){
 }
 function selectDockWorkspace(target){
   for(const b of dock.querySelectorAll('button[data-workspace]'))b.setAttribute('aria-current',String(b.dataset.workspace===target));
+  byId('scene').dataset.workspaceView=target;
+  byId('fieldChart').hidden=target!=='chart';
 }
 function updateWorkspace(){
   updateDockStatus();
   dock.hidden=byId('scene').hidden||call.finished;
   byId('treatmentCheck').hidden=(call.started.oxygen===undefined&&call.started.bronchodilator===undefined)||(fieldMode()==='independent'&&dock.querySelector('[data-area=bag]').getAttribute('aria-pressed')!=='true');
-  byId('manage').hidden=false;byId('manage').disabled=Boolean(call.finished||call.stopped||call.bvm);byId('crewResources').disabled=byId('manage').disabled;
+  byId('manage').hidden=false;byId('manage').disabled=Boolean(call.finished||call.stopped||call.bvm);
   for(const b of dock.querySelectorAll('[data-workspace]'))b.disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);
   if(typeof syncQuickEquipment==='function')syncQuickEquipment();byId('openTalk').disabled=false;byId('backToPatient').disabled=Boolean(call.bvm||call.stopped||byId('careView').hidden);byId('dockResponse').disabled=byId('backToPatient').disabled;syncPatientViewNotice();if(typeof syncHomeActions==='function')syncHomeActions();
 }
@@ -74,8 +76,8 @@ for(const button of dock.querySelectorAll('[data-workspace]'))button.onclick=eve
 const dockObserver=new MutationObserver(updateWorkspace);dockObserver.observe(byId('scene'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('careView'),{attributes:true,attributeFilter:['hidden']});dockObserver.observe(byId('talkBadge'),{attributes:true,childList:true,subtree:true});
 new MutationObserver(updateDockStatus).observe(byId('clock'),{childList:true,characterData:true,subtree:true});
 selectDockWorkspace('home');updateWorkspace();
-byId('crewResources').onclick=()=>{if(call.finished||call.stopped||call.bvm)return;selectArea('crew');byId('partnerBar').scrollIntoView({block:matchMedia('(max-width:739px)').matches?'start':'nearest'});};
-byId('dockResponse').onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm){stopViewing();byId('responsePanel').scrollIntoView({block:'start'});}};
+
+byId('dockResponse').onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm){returnToPatientHome();stopViewing();byId('responsePanel').scrollIntoView({block:'start'});}};
 // Repeatable manual primary assessment. Existing authored cues only; the
 // student's own notes are stored locally and are not transmitted to AI.
 const fieldParts=[['airway','Airway & breathing','head','airway'],['circulation','Circulation • skin & pulse','limbs','quality']];
@@ -295,6 +297,7 @@ function renderAssessmentOverview(content){
   for(const [label,id,region] of [['Count respirations','respirations','chest'],['Count radial pulse','radial','limbs'],['Manual blood pressure','bp','limbs'],['Pulse oximeter','monitor','limbs'],['Capnography','capno'],['Temperature','bodytemp'],['Blood glucose','glucose']])assessmentShortcut(vitals,label,id,region);
   const exam=group('Hands-on checks');
   for(const [label,id,region] of [['Listen to lungs','lungs','chest'],['Capillary refill','refill','limbs'],['Pupils / penlight','eyeLeft','head'],['Feel skin temperature','temperature','skin'],['Check skin moisture','moisture','skin']])assessmentShortcut(exam,label,id,region);
+  const map=item(exam,'button','Detailed body map');map.type='button';map.dataset.assessmentLaunch='body-map';map.onclick=()=>{returnToFieldAssessment(byId('physical'));byId('openExam').click();};
   const focused=group('Focused exams');
   assessmentShortcut(focused,'Mental status','mental',null,'Responsiveness / orientation');
   assessmentShortcut(focused,'Stroke screen','stroke',null,'Face · arms · speech');
@@ -354,9 +357,6 @@ function renderFieldObservations(autoplay=false){
     validate=()=>{fieldDrafts.set(pending.fieldPart,input.value);const missing=fieldRequiredPicks(pending.fieldPart,picks);save.disabled=Boolean(missing.length)||!fieldRecordedText(pending.fieldPart,picks,input.value)||identifyingText(input.value);saveReturn.disabled=save.disabled;chosen.textContent=missing.length?(missing.length===1?'Select '+missing[0].title.toLowerCase():'Select '+missing.length+' more findings'):picks.size?picks.size+' '+(picks.size===1?'choice selected':'choices selected'):'No quick picks selected';};input.oninput=validate;validate();
     const commitFinding=returnToCare=>{const finding=fieldRecordedText(pending.fieldPart,picks,input.value);if(call.finished||call.stopped||call.bvm||!finding||fieldRequiredPicks(pending.fieldPart,picks).length||identifyingText(input.value)||fieldPending.get(pending.fieldPart)!==pending)return;pending.examId='field-'+pending.fieldPart;pending.examText=finding;recordFieldFindings(pending,picks,input.value);markFindingDocumented(pending);fieldPending.delete(pending.fieldPart);fieldDrafts.delete(pending.fieldPart);fieldPickDrafts.delete(pending.fieldPart);fieldActive=null;lastAssessmentSave='Last visual observation: Recorded '+(pending.fieldPart==='airway'?'airway + breathing':pending.sceneLabel.toLowerCase())+' at '+stamp(pending.documentedAt)+(pending.documentedAt!==pending.time?' (observation '+stamp(pending.time)+')':'')+'.';updateFieldChart();updateResponse();const note=stamp(pending.time)+(pending.documentedAt!==pending.time?' (recorded '+stamp(pending.documentedAt)+')':'')+' • Your '+(pending.fieldPart==='airway'?'airway & breathing':pending.sceneLabel.toLowerCase())+' finding: '+pending.examText;byId('finding').textContent=note;item(byId('notes'),'li',note);renderFieldObservations();if(returnToCare)byId('fieldAssessment').close();};save.onclick=()=>commitFinding(false);saveReturn.onclick=()=>commitFinding(true);
   }else renderAssessmentOverview(content);
-  const other=item(pending?content:zone,'div','');other.className='field-more';
-  const more=item(other,'button','Physical exam / manual vitals');more.dataset.assessmentLaunch='body-map';more.onclick=()=>{returnToFieldAssessment(byId('physical'));byId('openExam').click();};
-  const focused=item(other,'button','Focused assessments');focused.dataset.assessmentLaunch='focused';focused.onclick=()=>{returnToFieldAssessment(byId('focusAssessment'));byId('openFocusedAssessment').click();};
   const saved=call.events.filter(e=>e.fieldPart&&e.examId);if(saved.length){const summary=item(content,'details','');summary.className='recorded-summary';item(summary,'summary','Your recorded observations ('+saved.length+')');for(const e of saved)item(summary,'p',documentedFindingTime(e)+' • '+e.sceneLabel+': '+e.examText);}
 }
 function openFieldAssessment(){if(call.finished||call.stopped||call.bvm)return;stopViewing();renderFieldObservations();if(!byId('fieldAssessment').open)byId('fieldAssessment').showModal();}

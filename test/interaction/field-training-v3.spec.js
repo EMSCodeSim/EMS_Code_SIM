@@ -17,8 +17,8 @@ test('V3 keeps findings hidden and distinguishes oxygenation from breathing effo
   await page.click('#action-oxygen');
   await prepare(page,'cannula');
   await expect(page.locator('#action-oxygen')).toBeDisabled();
-  await page.click('[data-area=crew]');
-  for (let i=0;i<4;i++) await page.click('#action-wait');
+  await page.click('#backToPatient');
+  for (let i=0;i<4;i++) await page.click('#homeWait');
   await expect(page.locator('#appearance')).toContainText('tired');
   await expect(page.locator('#finding')).not.toContainText('%');
   page.once('dialog', d => d.accept());
@@ -37,8 +37,9 @@ test('V3 reassessment follows the latest treatment and retry clears findings', a
   const area = {primary:'contact',monitor:'bag',lungs:'bag',als:'crew',oxygen:'bag',
     transport:'crew',history:'contact',reassess:'contact',bronchodilator:'bag',wait:'crew'};
   for (const key of ['primary','monitor','lungs','als','oxygen','transport','history','reassess','bronchodilator','wait','wait','wait','reassess']) {
-    await page.click('[data-area=' + area[key] + ']');
-    await page.click('#action-' + key);
+    if(key==='transport')await page.click('[data-workspace=transport]');
+    else if(key==='als'||key==='wait'){await page.click('#backToPatient');await page.click(key==='als'?'#homeALS':'#homeWait');}
+    else{await page.click('[data-area=' + area[key] + ']');await page.click('#action-' + key);}
     if (key === 'transport') await loadAmbulance(page);
     if (key === 'oxygen') await prepare(page,'mask');
     if (key === 'bronchodilator') await prepare(page,'nebulizer');
@@ -153,7 +154,7 @@ test('V3 workspace navigation and equipment share actions and never advance time
   await page.click('#contactNow');
   await skipOpeningVideo(page);
   for (const [area,keys] of Object.entries({
-    contact:['primary','history','reassess'], crew:['als','transport','wait'],
+    contact:['primary','history','reassess'],
     bag:['lungs','bp','monitor','capno','glucose','bodytemp','oxygen','bronchodilator']
   })) {
     const choice=page.locator('[data-area='+area+']');
@@ -165,6 +166,7 @@ test('V3 workspace navigation and equipment share actions and never advance time
     for (const key of keys) await expect(page.locator('#action-'+key)).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
+  await expect(page.locator('#crewResources')).toHaveCount(0);await expect(page.locator('#homeALS')).toBeVisible();await expect(page.locator('#homeWait')).toBeVisible();
   await expect(page.locator('#clock')).toHaveText('+00:00');
   await page.click('#action-oxygen');
   await prepare(page,'cannula');
@@ -222,8 +224,8 @@ test('V3 severely distressed patient cannot supply history or earn credit',async
   await page.goto('/patient-simulator-v3/?mode=learning');
   await page.click('#arrive');
   await page.click('#contactNow');
-  await page.click('[data-area=crew]');
-  for(let i=0;i<4;i++) await page.click('#action-wait');
+  await page.click('#backToPatient');
+  for(let i=0;i<4;i++) await page.click('#homeWait');
   await page.click('[data-area=contact]');
   await page.click('#action-history');
   await askSuggested(page,'medical');
@@ -282,8 +284,8 @@ test('partner cancellation, oxygen, ALS, unfinished assignment and restart', asy
   await page.click('#manage');
   await page.click('#assign-oxygen');
   await prepare(page,'mask',true);
-  await page.click('[data-area=crew]');
-  await page.click('#action-wait');
+  await page.click('#backToPatient');
+  await page.click('#homeWait');
   await expect(page.locator('#partnerStatus')).toContainText('00:15');
   await page.click('#manage');
   await expect(page.locator('#assign-oxygen')).toBeDisabled();
@@ -348,8 +350,7 @@ test('park inspection reveals clues progressively, preserves clock and records t
   await page.click('#contactNow');
   await expect(page.locator('#clock')).toHaveText('+00:50');
   await expect(page.locator('#notes li').filter({hasText:'albuterol'})).toHaveCount(1);
-  await page.click('[data-area=crew]');
-  await page.click('#action-transport');
+  await page.click('[data-workspace=transport]');
   await loadAmbulance(page);
   await expect(page.locator('#returnPark')).toBeHidden();
   page.once('dialog',d=>d.accept());
@@ -463,8 +464,7 @@ test('optional scene audio follows location, pauses for exams and reads only scr
   await expect.poll(loops).toBe(0);
   await page.click('#abandon');
   await expect.poll(loops).toBe(2);
-  await page.click('[data-area=crew]');
-  await page.click('#action-transport');
+  await page.click('[data-workspace=transport]');
   await loadAmbulance(page);
   await expect.poll(loops).toBe(1);
   await page.click('#sceneSound');
@@ -544,8 +544,8 @@ test('device mismatch and cancel cannot administer medication; repeat assessment
 });
 
 async function observeMinutes(page,n) {
-  await page.click('[data-area=crew]');
-  for (let i=0;i<n;i++) await page.click('#action-wait');
+  await page.click('#backToPatient');
+  for (let i=0;i<n;i++) await page.click('#homeWait');
 }
 
 test('declining effort interrupts care at arrest and resets on retry', async ({page})=>{
@@ -575,7 +575,7 @@ test('declining effort interrupts care at arrest and resets on retry', async ({p
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
   await expect(page.locator('#workspaceDock [data-workspace=home]')).toBeInViewport({ratio:0.9});
   await page.click('#backToPatient');
-  await expect(page.locator('#crewResources')).toBeVisible();
+  await expect(page.locator('#crewResources')).toHaveCount(0);
   await expect(page.locator('#homeALS')).toBeVisible();
   await observeMinutes(page,2);
   await expect(page.locator('#clock')).toHaveText('+09:00');
@@ -630,7 +630,7 @@ test('oxygen alone does not prevent failure and a completed partner report survi
   await expect(page.locator('#appearance')).toContainText('Very shallow');
   await page.click('#manage');
   await page.click('#assign-monitor');
-  await page.click('#action-wait');
+  await page.click('#homeWait');
   await expect(page.locator('#stopCue')).toBeVisible();
   page.once('dialog',d=>d.accept());
   await finishAttempt(page);
@@ -890,7 +890,7 @@ test('calibrated patient footage has one cycle per simulated breath at slow and 
 for (const inTransit of [false,true]) test((inTransit?'Ambulance ':'Park ')+'the six patient photo pins open the corresponding exams without advancing time',async({page})=>{
   await bvmCase(page,0);
   if(inTransit){
-    await page.click('#action-transport');
+    await page.click('[data-workspace=transport]');
     await loadAmbulance(page);
     await expect(page.locator('#appearance')).toContainText('Reclined');
     for(const key of ['mental','airway','circulation']){
@@ -1043,7 +1043,7 @@ async function loadAmbulance(page,crew='crew') {
 
 test('transport preserves care, requires a manual exam and records a simulated radio and ED handoff',async({page})=>{
   await bvmCase(page,0);
-  await page.click('#action-transport');
+  await page.click('[data-workspace=transport]');
   await page.click('#depart');
   await expect(page.locator('#transfer')).toBeVisible();
   await page.click('#cancelMove');
@@ -1053,8 +1053,7 @@ test('transport preserves care, requires a manual exam and records a simulated r
   await prepare(page,'nebulizer');
   await page.click('#manage');
   await page.click('#assign-monitor');
-  await page.click('[data-area=crew]');
-  await page.click('#action-transport');
+  await page.click('[data-workspace=transport]');
   await loadAmbulance(page);
   await expect(page.locator('#clock')).toHaveText('+00:40');
   await expect(page.locator('#eta')).toHaveText('ETA 04:00');
@@ -1094,10 +1093,10 @@ test('transport preserves care, requires a manual exam and records a simulated r
   await expect(photo).toBeInViewport({ratio:0.9});
   await expect(page.locator('#handoff')).toBeInViewport();
   if(page.viewportSize().width>=1100){
-    const chart=await page.locator('#fieldChart').boundingBox(),box=await page.locator('#handoff').boundingBox(),image=await photo.boundingBox(),dock=await page.locator('#workspaceDock').boundingBox();
-    expect(box.x+box.width).toBeLessThanOrEqual(chart.x+1);
-    expect(image.x+image.width).toBeLessThanOrEqual(chart.x+1);
-    expect(chart.y).toBeGreaterThanOrEqual(dock.y+dock.height-1);
+    await expect(page.locator('#fieldChart')).toBeHidden();
+    const box=await page.locator('#handoff').boundingBox(),image=await photo.boundingBox();
+    expect(box.x+box.width).toBeLessThanOrEqual(page.viewportSize().width+1);
+    expect(image.x+image.width).toBeLessThanOrEqual(page.viewportSize().width+1);
     expect(await page.locator('#handoff').evaluate(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.right-12,r.top+r.height/2)===e;})).toBe(true);
   }
   await page.fill('#handoff','Effort improved after treatment');
@@ -1121,8 +1120,7 @@ test('arrest during transfer interrupts departure and the extra crew can load du
   await bvmCase(page,8);
   await page.click('[data-area=contact]');
   await page.click('#action-reassess');
-  await page.click('[data-area=crew]');
-  await page.click('#action-transport');
+  await page.click('[data-workspace=transport]');
   await page.check('#transferForm input[value=extra]');
   await page.check('#secureCot');
   await page.click('#depart');
@@ -1148,7 +1146,7 @@ test('arrest during transfer interrupts departure and the extra crew can load du
 
 test('deterioration during travel keeps the same trip through ventilation and hospital arrival',async({page})=>{
   await bvmCase(page,6);
-  await page.click('#action-transport');
+  await page.click('[data-workspace=transport]');
   await loadAmbulance(page,'extra');
   await expect(page.locator('#clock')).toHaveText('+06:50');
   await page.click('#ride');
@@ -1159,9 +1157,9 @@ test('deterioration during travel keeps the same trip through ventilation and ho
   await page.click('#bvmBack');
   await expect(page.locator('#ride')).toBeVisible();
   await expect(page.locator('#returnPark')).toBeHidden();
-  await page.click('[data-area=crew]');
-  await page.click('#action-wait');
-  await page.click('#action-wait');
+  await page.click('#backToPatient');
+  await page.click('#homeWait');
+  await page.click('#homeWait');
   await expect(page.locator('#stopCue')).toBeVisible();
   await expect(page.locator('#eta')).toHaveText('ETA 01:50');
   await expect(page.locator('#ride')).toBeHidden();
@@ -1200,7 +1198,7 @@ test('visible decline follows the call across loading, exhaustion, failure and a
   await checkPose(page,'park-initial');
   await observeMinutes(page,2);
   await checkPose(page,'park-strained');
-  await page.click('#action-transport');
+  await page.click('[data-workspace=transport]');
   await loadAmbulance(page);
   await checkPose(page,'cot-strained');
   await observeMinutes(page,4);
@@ -1222,7 +1220,7 @@ test('resting portraits follow gradual response without replacing the original r
   await expect(page.locator('#clip')).toHaveAttribute('src',/asthma-improved\.(mp4|webm)/);
   await observeMinutes(page,1);
   await checkPose(page,'park-calmer');
-  await page.click('#action-transport');
+  await page.click('[data-workspace=transport]');
   await loadAmbulance(page);
   await checkPose(page,'cot-calmer');
   await expect(page.locator('#examPatient')).toHaveAttribute('src','poses/cot-calmer.webp');
@@ -1294,7 +1292,7 @@ test('V3 blind case, chart, unread communication and instructor review remain ev
   await expect(page.locator('#finish')).toBeHidden();
   await expect(page.locator('#handoff')).toBeHidden();
   await expect(page.locator('#endIncomplete')).toBeVisible();
-  if(!(await page.locator('#chartDetails').evaluate(el=>el.open)))await page.locator('#chartDetails > summary').click();
+  await page.click('[data-workspace=chart]');
   await expect(page.locator('#chartLatest')).toContainText('No findings recorded');
   await page.click('[data-area=contact]');
   await page.click('#action-primary');
@@ -1306,8 +1304,8 @@ test('V3 blind case, chart, unread communication and instructor review remain ev
   await page.click('#record');
   await expect(page.locator('#chartLatest')).toContainText('89%');
   await expect(page.locator('#chartLatest')).not.toContainText('Blood pressure');
-  await page.click('[data-area=crew]');
-  await page.click('#action-wait');
+  await page.click('#backToPatient');
+  await page.click('#homeWait');
   await expect(page.locator('#talkBadge')).toContainText('new');
   await page.click('#openTalk');
   await expect(page.locator('#dialogue')).toContainText('Dispatch: Medic 2');
@@ -1361,8 +1359,7 @@ test('AI report review requires explicit per-report consent, uses only earlier r
   await prepare(page,'nebulizer');
   await page.click('[data-area=contact]');
   await page.click('#action-primary');
-  await page.click('[data-area=crew]');
-  await page.click('#action-transport');
+  await page.click('[data-workspace=transport]');
   await loadAmbulance(page);
   await page.click('#openRadio');
   await page.fill('#concern','Fictional adult breathing difficulty');
@@ -1492,7 +1489,7 @@ test('reactive lab is optional, case seed reproducible and instructor scoring is
   await expect(page.locator('#chartLatest')).not.toContainText(/SpO₂|mmHg|bpm/);
   await page.click('[data-area=bag]');await page.click('#action-monitor');
   await page.click('#attach');await page.click('#record');
-  await page.click('[data-area=crew]');await page.click('#action-als');
+  await page.click('#backToPatient');await page.click('#homeALS');
   await page.click('#openTalk');await page.click('#askDispatch');
   await page.fill('#question','Status update?');await page.press('#question','Enter');
   await expect(page.locator('#dialogue')).toContainText('Simulated ALS ETA');
@@ -1517,7 +1514,7 @@ test('reactive case B exposes a simulated oxygen connection problem during loadi
   await clearSiteStorage(page);await page.goto('/patient-simulator-v3/?reactive=B&mode=learning');
   await page.click('#arrive');await page.click('#contactNow');await skipOpeningVideo(page);
   await page.click('[data-area=bag]');await page.click('#action-oxygen');await prepare(page,'cannula');
-  await page.click('[data-area=crew]');await page.click('#action-transport');await loadAmbulance(page);
+  await page.click('[data-workspace=transport]');await loadAmbulance(page);
   await expect(page.locator('#equipmentWarning')).toBeVisible();
   await expect(page.locator('#talkBadge')).toContainText('new');
   await expect(page.locator('#clock')).toHaveText('+00:30');

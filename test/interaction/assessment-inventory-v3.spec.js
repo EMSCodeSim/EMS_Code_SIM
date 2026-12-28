@@ -43,7 +43,7 @@ test('glucose and forehead thermometer require hands-on steps then chart learner
   await page.click('#action-bodytemp');await meterSteps(page,3,'98.6','98.7');
   await expect(page.locator('#chartLatest [data-finding-key=bodytemp]')).toContainText('98.7 °F • Forehead infrared');
   await expect(page.locator('#clock')).toHaveText('+00:40');await expect(page.locator('#chartCount')).toHaveText('2 findings');
-  await page.click('[data-workspace=assess]');await page.getByRole('button',{name:'Physical exam / manual vitals'}).click();await page.click('[data-zone=head]');await page.click('[data-exam=bodytemp]');await meterSteps(page,3,'98.6','98.6');
+  await page.click('[data-workspace=assess]');await page.getByRole('button',{name:'Detailed body map'}).click();await page.click('[data-zone=head]');await page.click('[data-exam=bodytemp]');await meterSteps(page,3,'98.6','98.6');
   await expect(page.locator('#regionTitle')).toHaveText('Head');await expect(page.locator('#examFinding')).toContainText('98.6 °F');await page.click('#examClose');await page.click('#closeFieldAssessment');
   await expect(page.locator('#chartLatest [data-finding-key=bodytemp]')).toHaveCount(1);await expect(page.locator('#chartLatest [data-finding-key=bodytemp]')).toContainText('Previous 00:40');await expect(page.locator('#clock')).toHaveText('+00:50');
   page.once('dialog',d=>d.accept());await page.click('#endIncomplete');

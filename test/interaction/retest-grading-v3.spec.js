@@ -1,4 +1,13 @@
 const {test,expect}=require('@playwright/test');
+async function openWorksheet(page,mode){
+ const tabs=page.locator('#historyQuickTabs');
+ if(await tabs.isVisible()){await page.click('[data-history-mode='+mode+']');return;}
+ if(await page.locator('#interview').isVisible())await page.click('#interview [data-modal-destination=assess]');
+ else if(!await page.locator('#fieldAssessment').isVisible())await page.click('#workspaceDock [data-workspace=assess]');
+ await expect(page.locator('#fieldAssessment')).toBeVisible();
+ if(await page.locator('#assessmentOverview').isVisible())await page.click('#assessmentOverview');
+ await page.click('[data-assessment-launch=history-'+mode+']');
+}
 async function start(page){
  await page.setViewportSize({width:390,height:844});
  await page.route('**/.netlify/functions/**',r=>r.fulfill({status:503,body:'{}'}));
@@ -45,7 +54,7 @@ test('ordinary transport monitoring is separated from elapsed explicit waits in 
 });
 
 test('worksheet latest reply follows receipt order when evidence arrives out of question order',async({page})=>{
- await start(page);await page.click('#openTalk');await page.click('[data-history-mode=sample]');
+ await start(page);await page.click('#openTalk');await openWorksheet(page,'sample');
  // Controlled async-event fixture: an earlier asked question receives its
  // authored reply after a subsequent action. The receipt time is later.
  await page.evaluate(()=>{

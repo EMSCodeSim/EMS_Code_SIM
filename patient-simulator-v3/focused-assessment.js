@@ -158,12 +158,12 @@ function setFocusedHistory(mode){
   const dedicated=Object.hasOwn(worksheetFields,focusedHistoryMode),zone=byId('focusHistoryGuide');
   const container=byId(dedicated?'historyWorksheet':'focusHistoryTools');
   if(zone.parentNode!==container)container.append(zone);
-  byId('historyWorksheet').hidden=!dedicated;
+  byId('historyWorksheet').hidden=!dedicated;byId('historyQuickTabs').hidden=!dedicated;byId('focusHistoryTools').hidden=dedicated||focusedHistoryMode==='all';
   byId('interview').classList.toggle('worksheet-mode',dedicated);
   byId('talkTitle').textContent=dedicated?focusedHistoryMode.toUpperCase()+' history':'Talk';
   lastWorksheetReply=latestHistoryReply()||null;
   byId('talkScroll').scrollTop=0;
-  renderFocusedHistory();
+  renderFocusedHistory();if(typeof syncModalDocks==='function')syncModalDocks();
 }
 function renderFocusedHistory(){
   const zone=byId('focusHistoryGuide');
@@ -215,7 +215,7 @@ function renderFocusedHistory(){
 }
 function openFocusedHistory(mode){
   if(call.stopped||call.bvm||call.finished)return;
-  if(!byId('interview').open)openInterview();
+  if(!byId('interview').open){const previous=speaker;openInterview();if(previous!=='Patient'&&!(previous==='Friend'&&call.started.transport))chooseSpeaker(previous);}
   setFocusedHistory(mode);if(!Object.hasOwn(worksheetFields,mode)){byId('talkExtras').open=true;byId('focusHistoryTools').open=true;}
   // Do not pop up the phone keyboard merely from opening a worksheet.
   if(!matchMedia('(max-width:739px)').matches)byId('question').focus({preventScroll:true});
@@ -295,11 +295,11 @@ function renderFocusedAssessmentReview(){
 // Initialize only after the existing Talk, chart, and physical exam scripts.
 byId('openFocusedAssessment').onclick=()=>{
   if(call.finished||call.stopped||call.bvm)return;
-  stopViewing();byId('focusStrokePanel').hidden=true;byId('focusMentalPanel').hidden=true;byId('focusAssessment').showModal();
+  stopViewing();byId('focusAssessment').dataset.direct='false';byId('focusAssessment').dataset.fromPhoto='false';byId('focusTitle').textContent='Focused assessments';byId('focusStrokePanel').hidden=true;byId('focusMentalPanel').hidden=true;byId('focusAssessment').showModal();
 };
 byId('closeFocusedAssessment').onclick=()=>byId('focusAssessment').close();
-byId('showStrokeExam').onclick=()=>{byId('focusMentalPanel').hidden=true;byId('focusStrokePanel').hidden=false;renderStrokeScreen();};
-byId('showMentalExam').onclick=()=>{byId('focusStrokePanel').hidden=true;byId('focusMentalPanel').hidden=false;renderMentalScreen();};
+byId('showStrokeExam').onclick=()=>{byId('focusAssessment').dataset.direct=String(fieldMode()==='independent'||byId('focusAssessment').dataset.fromPhoto==='true');byId('focusTitle').textContent='Stroke screen';byId('focusMentalPanel').hidden=true;byId('focusStrokePanel').hidden=false;renderStrokeScreen();};
+byId('showMentalExam').onclick=()=>{byId('focusAssessment').dataset.direct=String(fieldMode()==='independent'||byId('focusAssessment').dataset.fromPhoto==='true');byId('focusTitle').textContent='Mental status';byId('focusStrokePanel').hidden=true;byId('focusMentalPanel').hidden=false;renderMentalScreen();};
 for(const button of document.querySelectorAll('[data-open-history]'))button.onclick=()=>openFocusedHistory(button.dataset.openHistory);
 for(const button of byId('interview').querySelectorAll('[data-history-mode]'))button.onclick=()=>setFocusedHistory(button.dataset.historyMode);
 for(const button of document.querySelectorAll('[data-history-open]'))button.onclick=()=>openFocusedHistory(button.dataset.historyOpen);

@@ -632,6 +632,7 @@ function openPartnerTasks() {
 }
 byId('manage').onclick=openPartnerTasks;
 byId('closeTeam').onclick = () => teamDialog.close();
+
 for (const [key,[label,duration]] of Object.entries(partnerTasks)) {
   const order = item(byId('orders'),'button',label);
   order.id = 'assign-' + key;

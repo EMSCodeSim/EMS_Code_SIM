@@ -15,7 +15,7 @@ const modalTargets=[
 ];
 function modalArea(dialog){
  if(['fieldAssessment','focusAssessment','physical','pulseDialog'].includes(dialog.id))return 'assess';
- if(dialog.id==='interview')return 'talk';
+ if(dialog.id==='interview')return focusedHistoryMode==='all'?'talk':'assess';
  if(dialog.id==='teamDialog')return 'home';
  if(['transfer','radio'].includes(dialog.id))return 'transport';
  if(['therapy','equipmentReviewDialog','bagItemDialog','aedPracticeDialog'].includes(dialog.id))return 'bag';
@@ -51,7 +51,7 @@ async function switchModalWorkspace(target,event){
  // The selected direct assessment/Talk tab stays in its current mode.
  if(target==='talk'&&source.id==='interview'){
    if(focusedHistoryMode!=='all')setFocusedHistory('all');
-   return;
+   syncModalDocks();return;
  }
  if(target==='assess'&&source.id==='fieldAssessment'){
    byId('assessmentOverview').click();

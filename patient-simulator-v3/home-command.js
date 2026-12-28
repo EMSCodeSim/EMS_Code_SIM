@@ -35,13 +35,6 @@ function renderHomeVitals(rows=observedFindings(call.events)){
  }
  extra.hidden=!extra.childElementCount;
 }
-function syncHomeAlerts(){
- const btn=byId('homeMessages'),count=Number(byId('talkBadge').textContent.match(/^\d+/)?.[0]||0);
- btn.hidden=byId('talkBadge').hidden||count===0;
- btn.textContent=count===1?'1 new message · Talk →':count+' new messages · Talk →';
- // It is a shortcut to existing communication only.
- btn.disabled=call.finished||call.stopped||Boolean(call.bvm);
-}
 function homeCareLocked(){return Boolean(call.finished||call.stopped||call.bvm||byId('careView').hidden||byId('scene').hidden);}
 function openHomeMeasurement(key){
  if(homeCareLocked()||byId('action-'+key)?.disabled)return;
@@ -74,7 +67,7 @@ for(const button of document.querySelectorAll('[data-home-check]'))button.onclic
  if(homeCareLocked())return;
  const key=button.dataset.homeCheck;
  if(key==='mental'){
-  byId('openFocusedAssessment').click();byId('showMentalExam').click();
+  byId('openFocusedAssessment').click();byId('focusAssessment').dataset.fromPhoto='true';byId('showMentalExam').click();
   byId('focusMentalPanel').scrollIntoView({block:'start'});
  }else{
   openFieldAssessment();
@@ -89,18 +82,20 @@ function syncHomeActions(){
  als.disabled=locked||canonical.disabled||requested||pending;
  als.textContent=requested?'ALS requested':pending?(active?'ALS • Partner working':'ALS • Partner queued'):'Request ALS';
  als.title=requested?'ALS request recorded at +'+stamp(call.started.als):pending?(active?'Partner is requesting ALS':'Partner will request ALS after the active task'):'Request ALS • +'+actions.als[1]+'s';
+ const wait=byId('homeWait');wait.hidden=false;wait.disabled=locked;
  const treated=call.events.some(e=>e.plan);
- byId('homeResponse').hidden=byId('dockResponse').hidden;
+ 
  byId('homeEquipment').hidden=!treated;
- byId('homeResponse').disabled=locked||byId('dockResponse').disabled;
+ 
  byId('homeEquipment').disabled=locked;
  byId('homeTreatmentEmpty').hidden=treated;
  byId('homeCareActions').hidden=!treated;
- syncHomeAlerts();
+ 
 }
+byId('homeWait').onclick=()=>{if(!byId('homeWait').disabled&&!byId('homeWait').hidden)byId('action-wait').click();};
 byId('homeALS').onclick=()=>{if(!byId('homeALS').disabled)byId('action-als').click();};
-byId('homeMessages').onclick=()=>{if(!byId('homeMessages').disabled)byId('openTalk').click();};
-byId('homeResponse').onclick=()=>{if(!byId('homeResponse').disabled)byId('dockResponse').click();};
+
+
 byId('homeEquipment').onclick=()=>{if(!byId('homeEquipment').disabled)byId('treatmentCheck').click();};
 const homeObserver=new MutationObserver(syncHomeActions);
 for(const id of ['talkBadge','dockResponse','action-als','action-monitor','action-radial','action-bp','careView','scene'])homeObserver.observe(byId(id),{attributes:true,attributeFilter:['hidden','disabled'],childList:id==='talkBadge',subtree:id==='talkBadge'});

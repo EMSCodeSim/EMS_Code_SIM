@@ -29,7 +29,7 @@ test('full independent phone call reaches evaluation; measure trusted control cl
  await page.click('#openTalk');await page.fill('#question','What happened? Any medical problems? Did you use your inhaler?');await page.press('#question','Enter');
  await expect(page.locator('#dialogue')).toContainText('asthma');
  await page.click('#askPartner');await page.click('[data-talk-task=monitor]');await page.click('#confirmTalkOrder');await page.click('#leaveTalk');
- await page.click('[data-workspace=crew]');await page.click('#action-als');
+ await page.click('#backToPatient');await page.click('#homeALS');
  await page.click('[data-workspace=bag]');await page.click('#action-oxygen');await prepare(page,'mask');
  await page.click('#action-bronchodilator');await prepare(page,'nebulizer');
  await abc(page,true);await pulseOx(page);

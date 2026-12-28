@@ -1,4 +1,13 @@
 const {test,expect}=require('@playwright/test');
+async function openWorksheet(page,mode){
+ const tabs=page.locator('#historyQuickTabs');
+ if(await tabs.isVisible()){await page.click('[data-history-mode='+mode+']');return;}
+ if(await page.locator('#interview').isVisible())await page.click('#interview [data-modal-destination=assess]');
+ else if(!await page.locator('#fieldAssessment').isVisible())await page.click('#workspaceDock [data-workspace=assess]');
+ await expect(page.locator('#fieldAssessment')).toBeVisible();
+ if(await page.locator('#assessmentOverview').isVisible())await page.click('#assessmentOverview');
+ await page.click('[data-assessment-launch=history-'+mode+']');
+}
 async function start(page){
  await page.setViewportSize({width:390,height:844});
  await page.goto('/patient-simulator-v3/');
@@ -21,9 +30,9 @@ test('Friend receives all three long questions, relevant authored replies, and n
  await expect(page.locator('#dialogue .friend').nth(2)).toContainText('I do not know anything else');
  expect(requests).toBe(0);
  await expect(page.locator('#clock')).toHaveText('+00:30');
- await page.click('[data-history-mode=sample]');
+ await openWorksheet(page,'sample');
  await expect(page.locator('[data-history-field=P] .worksheet-state')).toHaveText('Unknown');
- await page.click('[data-history-mode=all]');
+ await page.click('#interview [data-modal-destination=talk]');
  await message(page,'How was she before this?');
  await expect(page.locator('#dialogue .friend').last()).toContainText('completely normal');
 });

@@ -61,7 +61,7 @@ test('all four Home vital tiles open the canonical measurement and only complete
  await expect(vital(page,'spo2').locator('strong')).toHaveText('89%');await expect(vital(page,'spo2')).toContainText('Student');
  expect(await page.evaluate(()=>call.events.filter(e=>e.key==='monitor').length)).toBe(1);
  await page.click('#manage');await page.click('#assign-monitor');await expect(vital(page,'spo2')).toBeDisabled();
- await page.click('#crewResources');await page.click('#action-wait');await page.click('#backToPatient');
+ await page.click('#backToPatient');await page.click('#homeWait');await page.click('#backToPatient');
  await expect(vital(page,'spo2')).toBeEnabled();await expect(vital(page,'spo2')).toContainText('Partner');
 });
 test('small phone and learning mode preserve both assessment views and reachable vital controls',async({page})=>{

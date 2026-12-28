@@ -1088,6 +1088,17 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
  #careView .patient-view-actions #watch{padding:4px 5px;font-size:.71rem}
  #homeExamMap #anatomy{max-width:min(100%,235px)}
 }
+/* One primary destination per screen. A tool may still be launched from several natural contexts. */
+#historyQuickTabs[hidden],#focusHistoryTools[hidden],#focusHistoryTabs[hidden],#fieldChart[hidden]{display:none!important}
+#historyQuickTabs:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+#focusAssessment[data-direct=true] .focus-options,#focusAssessment[data-direct=true]>p.muted{display:none!important}
+#closeFieldAssessment,#leaveTalk,#closeFocusedAssessment,#closeTeam{min-width:44px!important;min-height:44px;padding:4px 9px;font-size:1.4rem!important;line-height:1}
+#scene[data-workspace-view=chart] #careView{display:none!important}
+#scene[data-workspace-view=chart] #fieldChart{max-width:100%;margin:0}
+#scene[data-workspace-view=chart] #callCloseout{margin-top:12px}
+#responsePanel{margin:10px 0;scroll-margin-top:12px}
+#homeWait[hidden]{display:none!important}
+#scene[data-workspace-view=transport] #controls:not(.bag) #action-als,#scene[data-workspace-view=transport] #controls:not(.bag) #action-wait{display:none!important}
 </style>
 </head>
 <body>
@@ -1132,8 +1143,8 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 <nav id="callProgress" aria-label="Call phase"><span data-phase="contact">Patient contact</span><span data-phase="transport">Transport</span><span data-phase="hospital">Hospital</span></nav>
 <nav id="workspaceDock" aria-label="Field workspace" hidden><div id="dockStatus" aria-label="Call status"><div class="dock-readout"><strong id="dockClock">+00:00</strong><span id="dockPhase">On scene</span><span id="dockTask" hidden></span><span id="dockView" hidden>New patient view</span></div><button id="dockResponse" type="button" hidden aria-label="Response: reassess patient">Response</button></div><button id="backToPatient" type="button" data-workspace="home" aria-label="Home — current patient"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11 12 3l9 8M5 10v11h14V10M9 21v-7h6v7"/></svg><span class="dock-label">Home</span></button><button type="button" data-workspace="assess" data-area="contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg><span class="dock-label">Assess</span></button><button id="openTalk" class="talk-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h6"/></svg><span class="dock-label">Talk</span> <span id="talkBadge" hidden></span></button><button type="button" data-workspace="bag" data-area="bag" aria-label="Equipment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span class="dock-label">Equip</span></button><button type="button" data-workspace="transport"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h13l5 6v7H3zM16 6v6h5M7 19a2 2 0 1 0 4 0m4 0a2 2 0 1 0 4 0"/></svg><span class="dock-label">Transport</span></button><button type="button" data-workspace="chart" aria-label="Chart" title="Full recorded patient chart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 7h6m-6 5h6m-6 5h4"/></svg><span class="dock-label">Chart</span></button></nav>
 <dialog id="interview" aria-labelledby="talkTitle">
-<div class="row"><h2 id="talkTitle">Talk</h2><button id="leaveTalk" aria-label="Back to care">Done</button></div>
-<div id="historyQuickTabs" role="group" aria-label="Communication and history screens"><button type="button" data-history-mode="all" aria-pressed="true">Talk</button><button type="button" data-history-mode="sample" aria-pressed="false">SAMPLE <small data-worksheet-count="sample">0/6</small></button><button type="button" data-history-mode="opqrst" aria-pressed="false">OPQRST <small data-worksheet-count="opqrst">0/6</small></button></div>
+<div class="row"><h2 id="talkTitle">Talk</h2><button id="leaveTalk" aria-label="Close communication and return to previous screen">×</button></div>
+<div id="historyQuickTabs" hidden role="group" aria-label="History worksheets"><button type="button" data-history-mode="sample" aria-pressed="false">SAMPLE <small data-worksheet-count="sample">0/6</small></button><button type="button" data-history-mode="opqrst" aria-pressed="false">OPQRST <small data-worksheet-count="opqrst">0/6</small></button></div>
 <small id="talkContext"></small>
 <div id="talkScroll">
 
@@ -1141,7 +1152,7 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 <section id="historyWorksheet" hidden aria-label="Dedicated patient history worksheet"></section>
 <div id="dialogue" role="log" aria-label="Call communication transcript" tabindex="0"></div>
 <div role="status" id="partnerUpdate"></div><div id="talkTasks" hidden><strong>Assign your partner</strong><p class="muted">Type a task or choose a shortcut, then confirm. One active task at a time. Stretcher setup is in Transport.</p><div id="talkTaskButtons" class="quick-picks"></div><button id="talkManageTask" type="button" hidden>Manage current task</button></div>
-<div id="talkOrder" hidden role="status"><p id="talkOrderText"></p><button id="confirmTalkOrder" type="button" class="primary">Confirm task</button><button id="cancelTalkOrder" type="button">Cancel</button></div><details id="talkExtras"><summary>More options</summary><div id="talkAiControls"><button id="talkLocalOnly" type="button" aria-pressed="false">Scripted replies only</button></div><details id="focusHistoryTools"><summary>Assessment notes</summary><div id="focusHistoryTabs" class="focus-tabs" role="group" aria-label="Other focused history notes"><button type="button" data-history-mode="stroke" aria-pressed="false">Stroke history</button><button type="button" data-history-mode="mental" aria-pressed="false">Orientation</button></div>
+<div id="talkOrder" hidden role="status"><p id="talkOrderText"></p><button id="confirmTalkOrder" type="button" class="primary">Confirm task</button><button id="cancelTalkOrder" type="button">Cancel</button></div><details id="talkExtras"><summary>More options</summary><div id="talkAiControls"><button id="talkLocalOnly" type="button" aria-pressed="false">Scripted replies only</button></div><details id="focusHistoryTools" hidden><summary>Assessment notes</summary><div id="focusHistoryTabs" hidden class="focus-tabs" role="group" aria-label="Other focused history notes"><button type="button" data-history-mode="stroke" aria-pressed="false">Stroke history</button><button type="button" data-history-mode="mental" aria-pressed="false">Orientation</button></div>
 <div id="focusHistoryGuide" hidden></div></details>
 <details id="talkQuestionIdeas"><summary>Question ideas (optional)</summary><div id="suggestions"></div></details>
 <div id="voiceControls"><button data-sound aria-pressed="false">Scene audio off</button><button id="repeatVoice" disabled>Replay reply</button></div></details>
@@ -1227,7 +1238,7 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 <div class="split" id="careView">
 <article class="bedside">
 <div class="row"><h2 id="patientTitle" tabindex="-1">Patient contact</h2><div class="patient-view-actions"><button id="homeViewSwitch" type="button" aria-expanded="false" aria-controls="homeExamMap">Body map</button><button id="watch">▶︎ Watch patient</button></div></div>
-<section id="homeReadings" aria-labelledby="homeReadingsTitle"><div class="home-readings-heading"><strong id="homeReadingsTitle">Latest recorded vitals</strong><small>Tap to measure · not live</small></div><div id="homeVitals" role="group" aria-label="Latest recorded vital signs"></div><div id="homeOtherVitals" hidden></div><button id="homeResponse" type="button" hidden>Reassess response</button></section>
+<section id="homeReadings" aria-labelledby="homeReadingsTitle"><div class="home-readings-heading"><strong id="homeReadingsTitle">Latest recorded vitals</strong><small>Tap to measure · not live</small></div><div id="homeVitals" role="group" aria-label="Latest recorded vital signs"></div><div id="homeOtherVitals" hidden></div></section>
 <p id="patientViewNotice" hidden role="status">Patient view updated</p><div id="portrait">
 <video id="clip" playsinline muted preload="auto" aria-label="Patient seated on a park bench"></video>
 <img id="patientStill" alt="">
@@ -1239,10 +1250,10 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 </div>
 <div id="homeExamMap" hidden aria-label="Full-body patient assessment view"><small class="map-hint">Detailed exam · tap a body region.</small></div>
 <small id="prompt">Tap the patient to assess.</small><p id="homeTreatmentEmpty" class="home-empty">No treatment recorded</p>
-<p id="appearance"></p><details id="patientTextAlternative" hidden><summary>Text alternative for patient observation</summary><p id="patientTextCue"></p></details>
+<div id="responsePanel" hidden aria-live="polite"></div><p id="appearance"></p><details id="patientTextAlternative" hidden><summary>Text alternative for patient observation</summary><p id="patientTextCue"></p></details>
 <button id="openExam" aria-haspopup="dialog">Physical exam <span>Body map →</span></button>
 <button id="openFocusedAssessment" aria-haspopup="dialog">Focused assessments <span>History · Neuro · Mental status →</span></button>
-<dialog id="fieldAssessment" aria-labelledby="fieldAssessmentTitle"><div class="assessment-header"><div><small>MEDIC 2 · ASSESS</small><h2 id="fieldAssessmentTitle">Patient assessment</h2></div><div class="assessment-header-actions"><strong id="assessmentClock" aria-label="Simulated call time"></strong><button type="button" id="assessmentOverview" hidden>Overview</button><button type="button" id="closeFieldAssessment" aria-label="Back to care">Done</button></div></div><div id="fieldObservationRows"></div></dialog><dialog id="focusAssessment" aria-labelledby="focusTitle"><div class="row"><h2 id="focusTitle">Focused assessments</h2><button id="closeFocusedAssessment">Back to care</button></div>
+<dialog id="fieldAssessment" aria-labelledby="fieldAssessmentTitle"><div class="assessment-header"><div><small>MEDIC 2 · ASSESS</small><h2 id="fieldAssessmentTitle">Patient assessment</h2></div><div class="assessment-header-actions"><strong id="assessmentClock" aria-label="Simulated call time"></strong><button type="button" id="assessmentOverview" hidden>Overview</button><button type="button" id="closeFieldAssessment" aria-label="Close assessment and return to previous screen">×</button></div></div><div id="fieldObservationRows"></div></dialog><dialog id="focusAssessment" aria-labelledby="focusTitle"><div class="row"><h2 id="focusTitle">Focused assessments</h2><button id="closeFocusedAssessment" aria-label="Close focused exam and return">×</button></div>
 <p class="muted">Choose a focused assessment based on the call. Do not delay urgent care to complete an unnecessary checklist.</p>
 <div class="focus-options"><button type="button" data-open-history="sample">SAMPLE history <small>Ask through Talk</small></button><button type="button" data-open-history="opqrst">OPQRST symptom assessment <small>Ask through Talk</small></button><button type="button" data-open-history="stroke">Stroke history &amp; timing <small>Talk with patient or friend</small></button><button type="button" id="showStrokeExam">Stroke screen <small>Face · arms · speech</small></button><button type="button" id="showMentalExam">Mental status <small>Responsiveness &amp; orientation</small></button></div>
 <section id="focusStrokePanel" hidden aria-labelledby="strokeScreenHeading"><h3 id="strokeScreenHeading">Focused stroke screen • face, arms, speech</h3><p id="strokeRecordCount" role="status"></p><div id="focusStrokeChecks"></div></section><section id="focusMentalPanel" hidden aria-labelledby="mentalHeading"><h3 id="mentalHeading">Mental status</h3><button type="button" data-open-history="mental">Speak with patient • orientation</button><div id="focusMentalChecks"></div><p id="mentalRecordCount" role="status"></p></section></dialog>
@@ -1307,12 +1318,12 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 
 <div id="partnerBar">
 <div><span class="tag">EMT partner</span><p role="status" id="partnerStatus">Available</p></div>
-<div class="partner-actions"><button id="manage" aria-haspopup="dialog">Assign task</button><button id="homeALS" type="button">Request ALS</button><button id="crewResources" type="button" data-area="crew" data-workspace="crew">Crew &amp; resources</button></div>
-<button id="homeMessages" type="button" hidden></button>
+<div class="partner-actions"><button id="manage" aria-haspopup="dialog">Assign task</button><button id="homeALS" type="button">Request ALS</button><button id="homeWait" type="button" title="Observe the patient for one simulated minute">Observe +60s</button></div>
+
 <div id="homeCareActions" hidden role="group" aria-label="Treatment follow-up"><button id="homeEquipment" type="button" hidden>Check equipment</button></div>
 </div>
 <dialog id="teamDialog" aria-labelledby="teamTitle">
-<div class="row"><h2 id="teamTitle">EMT partner</h2><button id="closeTeam">Back to care</button></div>
+<div class="row"><h2 id="teamTitle">EMT partner</h2><button id="closeTeam" aria-label="Close partner tasks">×</button></div>
 <p id="teamPrompt"></p>
 <div id="orders"></div>
 <div id="busy" hidden><button id="waitForTask">Wait for report</button> <button id="cancelTask">Cancel task</button></div>
@@ -1320,7 +1331,7 @@ body.independent #interview #talkContext{position:absolute;width:1px;height:1px;
 </dialog>
 
 <button hidden id="assistBvm" class="primary">Assist breathing • BVM</button>
-<div id="responsePanel" hidden aria-live="polite"></div>
+
 <div id="finding"  role="status"></div>
 <div class="row" id="areaHeading"><h2 id="areaTitle"></h2></div>
 <div id="controls" role="group" aria-labelledby="areaTitle"><div id="bagInventory" hidden>

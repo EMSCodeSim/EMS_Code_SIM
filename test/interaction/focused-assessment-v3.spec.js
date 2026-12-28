@@ -27,7 +27,7 @@ test('free-text history comes first and optional SAMPLE/OPQRST evidence does not
   await page.press('#question','Enter');await expect(page.locator('#dialogue .patient')).toHaveCount(count+1);
   await page.click('[data-history-mode=opqrst]');await say(page,'When did this start?');
   await expect(page.locator('#focusHistoryGuide')).toContainText('20 minutes');
-  await page.click('[data-history-mode=all]');await page.locator('#talkExtras > summary').click();await page.locator('#focusHistoryTools > summary').click();await page.click('[data-history-mode=stroke]');await expect(page.locator('[data-focus-topic=baseline]')).toBeHidden();await page.locator('#focusHistoryGuide details summary').click();
+  await page.click('#leaveTalk');await page.click('[data-open-history=stroke]');await expect(page.locator('[data-focus-topic=baseline]')).toBeHidden();await page.locator('#focusHistoryGuide details summary').click();
   await page.click('[data-focus-topic=baseline]');await page.press('#question','Enter');
   await expect(page.locator('#dialogue .friend')).toContainText('completely normal');
   await expect(page.locator('#focusHistoryGuide')).toContainText('exact neurologic last-known-well time is not authored');
@@ -85,8 +85,8 @@ test('mental status uses free-text orientation and a separate observed responsiv
   await expect(page.locator('#grade')).toHaveText('0%');expect(errors).toEqual([]);
 });
 test('fatigued patient cannot complete stroke checks or orientation reliably',async({page})=>{
-  await contact(page);await page.click('[data-area=crew]');
-  for(let i=0;i<6;i++)await page.click('#action-wait');
+  await contact(page);await page.click('#backToPatient');
+  for(let i=0;i<6;i++)await page.click('#homeWait');
   await page.click('#openFocusedAssessment');await page.click('#showStrokeExam');
   const speech=page.locator('#focusStrokeChecks .focus-stroke-row').nth(2);
   await speech.getByRole('button',{name:/Perform check/}).click();

@@ -13,7 +13,7 @@ test('all routes record pulse oximetry in one chart, Back returns to the exact r
   await expect(page.locator('#bagSearch')).toHaveValue('pulse oximeter');await expect(page.locator('#clock')).toHaveText('+00:00');
   await page.click('#action-monitor');await probe(page);
   await expect(page.locator('#bagSearch')).toHaveValue('pulse oximeter');await expect(page.locator('#chartCount')).toHaveText('2 findings');
-  await page.click('[data-workspace=assess]');await page.locator('#fieldAssessment').getByRole('button',{name:'Physical exam / manual vitals'}).click();await page.click('[data-zone=limbs]');await page.click('[data-exam=monitor]');await probe(page);
+  await page.click('[data-workspace=assess]');await page.locator('#fieldAssessment').getByRole('button',{name:'Detailed body map'}).click();await page.click('[data-zone=limbs]');await page.click('[data-exam=monitor]');await probe(page);
   await expect(page.locator('#regionTitle')).toHaveText('Extremities');await expect(page.locator('#instrument')).toBeHidden();
   await page.click('#examClose');await expect(page.locator('#fieldAssessment')).toBeVisible();
   await page.click('[data-field-part=circulation]');await page.getByRole('button',{name:'Pale',exact:true}).click();
@@ -25,12 +25,11 @@ test('all routes record pulse oximetry in one chart, Back returns to the exact r
   await expect(page.locator('#chartLatest [data-finding-key=pulse]')).toHaveCount(1);
   await expect(page.locator('#chartLog li').filter({hasText:'SpO₂'})).toHaveCount(3);
 });
-test('nested focused history returns to focused menu and main assessment without losing draft',async({page})=>{
+test('history returns to assessment overview and resumes the same airway draft',async({page})=>{
   await start(page);await page.click('[data-workspace=assess]');await page.click('[data-field-part=airway]');await page.getByRole('button',{name:'Appears patent',exact:true}).click();
-  await page.locator('#fieldAssessment').getByRole('button',{name:'Focused assessments',exact:true}).click();
-  await page.locator('#focusAssessment [data-open-history=sample]').click();
+  await page.click('#assessmentOverview');await page.locator('[data-assessment-launch=history-sample]').click();
   await expect(page.locator('#interview')).toBeVisible();await page.click('#leaveTalk');
-  await expect(page.locator('#focusAssessment')).toBeVisible();await page.click('#closeFocusedAssessment');
+  await expect(page.locator('#fieldAssessment')).toBeVisible();await page.click('[data-field-part=airway]');
   await expect(page.getByRole('button',{name:'Appears patent',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#clock')).toHaveText('+00:05');await expect(page.locator('#chartCount')).toHaveText('0 findings');
 });

@@ -37,6 +37,7 @@ test('Home switches to shared body map, records via existing region tools, and p
   await expect(page.locator('#homeExamMap #anatomy')).toBeVisible();
   // The regular assessment path still opens the single canonical map.
   await page.click('[data-workspace=assess]');
+  if(!await page.locator('[data-assessment-launch=body-map]').isVisible())await page.click('#assessmentOverview');
   await page.click('[data-assessment-launch=body-map]');
   await expect(page.locator('#physical #anatomy')).toBeVisible();
   await page.click('#physical [data-modal-destination=home]');

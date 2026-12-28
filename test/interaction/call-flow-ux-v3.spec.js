@@ -12,7 +12,7 @@ test('call context follows bag scrolling, partner tasks and transport; one dock 
  await expect(page.locator('[data-workspace=bag]')).toHaveAttribute('aria-current','true');
  await page.click('#openTalk');await page.click('#askPartner');await page.click('[data-talk-task=monitor]');await page.click('#confirmTalkOrder');await page.click('#leaveTalk');
  await expect(page.locator('#dockTask')).toContainText('35s');
- await page.click('[data-workspace=crew]');await page.click('#action-wait');await expect(page.locator('#dockClock')).toHaveText('+01:00');await expect(page.locator('#dockTask')).toBeHidden();
+ await page.click('#backToPatient');await page.click('#homeWait');await expect(page.locator('#dockClock')).toHaveText('+01:00');await expect(page.locator('#dockTask')).toBeHidden();
  await page.click('[data-workspace=transport]');await page.locator('input[name=move][value=crew]').check();await page.check('#secureCot');await page.click('#depart');
  await expect(page.locator('#dockPhase')).toContainText('ETA 04:00');
  await page.click('[data-workspace=chart]');await expect(page.locator('[data-workspace=chart]')).toHaveAttribute('aria-current','true');

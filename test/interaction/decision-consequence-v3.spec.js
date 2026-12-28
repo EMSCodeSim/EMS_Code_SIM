@@ -48,7 +48,7 @@ test('AED practice remains separate while an intended setup can be documented wi
 });
 test('repeated setup decisions advance the existing patient course and publish a view-change notice, not a fabricated treatment response',async({page})=>{
  await start(page);
- await page.click('[data-workspace=crew]');await page.click('#action-wait');
+ await page.click('#backToPatient');await page.click('#homeWait');
  await expect(page.locator('#clock')).toHaveText('+01:00');
  await page.click('[data-workspace=bag]');await page.click('[data-bag-category=trauma]');
  for(let i=0;i<5;i++){

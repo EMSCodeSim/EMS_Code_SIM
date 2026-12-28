@@ -198,7 +198,7 @@ function updateResponse() {
   }
   if(fieldMode()==='independent'){
     const actions=item(panel,'div','');actions.className='row';
-    const assess=item(actions,'button','Open assessment');assess.type='button';assess.onclick=()=>openFieldAssessment();
+    
     const oxygen=item(actions,'button','Recheck pulse oximetry');oxygen.type='button';oxygen.disabled=byId('action-monitor').disabled;if(oxygen.disabled){oxygen.textContent+=' • '+(delegatedKey(call,'monitor')?'Partner assigned':'Currently unavailable');oxygen.title=delegatedKey(call,'monitor')?'Wait for the partner report or cancel the task.':'This measurement is unavailable right now.';}oxygen.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!oxygen.disabled){stopViewing();byId('action-monitor').click();}};
     const lungs=item(actions,'button','Recheck lung sounds');lungs.type='button';lungs.disabled=byId('action-lungs').disabled;if(lungs.disabled){lungs.textContent+=' • '+(delegatedKey(call,'lungs')?'Partner assigned':'Currently unavailable');lungs.title=delegatedKey(call,'lungs')?'Wait for the partner report or cancel the task.':'This assessment is unavailable right now.';}lungs.onclick=()=>{if(!call.finished&&!call.stopped&&!call.bvm&&!lungs.disabled){stopViewing();byId('action-lungs').click();}};
   }

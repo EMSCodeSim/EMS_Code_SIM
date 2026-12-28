@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 async function start(page){
  await page.goto('/patient-simulator-v3/');await page.click('#arrive');await page.click('#contactNow');
  if((await page.locator('#watch').innerText()).includes('Skip'))await page.click('#watch');
- await page.click('[data-workspace=assess]');await page.getByRole('button',{name:'Physical exam / manual vitals'}).click();
+ await page.click('[data-workspace=assess]');await page.getByRole('button',{name:'Detailed body map'}).click();
 }
 test('visual pupil exam requires applying and removing light and records only learner finding',async({page})=>{
  await start(page);await page.click('[data-zone=head]');await page.click('[data-exam=eyeLeft]');
