@@ -151,6 +151,26 @@
         ['Narrative Writing Lab','/narrative-writing-lab.html']
       ]
     }
+    ,{
+      id:'EMS-DRILL-DOC-002',
+      title:'Evidence, Not Assumptions: Handoff and Report Review',
+      category:'Documentation',
+      level:'All EMS levels',
+      duration:'10–15 min',
+      participants:'2–3',
+      status:'ready',
+      summary:'Practice distinguishing patient-reported facts, direct observations and details that are not established.',
+      goal:'Deliver a factual handoff and identify unsupported statements in a fictional report.',
+      resources:['Partner handoff practice page','Blank paper or fictional narrative template','Observer checklist'],
+      dispatch:'Training role-play only. An adult reports wrist discomfort after a fall at a community event. No treatment decisions are part of this exercise.',
+      startingState:['Partner holds the private fictional case script.','Learner may ask questions but may not invent findings.','Observer records what the learner actually establishes.'],
+      progression:['Ask the partner for history using the case script.','Give a brief handoff; the receiver repeats a detail with the wrong side.','Correct the detail and confirm it. Write a two-sentence fictional account, then have the observer mark fact, source, and any unsupported claim.'],
+      criticalActions:['Attribute the history to the fictional patient.','Report only established side and timing.','Identify missing findings as unknown.','Correct the deliberate repeat-back mismatch.'],
+      evaluation:['Observer marks each demonstrated behavior separately.','Review one direct quote or documented source for each material fact.','Repeat after feedback; compare the two attempts.'],
+      outcome:'Learner can explain the source of facts and correct a communication mismatch without filling gaps.',
+      debrief:['Which fact was easiest to misstate?','Which details did you avoid guessing?','How did the check-back expose the mismatch?'],
+      links:[['Partner handoff practice','/emt-partner-handoff-practice'],['Report writing class','/ems-report-writing-class'],['AHRQ check-back reference','https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html']]
+    }
   ];
 
   window.EMS_DRILL_BACKLOG = [

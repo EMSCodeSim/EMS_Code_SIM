@@ -10,9 +10,8 @@ const launchOptions = executablePath
 module.exports = defineConfig({
   testDir: './test/interaction',
   timeout: 45_000,
-  // The complete serial desktop + mobile regression suite outgrew 30 minutes.
-  // Preserve the individual test timeout and all existing checks.
-  globalTimeout: process.env.CI ? 60 * 60_000 : undefined,
+  // Keep the full desktop/mobile suite within the 40-minute CI job, with headroom for runner variance.
+  globalTimeout: process.env.CI ? 37 * 60_000 : undefined,
   expect: { timeout: 7_500 },
   fullyParallel: false,
   workers: 1,
