@@ -4,6 +4,7 @@
   const backlog=Array.isArray(window.EMS_DRILL_BACKLOG)?window.EMS_DRILL_BACKLOG:[];
   const grid=document.getElementById('drillGrid');
   const filter=document.getElementById('drillFilter');
+  const search=document.getElementById('drillSearch'),count=document.getElementById('drillCount');
   const backlogEl=document.getElementById('drillBacklog');
   if(!grid||!filter||!backlogEl)return;
 
@@ -14,7 +15,10 @@
 
   function render(){
     const cat=filter.value;
-    const items=cat?drills.filter(d=>d.category===cat):drills;
+    const query=(search?.value||'').trim().toLowerCase();
+    const items=drills.filter(d=>(!cat||d.category===cat)&&(!query||[d.title,d.category,d.summary,d.goal,d.id].join(' ').toLowerCase().includes(query)));
+    if(count)count.textContent=items.length+' ready-to-run drill'+(items.length===1?'':'s');
+    if(!items.length){grid.innerHTML='<p>No matching drills. Change the category or search.</p>';return;}
     grid.innerHTML=items.map(d=>`
       <article class="drill-card" id="${esc(d.id)}">
         <div class="drill-meta"><span>${esc(d.category)}</span><span>${esc(d.level)}</span><span>${esc(d.duration)}</span><span>${esc(d.participants)} learners</span></div>
@@ -39,6 +43,7 @@
       </article>`).join('');
   }
   filter.addEventListener('change',render);
+  search?.addEventListener('input',render);
   render();
 
   backlogEl.innerHTML=backlog.map(item=>'<article class="backlog-card"><strong>'+esc(item[1])+'</strong><small>'+esc(item[0])+' · '+esc(item[2])+'</small></article>').join('');
