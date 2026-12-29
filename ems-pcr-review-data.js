@@ -1080,7 +1080,7 @@ const PCR_ACADEMY_DATA = {
       "treat": "No treatment documented.",
       "narrative": "Patient preferred stretcher ride; no documented contraindication to another mode.",
       "transport": "Hospital → clinic; 5.0 mi; signatures present.",
-      "billing": "Proposed BLS nonemergency; transport necessity not established.",
+      "billing": "Proposed BLS nonemergency; claim review pending.",
       "findings": [
         [
           "Actual transport necessity not supported in excerpt",
@@ -1181,7 +1181,7 @@ const PCR_ACADEMY_DATA = {
       "treat": "ALS assessment; one IV medication recorded; crystalloid infusion; no other qualifying procedure documented.",
       "narrative": "Treatment response and ambulance transport need documented.",
       "transport": "Home → ED; 5.7 mi; handoff and signatures present.",
-      "billing": "Proposed ALS2; documentation does not show qualifying threshold or listed procedure.",
+      "billing": "Proposed ALS2; coding review pending.",
       "findings": [
         [
           "Proposed ALS2 needs payer/coder review",
