@@ -72,9 +72,43 @@ test('linked learning hub has loaded artwork and a stable phone layout', async (
  await expect.poll(()=>hero.locator('.hub-photo').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
  await expect(page.locator('.launch-grid .launch-card')).toHaveCount(3);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await expect(page.locator('.learning:visible')).toHaveCount(0);
+ await page.getByRole('link',{name:/Study Center/}).click();
+ await expect(page.locator('#study')).toBeVisible();
+ await expect(page.locator('.learning:visible')).toHaveCount(1);
  await page.getByRole('link',{name:'PCR Review Academy'}).click();
  await expect(page.getByRole('link',{name:'← EMS training center'})).toBeVisible();
  await expect(page.locator('body')).toHaveClass(/rr-learning-page/);
  await page.getByRole('link',{name:'← EMS training center'}).click();
  await expect(page).toHaveURL(/\/roadmap\/$/);
+});
+
+test('compact category navigation keeps direct hashes, back and unique resources', async ({page, browser}) => {
+ await blockThirdPartyNoise(page);
+ await page.goto('/roadmap/');
+ await expect(page.locator('.learning:visible')).toHaveCount(0);
+ await expect(page.locator('.tile[aria-expanded="false"]')).toHaveCount(6);
+ for (const tile of await page.locator('.tile').all()) {
+  const hash = await tile.getAttribute('href');
+  await tile.click();
+  await expect(page.locator(hash)).toBeVisible();
+  await expect(page.locator('.learning:visible')).toHaveCount(1);
+  await expect(tile).toHaveAttribute('aria-expanded','true');
+ }
+ await page.locator('.learning:visible .category-close').click();
+ await expect(page).toHaveURL(/#categories$/);
+ await expect(page.locator('.learning:visible')).toHaveCount(0);
+ await page.goBack();
+ await expect(page.locator('#exam')).toBeVisible();
+ await page.goForward();
+ await expect(page.locator('.learning:visible')).toHaveCount(0);
+ await page.goto('/roadmap/#study');
+ await expect(page.locator('#study')).toBeVisible();
+ await expect(page.locator('a[href="/ems-pcr-review-academy"]')).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ const fallback=await browser.newPage({javaScriptEnabled:false});
+ try {
+  await fallback.goto(new URL('/roadmap/',page.url()).href);
+  await expect(fallback.locator('.learning:visible')).toHaveCount(6);
+ } finally { await fallback.close(); }
 });
