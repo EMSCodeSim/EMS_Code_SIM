@@ -12,9 +12,9 @@ async function learn(page){
 }
 async function exam(page,missCritical){
  await page.getByRole('button',{name:'Final assessment',exact:true}).click();await page.getByRole('button',{name:/Start assessment|Retake assessment/}).click();
- for(let s=0;s<4;s++){await page.locator('#outline button').nth(s).click();let f=page.locator('#exam-page fieldset');for(let i=0;i<5;i++){let q=f.nth(i),name=await q.locator('input').first().getAttribute('name');await q.locator('input[value="'+D.questions[Number(name.slice(1))].correct+'"]').check()}}
- for(let i=0;i<10;i++){await page.locator('#outline button').nth(4+i).click();let title=await page.locator('.case-top h3').innerText(),c=D.capstone.find(c=>c.title===title);expect(c).toBeTruthy();await fillClaim(page,c,missCritical&&c.title==='Possible fabricated mileage')}
- await page.getByRole('button',{name:'Submit entire assessment'}).click()
+ for(let s=0;s<4;s++){await page.locator('#outline [data-index="'+s+'"]').click();await expect(page.locator('#outline [data-index="'+s+'"]')).toHaveAttribute('aria-current','step');let f=page.locator('#exam-page fieldset');for(let i=0;i<5;i++){let q=f.nth(i),name=await q.locator('input').first().getAttribute('name');await q.locator('input[value="'+D.questions[Number(name.slice(1))].correct+'"]').check()}}
+ for(let i=0;i<10;i++){await page.locator('#outline [data-index="'+(4+i)+'"]').click();await expect(page.locator('#panel h2')).toHaveText('Independent claim '+(i+1)+' of 10');let title=await page.locator('.case-top h3').innerText(),c=D.capstone.find(c=>c.title===title);expect(c).toBeTruthy();await fillClaim(page,c,missCritical&&c.title==='Possible fabricated mileage')}
+ await expect(page.locator('#exam-progress')).toHaveText('14 of 14 assessment sections answered');await page.getByRole('button',{name:'Submit entire assessment'}).click()
 }
 test('Billing academy gates progress and critical compliance, reviews denial and claim fields, and persists score',async({page})=>{
  test.setTimeout(240000);await page.goto(path);await page.getByRole('button',{name:'Final assessment',exact:true}).click();await expect(page.locator('#panel')).toContainText('Complete all 25');await page.getByRole('button',{name:'Lessons',exact:true}).click();await learn(page);await expect(page.locator('#progress')).toHaveAttribute('value','25');await page.reload();await expect(page.locator('#progress')).toHaveAttribute('value','25');
