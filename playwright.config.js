@@ -10,7 +10,8 @@ const launchOptions = executablePath
 module.exports = defineConfig({
   testDir: './test/interaction',
   timeout: 45_000,
-  globalTimeout: process.env.CI ? 30 * 60_000 : undefined,
+  // Keep the full desktop/mobile suite within the 40-minute CI job, with headroom for runner variance.
+  globalTimeout: process.env.CI ? 37 * 60_000 : undefined,
   expect: { timeout: 7_500 },
   fullyParallel: false,
   workers: 1,

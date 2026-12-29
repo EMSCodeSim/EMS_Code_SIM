@@ -18,7 +18,7 @@
 <script defer src="/scripts/ems-intent-nav.js"></script>
 <script defer src="/scripts/ems-drills-data.js"></script>
 <script defer src="/scripts/ems-drills.js"></script>
-</head>
+<style>.roadmap-return{box-sizing:border-box;max-width:1160px;margin:0 auto;padding:4px 16px;background:transparent;text-align:left;line-height:1.3}.roadmap-return a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font:600 14px/1.3 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}.roadmap-return a:focus-visible{outline:3px solid currentColor;outline-offset:2px}@media print{.roadmap-return{display:none}}</style><style>.drill-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.drill-controls input{max-width:100%;min-height:44px;padding:8px 12px;border:1px solid #94a3b8;border-radius:8px;font:inherit}.drill-controls select{min-height:44px}#drillCount{font-weight:600}details.drill-section>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:12px}</style><style>@media(max-width:480px){.drill-hero{padding-block:18px!important}.drill-hero h1{font-size:clamp(25px,7vw,33px)!important;line-height:1.12!important;margin-block:6px 10px!important}.drill-hero p{margin-block:6px 10px!important}.drill-hero .breadcrumbs{margin-bottom:8px!important}}</style></head>
 <body class="drills-page">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
@@ -32,7 +32,7 @@
       <a href="/nremt-cognitive-prep.html">NREMT</a>
     </div>
   </nav>
-</header>
+</header><nav class="roadmap-return" aria-label="Roadmap training navigation"><a href="/roadmap/">← EMS training center</a></nav>
 
 <section class="drill-hero">
   <div class="drill-shell">
@@ -66,24 +66,21 @@
 
 <section id="ready-drills" class="drill-section">
   <div class="section-head-row">
-    <div><p class="eyebrow">Build now</p><h2>Flagship drills</h2><p>These drills have complete objectives, resources, progression, evaluation criteria, outcomes, and debrief prompts.</p></div>
+    <div><p class="eyebrow">Ready to teach</p><h2>Ready-to-run drills</h2><p>These drills have complete objectives, resources, progression, evaluation criteria, outcomes, and debrief prompts.</p></div>
     <div class="drill-controls">
-      <label for="drillFilter">Filter</label>
+      <label for="drillSearch">Find a drill</label><input id="drillSearch" type="search" placeholder="Try respiratory, pediatric, handoff"><label for="drillFilter">Category</label>
       <select id="drillFilter"><option value="">All categories</option></select>
     </div>
   </div>
-  <div id="drillGrid" class="drill-grid" aria-live="polite"></div>
+  <p id="drillCount" aria-live="polite"></p><div id="drillGrid" class="drill-grid" aria-live="polite"></div>
 </section>
 
-<section class="drill-section">
-  <div class="section-head-row"><div><p class="eyebrow">Build next</p><h2>Core drill roadmap</h2><p>A balanced department library spanning airway, cardiac, medical, trauma, pediatrics, operations, behavioral health, clinical reasoning, and documentation.</p></div></div>
-  <div id="drillBacklog" class="backlog-grid"></div>
-</section>
+<details class="drill-section"><summary>Planned topics (not ready-to-run drills)</summary><p>These are future topic ideas rather than finished lesson plans.</p><div id="drillBacklog" class="backlog-grid"></div></details>
 
 <section class="roadmap-boundary">
   <div>
     <p class="eyebrow">Optional department record</p>
-    <h2>Practice here. Prove competency in Responder Roadmap.</h2>
+    <h2>Practice here. Record evaluated skills in Responder Roadmap.</h2>
     <p>Completing an EMSCodeSim drill is practice evidence—not an evaluator-approved competency. Departments can use Responder Roadmap for assignments, task books, evaluator sign-off, retention checks, and durable training records.</p>
   </div>
   <a class="btn btn-secondary" href="https://responderroadmap.com/digital-firefighter-task-books?source=emscodesim-drills" rel="noopener">See Assignment → Evaluation Workflow</a>
