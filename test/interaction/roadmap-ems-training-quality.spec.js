@@ -63,3 +63,18 @@ test('CE mobile cards preserve progress and CSV values', async ({page}) => {
  expect(fs.readFileSync(await d.path(),'utf8')).toContain('"January","Airway and ventilation","5","4"');
  await noErrors();
 });
+
+test('linked learning hub has loaded artwork and a stable phone layout', async ({page}) => {
+ await blockThirdPartyNoise(page);
+ await page.goto('/roadmap/');
+ const hero=page.locator('.hub-hero');
+ await expect(hero.locator('h1')).toHaveText('EMS Training & Learning Center');
+ await expect.poll(()=>hero.locator('.hub-photo').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+ await expect(page.locator('.launch-grid .launch-card')).toHaveCount(3);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await page.getByRole('link',{name:'PCR Review Academy'}).click();
+ await expect(page.getByRole('link',{name:'← EMS training center'})).toBeVisible();
+ await expect(page.locator('body')).toHaveClass(/rr-learning-page/);
+ await page.getByRole('link',{name:'← EMS training center'}).click();
+ await expect(page).toHaveURL(/\/roadmap\/$/);
+});

@@ -14,3 +14,8 @@
 .rr-companion-footer{border-top:1px solid #597287;padding-top:10px}
 .rr-companion-footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:16px;color:#c6f7fc;text-decoration:underline;font-weight:650}
 @media(max-width:700px){.rr-companion{margin:10px 12px}.rr-companion-actions{grid-template-columns:1fr}.rr-companion-actions a{min-height:56px}}
+/* Match Roadmap's connected learning center, with readable numbered action cards. */
+.rr-companion{border:1px solid #52758a;border-radius:18px;background:linear-gradient(135deg,#0d2c43,#143e50);box-shadow:0 8px 24px #10283e17}
+.rr-companion h2{letter-spacing:-.025em}
+.rr-companion-actions{gap:10px}.rr-companion-actions a{padding:13px;border-radius:13px;box-shadow:0 3px 10px #061a2a1f}.rr-step-number{background:#075c75;color:#fff;border-radius:9px}
+.rr-companion-footer a{font-size:.87rem;text-underline-offset:4px}
