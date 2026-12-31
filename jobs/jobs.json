@@ -311,7 +311,8 @@
     "verifiedOn": "2026-12-23",
     "applyUrl": "https://www.cimarronhillsfire.org/full-time-lieutenant-announcement-closes-12-30-2026-0800-mst",
     "salary": "$123,068.40/year advertised; closes 8 a.m. MST",
-    "closesAt": "2026-12-30T08:00:00-07:00"
+    "closesAt": "2026-12-30T08:00:00-07:00",
+    "recruitmentStatus": "closed"
   },
   {
     "title": "Community Risk Reduction Specialist — Full-time",
@@ -338,7 +339,8 @@
     "approved": true,
     "closes": "2026-12-27",
     "verifiedOn": "2026-12-07",
-    "deadlineSource": "https://jobs.fremontedc.com/jobs/firefighter-emt"
+    "deadlineSource": "https://jobs.fremontedc.com/jobs/firefighter-emt",
+    "recruitmentStatus": "closed"
   },
   {
     "title": "Flight Paramedic — 24 HR, Full-time",
@@ -402,7 +404,7 @@
     "category": "Fire",
     "approved": true,
     "closes": "2027-01-22",
-    "verifiedOn": "2026-12-13"
+    "verifiedOn": "2026-12-31"
   },
   {
     "title": "Career Firefighter — Full-time",
@@ -483,7 +485,8 @@
     "approved": true,
     "closes": "2026-12-23",
     "verifiedOn": "2026-12-23",
-    "deadlineSource": "https://www.eaglecountyparamedics.com/paramedic-48-96-hr-shift"
+    "deadlineSource": "https://www.eaglecountyparamedics.com/paramedic-48-96-hr-shift",
+    "recruitmentStatus": "closed"
   },
   {
     "title": "Fire Inspector — Full-time (40 hours/week)",
@@ -498,5 +501,18 @@
     "closesAt": "2027-01-15T17:00:00-07:00",
     "verifiedOn": "2026-12-23",
     "deadlineSource": "https://www.pagosafire.org/files/9395a0620/Fire+Inspector+Job+Announcement.pdf"
+  },
+  {
+    "title": "EMS Coordinator — Full-time",
+    "city": "Byers / Strasburg",
+    "category": "Leadership",
+    "salary": "$80,000–$90,000/year",
+    "applyUrl": "https://www.byersfire.org/open-positions",
+    "employer": "Byers and Strasburg Fire Protection Districts",
+    "state": "Colorado",
+    "approved": true,
+    "closes": "2027-01-31",
+    "verifiedOn": "2026-12-31",
+    "deadlineSource": "https://www.byersfire.org/open-positions"
   }
 ]
