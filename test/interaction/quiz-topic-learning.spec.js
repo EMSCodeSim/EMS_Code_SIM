@@ -38,7 +38,7 @@ test('daily EMT feedback links match subtopics and preserve the score and keyboa
   await page.goto('/quiz/emt_quiz.html');
   await answerDaily(page, questions);
   const links = page.locator('.quiz-topic-learning a');
-  const expected = ['/vitals/bgl.html', '/vitals/respiratory-assessment-visual.html', '/vitals/nines.html', '/start-triage/', '/APGAR/'];
+  const expected = ['/vitals/bgl.html', '/vitals/respiratory-assessment-visual.html', '/vitals/nines.html', '/start-triage/', '/apgar/'];
   for (let i = 0; i < expected.length; i++) {
     await expect(links.nth(i)).toHaveAttribute('href', expected[i]);
     expect((await request.get(expected[i])).ok()).toBe(true);

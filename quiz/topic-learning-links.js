@@ -18,7 +18,7 @@
     stroke: ['/vitals/stroke.html', 'Stroke assessment practice'],
     medication: ['/medication-training.html', 'EMT medication fundamentals'],
     pediatric: ['/vitals/pediatric-assessment-triangle.html', 'Pediatric Assessment Triangle'],
-    newborn: ['/APGAR/', 'Newborn APGAR assessment practice'],
+    newborn: ['/apgar/', 'Newborn APGAR assessment practice'],
     triage: ['/start-triage/', 'START triage practice'],
     patient: ['/patient-assessment.html', 'Patient assessment guide'],
     terminology: ['/emt-prep/module-2-medical-terminology.html', 'Medical terminology foundations'],
