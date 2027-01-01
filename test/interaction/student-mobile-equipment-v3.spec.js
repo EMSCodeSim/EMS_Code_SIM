@@ -10,8 +10,8 @@ test('common bag has one visible control per item including albuterol and oxygen
  const names=await page.locator('#bagInventory [data-bag-item]').evaluateAll(nodes=>nodes.map(n=>n.dataset.bagItem));
  expect(names.length).toBe(99);expect(new Set(names).size).toBe(99);
  await page.click('#action-oxygen');await page.check('input[value=mask]');await page.click('#nextTherapy');
- await expect(page.locator('#nextTherapy')).toBeDisabled();await page.click('#prepareDevice');await page.click('#prepareDevice');
- await expect(page.locator('#therapyStep')).toHaveText('3 / 3 • Review');await expect(page.locator('#therapySettingsUnknown')).toBeVisible();
+ await expect(page.locator('#nextTherapy')).toBeDisabled();await page.check('input[value=prepare]');
+ await expect(page.locator('#therapyStep')).toHaveText('2 / 2 • Prepare & review');await expect(page.locator('#therapySettingsUnknown')).toBeVisible();
  await page.check('#therapySettingsUnknown');await page.check('input[value=order]');await page.click('#nextTherapy');
  await expect(page.locator('#action-oxygen')).toBeDisabled();
  await expect(page.locator('#action-oxygen')).toContainText('Already started');

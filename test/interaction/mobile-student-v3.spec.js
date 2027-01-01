@@ -20,7 +20,7 @@ async function abc(page,circulation=true){
 async function pulseOx(page){await page.click('[data-workspace=bag]');await page.click('[data-quick-equipment="Pulse oximeter"]');await page.click('#attach');await page.click('#record');}
 async function prepare(page,device){
  const product={nebulizer:'vial'}[device];if(product)await page.check('input[value='+product+']');
- await page.check('input[value='+device+']');await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');
+ await page.check('input[value='+device+']');await page.click('#nextTherapy');await page.check('input[value=prepare]');
  if(product)await page.check('input[value=verify]');await page.check('#therapySettingsUnknown');await page.check('input[value=order]');await page.click('#nextTherapy');
 }
 test('full independent phone call reaches evaluation; measure trusted control clicks',async({page})=>{
@@ -29,7 +29,7 @@ test('full independent phone call reaches evaluation; measure trusted control cl
  await page.click('#openTalk');await page.fill('#question','What happened? Any medical problems? Did you use your inhaler?');await page.press('#question','Enter');
  await expect(page.locator('#dialogue')).toContainText('asthma');
  await page.click('#askPartner');await page.click('[data-talk-task=monitor]');await page.click('#confirmTalkOrder');await page.click('#leaveTalk');
- await page.click('[data-workspace=crew]');await page.click('#action-als');
+ await page.click('#backToPatient');await page.click('#homeALS');
  await page.click('[data-workspace=bag]');await page.click('#action-oxygen');await prepare(page,'mask');
  await page.click('#action-bronchodilator');await prepare(page,'nebulizer');
  await abc(page,true);await pulseOx(page);

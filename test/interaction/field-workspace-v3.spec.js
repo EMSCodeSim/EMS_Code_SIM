@@ -6,7 +6,7 @@ async function start(page,mode='learning'){
 }
 test('compact workspace and independent assessment record only learner findings',async({page})=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await start(page,null);await expect(page.locator('#fieldMode')).toHaveValue('independent');await expect(page.locator('#workspaceDock')).toBeVisible();await expect(page.locator('[data-area=contact]')).toHaveCount(1);await expect(page.locator('[data-area=bag]')).toHaveCount(1);await expect(page.locator('[data-area=crew]')).toHaveCount(1);await expect(page.locator('#appearance')).toBeHidden();await expect(page.locator('#patientTextAlternative')).toHaveJSProperty('open',false);
+  await start(page,null);await expect(page.locator('#fieldMode')).toHaveValue('independent');await expect(page.locator('#workspaceDock')).toBeVisible();await expect(page.locator('[data-area=contact]')).toHaveCount(1);await expect(page.locator('[data-area=bag]')).toHaveCount(1);await expect(page.locator('[data-area=crew]')).toHaveCount(0);await expect(page.locator('#appearance')).toBeHidden();await expect(page.locator('#patientTextAlternative')).toHaveJSProperty('open',false);
   await expect(page.locator('[data-workspace=assess]')).toBeInViewport();
   await page.click('[data-workspace=assess]');
   await expect(page.locator('#fieldAssessment')).toBeVisible();await expect(page.locator('#chartCount')).toHaveText('0 findings');
@@ -36,7 +36,7 @@ test('direct oxygen order opens existing device verification without administeri
 });
 
 test('equipment review records a verified active setup without a repeat administration',async({page})=>{
-  await start(page);await page.click('[data-area=bag]');await page.click('#action-oxygen');await page.locator('input[value=cannula]').check();await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.check('#therapySettingsUnknown');await page.locator('#therapyForm input[type=checkbox]').check();await page.click('#nextTherapy');
+  await start(page);await page.click('[data-area=bag]');await page.click('#action-oxygen');await page.locator('input[value=cannula]').check();await page.click('#nextTherapy');await page.check('input[value=prepare]');await page.check('#therapySettingsUnknown');await page.check('input[value=order]');await page.click('#nextTherapy');
   await page.click('#treatmentCheck');await expect(page.locator('#activeEquipment')).toContainText('Nasal cannula');await page.click('#cancelEquipmentReview');await expect(page.locator('#clock')).toHaveText('+00:10');
   await page.click('#treatmentCheck');await page.check('#verifyEquipment');await page.locator('#equipmentReviewForm button[type=submit]').click();await expect(page.locator('#clock')).toHaveText('+00:15');await expect(page.locator('#action-oxygen')).toBeDisabled();
 });
@@ -47,14 +47,14 @@ test('independent transport uses current still rather than misleading park video
 });
 
 test('independent physical exam uses direct oral findings and a single visual breathing assessment',async({page})=>{
- await start(page,null);await page.click('[data-workspace=assess]');await page.getByRole('button',{name:'Physical exam / manual vitals'}).click();
+ await start(page,null);await page.click('[data-workspace=assess]');await page.getByRole('button',{name:'Detailed body map'}).click();
  await page.click('[data-zone=head]');await page.click('[data-exam=airway]');await expect(page.locator('#examFinding')).toContainText('No visible foreign body');await expect(page.locator('#examFinding')).not.toContainText('Airway patent');
- await page.click('#allRegions');await page.click('[data-zone=chest]');await expect(page.locator('[data-exam=expansion]')).toHaveCount(0);await page.click('[data-exam=effort]');await expect(page.locator('#fieldAssessment')).toBeVisible();await expect(page.locator('#fieldObservationRows video')).toHaveAttribute('src',/asthma-arrival\.(mp4|webm)/);await expect(page.locator('#fieldObservationRows .observation-visual details')).toHaveJSProperty('open',false);await expect(page.locator('#clock')).toHaveText('+00:10');
+ await page.click('#allRegions');await page.click('[data-zone=chest]');await expect(page.locator('[data-exam=expansion]')).toHaveCount(0);await page.click('[data-exam=effort]');await expect(page.locator('#fieldAssessment')).toBeVisible();await expect(page.locator('#fieldObservationRows .observation-visual img')).toHaveAttribute('src',/poses\/park-initial.webp/);await expect(page.locator('#fieldObservationRows video')).toHaveCount(1);const visual=page.locator('#fieldObservationRows .observation-visual');await expect(visual.locator('video:visible, .breathing-cue:visible').first()).toBeVisible();await expect(visual.locator('details')).toHaveJSProperty('open',false);await expect(page.locator('#clock')).toHaveText('+00:10');
 });
 
 test('changed patient view is noticeable without revealing findings and clears after visual observation',async({page})=>{
- await start(page,null);await expect(page.locator('#patientViewNotice')).toBeHidden();await page.click('[data-workspace=crew]');
- for(let i=0;i<4;i++){if(await page.locator('#patientViewNotice').isVisible())break;await page.click('#action-wait');}
+ await start(page,null);await expect(page.locator('#patientViewNotice')).toBeHidden();await page.click('#backToPatient');
+ for(let i=0;i<4;i++){if(await page.locator('#patientViewNotice').isVisible())break;await page.click('#homeWait');}
  await expect(page.locator('#patientViewNotice')).toHaveText('Patient view updated');await expect(page.locator('#patientViewNotice')).toBeVisible();await expect(page.locator('#dockView')).toBeInViewport();await expect(page.locator('[data-workspace=assess]')).toHaveAttribute('data-view-change','true');await expect(page.locator('#chartCount')).toHaveText('0 findings');await expect(page.locator('#appearance')).toBeHidden();
  await page.click('[data-workspace=assess]');await expect(page.locator('[data-workspace=assess]')).toHaveAttribute('data-view-change','true');await page.click('[data-field-part=airway]');await expect(page.locator('[data-workspace=assess]')).toHaveAttribute('data-view-change','false');await expect(page.locator('#dockView')).toBeHidden();await expect(page.locator('#chartCount')).toHaveText('0 findings');
  await fillFinding(page,'Airway & breathing finding','Increased breathing effort observed');await page.getByRole('button',{name:'Record finding'}).click();await expect(page.locator('#chartCount')).toHaveText('2 findings');await expect(page.locator('#finding')).toContainText('Increased breathing effort observed');
@@ -65,7 +65,7 @@ test('breathing observation opens manual measurements directly and preserves the
 });
 
 test('an older unrecorded observation cannot clear a newer patient view and can be refreshed',async({page})=>{
- await start(page,null);await page.click('[data-workspace=assess]');await page.click('[data-field-part=airway]');await page.click('#closeFieldAssessment');await page.click('[data-workspace=crew]');for(let i=0;i<4;i++){if(await page.locator('#patientViewNotice').isVisible())break;await page.click('#action-wait');}
+ await start(page,null);await page.click('[data-workspace=assess]');await page.click('[data-field-part=airway]');await page.click('#closeFieldAssessment');await page.click('#backToPatient');for(let i=0;i<4;i++){if(await page.locator('#patientViewNotice').isVisible())break;await page.click('#homeWait');}
  await expect(page.locator('#patientViewNotice')).toBeVisible();await page.click('[data-workspace=assess]');await page.click('[data-field-part=airway]');await expect(page.locator('[data-workspace=assess]')).toHaveAttribute('data-view-change','true');await expect(page.getByRole('button',{name:'Observe current patient • +5s'})).toBeVisible();await page.getByRole('button',{name:'Observe current patient • +5s'}).click();await expect(page.locator('[data-workspace=assess]')).toHaveAttribute('data-view-change','false');await expect(page.locator('#chartCount')).toHaveText('0 findings');
 });
 
@@ -82,7 +82,7 @@ test('quick-pick ABC findings require no typing, no preselection or auto-recordi
 
 test('quick-pick draft survives tool switching, and fresh observation resets it only on confirmation',async({page})=>{
  await start(page,null);await page.click('[data-workspace=assess]');await page.click('[data-field-part=airway]');await page.getByRole('button',{name:'Labored / increased effort',exact:true}).click();await page.getByRole('button',{name:'Count respirations',exact:true}).click();await page.click('#examClose');await expect(page.locator('#fieldAssessment')).toBeVisible();await expect(page.getByRole('button',{name:'Labored / increased effort',exact:true})).toHaveAttribute('aria-pressed','true');
- await page.click('#closeFieldAssessment');await page.click('[data-workspace=crew]');for(let i=0;i<4;i++){if(await page.locator('#patientViewNotice').isVisible())break;await page.click('#action-wait');}await page.click('[data-workspace=assess]');await expect(page.getByRole('button',{name:'Labored / increased effort',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.click('#closeFieldAssessment');await page.click('#backToPatient');for(let i=0;i<4;i++){if(await page.locator('#patientViewNotice').isVisible())break;await page.click('#homeWait');}await page.click('[data-workspace=assess]');await expect(page.getByRole('button',{name:'Labored / increased effort',exact:true})).toHaveAttribute('aria-pressed','true');
  page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Observe current patient • +5s'}).click();await expect(page.getByRole('button',{name:'Labored / increased effort',exact:true})).toHaveAttribute('aria-pressed','true');
  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Observe current patient • +5s'}).click();await expect(page.locator('.quick-picks button[aria-pressed=true]')).toHaveCount(0);await expect(page.getByRole('button',{name:'Record finding',exact:true})).toBeDisabled();await expect(page.locator('#chartCount')).toHaveText('0 findings');
 });
@@ -96,9 +96,8 @@ test('learner screens are uncluttered, optional review tools remain available',a
  await expect(page.locator('#reactiveNotice')).toBeHidden();
  await page.click('#arrive');await page.click('#contactNow');
  if((await page.locator('#watch').innerText()).includes('Skip'))await page.click('#watch');
- await page.click('[data-workspace=assess]');await page.getByRole('button',{name:'Focused assessments',exact:true}).click();
- await page.click('#showStrokeExam');await expect(page.locator('#focusStrokePanel')).not.toContainText(/instructor review/i);
- await page.click('#showMentalExam');await expect(page.locator('#focusMentalPanel')).not.toContainText(/instructor review/i);
+ await page.click('[data-workspace=assess]');await page.click('[data-assessment-launch=stroke]');await expect(page.locator('#focusStrokePanel')).not.toContainText(/instructor review/i);
+ await page.click('#closeFocusedAssessment');await page.click('[data-assessment-launch=mental]');await expect(page.locator('#focusMentalPanel')).not.toContainText(/instructor review/i);
  await page.click('#closeFocusedAssessment');await page.click('#closeFieldAssessment');await page.click('#openTalk');
  await expect(page.locator('#talkAiNotice')).toContainText('Do not enter real patient details');
  await page.click('#leaveTalk');

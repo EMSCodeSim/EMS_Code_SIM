@@ -16,6 +16,8 @@ test('immediately following breathing assessment, rate-only recording avoids rep
  await page.locator('[data-assessment-launch=respirations]').click();await page.click('#startExam');await page.clock.fastForward(30000);await page.clock.runFor(100);
  await expect(page.locator('#respRateOnly')).toBeVisible();
  await expect(page.locator('.prior-breathing')).toContainText('Regular breathing');
+ await expect(page.locator('#respRhythm')).toBeHidden();await expect(page.locator('#respEffort')).toBeHidden();
+ await page.click('#respRateOnly');await expect(page.locator('#respRhythm')).toBeVisible();
  await page.click('#respRateOnly');await expect(page.locator('#saveExam')).toBeDisabled();
  await page.fill('#examAnswer','32');await page.click('#saveExam');await page.click('#examClose');
  await expect(page.locator('#clock')).toHaveText('+00:35');
@@ -49,7 +51,7 @@ async function pulseOx(page){
 }
 test('reuse only selected recorded chart rows without retyping or duplicating; handoff stays a distinct report',async({page})=>{
  await contact(page);await pulseOx(page);await page.click('[data-workspace=bag]');await page.click('#action-bronchodilator');
- await page.check('input[value=vial]');await page.check('input[value=nebulizer]');await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.check('input[value=verify]');await page.check('#therapySettingsUnknown');await page.check('input[value=order]');await page.click('#nextTherapy');
+ await page.check('input[value=vial]');await page.check('input[value=nebulizer]');await page.click('#nextTherapy');await page.check('input[value=prepare]');await page.check('input[value=verify]');await page.check('#therapySettingsUnknown');await page.check('input[value=order]');await page.click('#nextTherapy');
  await page.click('[data-workspace=transport]');await page.check('#transferForm input[value=crew]');await page.check('#secureCot');await page.click('#depart');
  await pulseOx(page);
  const clock=await page.locator('#clock').textContent(),count=await page.locator('#chartCount').textContent();

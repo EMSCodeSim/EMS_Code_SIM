@@ -34,7 +34,7 @@ test('persistent Patient jump returns to current patient without losing equipmen
  await expect(page.locator('#clock')).toHaveText('+00:00');await expect(page.locator('#chartCount')).toHaveText('0 findings');
  // Returning to the patient is navigation only; returning to the same bag retains the current filter.
  await page.click('[data-workspace=bag]');await expect(page.locator('#bagSearch')).toHaveValue('tourniquet');
- await page.click('[data-workspace=crew]');await expect(page.locator('#partnerBar')).toBeInViewport({ratio:1});await page.click('#backToPatient');await expect(page.locator('#portrait')).toBeInViewport();
+ await page.click('#backToPatient');await expect(page.locator('#partnerBar')).toBeInViewport({ratio:1});await page.click('#backToPatient');await expect(page.locator('#portrait')).toBeInViewport();
  await page.click('[data-workspace=transport]');await page.check('#transferForm input[value=crew]');await page.check('#secureCot');await page.click('#depart');
  await expect(page.locator('#dockPhase')).toContainText('ETA 04:00');await page.click('[data-workspace=chart]');await page.click('#backToPatient');
  await expect(page.locator('#patientTitle')).toHaveText('On the stretcher');await expect(page.locator('#patientTitle')).toBeInViewport({ratio:1});

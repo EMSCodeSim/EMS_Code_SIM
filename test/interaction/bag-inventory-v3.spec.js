@@ -36,11 +36,11 @@ test('full equipment bag can be searched and categorized without changing the ca
 test('original bag actions retain verification and completion across filters and body views',async({page})=>{
  await start(page);
  await page.locator('[data-bag-category=airway]').click();await page.click('#action-oxygen');
- await page.locator('input[value=cannula]').check();await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');await page.check('#therapySettingsUnknown');await page.locator('#therapyForm input[type=checkbox]').check();await page.click('#nextTherapy');
+ await page.locator('input[value=cannula]').check();await page.click('#nextTherapy');await page.check('input[value=prepare]');await page.check('#therapySettingsUnknown');await page.check('input[value=order]');await page.click('#nextTherapy');
  await expect(page.locator('#clock')).toHaveText('+00:10');await expect(page.locator('#action-oxygen')).toBeDisabled();
  await page.locator('[data-bag-category=medications]').click();await expect(page.locator('#action-oxygen')).toBeHidden();
- await page.locator('[data-area=face]').click();await expect(page.locator('#action-oxygen')).toBeVisible();await expect(page.locator('#action-oxygen')).toBeDisabled();
- await page.click('[data-workspace=bag]');await expect(page.locator('#action-oxygen')).toBeVisible();await expect(page.locator('#action-oxygen')).toBeDisabled();await expect(page.locator('#clock')).toHaveText('+00:10');
+ await page.click('#backToPatient');await page.click('#homeViewSwitch');await expect(page.locator('#homeExamMap')).toBeVisible();await page.click('#homeViewSwitch');
+ await page.click('[data-workspace=bag]');await expect(page.locator('#action-oxygen')).toBeHidden();await page.click('[data-bag-category=airway]');await expect(page.locator('#action-oxygen')).toBeVisible();await expect(page.locator('#action-oxygen')).toBeDisabled();await expect(page.locator('#clock')).toHaveText('+00:10');
  await page.locator('[data-bag-item="Bag-valve-mask (BVM)"]').click();await expect(page.locator('#bagItemDialog')).toBeVisible();await page.click('#closeBagItem');
  await expect(page.locator('#clock')).toHaveText('+00:10');
 });

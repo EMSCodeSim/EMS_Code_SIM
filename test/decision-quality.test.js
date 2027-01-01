@@ -120,3 +120,45 @@ test('report comparison abstains on unavailable, ambiguous, uncertain or correct
  ];
  for(const report of reports)assert.deepEqual(compareRecordedReport(report,events,readings).discrepancies,[],report.text);
 });
+
+test('baseline evidence distinguishes manual pulse before treatment from later pulse oximetry',()=>{
+ const {baselineVitalEvidence,baselineVitalDescription}=require('../patient-simulator-v3/decision-quality.js');
+ const readings=[{key:'pulse',time:100,value:'108 /min (manual)',source:'Student'},{key:'pulse',time:180,value:'121/min',source:'Partner'},{key:'spo2',time:180,value:'95%',source:'Partner'}];
+ assert.deepEqual(baselineVitalEvidence(readings,140),{pulse:readings[0],spo2:undefined});
+ const description=baselineVitalDescription(readings,140);
+ assert.match(description,/Pulse recorded 108 \/min \(manual\) at 01:40 \(student\)/);
+ assert.match(description,/SpO₂ not recorded before treatment/);
+ assert.doesNotMatch(description,/95%/);
+ const quality=buildDecisionQuality({events:[{time:100,key:'radial'},{time:140,key:'oxygen'},{time:180,key:'monitor'}],readings,contact:{time:0}});
+ assert.match(quality.rows.find(r=>r.key==='priority').feedback,/First recorded SpO₂ 95% at 03:00 \(at or after treatment\)/);
+ const both=baselineVitalDescription([{key:'pulse',time:10,value:'124/min',source:'Partner'},{key:'spo2',time:10,value:'89%',source:'Partner'}],140);
+ assert.match(both,/Pulse recorded 124\/min.*SpO₂ recorded 89%/);
+ const spo2Only=[{key:'spo2',time:10,value:'89%',source:'Student'},{key:'pulse',time:141,value:'123/min',source:'Partner'}];
+ assert.deepEqual(baselineVitalEvidence(spo2Only,140),{pulse:undefined,spo2:spo2Only[0]});
+ assert.match(baselineVitalDescription(spo2Only,140),/Pulse not recorded before treatment.*SpO₂ recorded 89%/);
+ assert.doesNotMatch(baselineVitalDescription(spo2Only,140),/123/);
+ assert.deepEqual(baselineVitalEvidence(spo2Only,10),{pulse:undefined,spo2:undefined});
+});
+
+test('transit monitoring is not an explicit waiting decision and a view notice is informational',()=>{
+ const q=buildDecisionQuality({events:[{time:30,timeDecision:{label:'Scene safety staging',start:0,elapsed:30}}, {time:80,key:'transport'}, {time:140,observeRide:true,timeDecision:{label:'Monitor in transit',start:80,elapsed:60},unreviewedViewBeforeMonitor:true,monitorReason:'new patient view'}, {time:260,observeRide:true,timeDecision:{label:'Monitor in transit',start:140,elapsed:120},monitorReason:'hospital arrival'}]});
+ assert.equal(q.waitSeconds,30);assert.equal(q.deliberateWaits.length,1);
+ assert.equal(q.transitMonitorSeconds,180);assert.equal(q.transitMonitoring.length,2);
+ const notice=q.rows.find(r=>r.key==='monitor-notice');assert.equal(notice.status,'recorded');assert.match(notice.feedback,/not a missed assessment or a penalty/);
+ assert.equal(q.rows.find(r=>r.key==='transit-monitoring').status,'recorded');
+ assert.ok(q.priorities.every(row=>!['monitor-notice','transit-monitoring'].includes(row.key)));
+ assert.match(q.rows.find(r=>r.key==='waiting').evidence,/1 recorded wait took 00:30/);
+ const justTravel=buildDecisionQuality({events:[{time:100,observeRide:true,timeDecision:{label:'Monitor in transit',start:0,elapsed:100}}]});
+ assert.equal(justTravel.waitSeconds,0);assert.equal(justTravel.rows.find(r=>r.key==='waiting'),undefined);
+});
+
+test('report feedback uses received history rather than a pending answer at the question timestamp',()=>{
+ const {compareRecordedReport}=require('../patient-simulator-v3/report-coach.js');
+ const events=[{key:'history',topic:'onset',speaker:'Patient',time:10,reply:'About 20 minutes before you arrived.',documentedAt:35,documentedAfter:3,documentedSequence:2},
+ {key:'history',topic:'name',speaker:'Patient',time:20,reply:'Fictional Name',documentedAt:20,documentedAfter:2,documentedSequence:1},
+ {time:35,key:'bp'}];
+ const early=compareRecordedReport({text:'Onset about an hour',time:20,count:2,sequence:1},events,[]);
+ assert.equal(early.nameEstablished,true);assert.equal(early.discrepancies.length,0);
+ const later=compareRecordedReport({text:'Onset about an hour',time:35,count:3,sequence:2},events,[]);
+ assert.equal(later.discrepancies.length,1);assert.match(later.discrepancies[0].source,/\+00:35 \(question at \+00:10\)/);
+});

@@ -2,6 +2,17 @@
 // A local evidence review, not a medical scoring model. Do not introduce
 // treatment cutoffs, infer competence, or equate missing documentation with
 // omitted care. All intervals refer to recorded simulated action times.
+// Report each baseline finding independently while retaining the existing
+// combined completion objective. Only documented readings captured before
+// oxygen/bronchodilator treatment qualify; a later reading is not a baseline.
+function baselineVitalEvidence(readings=[],before=Infinity){
+  const first=key=>readings.find(r=>r.key===key&&Number.isFinite(r.time)&&r.time<before);
+  return {pulse:first('pulse'),spo2:first('spo2')};
+}
+function baselineVitalDescription(readings=[],before=Infinity,fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')){
+  const baseline=baselineVitalEvidence(readings,before);
+  return [['Pulse',baseline.pulse],['SpO₂',baseline.spo2]].map(([label,row])=>label+(row?' recorded '+row.value+' at '+fmt(row.time)+(row.source?' ('+row.source.toLowerCase()+')':''):' not recorded before treatment')).join(' • ')+'.';
+}
 function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null,ended=0,trip=null,transferred=false,checks=[],reportReviews=[]}={}){
   const rows=[];
   const at=e=>Number.isFinite(e?.time)?e.time:null;
@@ -16,7 +27,10 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
   const oxygen=first('oxygen')||events.find(e=>e.bvmOxygen!==undefined&&e.supported);
   const als=first('als'),drug=first('bronchodilator');
   const care=events.find(e=>e===oxygen||e===als||e===drug);
-  const baseline=readings.find(r=>r.key==='spo2');
+  const firstTreatmentTime=Math.min(at(first('oxygen'))??Infinity,at(drug)??Infinity);
+  const baseline=baselineVitalEvidence(readings,firstTreatmentTime);
+  const firstSpO2=readings.find(r=>r.key==='spo2');
+  const baselineDescription=baselineVitalDescription(readings,firstTreatmentTime,fmt);
   const brief=(label,event)=>label+' '+fmt(at(event));
   const contactAt=at(contact);
   const startEvidence=contactAt===null?'Patient contact not recorded.':[
@@ -25,8 +39,8 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
   ].join(' • ')+'.';
   const gap=interval(at(care),contactAt);
   const startFeedback=care
-    ? 'First recorded care/escalation '+(gap?gap+' after contact':'at '+fmt(at(care)))+'. '+(baseline?'First recorded SpO₂ '+baseline.value+' at '+fmt(baseline.time)+'. ':'No recorded SpO₂ in this attempt. ')+'Review what could be assessed or delegated concurrently, without delaying urgent care; the elapsed time is not a protocol cutoff.'
-    :'No care or escalation was recorded. Review the findings and identify what action you would prioritize next.';
+    ? 'First recorded care/escalation '+(gap?gap+' after contact':'at '+fmt(at(care)))+'. '+baselineDescription+' '+(firstSpO2?'First recorded SpO₂ '+firstSpO2.value+' at '+fmt(firstSpO2.time)+(!baseline.spo2?' (at or after treatment)':'')+'. ':'No recorded SpO₂ in this attempt. ')+'Review what could be assessed or delegated concurrently, without delaying urgent care; the elapsed time is not a protocol cutoff.'
+    :'No care or escalation was recorded. '+baselineDescription+' Review the findings and identify what action you would prioritize next.';
   add('priority','Initial recognition & priorities',!care||!firstABC?'gap':'review',startEvidence,startFeedback);
   const treatments=events.filter(e=>e.key==='oxygen'||e.key==='bronchodilator'||(e.bvmOxygen!==undefined&&e.supported));
   // Consolidate multiple assisted breaths into the first supported-breath event
@@ -63,9 +77,9 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
     add('change','Recognition of changing condition','recorded','No new worsening snapshot was recorded after contact in this attempt.','Review serial findings and the patient’s report. Stable or improving data do not prove every decision was correct.');
   }else add('change','Recognition of changing condition','unobserved','No patient contact recorded.','Continue to patient contact before reviewing recognition.');
   const overlooked=events.filter(e=>e.observeRide&&e.unreviewedViewBeforeMonitor);
-  if(overlooked.length)add('monitor-notice','Review patient change before another wait','review',
-    overlooked.length+' monitoring interval'+(overlooked.length===1?'':'s')+' began while a patient-view update was still unreviewed: '+overlooked.map(e=>fmt(e.timeDecision?.start??e.time)).join(', ')+'.',
-    'Revisit the changed view and document what you observe. A notice does not reveal the diagnosis or prove you missed a clinical change.');
+  if(overlooked.length)add('monitor-notice','Patient-view update history','recorded',
+    overlooked.length+' monitoring interval'+(overlooked.length===1?'':'s')+' began with a patient-view notification still active: '+overlooked.map(e=>fmt(e.timeDecision?.start??e.time)).join(', ')+'.',
+    'This is an interface notification record, not a missed assessment or a penalty. Review the actual documented reassessments and the replay if helpful.');
   const lungEntries=events.filter(e=>e.key==='lungs'&&e.measurement&&e.comparison);
   if(lungEntries.length){
     const final=lungEntries.at(-1);
@@ -118,12 +132,17 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
     const bleedingKit=/^(Tourniquet|Hemostatic gauze|Pressure dressing)$/.test(e.equipmentAttempt.name);
     return {time:e.time,...e.equipmentAttempt,afterStage:e.stage,known,contextNote:bleedingKit&&noBleeding?'Recorded primary survey noted no major external bleeding. Review the reason for selecting bleeding-control equipment.':''};
   });
-  const deliberateWaits=events.filter(e=>e.timeDecision).map(e=>({time:e.time,...e.timeDecision}));
+  const deliberateWaits=events.filter(e=>e.timeDecision&&!e.observeRide).map(e=>({time:e.time,...e.timeDecision}));
+  const transitMonitoring=events.filter(e=>e.timeDecision&&e.observeRide).map(e=>({time:e.time,...e.timeDecision,reason:e.monitorReason}));
+  const transitMonitorSeconds=transitMonitoring.reduce((sum,e)=>sum+e.elapsed,0);
   const equipmentSeconds=equipmentAttempts.reduce((sum,e)=>sum+e.elapsed,0);
   const waitSeconds=deliberateWaits.reduce((sum,e)=>sum+e.elapsed,0);
   if(equipmentAttempts.length)add('equipment','Equipment choices to reconsider','review',
     equipmentAttempts.length+' intended setup attempt'+(equipmentAttempts.length===1?'':'s')+' took '+fmt(equipmentSeconds)+' of simulated time. No live treatment effect or objective credit was recorded.',
     'Review the stated reason for each item and what patient information was available. An unmodeled selection is not proof that real use would be inappropriate. Discuss whether the time was justified and what action you would prioritize instead.');
+  if(transitMonitoring.length)add('transit-monitoring','Monitoring in transit','recorded',
+    transitMonitoring.length+' monitoring interval'+(transitMonitoring.length===1?'':'s')+' took '+fmt(transitMonitorSeconds)+' while traveling.',
+    'This is normal travel and observation time, not an avoidable-delay count. Specific care and repeat assessments are evaluated separately.');
   if(deliberateWaits.length)add('waiting','Deliberate waiting decisions','review',
     deliberateWaits.length+' recorded wait'+(deliberateWaits.length===1?'':'s')+' took '+fmt(waitSeconds)+' of simulated time.',
     'Distinguish necessary scene safety staging, waiting for a partner, and observation from potentially avoidable delays. No clinical deadline or automatic penalty is assigned.');
@@ -131,7 +150,7 @@ function buildDecisionQuality({events=[],readings=[],assignments=[],contact=null
   const rank=['priority','monitor-notice','change','response','lung-evidence','communication','verification','equipment','waiting','measurement','crew'];
   const priorityRows=rows.filter(r=>r.status==='gap'||r.status==='review');
   const priorities=priorityRows.sort((a,b)=>(a.status==='gap'?0:1)-(b.status==='gap'?0:1)||rank.indexOf(a.key)-rank.indexOf(b.key)).slice(0,3);
-  return {rows,priorities,mismatchCount,gaps:rows.filter(r=>r.status==='gap').length,coverage,equipmentAttempts,deliberateWaits,equipmentSeconds,waitSeconds};
+  return {rows,priorities,mismatchCount,gaps:rows.filter(r=>r.status==='gap').length,coverage,equipmentAttempts,deliberateWaits,equipmentSeconds,waitSeconds,transitMonitoring,transitMonitorSeconds};
 }
 // The count reference represents the rate the visual/sound simulation used,
 // not an actual learner measurement and not the changing action-end snapshot.
@@ -145,4 +164,4 @@ function trendReference(event,key){
   const relevant=event.examId==='respirations'&&key==='rr'||event.key==='radial'&&key==='pulse';
   return relevant&&ref!==null&&ref!==event[key]?ref+' (count reference; '+event[key]+' at completion)':String(event[key]);
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={buildDecisionQuality,manualCountReference,trendReference};
+if(typeof module!=='undefined'&&module.exports)module.exports={buildDecisionQuality,baselineVitalEvidence,baselineVitalDescription,manualCountReference,trendReference};

@@ -1,0 +1,27 @@
+const {test,expect}=require('@playwright/test');
+test('compact common tools, all 99 accessible, and two-step explicit treatment review',async({page},testInfo)=>{
+ const phone=testInfo.project.name.includes('mobile');
+ await page.setViewportSize(phone?{width:390,height:844}:{width:1440,height:900});
+ await page.route('**/.netlify/functions/**',r=>r.fulfill({status:503,body:'{}'}));
+ await page.goto('/patient-simulator-v3/');await page.click('#arrive');await page.click('#contactNow');await page.click('[data-workspace=bag]');
+ await expect(page.locator('#bagItems')).toBeHidden();await expect(page.locator('#bagFullToggle')).toHaveAttribute('aria-expanded','false');
+ await expect(page.locator('#action-oxygen')).toBeInViewport({ratio:1});await expect(page.locator('#action-bronchodilator')).toBeInViewport({ratio:1});
+ await page.click('#bagFullToggle');await expect(page.locator('#bagItems')).toBeVisible();await expect(page.locator('#bagFullToggle')).toHaveAttribute('aria-expanded','true');
+ const names=await page.locator('#bagInventory [data-bag-item]').evaluateAll(nodes=>nodes.map(n=>n.dataset.bagItem));expect(names.length).toBe(99);expect(new Set(names).size).toBe(99);
+ await page.click('#bagFullToggle');await page.fill('#bagSearch','oxygen');await expect(page.locator('#bagItems')).toBeVisible();await expect(page.locator('#bagItems #action-oxygen')).toHaveCount(1);
+ await page.click('#bagClear');await expect(page.locator('#bagItems')).toBeHidden();
+ await page.click('#action-oxygen');await expect(page.locator('#nextTherapy')).toBeDisabled();await expect(page.locator('#therapyReadiness')).toContainText('Choose a delivery device');
+ await page.check('input[value=mask]');await expect(page.locator('#nextTherapy')).toBeEnabled();await page.click('#nextTherapy');
+ await expect(page.locator('#therapyStep')).toHaveText('2 / 2 • Prepare & review');await expect(page.locator('.therapy-setup li')).toHaveCount(2);
+ await expect(page.locator('#nextTherapy')).toBeDisabled();await expect(page.locator('#therapyReadiness')).toContainText('Confirm you prepared');
+ await page.check('input[value=prepare]');await page.check('input[value=order]');await expect(page.locator('#nextTherapy')).toBeDisabled();
+ await page.check('input[name=settings][value=recorded]');await expect(page.locator('#nextTherapy')).toBeDisabled();await page.fill('#therapyFlow','1.23');
+ await expect(page.locator('#nextTherapy')).toBeEnabled();await expect(page.locator('#clock')).toHaveText('+00:00');
+ await page.click('#nextTherapy');await expect(page.locator('#clock')).toHaveText('+00:10');await expect(page.locator('#action-oxygen')).toBeDisabled();await expect(page.locator('#action-oxygen')).toContainText('Already started');
+ await page.click('#action-bronchodilator');await page.check('input[value=vial]');await page.check('input[value=nebulizer]');await page.click('#nextTherapy');
+ await page.check('input[value=prepare]');await page.check('#therapySettingsUnknown');await page.check('input[value=order]');
+ await expect(page.locator('#nextTherapy')).toBeDisabled();await expect(page.locator('#therapyReadiness')).toContainText('Review the documented history');
+ await page.check('input[value=verify]');await expect(page.locator('#nextTherapy')).toBeEnabled();await page.click('#nextTherapy');
+ await expect(page.locator('#clock')).toHaveText('+00:30');expect(await page.evaluate(()=>call.events.find(e=>e.key==='bronchodilator').plan.verification.summary)).toContain('Settings unknown; no numeric verification claimed');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});

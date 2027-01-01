@@ -68,7 +68,7 @@ function choicesFor(input) {
   if(input.objectives[7].seconds!==null&&input.objectives[9].seconds===null)improvement.push('Transport was recorded, but a radio report was not. Practice a concise receiving-facility update during transport.');
   if(input.objectives[10].seconds!==null&&input.objectives[11].seconds===null)improvement.push('Arrival was recorded without a completed bedside transfer. Practice stating current findings, care, response, and ongoing concerns.');
   if(input.assistedBreaths.attempted>input.assistedBreaths.withRise)improvement.push(input.assistedBreaths.withRise+' of '+input.assistedBreaths.attempted+' assisted breaths had recorded chest rise. Review the observed technique and timing with your instructor.');
-  for(const o of input.objectives.filter(o=>o.seconds===null))improvement.push('The timeline has no recorded '+o.action+'. Discuss whether and when this objective was appropriate; do not add care or measurements that were not performed.');
+  for(const o of input.objectives.filter(o=>o.seconds===null))improvement.push(o===input.objectives[1]?'The combined baseline pulse and saturation objective is incomplete. Review the local chart to identify which finding was already documented; discuss obtaining the missing finding when possible without delaying care.':'The timeline has no recorded '+o.action+'. Discuss whether and when this objective was appropriate; do not add care or measurements that were not performed.');
   if(!improvement.length)improvement.push('Compare your initial observations, interventions and later assessments side by side. Discuss whether the sequence and handoff were appropriate with your instructor.');
   return {review,practice,question,strength,improvement};
 }

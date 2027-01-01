@@ -7,7 +7,7 @@ async function start(page,w=390,h=844){
 async function openTherapy(page,key,device){
  await page.click('[data-workspace=bag]');await page.click('#action-'+key);
  if(device==='nebulizer')await page.check('input[value=vial]');
- await page.check('input[value='+device+']');await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');
+ await page.check('input[value='+device+']');await page.click('#nextTherapy');await page.check('input[value=prepare]');
 }
 async function unknownTreatment(page,key,device){
  await openTherapy(page,key,device);await page.check('#therapySettingsUnknown');
@@ -35,8 +35,8 @@ test('keyboard equipment search and saved lung-description preference',async({pa
 });
 test('review settings require explicit intent, cannot silently claim allergy confirmation, and remain unvalidated',async({page})=>{
  await start(page);await openTherapy(page,'oxygen','mask');
- await page.check('input[value=order]');await page.click('#nextTherapy');await expect(page.locator('#therapy')).toBeVisible();await expect(page.locator('#clock')).toHaveText('+00:00');
- await page.check('input[name=settings][value=recorded]');await page.click('#nextTherapy');await expect(page.locator('#therapy')).toBeVisible();await expect(page.locator('#clock')).toHaveText('+00:00');
+ await page.check('input[value=order]');await expect(page.locator('#nextTherapy')).toBeDisabled();await expect(page.locator('#therapy')).toBeVisible();await expect(page.locator('#clock')).toHaveText('+00:00');
+ await page.check('input[name=settings][value=recorded]');await expect(page.locator('#nextTherapy')).toBeDisabled();await expect(page.locator('#therapy')).toBeVisible();await expect(page.locator('#clock')).toHaveText('+00:00');
  // Deliberately arbitrary test fixture; not a clinical setting.
  await page.fill('#therapyFlow','1.23');await page.click('#nextTherapy');await expect(page.locator('#clock')).toHaveText('+00:10');
  expect(await page.evaluate(()=>call.events.find(e=>e.key==='oxygen').plan.verification.summary)).toContain('1.23 L/min');

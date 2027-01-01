@@ -36,7 +36,7 @@ test('compact icon dock and category shortcut remain accessible without exposing
  const dock=page.locator('#workspaceDock');await expect(dock.locator('svg')).toHaveCount(6);
  const bounds=await dock.boundingBox();if(page.viewportSize().width>=375&&page.viewportSize().width<740)expect(bounds.height).toBeLessThan(75);
  for(const button of await dock.locator('button:visible').all()){const b=await button.boundingBox();expect(b.height).toBeGreaterThanOrEqual(44);expect(b.x+b.width).toBeLessThanOrEqual(page.viewportSize().width+1);}
- await page.locator('[data-bag-item="Saline irrigation"]').scrollIntoViewIfNeeded();await expect(page.locator('#bagTop')).toHaveClass(/floating/);await page.click('#bagTop');
+ await page.click('#bagFullToggle');await page.locator('[data-bag-item="Saline irrigation"]').scrollIntoViewIfNeeded();await expect(page.locator('#bagTop')).toHaveClass(/floating/);await page.click('#bagTop');
  await expect(page.locator('#bagSearch')).toBeInViewport();await expect(page.locator('#chartCount')).toHaveText('0 findings');
 });
 test('AED practice remains separate while an intended setup can be documented without any shock',async({page})=>{
@@ -48,7 +48,7 @@ test('AED practice remains separate while an intended setup can be documented wi
 });
 test('repeated setup decisions advance the existing patient course and publish a view-change notice, not a fabricated treatment response',async({page})=>{
  await start(page);
- await page.click('[data-workspace=crew]');await page.click('#action-wait');
+ await page.click('#backToPatient');await page.click('#homeWait');
  await expect(page.locator('#clock')).toHaveText('+01:00');
  await page.click('[data-workspace=bag]');await page.click('[data-bag-category=trauma]');
  for(let i=0;i<5;i++){

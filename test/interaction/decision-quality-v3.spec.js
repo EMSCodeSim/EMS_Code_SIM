@@ -37,12 +37,12 @@ async function abc(page){
 async function treat(page,key,form,device){
  await page.click('[data-workspace=bag]');await page.fill('#bagSearch',key==='oxygen'?'oxygen':'albuterol');await page.click('#action-'+key);
  if(form)await page.getByLabel(form,{exact:true}).check();await page.getByLabel(device,{exact:true}).check();
- await page.click('#nextTherapy');await page.click('#prepareDevice');await page.click('#prepareDevice');
+ await page.click('#nextTherapy');await page.check('input[value=prepare]');
  await page.check('#therapySettingsUnknown');for(const input of await page.locator('#therapyForm input[type=checkbox]').all())await input.check();await page.click('#nextTherapy');
 }
 test('complete independent call still produces actionable decision-quality evidence and no automatic clinical grade',async({page})=>{
  await start(page);await page.click('[data-workspace=assess]');await abc(page);await page.click('[data-field-part=circulation]');await page.getByRole('button',{name:'Pulse oximeter',exact:true}).click();await page.click('#attach');await expect(page.locator('#record')).toBeEnabled();await page.click('#record');await expect(page.locator('#fieldAssessment')).toBeVisible();await page.getByRole('button',{name:'Palpable — quality unclear',exact:true}).click();await page.getByRole('button',{name:'Record finding',exact:true}).click();await page.click('#closeFieldAssessment');
- await page.click('[data-workspace=crew]');await page.click('#action-als');await treat(page,'oxygen',null,'Non-rebreather mask');
+ await page.click('#backToPatient');await page.click('#homeALS');await treat(page,'oxygen',null,'Non-rebreather mask');
  await page.click('#openTalk');await page.click('#askPatient');await page.fill('#question','Do you have asthma? Have you used your inhaler?');await page.press('#question','Enter');await expect(page.locator('#dialogue')).toContainText(/three times|3 times/i);await page.click('#leaveTalk');
  await page.click('[data-workspace=bag]');await page.fill('#bagSearch','stethoscope');await page.click('#action-lungs');await page.click('#transcript');await page.click('#left');await page.click('#right');await page.selectOption('#answer','Bilateral wheezing');await page.click('#record');
  await treat(page,'bronchodilator','Albuterol inhalation solution','Nebulizer');

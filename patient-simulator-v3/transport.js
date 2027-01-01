@@ -134,7 +134,7 @@ function monitorRide(duration){
     if(!advance(call,until))return;
     const current=condition(call);
     if(current.stage!==initial.stage||current.pose!==initial.pose||current.failing||current.exhausted){reason=current.pose!==initial.pose||viewKey(currentFieldVisual(current))!==viewKey(currentFieldVisual(initial))?'new patient view':'observation checkpoint';break;}
-    if(task&&!call.pending){reason='partner report ready';break;}
+    if(task?.result){reason='partner report ready';break;}
   }
   if(call.time>=call.trip.due)reason='hospital arrival';
   const e={observeRide:true,time:call.time,sceneLabel:'Monitored patient in transit',monitorReason:reason,unreviewedViewBeforeMonitor:pendingView,timeDecision:{label:'Monitor in transit',start,startCount,startSequence,elapsed:call.time-start},...condition(call)};

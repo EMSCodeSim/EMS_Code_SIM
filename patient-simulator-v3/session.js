@@ -68,8 +68,8 @@ function paintBreathingDiagram(canvas,state,elapsed=0){
   const inhale=.36;
   const breath=state.arrest||state.supported?0:period<inhale?Math.sin(Math.PI/2*period/inhale)**2:Math.cos(Math.PI/2*(period-inhale)/(1-inhale))**2;
   const weak=Boolean(state.exhausted||state.failing);
-  const lift=breath*(weak?4:state.critical||state.obstructed?10:7);
-  const widen=breath*(weak?2.6:8);
+  const lift=breath*(weak?6:state.critical||state.obstructed?16:12);
+  const widen=breath*(weak?3:11);
   ctx.save();ctx.scale(w/360,h/180);
   ctx.clearRect(0,0,360,180);
   ctx.fillStyle='#0b2332';ctx.fillRect(0,0,360,180);
@@ -130,8 +130,11 @@ visualFallbackStyle.textContent=`
 #portrait>.breathing-cue{position:absolute;right:4px;bottom:5px;width:min(42%,138px);pointer-events:none;z-index:1}
 #regions{position:absolute;inset:0;z-index:2;pointer-events:none}#regions button{pointer-events:auto}
 #portrait[data-video-playing=true]>.breathing-cue{display:none}
+#portrait:not([data-video-playing=true]) #clip{visibility:hidden}
 #fieldObservationRows .observation-media-stage{position:relative}#fieldObservationRows .observation-visual .breathing-cue{width:min(40%,142px);position:absolute;right:4px;bottom:4px;pointer-events:none}
 #fieldObservationRows .observation-visual .breathing-cue[hidden]{display:none!important}
+#fieldObservationRows .observation-media-stage.photo-unavailable .breathing-cue{position:static;width:100%;max-width:360px;margin:auto}
+#fieldObservationRows .observation-media-stage.photo-unavailable img{display:none}
 .treatment-visual[hidden]{display:none!important}.treatment-visual{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;align-items:center}
 .treatment-visual-item{display:flex;gap:4px;align-items:center;padding:3px 5px;border-radius:7px;background:#17394a;border:1px solid #426679;flex:1;min-width:120px}
 .treatment-visual-item svg{width:38px;height:38px;flex:none}
@@ -141,6 +144,8 @@ visualFallbackStyle.textContent=`
 .treatment-visual-caption{flex:1 1 100%}
 #respVisualMode{font-size:.78rem;color:#c5dce5}
 #respVideo{display:block;max-height:36dvh;object-fit:contain}#respVideo[hidden]{display:none!important}
+#pulseDialog #beat{border:3px solid #689aac;transition:none;box-shadow:none;transform:scale(.88)}
+#pulseDialog #beat.on{border-color:#d8fff5;box-shadow:0 0 0 5px #65ebcf66;transform:scale(1)}
 #instrument #left[aria-pressed=true],#instrument #right[aria-pressed=true]{border-color:#65ebcf;color:#a3f2e1;background:#123e43}
 `;
 document.head.append(visualFallbackStyle);
@@ -148,16 +153,38 @@ const bedsideBreathing=makeBreathingCue(byId('portrait'),condition(call));
 const bedsideTreatment=item(byId('portrait').parentElement,'div','');bedsideTreatment.id='bedsideTreatment';byId('portrait').after(bedsideTreatment);bedsideTreatment.hidden=true;
 const clip = byId('clip');
 const watch = byId('watch');
-const examPrompt = 'Select a body region or use Assess.';
+const examPrompt = 'Tap the patient to assess.';
+// One bounded attempt per opening, shared across patient and assessment views.
+// A blocked clip stays on its animated fallback for this call until a learner
+// deliberately retries. Successful compatible formats are reused across views.
+const VIDEO_START_BUDGET=2500;
+const clipAvailability=new Map();
+function videoKey(path){return new URL(path,location.href).pathname.replace(/\.(mp4|webm)(?:\?.*)?$/,'');}
+function videoSources(path,element){
+  const key=videoKey(path),preferred=clipAvailability.get(key)?.format;
+  const formats=['mp4','webm'];
+  const supports={mp4:element.canPlayType('video/mp4; codecs="avc1.640028"'),webm:element.canPlayType('video/webm; codecs="vp8"')};
+  formats.sort((a,b)=>(b===preferred)-(a===preferred)||Boolean(supports[b])-Boolean(supports[a]));
+  return formats.map(format=>key+'.'+format);
+}
+function rememberVideoResult(path,available){
+  const key=videoKey(path);
+  if(available){clipAvailability.set(key,{blocked:false,format:path.includes('.webm')?'webm':'mp4'});}
+  else clipAvailability.set(key,{...clipAvailability.get(key),blocked:true});
+}
+function videoWasBlocked(path){return clipAvailability.get(videoKey(path))?.blocked===true;}
+
 let playbackId=0,playbackTimer,videoSession=null,videoRetryNeeded=false;
 const clearVideoTimer=()=>clearTimeout(playbackTimer);
+const patientClipPath=()=>'/vitals/assets/asthma-'+clip.dataset.state+'.mp4';
 function preparePatientClip(state){
   if(clip.dataset.state===state)return;
   stopViewing();
-  videoRetryNeeded=false;
   clip.dataset.state=state;
-  clip.src='/vitals/assets/asthma-'+state+'.mp4';
-  watch.disabled=false;watch.textContent='▶︎ Watch patient';
+  videoRetryNeeded=videoWasBlocked(patientClipPath());
+  if(videoRetryNeeded){clip.removeAttribute('src');clip.load();}
+  else clip.src=videoSources(patientClipPath(),clip)[0];
+  watch.disabled=false;watch.textContent=videoRetryNeeded?'↻ Retry video':'▶︎ Watch patient';
 }
 function stopViewing(message){
   delete byId('portrait').dataset.videoPlaying;
@@ -168,33 +195,34 @@ function stopViewing(message){
   watch.disabled=false;
   watch.textContent=videoRetryNeeded?'↻ Retry video':'▶︎ Watch patient';
   if(call.trip)return;
-  byId('prompt').textContent=message||(videoRetryNeeded?'Video unavailable. Observe simulated chest movement, retry video or continue your exam.':examPrompt);
+  byId('prompt').textContent=message||(videoRetryNeeded?'Video unavailable. Observe simulated chest movement or retry video.':examPrompt);
 }
 function videoFailed(id,reason){
   if(id!==playbackId||!videoSession)return;
   clearVideoTimer();
-  // Autoplay/codec refusal needs a fresh user tap, not an invisible retry loop.
-  if(videoSession.retries===0&&reason!=='NotAllowedError'){
-    videoSession.retries++;
-    byId('prompt').textContent='Trying the compatible video format… Simulated chest movement is available.';
+  if(!videoSession.revealed&&reason!=='NotAllowedError'&&reason!=='timeout'&&videoSession.index+1<videoSession.sources.length&&performance.now()+150<videoSession.deadline){
+    videoSession.index++;
     attemptPlayback(true);
     return;
   }
+  if(reason!=='NotAllowedError')rememberVideoResult(patientClipPath(),false);
   videoRetryNeeded=true;
-  stopViewing('Video unavailable or interrupted. Observe simulated chest movement, retry video or continue your exam.');
+  stopViewing(reason==='NotAllowedError'?'Watch simulated chest movement or tap Retry video to start footage.':'Video unavailable or interrupted. Observe simulated chest movement or retry video.');
 }
 function armVideoWatchdog(id){
   clearVideoTimer();
-  const current=clip.currentTime;
+  if(!videoSession)return;
+  const current=clip.currentTime,revealed=videoSession.revealed;
   playbackTimer=setTimeout(()=>{
     if(id!==playbackId||!videoSession)return;
-    if(!clip.ended&&(clip.paused||clip.currentTime<=current+0.05))videoFailed(id,'timeout');
+    if(!videoSession.revealed||(!clip.ended&&(clip.paused||clip.currentTime<=current+0.05)))videoFailed(id,'timeout');
     else if(!clip.ended)armVideoWatchdog(id);
-  },3500);
+  },revealed?VIDEO_START_BUDGET:Math.max(0,videoSession.deadline-performance.now()));
 }
 async function attemptPlayback(reload){
   const id=++playbackId;clearVideoTimer();delete byId('portrait').dataset.videoPlaying;
-  if(reload){try{const ext=clip.src.includes('.webm')?'mp4':'webm';clip.src='/vitals/assets/asthma-'+clip.dataset.state+'.'+ext+'?retry='+Date.now();clip.load();}catch{}}
+  const src=videoSession.sources[videoSession.index];
+  if(reload||clip.getAttribute('src')!==src){clip.src=src+(reload?'?retry='+Date.now():'');clip.load();}
   clip.muted=true;clip.playsInline=true;
   armVideoWatchdog(id);
   try{await clip.play();}
@@ -202,31 +230,36 @@ async function attemptPlayback(reload){
 }
 function playPatient(intro=false){
   if(watch.hidden||call.finished||call.stopped||call.trip)return;
+  if(intro&&videoWasBlocked(patientClipPath())){
+    videoRetryNeeded=true;stopViewing();return;
+  }
   const reload=videoRetryNeeded||Boolean(clip.error);
-  videoSession={retries:0};
+  videoSession={sources:videoSources(patientClipPath(),clip),index:0,revealed:false,deadline:performance.now()+VIDEO_START_BUDGET};
   byId('regions').hidden=true;watch.disabled=false;
   watch.textContent=intro?'Skip video':'Back to exam';
-  byId('prompt').textContent='Loading patient video… Simulated chest movement is available; the call clock is paused.';
+  byId('prompt').textContent='Observe simulated chest movement while video loads; the call clock is paused.';
   attemptPlayback(reload);
 }
 watch.onclick=()=>videoSession?stopViewing():playPatient();
 clip.onended=()=>{videoRetryNeeded=false;stopViewing();};
 clip.onerror=()=>{
   if(videoSession){videoFailed(playbackId,clip.error?.code===4?'NotSupportedError':'network');return;}
-  // A failed preload must never disable the replay control.
+  // Failed preload does not block an initial user-initiated attempt.
   videoRetryNeeded=true;watch.disabled=false;watch.textContent='↻ Retry video';
-  if(!call.trip&&!byId('scene').hidden)byId('prompt').textContent='Video unavailable. Observe simulated chest movement, retry video or continue your exam.';
 };
 function revealPatientFrame(id){
-  if(id!==playbackId||!videoSession||clip.paused||clip.readyState<2)return;
+  if(id!==playbackId||!videoSession||clip.paused||clip.readyState<2||videoSession.revealed)return;
+  videoSession.revealed=true;videoRetryNeeded=false;rememberVideoResult(clip.src,true);
   byId('portrait').dataset.videoPlaying='true';
   byId('prompt').textContent='Observe the patient. The call clock is paused.';
+  armVideoWatchdog(id);
   if(typeof acknowledgePatientView==='function')acknowledgePatientView();
 }
-clip.onplaying=()=>{if(!videoSession)return;videoRetryNeeded=false;const id=playbackId;armVideoWatchdog(id);
+clip.onplaying=()=>{
+  if(!videoSession)return;const id=playbackId;
   if(typeof clip.requestVideoFrameCallback==='function')clip.requestVideoFrameCallback(()=>revealPatientFrame(id));
 };
-clip.addEventListener('timeupdate',()=>{if(typeof clip.requestVideoFrameCallback!=='function'&&clip.currentTime>0)revealPatientFrame(playbackId);});
+clip.addEventListener('timeupdate',()=>{if(clip.currentTime>0)revealPatientFrame(playbackId);});
 clip.onloadeddata=()=>{
   if(!videoSession){watch.disabled=false;if(!videoRetryNeeded){watch.textContent='▶︎ Watch patient';if(!call.trip&&!byId('regions').hidden)byId('prompt').textContent=examPrompt;}}
 };
@@ -377,13 +410,16 @@ for (const [key,[label,seconds]] of Object.entries(actions)) {
   };
 }
 for (const button of document.querySelectorAll('[data-area]')) {
-  button.setAttribute('aria-label',button.textContent.trim());
+  button.setAttribute('aria-label',button.dataset.workspace==='bag'?'Equipment':button.textContent.trim());
   button.onclick = () => selectArea(button.dataset.area);
 }
 selectArea('contact');
 function returnToPatientHome(){
   if(call.finished||call.stopped||call.bvm||byId('careView').hidden)return;
+  if(typeof rememberBagView==='function')rememberBagView();
+  selectArea('contact');
   if(typeof selectDockWorkspace==='function')selectDockWorkspace('home');
+  if(matchMedia('(max-width:739px)').matches)byId('chartDetails').open=false;
   const target=byId('patientTitle');
   target.scrollIntoView({block:'start'});
   target.focus({preventScroll:true});
@@ -402,6 +438,7 @@ function finishCall(incomplete) {
   }
   byId('handoff').setCustomValidity('');
   if (!confirm(incomplete?'End incomplete attempt? Any unfinished actions will remain incomplete in the debrief.':'Transfer care and review your decisions?'))return;
+  finishPendingTalk();
   call.handoffComplete=Boolean(!incomplete&&arrived);
   byId('instructorRefs').hidden=false;
   call.finished = true;
@@ -509,7 +546,10 @@ byId('count').onclick = () => {
   function tick() {
     const ms = performance.now() - start;
     if (ms < 15000) {
-      byId('beat').classList.toggle('on', ms % (60000 / sample) < 145);
+      // A broad high-contrast expansion marks each sampled pulse. No label
+      // exposes the rate and the period remains the authored sample.
+      const period=60000/sample;
+      byId('beat').classList.toggle('on', ms % period < period*.42);
       const label = Math.ceil((15000-ms)/1000) + ' seconds left';
       if (byId('countdown').textContent !== label) byId('countdown').textContent = label;
       frame = requestAnimationFrame(tick);
@@ -542,31 +582,35 @@ function partnerResult(event) {
 }
 
 function updatePartner() {
-  const task = call.assignments.at(-1);
+  const task = call.pending||call.assignments.at(-1);
   if (!task) return;
+  for(const finished of call.assignments){
+    if(finished.result&&!finished.logged){
+      const message=stamp(finished.due)+' • '+partnerResult(finished.result);
+      item(byId('notes'),'li','Partner • '+message);
+      finished.logged=true;
+      appendTalk('Partner',partnerResult(finished.result),finished.result.time,'unprompted');
+    }
+  }
   const label = partnerTasks[task.key][0];
   const remaining = task.due - call.time;
+  const queued=(call.partnerQueue||[]).map(next=>partnerTasks[next.key][0]);
   let message;
   if (task.result) {
     message = stamp(task.due) + ' • ' + partnerResult(task.result);
-    if (!task.logged) {
-      item(byId('notes'),'li','Partner • ' + message);
-      task.logged = true;
-      appendTalk('Partner',partnerResult(task.result),task.result.time,'unprompted');
-    }
   } else if (task.canceled !== undefined) {
     message = 'Available • Task canceled';
   } else {
-    message = label + ' • ' + remaining + 's left';
+    message = label + ' • ' + remaining + 's left'+(queued.length?' • Next: '+queued.join(', '):'');
   }
   byId('partnerStatus').textContent = message;
   byId('partnerUpdate').textContent = 'Partner • ' + message;
   byId('manage').textContent = call.pending ? 'Manage' : 'Assign task';
   for(const key of Object.keys(partnerTasks)){
-    const button=byId('action-'+key),busy=call.pending?.key===key,oneTime=key==='als'||key==='oxygen',started=oneTime&&Object.hasOwn(call.started,key);
+    const button=byId('action-'+key),busy=delegatedKey(call,key),oneTime=key==='als'||key==='oxygen',started=oneTime&&Object.hasOwn(call.started,key);
     button.disabled=busy||started;
-    button.querySelector('small').textContent=busy?'Partner working':started?'✓ '+stamp(call.started[key]):'+'+actions[key][1]+'s';
-    button.title=busy?'Partner is performing this assessment or setup. Wait for the report or cancel the task.':started?'Already completed in this call.':'';
+    button.querySelector('small').textContent=busy?(call.pending?.key===key?'Partner working':'Partner queued'):started?'✓ '+stamp(call.started[key]):'+'+actions[key][1]+'s';
+    button.title=busy?'Partner has this task assigned. Wait for the report or cancel the task(s).':started?'Already completed in this call.':'';
   }
   if(typeof renderTalkTasks==='function')renderTalkTasks();
   if(typeof updateDockStatus==='function')updateDockStatus();
@@ -579,6 +623,7 @@ function openPartnerTasks() {
   byId('teamPrompt').textContent = task ? byId('partnerStatus').textContent : 'What should your partner do?';
   byId('busy').hidden = !task;
   byId('orders').hidden = Boolean(task);
+  byId('cancelTask').textContent=(call.partnerQueue||[]).length?'Cancel active and queued tasks':'Cancel task';
   if (task) byId('waitForTask').textContent = 'Wait ' + (task.due-call.time) + 's for report';
   for (const key of Object.keys(partnerTasks)) {
     byId('assign-' + key).disabled = Boolean(task || Object.hasOwn(call.started,key));
@@ -587,6 +632,7 @@ function openPartnerTasks() {
 }
 byId('manage').onclick=openPartnerTasks;
 byId('closeTeam').onclick = () => teamDialog.close();
+
 for (const [key,[label,duration]] of Object.entries(partnerTasks)) {
   const order = item(byId('orders'),'button',label);
   order.id = 'assign-' + key;
@@ -608,7 +654,7 @@ for (const [key,[label,duration]] of Object.entries(partnerTasks)) {
 }
 byId('cancelTask').onclick = () => {
   if (!call.pending) return;
-  item(byId('notes'),'li',stamp(call.time) + ' • Canceled: ' + partnerTasks[call.pending.key][0]);
+  for(const task of [call.pending,...(call.partnerQueue||[])])item(byId('notes'),'li',stamp(call.time) + ' • Canceled: ' + partnerTasks[task.key][0]);
   cancelTask(call);
   teamDialog.close();
   updatePartner();

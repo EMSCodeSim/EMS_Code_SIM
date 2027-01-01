@@ -54,7 +54,7 @@ test('focused neurological draft uses the same documented-time boundary', async(
 });
 test('partner readings completed during a deliberate wait are not shown as pre-wait evidence',async({page})=>{
  await start(page);await page.click('#openTalk');await page.click('#askPartner');await page.locator('[data-talk-task=monitor]').click();await page.click('#confirmTalkOrder');await page.click('#leaveTalk');
- await page.click('[data-workspace=crew]');await page.click('#action-wait');
+ await page.click('#backToPatient');await page.click('#homeWait');
  await expect(page.locator('#chartCount')).toHaveText('4 findings');await complete(page);
  const moment=page.locator('#replayMoments article').filter({hasText:'Deliberate waiting decision'});
  await expect(moment).toContainText('No recorded findings were available before this action.');

@@ -33,7 +33,27 @@ const bagCategories = [
   ]}
 ];
 const bagRoot=byId('bagInventory'),bagList=byId('bagItems'),bagSearch=byId('bagSearch'),categoryBar=byId('bagCategories');
-let bagCategory='all',bagActive=false;
+let bagCategory='all',bagActive=false,bagExpanded=false,bagResume=null;
+function rememberBagView(){if(bagActive)bagResume={category:bagCategory,query:bagSearch.value,expanded:bagExpanded};}
+const fullBagToggle=item(bagRoot.querySelector('.bag-top'),'button','');
+fullBagToggle.id='bagFullToggle';
+fullBagToggle.type='button';
+fullBagToggle.setAttribute('aria-controls','bagItems');
+categoryBar.before(fullBagToggle);
+const bagStyles=item(document.head,'style','');
+bagStyles.textContent=`
+ #bagItems[hidden]{display:none!important}
+ #controls.bag #bagFullToggle{width:100%;min-height:44px;margin:5px 0;text-align:center;justify-content:center;font-size:.85rem;border-style:solid}
+ #controls.bag #bagQuickItems button{min-height:48px;text-align:left}
+ #bagQuickItems button[data-bag-item="Oxygen"],#bagQuickItems button[data-bag-item="Albuterol"]{border-color:#699c9a}
+ #controls.bag #bagQuickItems button:disabled,#controls.bag #bagItems button:disabled{opacity:1;background:#192c39;color:#a9bac6;border-color:#52616c;cursor:not-allowed}
+`;
+fullBagToggle.onclick=()=>{
+  if(bagSearch.value.trim()||bagCategory!=='all'){bagSearch.value='';bagCategory='all';bagExpanded=false;}
+  else bagExpanded=!bagExpanded;
+  renderBag();
+};
+const totalBagItems=bagCategories.reduce((n,group)=>n+group.items.length,0);
 const inventoryActions=new Set(bagCategories.flatMap(group=>group.items.map(([,action])=>action).filter(Boolean)));
 function bagIcon(parent,path){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.5');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);parent.append(svg);
@@ -59,12 +79,13 @@ function useBagItem(name,group,special){
 }
 // Common tools appear once in the combined view, using their actual action
 // controls. Search and category filters place those same controls in results.
-const quickEquipment=['Stethoscope','BP cuff','Pulse oximeter','Oxygen','Albuterol','Bag-valve-mask (BVM)','Glucometer & supplies','AED & pads','Tourniquet','Sterile dressings'];
+const quickEquipment=['Oxygen','Pulse oximeter','Albuterol','Stethoscope','BP cuff','Bag-valve-mask (BVM)','Glucometer & supplies','AED & pads','Tourniquet','Sterile dressings'];
 function bagDisabledReason(key){
  if(call.finished||call.stopped)return 'Call is closed';
  if(call.bvm)return 'Finish assisted ventilation first';
- if(call.pending?.key===key)return 'Partner is performing this task';
+ if(delegatedKey(call,key))return call.pending?.key===key?'Partner is performing this task':'Partner has this task queued';
  if(['oxygen','bronchodilator'].includes(key)&&Object.hasOwn(call.started,key))return 'Already started • check active equipment';
+ if(key==='bronchodilator'&&condition(call).failing)return 'Unavailable in the current patient state';
  return 'Unavailable at this phase of the call';
 }
 function syncQuickEquipment(){
@@ -98,6 +119,11 @@ function renderBag(){
   const query=bagSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const showQuick=bagCategory==='all'&&!query.length;
   quickRoot.hidden=!showQuick;
+  const showCatalog=!showQuick||bagExpanded;
+  bagList.hidden=!showCatalog;
+  fullBagToggle.setAttribute('aria-expanded',String(showCatalog));
+  fullBagToggle.textContent=showQuick?(bagExpanded?'Show common equipment only':'Browse full equipment bag ('+totalBagItems+' items)'):'← Common equipment';
+
   if(showQuick)for(const name of quickEquipment){
     const group=bagCategories.find(g=>g.items.some(row=>row[0]===name));
     bagControl(group.items.find(row=>row[0]===name),group,quickGrid,true);
@@ -126,7 +152,7 @@ function syncBagInventory(area){
   if(area==='bag'){
     bagRoot.hidden=false;
     // Reopening a bag gives the complete inventory, not a stale filter.
-    if(!bagActive){bagCategory='all';bagSearch.value='';}
+    if(!bagActive){bagCategory=bagResume?.category||'all';bagSearch.value=bagResume?.query||'';bagExpanded=Boolean(bagResume?.expanded);bagResume=null;}
     bagActive=true;renderBag();
   }else if(bagActive){
     for(const key of inventoryActions){const control=byId('action-'+key);byId('controls').append(control);delete control.dataset.quickEquipment;control.querySelector('.bag-disabled-reason')?.remove();control.removeAttribute('title');}
@@ -135,14 +161,14 @@ function syncBagInventory(area){
 }
 const bagShortNames={assessment:'Assessment',airway:'Airway',medications:'Medications',trauma:'Trauma',movement:'Transport',pediatric:'Peds / OB',safety:'PPE',advanced:'Advanced'};
 for(const [id,title] of [['all','All'],...bagCategories.map(c=>[c.id,c.title])]){
-  const button=item(categoryBar,'button',bagShortNames[id]||title);button.type='button';button.dataset.bagCategory=id;button.title=title;button.setAttribute('aria-label',title);button.onclick=()=>{bagCategory=id;bagSearch.value='';renderBag();};
+  const button=item(categoryBar,'button',bagShortNames[id]||title);button.type='button';button.dataset.bagCategory=id;button.title=title;button.setAttribute('aria-label',title);button.onclick=()=>{bagCategory=id;bagSearch.value='';bagExpanded=true;renderBag();};
 }
 bagSearch.oninput=()=>{bagCategory='all';renderBag();};
-byId('bagClear').onclick=()=>{bagSearch.value='';bagCategory='all';renderBag();bagSearch.focus();};
+byId('bagClear').onclick=()=>{bagSearch.value='';bagCategory='all';bagExpanded=false;renderBag();bagSearch.focus();};
 byId('closeBagItem').onclick=()=>byId('bagItemDialog').close();
 byId('bagTop').onclick=()=>{bagRoot.querySelector('.bag-top').scrollIntoView({block:'start'});};
 const bagTopObserver=new IntersectionObserver(entries=>{
- byId('bagTop').classList.toggle('floating',bagActive&&!entries[0].isIntersecting);
+ byId('bagTop').classList.toggle('floating',bagActive&&!bagList.hidden&&!entries[0].isIntersecting);
 },{threshold:.15});
 bagTopObserver.observe(bagRoot.querySelector('.bag-top'));
 let intendedBagItem=null;
