@@ -1,0 +1,24 @@
+/* Shared polish for the Roadmap learning destinations; no simulator, lesson or scoring logic. */
+.rr-learning-page{--rr-ink:#17374c;--rr-accent:#075c75;--rr-pale:#e7f5f5;--rr-border:#bdd5dc}
+.rr-learning-page .rr-training-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:7px 12px;border:1px solid var(--rr-border);border-radius:9px;background:var(--rr-pale);color:var(--rr-accent);font:750 .85rem/1.35 system-ui,sans-serif;text-decoration:none}
+.rr-learning-page .rr-training-back:hover{background:#d7eded;text-decoration:underline;text-underline-offset:3px}
+.rr-learning-page .rr-learning-return{margin:0 0 14px}
+.rr-learning-page .rr-training-back:focus-visible{outline:3px solid #147d90;outline-offset:3px}
+.rr-learning-page :is(.page-hero,.abc-hero,.breath-hero,.drill-hero,.etl-hero,.quiz-hero,.lc-hero,.med-hero,.skills-hero,.bootcamp-hero,.trauma-hero,.vitals-hero,.rw-hero,.hero) h1{letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+.rr-learning-page :is(.abc-card,.breath-card,.lung-card,.drill-card,.etl-card,.module-card,.med-card,.skill-card,.vital-card,.lc-card,.arcade-card,.recert-level-card,.resource-card,.purpose-card,.assessment-card,.rw-card){border-radius:14px;box-shadow:0 5px 18px #10283e0b}
+.rr-learning-page :is(a.abc-card,a.breath-card,a.etl-card,a.module-card,a.vital-card,a.lc-card,a.arcade-card,a.resource-card):hover{outline:1px solid currentColor;outline-offset:2px}
+.rr-learning-page :is(a,button,input,select,summary):focus-visible{outline:3px solid #16899a;outline-offset:3px}
+@media(max-width:560px){.rr-learning-page .rr-training-back{min-height:42px;padding:7px 10px;font-size:.82rem}}
+@media print{.rr-learning-page .rr-learning-return,.rr-learning-page .rr-training-back{display:none!important}}
+/* Reduce oversized introductions so the practice controls are reachable on phones. */
+@media(max-width:560px){
+ .rr-learning-page :is(.vitals-hero,.rw-hero,.etl-hero,.abc-hero,.breath-hero,.med-hero,.trauma-hero,.drill-hero,.hero){padding-block:22px}
+ .rr-learning-page :is(.vitals-hero,.rw-hero,.etl-hero,.abc-hero,.breath-hero,.med-hero,.trauma-hero,.drill-hero,.hero) h1{font-size:clamp(25px,7.6vw,34px);line-height:1.13;margin-block:7px 12px}
+ .rr-learning-page :is(.vitals-hero,.rw-hero,.etl-hero,.abc-hero,.breath-hero,.med-hero,.trauma-hero,.drill-hero,.hero) p:not(.eyebrow):not([class*="kicker"]){font-size:1rem;line-height:1.5}
+ .rr-learning-page .hero .hero-grid{gap:14px}
+ .rr-learning-page .hero .hero-summary{padding:13px 14px}
+ .rr-learning-page .hero .hero-summary p{margin:8px 0;font-size:.9rem}
+ .rr-learning-page .vitals-hero .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .rr-learning-page .vitals-hero .hero-actions a{width:100%;min-width:0;min-height:46px;display:flex;align-items:center;justify-content:center;padding:10px 9px;text-align:center;line-height:1.3;font-size:.92rem}
+ .rr-learning-page .vitals-hero .hero-actions a:first-child{grid-column:1/-1}
+}

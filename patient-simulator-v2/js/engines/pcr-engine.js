@@ -188,6 +188,7 @@
       submit,
       getSubmitted,
       reset,
+      restore(savedDraft, savedSubmission) { reset(); draft = { ...draft, ...savedDraft }; submitted = savedSubmission; },
       getOcrPending: () => (ocrPending ? { ...ocrPending } : null),
       getOcrConfirmed: () => (ocrConfirmed ? { ...ocrConfirmed } : null)
     };

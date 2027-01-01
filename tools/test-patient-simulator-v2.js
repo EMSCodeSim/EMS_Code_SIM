@@ -316,6 +316,25 @@ test('12. Grading identifies missed actions', () => {
   session.destroy();
 });
 
+test('12b. Staying on scene and requesting resources are not transport', () => {
+  const session = Session.createSession(scenario, deps);
+  session.markPatientContact();
+  session.decideTransport({ action: 'continue_scene', priority: 'emergent', destination: 'ED' });
+  session.decideTransport({ action: 'als_intercept', priority: 'emergent', destination: 'ED', resources: 'ALS intercept' });
+  assert.equal(session.stage, 'Patient Contact');
+  assert.equal(session.getSnapshot().transportDecision.priority, null);
+  assert.equal(session.runGrading().domains.transport.score, 0);
+  session.decideTransport({ action: 'transport', priority: 'non-emergent', destination: 'ED' });
+  session.decideTransport({ action: 'additional_resources' });
+  assert.equal(session.getSnapshot().transportDecision.action, 'transport');
+  assert.equal(session.stage, 'Transport');
+  assert.equal(session.endScenario().domains.transport.score, 6);
+  const events = session.timeline.list().length;
+  session.endScenario();
+  assert.equal(session.timeline.list().length, events);
+  session.destroy();
+});
+
 test('13. PCR comparison identifies documentation discrepancies', () => {
   const session = Session.createSession(scenario, deps);
   session.administerTreatment({ id: 'albuterol', medication: 'Albuterol', dose: '2.5 mg', route: 'nebulized', device: 'nebulizer' });
@@ -428,7 +447,8 @@ test('V2 route files exist (desktop/mobile shell)', () => {
   assert.ok(html.includes('psv2Video'));
   assert.ok(html.includes('psv2SceneTargets'));
   assert.ok(html.includes('data-panel="scene"'));
-  assert.ok(html.includes('psv2RoleCards'));
+  assert.ok(!html.includes('psv2RoleCards'), 'Learner must not get a role picker');
+  assert.ok(html.includes('Start as Lead EMT'));
   assert.ok(html.includes('data-panel="crew"'));
   assert.ok(html.includes('psv2CrewTask'));
   assert.ok(html.includes('psv2AssignTask'));
@@ -444,6 +464,39 @@ test('V2 route files exist (desktop/mobile shell)', () => {
   assert.ok(css.includes('@media (max-width: 720px)'));
   assert.ok(css.includes('@media (max-width: 1100px)'));
   assert.ok(css.includes('--psv2-bg'));
+});
+
+test('Assessment comparison preserves first and latest real checks and ignores markers', () => {
+  const session = Session.createSession(scenario, deps);
+  session.markArrived();
+  session.markPatientContact();
+  session.enableMonitor('spo2');
+  const first = session.performAssessment('lung_sounds', { location: 'bilateral posterior' });
+  session.advanceTime(60);
+  const repeat = session.performAssessment('lung_sounds', { location: 'bilateral posterior', reassessment: true });
+  const rows = Assessment.summarizeAssessmentHistory(session.timeline.list(), ['lung_sounds', 'spo2']);
+  assert.strictEqual(rows.get('lung_sounds').count, 2);
+  assert.deepStrictEqual(rows.get('lung_sounds').first, { finding: first.finding, at: first.event.timestamp });
+  assert.deepStrictEqual(rows.get('lung_sounds').latest, { finding: repeat.finding, at: repeat.event.timestamp });
+  assert.deepStrictEqual(rows.get('spo2'), { first: null, latest: null, count: 0 });
+  session.destroy();
+});
+
+test('Decision replay keeps observed context and later checks separate', () => {
+  const session = Session.createSession(scenario, deps);
+  session.markPatientContact();
+  session.performAssessment('lung_sounds');
+  session.administerTreatment({ id: 'albuterol' });
+  session.advanceTime(180);
+  const recheck = session.performAssessment('lung_sounds', { reassessment: true });
+  session.decideTransport({ action: 'transport', priority: 'emergent', destination: 'Training ED' });
+  const replay = Debrief.buildDecisionReplay(session.timeline.list(), scenario);
+  const treatment = replay.find(item => item.kind === 'treatment');
+  assert.ok(treatment.context.some(item => item.label === 'Lung sounds'));
+  assert.deepStrictEqual(treatment.response.map(item => item.detail), [recheck.finding]);
+  assert.ok(replay.some(item => item.kind === 'transport' && !item.response.length));
+  assert.ok(!JSON.stringify(replay).includes('Reassessment marker:'));
+  session.destroy();
 });
 
 if (process.exitCode) {

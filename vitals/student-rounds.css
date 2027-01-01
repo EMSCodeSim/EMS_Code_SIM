@@ -1,0 +1,46 @@
+.sr-hub{font:16px/1.55 system-ui;background:#edf4f5;color:#163249;margin:0}
+.sr-hub main{max-width:1020px;margin:auto;padding:16px}
+.sr-panel,.sr-hub header,.sr-log{background:#102d42!important;color:#edfaff!important;border:1px solid #44697c;border-radius:16px;padding:16px;margin:12px auto;font:16px/1.45 system-ui;max-width:920px;box-sizing:border-box;overflow-wrap:anywhere}
+.sr-hub header{max-width:none;padding:clamp(16px,4vw,36px)}
+.sr-hub h1{font-size:clamp(26px,5vw,42px);line-height:1.12;margin:18px 0}
+.sr-hub header p{max-width:680px}
+.sr-hub a,.sr-panel a{color:#9ceadd;text-decoration:none}
+.sr-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sr-panel .sr-actions a,.sr-actions button,.sr-hub .sr-actions a,.sr-panel .sr-actions button{cursor:pointer;padding:10px 14px;border-radius:9px;background:#8ce6d4!important;color:#0c3342!important;border:0;font:700 14px/1.45 system-ui;display:inline-block;text-decoration:none}
+.sr-hub progress,.sr-panel progress{width:calc(100% - 74px);margin:12px 10px 12px 0;height:12px;accent-color:#53ddc3;vertical-align:middle}
+#stationList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:14px;margin:22px 0}
+#stationList a,.sr-hub .sr-record{display:flex;flex-direction:column;background:white;color:#143045;padding:20px;gap:5px;border:1px solid #cddde1;border-radius:14px}
+#stationList a:hover,#stationList a:focus-visible{border-color:#178674;box-shadow:0 3px 12px #16415020}
+#stationList a.finished{border-top:4px solid #168579}
+#stationList strong,.sr-top>strong{font-size:20px}
+#stationList small{font-weight:800;color:#067064;letter-spacing:1px}
+#stationList span{color:#415e6b;font-size:15px}
+.sr-record{margin:12px 0;overflow-wrap:anywhere}
+.sr-record small,.sr-panel strong{display:block}
+.sr-record p,.sr-panel p{margin:5px 0;color:inherit!important}
+.sr-active body{height:auto!important;overflow:auto!important;min-height:100dvh}
+.sr-active .sr-panel{width:calc(100% - 20px)}
+.sr-active .sr-note{display:block;text-align:left;font:650 15px/1.4 system-ui;margin:12px 0}
+.sr-active .sr-note select,.sr-active .sr-note textarea{display:block;width:100%;padding:12px;margin:5px 0;color:#152f40!important;background:#fff!important;border:1px solid #8ba8b4;border-radius:10px;font:16px/1.4 system-ui;box-sizing:border-box}
+.sr-active :is(.va-guide,.va-head select,.hero-card,.lesson-tabs,#performAssessment,#newCase,#tryAnother,#btnNew,#btnResetForm,#tryAgain,.learn-link,#soundControls){display:none!important}
+.sr-active .sr-zone{position:relative;width:min(100%,285px);margin:auto;display:grid;place-items:center}
+.sr-active .sr-zone .sr-pin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:37px;min-height:37px;padding:0;background:#0c3a53dc;border:2px solid #f7fcff;color:#fff;font-size:15px;font-weight:bold;border-radius:50%;cursor:pointer;z-index:3}
+.sr-active .sr-pin.visited{background:#047464a6;border-color:#8af9db}
+.sr-active .sr-zone .va-csm{width:100%}
+.sr-active .sr-instruction{font-size:14px;margin:5px auto 12px;color:#e3fffc;text-align:center}
+.sr-active .sr-log summary{cursor:pointer;color:#a2f1e8}
+.sr-active .sr-log li{margin:6px 0}
+.sr-active .sr-zone .va-airway{width:100%}
+.sr-active .sr-zone .va-stroke-face{width:100%}
+.sr-active .sr-zone .va-chest{width:100%}
+.sr-active .va-visual{display:flex;flex-direction:column;justify-content:center}
+.sr-active .va-controls{min-width:0}
+@media print{.sr-active body>*:not(.sr-finished),.sr-hub header,#stationList,.sr-actions{display:none!important}.sr-panel,.sr-hub,.sr-record,.sr-record p{color:black!important;background:white!important;box-shadow:none}.sr-record{break-inside:avoid}}
+.sr-done body>*:not(.sr-finished),.sr-active .scenario-btn{display:none!important}.sr-checked:after{content:" ✓"}.sr-active .sr-panel button{background:#8ce6d4;color:#103447;border-radius:8px;padding:12px;font-weight:700;cursor:pointer}.sr-active .sr-panel label{color:inherit}
+.sr-entry{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center;background:#103247;padding:10px;font:600 15px/1.5 system-ui}
+.sr-entry a{color:#98f6df!important}
+.sr-active .quad:disabled{opacity:.48;cursor:wait}
+.sr-active .sr-panel .sr-note,.sr-active .sr-panel small,.sr-active .sr-panel strong{color:#edfaff!important}
+.sr-active .exam-strip button{white-space:normal;height:auto;overflow-wrap:anywhere}
+.sr-active .sr-note select{white-space:normal}
+@media print{.sr-entry{display:none}}

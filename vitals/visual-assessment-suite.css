@@ -37,3 +37,55 @@
 .quad.tender{animation:tenderPulse .35s 2;border-color:#e57b75!important;background:#5a2626!important}@keyframes tenderPulse{50%{transform:scale(.96)}}
 .va-abdomen.pelvic-alert{box-shadow:0 0 0 4px rgba(229,123,117,.22),0 0 24px rgba(229,123,117,.22)}
 .hotspot.abnormal{border-color:#ef8a7d!important;background:#6a2929!important;animation:tenderPulse .35s 2}
+
+/* Clinical practice views */
+.va-head a,.va-guide summary{color:#88dfd8;font-weight:700}
+.va-head select{padding:10px;border:1px solid #548294;background:#102635;border-radius:10px;color:white;max-width:100%;font:inherit;font-size:.88rem}
+.va-guide{font-size:.9rem;margin:0 0 14px;line-height:1.45}
+.va-guide summary{cursor:pointer}
+.va-visual{background:radial-gradient(ellipse at 50% 35%,#2d5468,#091b29 75%);padding:14px 6px;gap:10px}
+.va-visual p[role=status]{color:#e2f5ff!important;font-size:.92rem;line-height:1.45;min-height:3em}
+.va-shell .va-result.saved{display:grid!important;justify-content:stretch}
+.va-result.saved p{font-size:.92rem;margin:0;color:#e5f5f1}
+.va-btn{min-height:48px}
+.va-btn.done:before{content:"✓  "}
+.va-airway,.va-stroke-face{width:min(100%,230px);margin:auto;font-size:0}
+.va-airway.speaking{animation:none}
+.speaking #lips{transform-origin:100px 82px;animation:jaw .26s 5 alternate}
+@keyframes jaw{to{transform:scaleY(2.2)}}
+.va-body{width:250px;height:406px;max-width:100%}
+.va-body svg{width:100%;height:100%}
+.va-body .hotspot{transform:translate(-50%,-50%);font-size:12px;min-height:37px;min-width:55px;background:#09202ee8;white-space:nowrap}
+.va-body .hotspot.active{background:#08514d;border-color:#82e2c8}
+.va-body .hotspot.abnormal{animation:none}
+.va-abdomen{position:relative;width:min(100%,275px);height:300px;border-radius:22% 22% 26% 26%;border:0;background:radial-gradient(ellipse at 50% 50%,#814c39 0 2%,#ffe2ba 3%,transparent 5%),radial-gradient(ellipse at 50% -22%,#c88468 0 30%,transparent 31%),linear-gradient(90deg,#7e4737,#cc8c6a 18%,#edb595 45%,#d79972 78%,#85503f)}
+.va-abdomen:before{content:'';position:absolute;inset:4% 9% 12%;border-radius:45% 45% 32% 32%;box-shadow:inset 0 17px 18px #77371e44,0 7px 4px #ffe2be44;pointer-events:none}
+.va-abdomen .quad{color:white;background:transparent;text-shadow:0 1px 4px #301a0f,0 0 8px #361d0e;border:1px dashed #633d3366;font-size:1rem}
+.va-abdomen .quad.active{background:#174e547a;border-color:#abfff1}
+.va-chest{border:none;background:none;width:min(100%,260px);border-radius:0}
+.va-chest svg{width:100%;height:100%}
+.va-chest .lung-field{background:#102638da;color:white;font-weight:800}
+.va-chest .lung-field.active{background:#095d57}
+.va-csm{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;justify-items:center}
+.va-csm p{grid-column:1/-1}
+.va-csm .foot{background:none;border:none;width:100%;height:auto}
+.va-csm .toe{position:static;display:block;transform-origin:50% 100%;font-size:0}
+.va-csm .pulse-dot{animation:none;opacity:0;left:43%;top:49%;z-index:2;background:#fa6f66;box-shadow:0 0 10px #ffc2a2}
+.va-csm .cap-nail{background:linear-gradient(90deg,#986249,#efba94,#b96a4a);border:0}
+.va-csm .cap-nail:after{left:17px;background:linear-gradient(110deg,#cc8079,#ffd0bf,#c58678);border-top:5px solid #ffeddf;box-shadow:0 0 6px #73322277}
+.va-csm .cap-nail.pressed:after{background:#fff6e8}
+.va-csm .cap-nail.refill:after{animation:capReturn var(--duration) linear}
+@keyframes capReturn{from{box-shadow:inset 0 0 0 100px #fff6e8}to{box-shadow:inset 0 0 0 100px #fff6e800}}
+.arms{margin:2px auto 38px;gap:26px}
+.arms span{display:block;width:82px;padding:9px 0;border-radius:32px;background:linear-gradient(#ffcfad,#c78762);color:#503222;font-size:.9rem;font-weight:800;transition:transform 2.1s}
+.arms span.drift{animation:none;transform:translateY(30px) rotate(9deg)}
+@media(max-width:570px){.va-head{align-items:stretch;flex-direction:column}.va-shell .va-visual{min-width:0}.va-chest .lung-field[data-field^=R]{left:17%!important}.va-chest .lung-field[data-field^=L]{right:17%!important}}
+/* Keep the touch targets still while the illustrated chest expands. */
+.va-visual .va-chest{animation:none}
+.va-chest svg{animation:chestBreathe var(--breath-duration,3.2s) ease-in-out infinite;transform-origin:center 80%}
+.va-interpret>p,.va-interpret>small{color:#c1d9e6!important}
+.va-shell .va-result.saved span{color:#90ead1}
+.va-visual .quad.tender{background:#792e32c9!important}
+.va-visual .va-abdomen{background-color:#c78e6d}
+.va-shell button:focus-visible,.va-shell select:focus-visible{outline:3px solid #ffda75;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.va-chest svg,.lung-field.listening,.speaking #lips{animation:none}}

@@ -82,8 +82,10 @@
       metadata: { stage: 'Dispatch' }
     });
 
+    function careClosed() { return ended || Boolean(handoffReport); }
+
     function tick(dtSeconds) {
-      if (paused || ended) return null;
+      if (paused || careClosed()) return null;
       const result = patient.applyProgression(dtSeconds);
       if (result.changed) {
         emit('physiology', result);
@@ -123,6 +125,7 @@
     }
 
     function resume() {
+      if (careClosed()) return null;
       paused = false;
       lastTickAt = Date.now();
       emit('pause', { paused: false });
@@ -133,6 +136,7 @@
     }
 
     function markEnroute() {
+      if (careClosed()) return null;
       timeline.push({
         timestamp: currentElapsed(),
         eventType: 'workflow',
@@ -146,6 +150,7 @@
     }
 
     function markArrived() {
+      if (careClosed()) return null;
       timeline.push({
         timestamp: currentElapsed(),
         eventType: 'workflow',
@@ -159,6 +164,7 @@
     }
 
     function markPatientContact() {
+      if (careClosed()) return null;
       timeline.push({
         timestamp: currentElapsed(),
         eventType: 'workflow',
@@ -172,6 +178,7 @@
     }
 
     function performAssessment(id, options = {}) {
+      if (careClosed()) return null;
       if (stage === 'Dispatch' || stage === 'Enroute') setStage('Assessment');
       else if (['Scene', 'Patient Contact'].includes(stage)) setStage('Assessment');
       else if (['Treatment', 'Reassessment'].includes(stage) || options.reassessment) {
@@ -204,6 +211,7 @@
     }
 
     function enableMonitor(channel) {
+      if (careClosed()) return null;
       if (!(channel in monitorChannels)) return null;
       monitorChannels[channel] = true;
       // Pair related channels
@@ -239,6 +247,7 @@
     }
 
     function administerTreatment(selection) {
+      if (careClosed()) return null;
       setStage('Treatment');
       const result = treatment.administer(selection);
       emit('treatment', result);
@@ -246,6 +255,7 @@
     }
 
     function talkToPatient(text, options) {
+      if (careClosed()) return null;
       if (['Dispatch', 'Enroute'].includes(stage)) markPatientContact();
       if (stage === 'Scene') setStage('Patient Contact');
       const result = conversation.ask(text, options);
@@ -254,31 +264,45 @@
     }
 
     function decideTransport(decision) {
-      transportDecision = {
+      if (careClosed()) return null;
+      const isTransport = decision.action === 'transport';
+      const recorded = {
         ...decision,
+        destination: isTransport ? decision.destination : null,
+        priority: isTransport ? decision.priority : null,
         at: currentElapsed(),
         sceneTime: currentElapsed()
       };
+      if (isTransport || transportDecision?.action !== 'transport') transportDecision = recorded;
+      const labels = {
+        transport: 'Transport initiated',
+        continue_scene: 'Continue treatment on scene',
+        als_intercept: 'Requested ALS intercept',
+        additional_resources: 'Requested additional resources'
+      };
       timeline.push({
-        timestamp: currentElapsed(),
+        timestamp: recorded.at,
         eventType: 'transport',
-        action: decision.action === 'continue_scene' ? 'Continue treatment on scene' : 'Transport initiated',
+        action: labels[decision.action] || 'Transport decision recorded',
         result: [
-          decision.destination && `Destination: ${decision.destination}`,
-          decision.priority && `Priority: ${decision.priority}`,
-          decision.resources && `Resources: ${decision.resources}`
+          recorded.destination && `Destination: ${recorded.destination}`,
+          recorded.priority && `Priority: ${recorded.priority}`,
+          recorded.resources && `Resources: ${recorded.resources}`
         ].filter(Boolean).join(' · '),
         clinicalStateBefore: patient.snapshotClinical(),
         clinicalStateAfter: patient.snapshotClinical(),
-        metadata: { ...transportDecision }
+        metadata: { ...recorded }
       });
-      if (decision.action !== 'continue_scene') setStage('Transport');
-      emit('transport', transportDecision);
-      return transportDecision;
+      if (isTransport) setStage('Transport');
+      emit('transport', recorded);
+      return recorded;
     }
 
     function submitHandoff(reportText) {
-      handoffReport = String(reportText || '');
+      if (careClosed() || transportDecision?.action !== 'transport' || !String(reportText || '').trim()) return null;
+      handoffReport = String(reportText).trim();
+      paused = true;
+      stopClock();
       timeline.push({
         timestamp: currentElapsed(),
         eventType: 'handoff',
@@ -294,6 +318,7 @@
     }
 
     function submitPcr(fields) {
+      if (ended || !handoffReport) return null;
       if (fields) pcr.update(fields);
       const submitted = pcr.submit(pcr.getDraft());
       setStage('Documentation');
@@ -338,9 +363,10 @@
     }
 
     function endScenario() {
+      if (ended) return gradeResult;
       ended = true;
       stopClock();
-      if (!gradeResult) runGrading();
+      runGrading();
       timeline.push({
         timestamp: currentElapsed(),
         eventType: 'workflow',
@@ -386,6 +412,32 @@
         timeline: timeline.toDisplayRows(),
         timelineRaw: timeline.list()
       };
+    }
+
+    // Capture the engine data, not DOM/audio nodes or the timer. Resuming does
+    // not replay treatments or advance the clock while the learner is away.
+    function exportProgress() {
+      return { ...getSnapshot(), patientState: patient.getFullState() };
+    }
+
+    function restoreProgress(saved) {
+      if (saved?.scenarioId !== scenario.scenarioMetadata?.id || saved.ended ||
+          !saved.patientState || !Array.isArray(saved.timelineRaw)) return false;
+      stopClock();
+      patient.restore(saved.patientState, sessionId);
+      timeline.restore(saved.timelineRaw);
+      assessment.restore(saved.revealedAssessments || {});
+      treatment.restore(saved.treatments || []);
+      conversation.restore(saved.conversation || [], saved.discoveries || []);
+      pcr.restore(saved.pcr || {}, saved.pcrSubmitted || null);
+      stage = saved.stage || 'Dispatch';
+      paused = Boolean(saved.paused);
+      monitorChannels = { ...monitorChannels, ...saved.monitorChannels };
+      transportDecision = saved.transportDecision || null;
+      handoffReport = saved.handoffReport || null;
+      if (handoffReport) paused = true;
+      gradeResult = saved.grade || null;
+      return true;
     }
 
     function subscribe(fn) {
@@ -443,6 +495,8 @@
       endScenario,
       getVideo,
       getSnapshot,
+      exportProgress,
+      restoreProgress,
       subscribe,
       destroy,
       getMonitorChannels: () => ({ ...monitorChannels })

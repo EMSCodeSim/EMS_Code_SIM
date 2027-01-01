@@ -22,8 +22,11 @@
 <script defer src="/privacy-controls.js"></script>
 <script defer src="/scripts/engagement-loop.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://emscodesim.com/"},{"@type":"ListItem","position":2,"name":"Trauma Learning Center","item":"https://emscodesim.com/trauma-training.html"}]},{"@type":"LearningResource","name":"Trauma Learning Center","description":"Free EMT trauma assessment, hemorrhage, shock, burns, and injury-pattern training with scenario practice.","url":"https://emscodesim.com/trauma-training.html","isAccessibleForFree":true,"learningResourceType":"tutorial","educationalLevel":"EMT"}]}</script>
+<link rel="stylesheet" href="/styles/shock-lab.css"/>
+<script defer src="/shock-lab.js"></script>
+<style>.roadmap-return{box-sizing:border-box;max-width:1160px;margin:0 auto;padding:4px 16px;background:transparent;text-align:left;line-height:1.3}.roadmap-return a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font:600 14px/1.3 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}.roadmap-return a:focus-visible{outline:3px solid currentColor;outline-offset:2px}@media print{.roadmap-return{display:none}}</style><style>@media(max-width:480px){.trauma-hero{padding-block:18px!important}.trauma-hero h1{font-size:clamp(25px,7vw,33px)!important;line-height:1.12!important;margin-block:6px 10px!important}.trauma-hero p{margin-block:6px 10px!important}.trauma-hero .breadcrumbs{margin-bottom:8px!important}}</style><link rel="stylesheet" href="/styles/roadmap-resource-polish.css">
 </head>
-<body class="trauma-page">
+<body class="trauma-page rr-learning-page">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header"><nav aria-label="Primary navigation" class="nav-wrap">
 <a class="brand" href="/"><picture><source srcset="/ems-logo.webp" type="image/webp"/><img alt="EMSCodeSim logo" height="40" src="/ems-logo.png" width="40"/></picture><span>EMSCodeSim<small>EMS Career &amp; Training Hub</small></span></a>
@@ -31,11 +34,11 @@
 <details class="nav-group" data-nav-group=""><summary>Start EMS</summary><div class="nav-dropdown"><a href="/explore-ems.html"><strong>Explore EMS</strong><small>For high-school students and beginners</small></a><a href="/become-an-emt.html"><strong>Become an EMT</strong><small>Training, certification, and state steps</small></a><a href="/emt-school-finder.html"><strong>EMT School Finder</strong><small>Search for and verify nearby programs</small></a><a href="/emt-program-cost.html"><strong>Program Cost &amp; Financial Help</strong><small>Estimate costs and find ways to pay less</small></a></div></details>
 <details class="nav-group" data-nav-group=""><summary>Prepare</summary><div class="nav-dropdown"><a href="/emt-prep.html"><strong>Free EMT Prep Program</strong><small>Build foundations before class begins</small></a><a href="/pre-emt-equipment.html"><strong>Pre-EMT Equipment Guide</strong><small>Choose practical student equipment</small></a><a href="/emt-school-success.html"><strong>Succeed in EMT School</strong><small>Study, skills, clinicals, and exams</small></a><a href="/first-100-shifts.html"><strong>First EMT Job</strong><small>Field training and your first 100 shifts</small></a></div></details>
 <details class="nav-group current" data-nav-group=""><summary>Practice</summary><div class="nav-dropdown"><a href="/#daily-practice"><strong>Today’s 5-Minute Practice</strong><small>Quiz, fact, simulator, and prep progress</small></a><a href="/ems-training-tools.html"><strong>Training Tools</strong><small>Free vital-sign and assessment simulators</small></a><a aria-current="page" href="/trauma-training.html"><strong>Trauma Learning Center</strong><small>Bleeding, shock, burns, and trauma survey</small></a><a href="/medication-training.html"><strong>Medication Learning Center</strong><small>Five rights and common EMT meds</small></a><a href="/abc-training.html"><strong>ABC Learning Center</strong><small>Airway, breathing, circulation</small></a><a href="/nremt-skill-sheets.html"><strong>NREMT Skill Sheets</strong><small>Official sheets and guided scenario order</small></a><a href="/quiz/emt_practice_exam.html"><strong>EMT Practice Exam</strong><small>Timed domain-weighted review</small></a><a href="/quiz/"><strong>Daily Quiz</strong><small>EMT, paramedic, terminology, and medication review</small></a></div></details>
-<details class="nav-group" data-nav-group=""><summary>Career</summary><div class="nav-dropdown"><a href="/ems-career-planner.html"><strong>Career Pathway Planner</strong><small>Track credentials, goals, and next steps</small></a><a href="/ems-progress-tracker.html"><strong>Personal Progress Tracker</strong><small>Track calls, skills, and success rates</small></a><a href="/ems-career-growth.html"><strong>Career Paths &amp; Pay</strong><small>Clinical, fire, education, and leadership paths</small></a><a href="/ems-recertification.html"><strong>Recertification</strong><small>NREMT and state renewal planning</small></a></div></details>
+<details class="nav-group" data-nav-group=""><summary>Career</summary><div class="nav-dropdown"><a href="/ems-career-planner.html"><strong>Career Pathway Planner</strong><small>Track credentials, goals, and next steps</small></a><a href="/ems-progress-tracker.html"><strong>Free Personal Skill Tracker</strong><small>Responder Roadmap app</small></a><a href="/ems-career-growth.html"><strong>Career Paths &amp; Pay</strong><small>Clinical, fire, education, and leadership paths</small></a><a href="/ems-recertification.html"><strong>Recertification</strong><small>NREMT and state renewal planning</small></a></div></details>
 <details class="nav-group" data-nav-group=""><summary>Resources</summary><div class="nav-dropdown"><a href="/ems-resources.html"><strong>Trusted Resources</strong><small>Official agencies and reliable references</small></a><a href="/about.html"><strong>About EMSCodeSim</strong><small>Creator experience and editorial standards</small></a><a href="/search.html"><strong>Search the Site</strong><small>Find a guide, simulator, or quiz</small></a></div></details>
 </div>
 <select aria-label="Navigate EMSCodeSim" class="mobile-menu" id="mobileMenu"><option value="">Menu</option><option value="/">Home</option><optgroup label="Practice"><option value="/trauma-training.html">Trauma Learning Center</option><option value="/abc-training.html">ABC Learning Center</option><option value="/ems-training-tools.html">Training Tools</option><option value="/quiz/emt_practice_exam.html">EMT Practice Exam</option><option value="/quiz/">Daily Quiz</option></optgroup></select>
-</nav></header>
+</nav></header><nav class="roadmap-return" aria-label="Roadmap training navigation"><a class="rr-training-back" href="/roadmap/">← EMS training center</a></nav>
 
 <section class="trauma-hero"><div class="trauma-hero-inner">
 <div class="breadcrumbs"><a href="/">Home</a> / <a href="/trauma-training.html">Trauma Learning Center</a></div>
@@ -150,6 +153,46 @@
 <a class="trauma-btn ghost" href="/skin-signs-training.html">Review skin / perfusion signs →</a>
 </article>
 </div>
+<section id="shock-lab" class="shock-paused" aria-labelledby="shock-heading">
+<p class="shock-kicker">Interactive Human Body Lab · Cardiovascular 01</p>
+<h3 id="shock-heading">Hemorrhagic shock: watch perfusion change</h3>
+<p>Explore the consequences of simulated blood loss in an adult. Follow blood from the right heart to the lungs, back to the left heart, and out to the tissues. Then compare early compensation with severe volume loss.</p>
+<div class="shock-layout"><div>
+<svg class="shock-diagram" viewBox="0 0 360 312" role="img" aria-labelledby="shock-svg-title shock-svg-desc">
+<title id="shock-svg-title">Pulmonary and systemic circulation</title><desc id="shock-svg-desc">The right heart sends oxygen-poor blood to the lungs. Oxygen-rich blood returns to the left heart, which pumps it to the body. Blood returns to the right heart. A simulated bleeding site loses circulating volume.</desc>
+<defs><marker id="shock-blue-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#60a5fa"/></marker><marker id="shock-red-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#fb7185"/></marker></defs>
+<text x="180" y="23" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">LUNGS · OXYGEN EXCHANGE</text>
+<path d="M174 42C138 24 111 54 118 83Q137 105 174 78Z M186 42C222 24 249 54 242 83Q223 105 186 78Z" fill="#264c68" stroke="#7dd3fc" stroke-width="2"/>
+<g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M145 140H80V67H116" stroke="#2563eb" marker-end="url(#shock-blue-arrow)"/><path d="M244 67H280V140H215" stroke="#e11d48" marker-end="url(#shock-red-arrow)"/>
+<path d="M215 153H303V245H244" stroke="#e11d48" marker-end="url(#shock-red-arrow)"/><path d="M116 245H57V153H145" stroke="#2563eb" marker-end="url(#shock-blue-arrow)"/>
+<path class="shock-flow" d="M145 140H80V67H116M116 245H57V153H145" stroke="#bfdbfe" stroke-width="3"/><path class="shock-flow" d="M244 67H280V140H215M215 153H303V245H244" stroke="#fecdd3" stroke-width="3"/>
+</g>
+<g class="shock-heart"><path d="M180 116C161 97 131 112 133 136C135 158 160 178 180 191C200 178 225 158 227 136C229 112 199 97 180 116Z" fill="#b91c45" stroke="#fda4af" stroke-width="2"/><path d="M180 116C161 97 131 112 133 136C135 158 160 178 180 191Z" fill="#275eae"/><text x="155" y="143" fill="white" font-size="10" text-anchor="middle">RIGHT</text><text x="205" y="143" fill="white" font-size="10" text-anchor="middle">LEFT</text></g>
+<path d="M116 245Q148 210 180 245T244 245" stroke="#c084fc" stroke-width="10" fill="none" stroke-linecap="round"/><text x="180" y="271" fill="#e2e8f0" font-size="12" text-anchor="middle">BODY · TISSUE PERFUSION</text>
+<path class="shock-drop" d="M303 193Q289 212 303 218Q317 212 303 193" fill="#fb7185"/>
+<text x="180" y="298" font-size="10" fill="#b9cadd" text-anchor="middle">Blue: oxygen-poor · Red: oxygen-rich</text>
+</svg>
+<p class="shock-small">Schematic only: blue represents oxygen-poor blood, not its actual color. Flow brightness and heart animation illustrate trends, not measured cardiac output or heart rate.</p>
+<div class="shock-buttons"><button type="button" id="shockMotion" aria-pressed="false">Play animation</button></div>
+</div><div>
+<label for="shockLoss"><strong>Simulated blood loss: <output id="shockPercent" for="shockLoss">0%</output></strong></label>
+<input type="range" id="shockLoss" min="0" max="40" step="5" value="0" aria-describedby="shock-limit"/>
+<p id="shock-limit" class="shock-small">0–40% is an illustrative model input, not an estimate from a real patient's vital signs.</p>
+<p class="shock-small">Remaining simulated circulating volume</p><div class="shock-meter" role="meter" aria-label="Remaining simulated circulating volume percent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="shockVolume"></span></div>
+<h4 id="shock-stage" style="margin-top:14px">Baseline</h4><p id="shock-message">The heart pumps blood through the lungs and systemic circulation.</p>
+<div class="shock-stats">
+<div class="shock-stat"><span>Heart rate</span><strong id="shock-hr">Baseline</strong></div><div class="shock-stat"><span>Blood pressure</span><strong id="shock-bp">Baseline</strong></div><div class="shock-stat"><span>Skin</span><strong id="shock-skin">Warm, usual color</strong></div><div class="shock-stat"><span>Mental status</span><strong id="shock-mental">Alert</strong></div><div class="shock-stat" style="grid-column:1/-1"><span>Tissue perfusion</span><strong id="shock-perfusion">Adequate in this model</strong></div>
+</div>
+<div class="shock-buttons"><button type="button" id="shockAdvance">Advance +5% loss</button><button type="button" id="shockControl" class="shock-primary" disabled>Control simulated bleeding</button><button type="button" id="shockReset">Reset</button></div>
+<p id="shockState" role="status">No simulated bleeding. Move the slider or advance the scenario.</p>
+</div></div>
+<h4>Clinical takeaway</h4><p>Control life-threatening external bleeding promptly with appropriate techniques and local protocols, prevent hypothermia, reassess and expedite definitive care. Stopping bleeding does not replace volume already lost. Internal bleeding cannot be stopped using an external tourniquet.</p>
+<h4>Knowledge check</h4><p>Can a patient have hemorrhagic shock even with a normal blood pressure?</p><div class="shock-buttons"><button type="button" data-shock-answer="yes">Yes</button><button type="button" data-shock-answer="no">No</button></div><p id="shockFeedback" role="status"></p>
+<p class="shock-small"><strong>Training limits:</strong> This qualitative example is not a validated clinical calculator, diagnostic tool, or treatment protocol. Actual responses vary with age, medications, injury, baseline health and other factors. Never infer blood loss from vital signs alone.</p>
+<p class="shock-small">References: <a href="https://www.merckmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock">Merck Manual: Shock</a> · <a href="https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines">AHA/Red Cross first aid guidance</a> · <a href="/emt-scenario-practice.html?case=trauma-bleeding">Practice a guided trauma case</a>.</p>
+<noscript><p>Enable JavaScript to interact with the model. Normal blood pressure does not exclude shock.</p></noscript>
+</section>
 <div class="trauma-note danger" style="margin-top:16px"><strong>Compensated vs decompensated:</strong> Adults can look “OK” while losing volume. Treat the trend—rising pulse, worsening skin, and anxiety—before waiting for hypotension.</div>
 </div></section>
 
@@ -169,13 +212,13 @@
 <div class="trauma-icon">Abd</div>
 <h3>Abdomen &amp; pelvis</h3>
 <p>Blunt force can hide major bleeding. Guarding, distention, seat-belt signs, pelvic instability concern, and unexplained shock all raise urgency.</p>
-<a class="trauma-btn ghost" href="/vitals/visual-patient.html?case=trauma&amp;training=learning&amp;reset=1">Blunt trauma scenario →</a>
+<a class="trauma-btn ghost" href="/emt-scenario-practice.html?case=trauma-bleeding">Guided bleeding case →</a>
 </article>
 <article class="trauma-card">
 <div class="trauma-icon">MSK</div>
 <h3>Musculoskeletal</h3>
 <p>Splint in the position of comfort when possible, check distal CSM before and after movement, and do not let limb care delay hemorrhage or airway priorities.</p>
-<a class="trauma-btn ghost" href="/vitals/visual-patient.html?case=horse_crush&amp;training=assessment&amp;reset=1">Horse-crush scenario →</a>
+<a class="trauma-btn ghost" href="/vitals/visual-trauma-body-exam.html">Trauma body exam →</a>
 </article>
 <article class="trauma-card">
 <div class="trauma-icon">Burn</div>
@@ -208,7 +251,7 @@
 <article class="trauma-card">
 <h3>Trauma scenarios</h3>
 <p>Horse-crush immersive trauma plus blunt trauma, pediatric, and medical cases in the launcher.</p>
-<div class="trauma-actions"><a class="trauma-btn accent" href="/vitals/scenario-launcher.html">Open launcher</a></div>
+<div class="trauma-actions"><a class="trauma-btn accent" href="/emt-scenario-practice.html?case=trauma-bleeding">Open guided trauma case</a></div>
 </article>
 <article class="trauma-card">
 <h3>Trauma quiz drill</h3>
@@ -260,7 +303,7 @@
 <footer class="site-footer"><div class="footer-grid">
 <div><h2>EMSCodeSim</h2><p>Free guidance and practice from first interest in EMS through career growth and retirement.</p></div>
 <div><h3>Trauma Learning Center</h3><a href="/trauma-training.html">Trauma hub</a><a href="#hemorrhage">Hemorrhage &amp; shock</a><a href="#regions">Injury regions</a><a href="#priority-lab">Priority lab</a></div>
-<div><h3>Connected practice</h3><a href="/vitals/scenario-launcher.html">Scenario launcher</a><a href="/vitals/nines.html">Rule of Nines</a><a href="/abc-training.html">ABC center</a><a href="/quiz/emt_quiz.html?topic=Trauma">Trauma quiz</a></div>
+<div><h3>Connected practice</h3><a href="/emt-scenario-practice.html?case=trauma-bleeding">Guided trauma case</a><a href="/vitals/nines.html">Rule of Nines</a><a href="/abc-training.html">ABC center</a><a href="/quiz/emt_quiz.html?topic=Trauma">Trauma quiz</a></div>
 <div><h3>About &amp; support</h3><a href="/nremt-cognitive-prep.html">NREMT prep</a><a href="/ems-resources.html">Trusted resources</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a></div>
 </div><div class="footer-bottom">Educational practice only. Follow approved training, local protocols, medical direction, and emergency-dispatch instructions.</div></footer>
 <script defer src="/career.js"></script>

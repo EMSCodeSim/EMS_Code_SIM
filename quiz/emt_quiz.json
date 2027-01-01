@@ -9,7 +9,7 @@
     ],
     "answer": "Assess breathing adequacy and initiate appropriate respiratory support while obtaining further findings",
     "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Anatomy & Terminology",
+    "subtopic": "Respiratory Assessment",
     "reason": "Marked work of breathing requires immediate assessment of ventilation and oxygenation. Oxygen may be indicated, but a device choice alone cannot replace evaluation of breathing adequacy.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -22,8 +22,8 @@
       "Give oral glucose slowly while the partner prepares transport"
     ],
     "answer": "Withhold oral glucose, protect the airway, and request appropriate additional care",
-    "topic": "EMS Operations",
-    "subtopic": "EMS Systems",
+    "topic": "Medical Emergencies",
+    "subtopic": "Endocrine",
     "reason": "Standing orders do not override contraindications. Impaired swallowing increases aspiration risk; manage airway concerns and seek treatment within local scope.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -65,7 +65,7 @@
     ],
     "answer": "Assess and document decision-making capacity, explain risks, involve medical direction as indicated, and honor an informed refusal",
     "topic": "EMS Operations",
-    "subtopic": "EMS Systems",
+    "subtopic": "Legal & Ethics",
     "reason": "A capable adult may refuse care. An informed refusal requires assessment, risk discussion, appropriate consultation, documentation, and following local policy.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -92,7 +92,7 @@
       "A police officer's permission regardless of patient capacity"
     ],
     "answer": "Implied consent when the patient cannot decide and delaying care threatens life",
-    "topic": "Trauma",
+    "topic": "EMS Operations",
     "subtopic": "Legal & Ethics",
     "reason": "Emergency implied consent can apply when an incapacitated patient needs urgent care and no authorized decision-maker is available.",
     "difficulty": "clinical-judgment-draft"
@@ -162,8 +162,8 @@
       "Urinary system involving renal filtration"
     ],
     "answer": "Central nervous system involving the brain and spinal cord",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Anatomy & Terminology",
+    "topic": "Trauma",
+    "subtopic": "Head Injury",
     "reason": "Focal neurologic deficits and altered mentation suggest central nervous system involvement.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -190,8 +190,8 @@
       "The number of dental fillings completed this year"
     ],
     "answer": "Recent meals, bowel changes and blood in vomit or stool",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Anatomy & Terminology",
+    "topic": "Medical Emergencies",
+    "subtopic": "Gastrointestinal",
     "reason": "Focused GI history helps characterize abdominal complaints, while life threats and vital signs remain priorities.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -218,8 +218,8 @@
       "Storage of blood in the spleen"
     ],
     "answer": "Alveolar gas exchange between air and pulmonary capillary blood",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "Airway, Respiration & Ventilation",
+    "subtopic": "Gas Exchange",
     "reason": "Inflamed or fluid-filled alveoli reduce effective gas exchange and can cause hypoxemia.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -252,14 +252,14 @@
     "difficulty": "clinical-judgment-draft"
   },
   {
-    "question": "A patient undergoing chemotherapy has fever and a very low white blood cell count. Which function is most impaired?",
+    "question": "A patient receiving chemotherapy has a very low neutrophil count. Which function is most directly reduced?",
     "choices": [
-      "Immune defense against infection",
-      "Platelet-mediated clot formation only",
-      "Hemoglobin-mediated oxygen carriage only",
-      "Plasma volume regulation by the kidneys only"
+      "Defense against bacterial and fungal infection",
+      "Formation of a platelet plug at an injured vessel",
+      "Transport of oxygen from the lungs to body tissues",
+      "Transport of clotting proteins through the bloodstream"
     ],
-    "answer": "Immune defense against infection",
+    "answer": "Defense against bacterial and fungal infection",
     "topic": "Medical Emergencies",
     "subtopic": "Medical Emergencies",
     "reason": "White blood cells are central to immune defense; neutropenia increases infection risk.",
@@ -288,8 +288,8 @@
       "A weak pulse despite a normal heart rate"
     ],
     "answer": "An abnormally rapid heart rate",
-    "topic": "Medical Emergencies",
-    "subtopic": "Anatomy & Terminology",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiology",
     "reason": "Tachycardia refers to an elevated heart rate; assess the underlying cause and perfusion rather than treating the number alone.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -316,8 +316,8 @@
       "Hypotension"
     ],
     "answer": "Hypoglycemia",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Respiratory",
+    "topic": "Medical Emergencies",
+    "subtopic": "Endocrine",
     "reason": "Hypoglycemia means low blood glucose. Determine whether the patient can safely swallow before choosing a treatment route.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -330,8 +330,8 @@
       "A complete absence of circulation"
     ],
     "answer": "An abnormally slow rate",
-    "topic": "Medical Emergencies",
-    "subtopic": "Anatomy & Terminology",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiology",
     "reason": "Brady- means slow; symptoms and perfusion determine the urgency of bradycardia.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -400,7 +400,7 @@
       "Resolution of peripheral vasoconstriction"
     ],
     "answer": "Worsening decompensated shock",
-    "topic": "Cardiology & Resuscitation",
+    "topic": "Trauma",
     "subtopic": "Bleeding & Shock",
     "reason": "Hypotension after progressive hypoperfusion is a late and concerning sign of shock.",
     "difficulty": "clinical-judgment-draft"
@@ -428,8 +428,8 @@
       "Ask the toddler to complete a written symptom questionnaire"
     ],
     "answer": "Allow the caregiver to remain close and begin with less invasive observation",
-    "topic": "Obstetrics & Gynecology",
-    "subtopic": "Patient Assessment",
+    "topic": "Medical Emergencies",
+    "subtopic": "Pediatric Assessment",
     "reason": "Toddlers commonly experience separation anxiety. Caregiver involvement and observation can reduce distress.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -456,8 +456,8 @@
       "Avoid repeat assessment because pain is subjective"
     ],
     "answer": "Assess objective findings and function rather than relying on the pain rating alone",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "Trauma",
+    "subtopic": "Trauma Care",
     "reason": "Pain reporting varies; objective findings and mechanism can indicate serious injury despite a low pain score.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -470,8 +470,8 @@
       "Cardiac arrest despite a palpable pulse"
     ],
     "answer": "Within the expected newborn range",
-    "topic": "Cardiology & Resuscitation",
-    "subtopic": "Cardiology",
+    "topic": "Obstetrics & Gynecology",
+    "subtopic": "Newborn Assessment",
     "reason": "A newborn heart rate around 145/min is generally expected; evaluate respirations, tone, color and overall condition.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -498,8 +498,8 @@
       "Replace all physician care with unsupervised EMS treatment"
     ],
     "answer": "Coordinate outreach, prevention and appropriate referral within program scope",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "EMS Operations",
+    "subtopic": "Public Health",
     "reason": "Public-health EMS activities may include prevention, outreach, referral and care coordination within authorized programs.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -512,8 +512,8 @@
       "Avoid communicating with the patient's care team"
     ],
     "answer": "Improve access, self-management and follow-up to reduce avoidable readmissions",
-    "topic": "Trauma",
-    "subtopic": "Trauma Care",
+    "topic": "EMS Operations",
+    "subtopic": "Public Health",
     "reason": "Community paramedicine can support care coordination and reduce avoidable utilization within local program scope.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -526,8 +526,8 @@
       "Avoid reporting trends until every individual patient consents to public release"
     ],
     "answer": "Analyze call patterns and share aggregate trends with public-health partners",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "EMS Operations",
+    "subtopic": "Public Health",
     "reason": "Aggregate surveillance data can inform prevention planning while protecting patient privacy.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -540,8 +540,8 @@
       "Withhold assessment until laboratory confirmation is available"
     ],
     "answer": "Use appropriate infection-control precautions, assess the patient, and coordinate public-health guidance",
-    "topic": "Trauma",
-    "subtopic": "Trauma Care",
+    "topic": "EMS Operations",
+    "subtopic": "Infection Control",
     "reason": "Infection prevention, appropriate clinical assessment and public-health coordination help limit transmission.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -554,8 +554,8 @@
       "Increase documentation length without examining incident patterns"
     ],
     "answer": "Partner on water-safety education and prevention outreach",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "EMS Operations",
+    "subtopic": "Public Health",
     "reason": "Public health emphasizes prevention and risk reduction in addition to emergency response.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -596,8 +596,8 @@
       "Epinephrine"
     ],
     "answer": "Nitroglycerin",
-    "topic": "Medical Emergencies",
-    "subtopic": "Endocrine",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Emergencies",
     "reason": "Nitroglycerin produces vasodilation and can relieve ischemic chest discomfort; assess blood pressure and contraindications first.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -611,7 +611,7 @@
     ],
     "answer": "Naloxone",
     "topic": "Medical Emergencies",
-    "subtopic": "Endocrine",
+    "subtopic": "Toxicology",
     "reason": "Naloxone reverses opioid effects, but effective ventilation and airway support remain immediate priorities.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -708,8 +708,8 @@
       "Peripheral"
     ],
     "answer": "Pain",
-    "topic": "Cardiology & Resuscitation",
-    "subtopic": "Neurologic",
+    "topic": "Trauma",
+    "subtopic": "Trauma Assessment",
     "reason": "AVPU uses P for a response to painful stimulus when the patient does not respond to voice.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -722,10 +722,11 @@
       "Begin CPR"
     ],
     "answer": "Form general impression",
-    "topic": "Cardiology & Resuscitation",
-    "subtopic": "Cardiac Emergencies",
+    "topic": "EMS Operations",
+    "subtopic": "Patient Assessment",
     "reason": "A general impression quickly identifies apparent illness severity and immediate threats before a detailed history.",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "A stable patient reports intermittent chest discomfort. Which mnemonic helps characterize onset, provocation, quality, radiation, severity, and time?",
@@ -736,10 +737,11 @@
       "AVPU"
     ],
     "answer": "OPQRST",
-    "topic": "Medical Emergencies",
-    "subtopic": "Neurologic",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Assessment",
     "reason": "OPQRST characterizes onset, provocation, quality, radiation, severity, and timing of a symptom.",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "A patient with abdominal pain is being interviewed before transport. Which SAMPLE component asks when they last ate or drank?",
@@ -750,10 +752,11 @@
       "Laceration"
     ],
     "answer": "Last oral intake",
-    "topic": "Trauma",
+    "topic": "Medical Emergencies",
     "subtopic": "Patient Assessment",
     "reason": "SAMPLE includes last oral intake, which can inform abdominal and metabolic assessment.",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "After managing immediate life threats, you examine the painful area and look for additional injuries. Which action is part of the secondary assessment?",
@@ -764,10 +767,11 @@
       "Calling for ALS backup"
     ],
     "answer": "Performing a focused physical exam",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Respiratory",
+    "topic": "Trauma",
+    "subtopic": "Patient Assessment",
     "reason": "A focused physical examination is part of secondary assessment after immediate life threats are addressed.",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "A teenager has episodic wheezing, prolonged exhalation, and known reactive airway disease. Which condition best fits this pattern?",
@@ -793,7 +797,7 @@
     ],
     "answer": "Myocardial infarction",
     "topic": "Cardiology & Resuscitation",
-    "subtopic": "Respiratory",
+    "subtopic": "Cardiac Emergencies",
     "reason": "Pressure-like chest discomfort with diaphoresis and nausea raises concern for myocardial infarction; obtain appropriate assessment and transport.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -835,7 +839,7 @@
     ],
     "answer": "Bronchospasm",
     "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Endocrine",
+    "subtopic": "Respiratory Pharmacology",
     "reason": "Albuterol is a beta-2 agonist used to treat bronchospasm, not every cause of dyspnea.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -862,8 +866,8 @@
       "1 inch"
     ],
     "answer": "At least 2 inches",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Resuscitation",
     "reason": "Adult compressions should be about 5–6 cm (2–2.4 inches) deep while avoiding excessive depth.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -876,8 +880,8 @@
       "After 2 minutes of CPR"
     ],
     "answer": "As soon as it is available",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Airway Management",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Resuscitation",
     "reason": "Apply an AED promptly once available while minimizing pauses in high-quality CPR.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -904,8 +908,8 @@
       "15:2"
     ],
     "answer": "30:2",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Cardiac Emergencies",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Resuscitation",
     "reason": "For adult CPR without an advanced airway, two rescuers use 30 compressions to 2 ventilations.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -960,7 +964,7 @@
       "Red skin"
     ],
     "answer": "Rigid, distended abdomen",
-    "topic": "Airway, Respiration & Ventilation",
+    "topic": "Trauma",
     "subtopic": "Bleeding & Shock",
     "reason": "A rigid or distended abdomen after trauma can suggest internal bleeding or peritoneal injury.",
     "difficulty": "clinical-judgment-draft"
@@ -1002,8 +1006,8 @@
       "Appearance, Pulse, Grimace, Activity, Respirations"
     ],
     "answer": "Appearance, Pulse, Grimace, Activity, Respirations",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Airway Management",
+    "topic": "Obstetrics & Gynecology",
+    "subtopic": "Newborn Assessment",
     "reason": "APGAR evaluates Appearance, Pulse, Grimace, Activity, and Respirations at standard newborn assessment intervals.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1058,8 +1062,8 @@
       "Treat all patients the same"
     ],
     "answer": "Sort patients by severity",
-    "topic": "Medical Emergencies",
-    "subtopic": "Anatomy & Terminology",
+    "topic": "EMS Operations",
+    "subtopic": "Mass-Casualty Triage",
     "reason": "START is a rapid adult mass-casualty triage method for sorting patients by immediate care priority.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1072,51 +1076,51 @@
       "Black"
     ],
     "answer": "Black",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "EMS Operations",
+    "subtopic": "Mass-Casualty Triage",
     "reason": "Black is the conventional START tag for deceased/expectant patients according to the applicable algorithm and local policy.",
     "difficulty": "clinical-judgment-draft"
   },
   {
     "question": "EMS is called to a possible assault where law enforcement has secured the scene. How should providers balance urgent care and evidence preservation?",
     "choices": [
-      "Take photos of the scene",
-      "Interview witnesses",
-      "Avoid disturbing evidence while providing care",
-      "Collect evidence for police"
+      "Provide necessary patient care while minimizing disturbance and notifying law enforcement about potential evidence",
+      "Delay time-sensitive care until forensic personnel approve scene access",
+      "Move items obstructing access and document any changes after transport",
+      "Interview witnesses in detail before beginning patient assessment"
     ],
-    "answer": "Avoid disturbing evidence while providing care",
+    "answer": "Provide necessary patient care while minimizing disturbance and notifying law enforcement about potential evidence",
     "topic": "EMS Operations",
     "subtopic": "Operations",
-    "reason": "Follow legal, ethical, and system priorities: scene safety, consent, documentation, and appropriate medical direction.",
+    "reason": "Patient care remains the priority. When feasible, avoid unnecessary disturbance, document relevant observations, and coordinate evidence concerns with law enforcement.",
     "difficulty": "clinical-judgment-draft"
   },
   {
     "question": "An ambulance approaches a red light while responding with warning devices. What driving responsibility remains?",
     "choices": [
-      "Follow all traffic laws with due regard",
-      "Drive at any speed",
-      "Ignore traffic signals",
-      "Pass on the shoulder at will"
+      "Stop as required, slow, and proceed only when the intersection is clear and it is lawful to do so",
+      "Proceed at normal response speed because warning lights and siren require traffic to yield",
+      "Continue through the intersection if the siren has been audible for several seconds",
+      "Yield only when another vehicle has already entered the intersection"
     ],
-    "answer": "Follow all traffic laws with due regard",
+    "answer": "Stop as required, slow, and proceed only when the intersection is clear and it is lawful to do so",
     "topic": "EMS Operations",
     "subtopic": "Operations",
-    "reason": "Follow legal, ethical, and system priorities: scene safety, consent, documentation, and appropriate medical direction.",
+    "reason": "Warning devices do not remove the duty to operate with due regard. Follow state law and agency policy, and do not enter an intersection until it is safe.",
     "difficulty": "clinical-judgment-draft"
   },
   {
     "question": "Multiple agencies arrive at a bus crash with many patients. What is the main purpose of establishing incident command?",
     "choices": [
-      "Establish control and coordination",
-      "Perform surgery",
-      "Load all patients rapidly",
-      "Avoid documentation"
+      "Create a common structure for command, communication, resources, and operational priorities",
+      "Give the first-arriving ambulance sole control of all public-safety agencies",
+      "Allow each agency to use separate objectives without coordinating resources",
+      "Replace triage and patient tracking with a single transport decision"
     ],
-    "answer": "Establish control and coordination",
+    "answer": "Create a common structure for command, communication, resources, and operational priorities",
     "topic": "EMS Operations",
-    "subtopic": "Patient Assessment",
-    "reason": "Follow legal, ethical, and system priorities: scene safety, consent, documentation, and appropriate medical direction.",
+    "subtopic": "Incident Command",
+    "reason": "Incident command establishes coordinated leadership, shared objectives, communication, and resource management across responding agencies.",
     "difficulty": "clinical-judgment-draft"
   },
   {
@@ -1129,9 +1133,10 @@
     ],
     "answer": "Obtain a detailed SAMPLE history",
     "reason": "The patient is stable and has a normal oxygen saturation. The first step should be assessment and history gathering before administering medications.",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Respiratory",
-    "difficulty": "clinical-judgment-draft"
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Assessment",
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "An unresponsive 67-year-old has a carotid pulse but only eight ineffective breaths per minute. What immediate intervention addresses the life threat?",
@@ -1157,7 +1162,7 @@
     ],
     "answer": "Cool skin, restlessness, and tachycardia",
     "reason": "These are signs that the body is still compensating to maintain perfusion despite the onset of shock.",
-    "topic": "Cardiology & Resuscitation",
+    "topic": "Trauma",
     "subtopic": "Bleeding & Shock",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1240,8 +1245,8 @@
       "Stops chest pain immediately"
     ],
     "answer": "Prevents clot growth",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Respiratory",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Emergencies",
     "reason": "Aspirin reduces platelet-mediated clot growth during suspected ACS but does not dissolve an established clot.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1254,8 +1259,8 @@
       "The EMT carries nitroglycerin"
     ],
     "answer": "The patient has a prescription and systolic BP > 100 mmHg",
-    "topic": "Trauma",
-    "subtopic": "Trauma Care",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Emergencies",
     "reason": "Assistance with prescribed nitroglycerin requires protocol authorization, adequate blood pressure and screening for contraindications including PDE-5 inhibitors.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1268,8 +1273,8 @@
       "Intravenous"
     ],
     "answer": "Sublingual",
-    "topic": "Medical Emergencies",
-    "subtopic": "Medical Emergencies",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Emergencies",
     "reason": "Sublingual medication is placed beneath the tongue for absorption through oral mucosa.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1296,8 +1301,8 @@
       "It constricts coronary arteries"
     ],
     "answer": "It dilates blood vessels to improve blood flow",
-    "topic": "Airway, Respiration & Ventilation",
-    "subtopic": "Respiratory",
+    "topic": "Cardiology & Resuscitation",
+    "subtopic": "Cardiac Emergencies",
     "reason": "Nitroglycerin is a vasodilator that lowers preload and myocardial oxygen demand; hypotension is an important risk.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1338,8 +1343,8 @@
       "Low blood sugar"
     ],
     "answer": "Shakiness and increased heart rate",
-    "topic": "Cardiology & Resuscitation",
-    "subtopic": "Cardiology",
+    "topic": "Airway, Respiration & Ventilation",
+    "subtopic": "Respiratory Pharmacology",
     "reason": "Tremor and tachycardia are common beta-agonist adverse effects after albuterol.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1366,22 +1371,22 @@
       "Slows the heart rate"
     ],
     "answer": "Relaxes smooth muscles and opens airways",
-    "topic": "Cardiology & Resuscitation",
-    "subtopic": "Cardiology",
+    "topic": "Medical Emergencies",
+    "subtopic": "Allergy",
     "reason": "Epinephrine provides bronchodilation and vasoconstriction in anaphylaxis; intramuscular epinephrine is first-line.",
     "difficulty": "clinical-judgment-draft"
   },
   {
-    "question": "A patient develops airway swelling, wheezing, and poor perfusion after eating a known allergen. When is epinephrine indicated?",
+    "question": "After eating a known allergen, a patient develops airway swelling, wheezing, and poor perfusion. Which finding makes prompt epinephrine especially important?",
     "choices": [
-      "For mild allergic reactions",
-      "Only after contacting the ER",
-      "When signs of severe allergic reaction are present",
-      "Only for patients with asthma"
+      "A small area of itching without other symptoms",
+      "Wheezing with hypotension after allergen exposure",
+      "Hives that are improving without breathing or circulation problems",
+      "A history of seasonal allergies without current symptoms"
     ],
-    "answer": "When signs of severe allergic reaction are present",
+    "answer": "Wheezing with hypotension after allergen exposure",
     "topic": "Medical Emergencies",
-    "subtopic": "Respiratory",
+    "subtopic": "Allergy",
     "reason": "Anaphylaxis with respiratory or circulatory compromise warrants prompt intramuscular epinephrine per protocol.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1408,8 +1413,8 @@
       "Sedation"
     ],
     "answer": "Anxiety and rapid heartbeat",
-    "topic": "Cardiology & Resuscitation",
-    "subtopic": "Cardiology",
+    "topic": "Medical Emergencies",
+    "subtopic": "Allergy",
     "reason": "Epinephrine may produce anxiety, palpitations and tachycardia through adrenergic stimulation.",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1456,14 +1461,14 @@
     "difficulty": "clinical-judgment-draft"
   },
   {
-    "question": "A patient on a non-rebreather becomes exhausted, has shallow respirations, and is less responsive. What change in management is needed?",
+    "question": "A patient receiving oxygen by non-rebreather becomes exhausted, breathes shallowly, and is less responsive. Which change is most appropriate?",
     "choices": [
-      "When the patient complains of dry mouth",
-      "When breathing becomes inadequate or the patient becomes too tired to maintain effort",
-      "Only after SpO2 falls below 70%",
-      "Never; EMTs do not ventilate"
+      "Increase oxygen flow and reassess after transport begins",
+      "Assist ventilation with a BVM while continuing airway and oxygenation care",
+      "Change to a nasal cannula because the patient is tiring",
+      "Wait for a lower pulse-ox reading before changing treatment"
     ],
-    "answer": "When breathing becomes inadequate or the patient becomes too tired to maintain effort",
+    "answer": "Assist ventilation with a BVM while continuing airway and oxygenation care",
     "reason": "Assisted ventilation is indicated for inadequate rate, depth, or declining respiratory effort—not only extreme SpO2 values.",
     "topic": "Airway, Respiration & Ventilation",
     "subtopic": "Ventilation",
@@ -1722,15 +1727,15 @@
     "difficulty": "clinical-judgment-draft"
   },
   {
-    "question": "A patient has persistent chest pressure concerning for acute coronary syndrome but is currently alert and perfusing. What transport approach is most appropriate?",
+    "question": "A patient has persistent chest pressure concerning for acute coronary syndrome but is alert and perfusing. Which transport approach is most appropriate?",
     "choices": [
-      "Non-emergently after a full meal",
-      "Promptly to an appropriate facility capable of managing cardiac emergencies",
-      "Home for rest",
-      "Only after a complete physical therapy evaluation"
+      "Prompt transport with monitoring and early notification when indicated",
+      "Wait for serial ECG changes before arranging transport",
+      "Observe on scene until the pain resolves, then reassess transport need",
+      "Complete a detailed history and all routine procedures before beginning transport"
     ],
-    "answer": "Promptly to an appropriate facility capable of managing cardiac emergencies",
-    "reason": "Time-sensitive cardiac care requires rapid transport to the right destination.",
+    "answer": "Prompt transport with monitoring and early notification when indicated",
+    "reason": "Suspected acute coronary syndrome needs timely transport and ongoing monitoring. Avoid unnecessary scene delay; use destination and notification guidance from local protocol.",
     "topic": "Cardiology & Resuscitation",
     "subtopic": "Cardiac Emergencies",
     "difficulty": "clinical-judgment-draft"
@@ -1745,7 +1750,7 @@
     ],
     "answer": "Tachycardia with cool, pale skin and anxiety",
     "reason": "Early shock often shows compensatory tachycardia and peripheral vasoconstriction before blood pressure collapses.",
-    "topic": "Cardiology & Resuscitation",
+    "topic": "Trauma",
     "subtopic": "Bleeding & Shock",
     "difficulty": "clinical-judgment-draft"
   },
@@ -1778,14 +1783,14 @@
     "difficulty": "clinical-judgment-draft"
   },
   {
-    "question": "A patient with leg swelling, distended neck veins, and abdominal fluid retention has heart failure. Which side of the heart is classically associated with these systemic findings?",
+    "question": "A patient with heart failure has dependent edema, jugular venous distention, and abdominal fluid retention. Which side of the heart is classically associated with this pattern?",
     "choices": [
-      "Wheezing only",
-      "Peripheral edema and JVD",
-      "Hemoptysis only",
-      "Fever and rash"
+      "Left-sided heart failure",
+      "Right-sided heart failure",
+      "Isolated valvular disease without ventricular involvement",
+      "Pericardial inflammation without fluid overload"
     ],
-    "answer": "Peripheral edema and JVD",
+    "answer": "Right-sided heart failure",
     "reason": "Right-sided failure commonly backs blood into the systemic venous system, causing edema and jugular venous distention.",
     "topic": "Cardiology & Resuscitation",
     "subtopic": "Cardiac Emergencies",
@@ -1834,15 +1839,15 @@
     "difficulty": "clinical-judgment-draft"
   },
   {
-    "question": "A trauma patient has heavy external bleeding from an arm wound. What intervention should the team prioritize while assessing airway and breathing?",
+    "question": "A trauma patient has heavy external bleeding from an arm wound. While airway and breathing are being assessed, what is the best immediate hemorrhage-control action?",
     "choices": [
-      "Obtain a full set of vitals",
-      "Direct pressure and hemorrhage control",
-      "Detailed secondary survey",
-      "Long-board packaging first"
+      "Apply firm direct pressure and reassess whether bleeding stops",
+      "Apply oxygen and obtain a blood pressure before touching the wound",
+      "Elevate the arm and check distal pulses before controlling the bleeding",
+      "Place a pressure dressing loosely, then wait to see if bleeding slows"
     ],
-    "answer": "Direct pressure and hemorrhage control",
-    "reason": "Exsanguinating hemorrhage is an immediate life threat and may take priority even over traditional ABC order.",
+    "answer": "Apply firm direct pressure and reassess whether bleeding stops",
+    "reason": "Firm direct pressure is an immediate first measure for accessible external bleeding. Escalate to a tourniquet or other appropriate method if bleeding is severe or does not stop, following local protocol.",
     "topic": "Trauma",
     "subtopic": "Bleeding & Shock",
     "difficulty": "clinical-judgment-draft"
@@ -1934,12 +1939,12 @@
   {
     "question": "Following a fall, a patient has midline neck pain and neurologic symptoms. What findings support spinal motion restriction?",
     "choices": [
-      "Any patient with a headache",
-      "Mechanism and findings suggest possible spinal injury, or the patient is unreliable with significant trauma",
-      "The patient wants a soft collar for comfort only",
-      "All medical patients regardless of mechanism"
+      "A low-risk mechanism with no midline pain or neurologic symptoms",
+      "A concerning mechanism with midline pain or neurologic findings",
+      "A patient preference for a cervical collar without injury findings",
+      "A medical complaint with no trauma or spinal symptoms"
     ],
-    "answer": "Mechanism and findings suggest possible spinal injury, or the patient is unreliable with significant trauma",
+    "answer": "A concerning mechanism with midline pain or neurologic findings",
     "reason": "Spinal precautions are based on mechanism, exam findings, and patient reliability—not automatic for every call.",
     "topic": "Trauma",
     "subtopic": "Trauma Care",
@@ -2018,12 +2023,12 @@
   {
     "question": "A patient has a knife embedded in the chest and is breathing adequately. What should EMTs do with the object?",
     "choices": [
-      "Removed immediately on scene",
-      "Stabilized in place and left for hospital removal",
-      "Twisted to improve drainage",
-      "Covered only with an ice pack"
+      "Stabilized in place and left for removal at the hospital",
+      "Removed if it appears shallow and the patient is stable",
+      "Advanced slightly to improve the seal around the wound",
+      "Left unsecured while oxygen and transport are arranged"
     ],
-    "answer": "Stabilized in place and left for hospital removal",
+    "answer": "Stabilized in place and left for removal at the hospital",
     "reason": "Removing an impaled object can worsen bleeding or damage structures; stabilize unless it blocks the airway.",
     "topic": "Trauma",
     "subtopic": "Trauma Care",
@@ -2060,12 +2065,12 @@
   {
     "question": "A patient has sudden facial droop and arm weakness that began 35 minutes ago. What information and bedside checks should be prioritized for stroke evaluation?",
     "choices": [
-      "Only blood pressure",
-      "Last known well time, glucose check, and focal neurologic findings",
-      "Delayed transport for a complete physical therapy consult",
-      "Withholding oxygen always"
+      "Last-known-well time, blood glucose, and a validated stroke assessment",
+      "A detailed medication list before checking glucose or neurologic findings",
+      "A complete neurologic examination before notifying the receiving facility",
+      "A repeat blood pressure after waiting to see whether symptoms resolve"
     ],
-    "answer": "Last known well time, glucose check, and focal neurologic findings",
+    "answer": "Last-known-well time, blood glucose, and a validated stroke assessment",
     "reason": "Stroke care is time-critical; document onset/LKW, exclude hypoglycemia, and identify focal deficits.",
     "topic": "Medical Emergencies",
     "subtopic": "Neurologic",
@@ -2114,15 +2119,15 @@
     "difficulty": "clinical-judgment-draft"
   },
   {
-    "question": "After exertion in high heat, a patient is confused with markedly elevated body temperature. Which diagnosis should be suspected?",
+    "question": "After exertion in high heat, a patient is confused and has a markedly elevated body temperature. Which condition is most likely?",
     "choices": [
-      "Cool clammy skin and normal mentation",
-      "Hot skin and altered mental status",
-      "Isolated ankle swelling",
-      "Mild thirst only"
+      "Exertional heat stroke",
+      "Heat exhaustion with preserved mental status",
+      "Exertional hyponatremia without significant hyperthermia",
+      "Hypoglycemia related to prolonged exertion"
     ],
-    "answer": "Hot skin and altered mental status",
-    "reason": "Heat stroke is a true emergency with CNS dysfunction and often hot skin; rapid cooling and transport are needed.",
+    "answer": "Exertional heat stroke",
+    "reason": "Central nervous system dysfunction with marked hyperthermia after heat exposure strongly suggests heat stroke. Begin rapid cooling and transport according to local protocol.",
     "topic": "Medical Emergencies",
     "subtopic": "Environmental",
     "difficulty": "clinical-judgment-draft"
@@ -2153,7 +2158,8 @@
     "reason": "SAMPLE organizes key history elements for medical and trauma patients.",
     "topic": "Medical Emergencies",
     "subtopic": "Patient Assessment",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "A patient describes severe abdominal pain. Which tool helps characterize onset, provoking factors, quality, radiation, severity, and timing?",
@@ -2167,7 +2173,8 @@
     "reason": "OPQRST explores onset, provocation, quality, radiation/region, severity, and time.",
     "topic": "Medical Emergencies",
     "subtopic": "Patient Assessment",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "After self-administering epinephrine for anaphylaxis, a patient feels better and requests no further care. What concern supports monitoring and transport?",
@@ -2207,7 +2214,7 @@
     ],
     "answer": "Fever, cough, and abnormal breath sounds",
     "reason": "Infectious respiratory illness commonly includes fever, cough, and auscultation changes.",
-    "topic": "Medical Emergencies",
+    "topic": "Airway, Respiration & Ventilation",
     "subtopic": "Respiratory",
     "difficulty": "clinical-judgment-draft"
   },
@@ -2228,12 +2235,12 @@
   {
     "question": "A patient briefly loses consciousness and falls. After recovery, what additional evaluation is needed?",
     "choices": [
-      "Always assume it is harmless",
-      "Assess for serious causes, check glucose, and evaluate for trauma from the fall",
-      "Only take a blood pressure and leave",
-      "Force the patient to run in place"
+      "Assess for serious causes, check glucose, and evaluate for injuries from the fall",
+      "Obtain a single blood pressure and defer further assessment if it is normal",
+      "Consider syncope benign when the patient has recovered consciousness",
+      "Have the patient stand and walk before checking for injury"
     ],
-    "answer": "Assess for serious causes, check glucose, and evaluate for trauma from the fall",
+    "answer": "Assess for serious causes, check glucose, and evaluate for injuries from the fall",
     "reason": "Syncope can signal cardiac, neurologic, or metabolic emergencies and may cause secondary injury.",
     "topic": "Medical Emergencies",
     "subtopic": "Neurologic",
@@ -2249,47 +2256,48 @@
     ],
     "answer": "Aspirin",
     "reason": "Aspirin is a common EMT-scope medication for suspected ACS when not contraindicated.",
-    "topic": "Medical Emergencies",
+    "topic": "Cardiology & Resuscitation",
     "subtopic": "Cardiac Emergencies",
     "difficulty": "clinical-judgment-draft"
   },
   {
-    "question": "A patient has several days of thirst, frequent urination, and progressive fatigue with elevated glucose. Which metabolic problem is suggested?",
+    "question": "A patient has several days of thirst, frequent urination, progressive fatigue, and elevated glucose. Which pattern best distinguishes this from a sudden hypoglycemic episode?",
     "choices": [
-      "Cool clammy skin and acute confusion only from low sugar",
-      "Frequent urination, thirst, and gradual altered mentation",
-      "Immediate recovery after one glucose tablet always",
-      "Stridor"
+      "Gradual onset with polyuria and polydipsia",
+      "Sudden sweating, tremor, and confusion after taking insulin",
+      "Rapid symptom improvement after oral glucose",
+      "Abrupt loss of consciousness without preceding symptoms"
     ],
-    "answer": "Frequent urination, thirst, and gradual altered mentation",
+    "answer": "Gradual onset with polyuria and polydipsia",
     "reason": "High glucose often develops more slowly with polyuria, polydipsia, and progressive mental-status change.",
     "topic": "Medical Emergencies",
     "subtopic": "Endocrine",
     "difficulty": "clinical-judgment-draft"
   },
   {
-    "question": "A patient opens their eyes only when spoken to and otherwise does not respond. Which assessment scale categorizes alert, verbal, pain, and unresponsive states?",
+    "question": "A patient responds to voice but is not fully alert. Which rapid assessment scale uses the categories alert, verbal, pain, and unresponsive?",
     "choices": [
-      "Blood pressure categories",
-      "Level of responsiveness: Alert, Verbal, Pain, Unresponsive",
-      "Stroke scores only",
-      "Trauma triage categories only"
+      "Glasgow Coma Scale",
+      "AVPU responsiveness scale",
+      "Cincinnati Prehospital Stroke Scale",
+      "Revised Trauma Score"
     ],
-    "answer": "Level of responsiveness: Alert, Verbal, Pain, Unresponsive",
+    "answer": "AVPU responsiveness scale",
     "reason": "AVPU is a rapid consciousness scale used in primary assessment.",
     "topic": "Medical Emergencies",
     "subtopic": "Patient Assessment",
-    "difficulty": "clinical-judgment-draft"
+    "difficulty": "clinical-judgment-draft",
+    "topicQuiz": false
   },
   {
     "question": "A patient with diabetes injected insulin but missed a meal and now feels shaky and confused. Which complication is most likely?",
     "choices": [
-      "Hyperglycemia",
-      "Hypoglycemia",
-      "Hypertension only",
-      "Dehydration only"
+      "Hyperglycemia from excess circulating glucose",
+      "Hypoglycemia from inadequate circulating glucose",
+      "A hypertensive emergency without a glucose problem",
+      "Dehydration as the only complication of missed food"
     ],
-    "answer": "Hypoglycemia",
+    "answer": "Hypoglycemia from inadequate circulating glucose",
     "reason": "Insulin without adequate glucose intake drives blood sugar dangerously low.",
     "topic": "Medical Emergencies",
     "subtopic": "Endocrine",
@@ -2298,40 +2306,40 @@
   {
     "question": "A suspected stroke patient has normal oxygen saturation and adequate ventilation. How should supplemental oxygen be considered?",
     "choices": [
-      "Withheld always",
-      "Provided based on hypoxia and local protocol while avoiding unnecessary hyperoxia",
-      "Given only by intubation",
-      "Delayed until CT"
+      "Provide oxygen to every stroke patient, even with normal oxygenation",
+      "Use oxygen when indicated for hypoxia and follow local protocol",
+      "Withhold oxygen even if the patient becomes hypoxic",
+      "Wait for brain imaging before correcting hypoxia"
     ],
-    "answer": "Provided based on hypoxia and local protocol while avoiding unnecessary hyperoxia",
+    "answer": "Use oxygen when indicated for hypoxia and follow local protocol",
     "reason": "Correct hypoxia, but do not routinely over-oxygenate without indication.",
     "topic": "Medical Emergencies",
     "subtopic": "Neurologic",
     "difficulty": "clinical-judgment-draft"
   },
   {
-    "question": "A patient becomes restless and anxious while oxygen saturation is falling. What early physiologic problem may explain the change?",
+    "question": "A patient's oxygen saturation is falling and ventilation is becoming less effective. Which early sign may appear before cyanosis?",
     "choices": [
-      "Restlessness and anxiety",
-      "Late fixed pupils only",
-      "Warm dry skin always",
-      "Bradycardia in adults as the first sign"
+      "Restlessness or anxiety",
+      "Cyanosis with a slow respiratory rate",
+      "Fixed, dilated pupils with absent respiratory effort",
+      "A normal mental status despite worsening ventilation"
     ],
-    "answer": "Restlessness and anxiety",
+    "answer": "Restlessness or anxiety",
     "reason": "Behavioral changes often appear before obvious cyanosis.",
-    "topic": "Medical Emergencies",
-    "subtopic": "Respiratory",
+    "topic": "Airway, Respiration & Ventilation",
+    "subtopic": "Oxygenation",
     "difficulty": "clinical-judgment-draft"
   },
   {
     "question": "During a delivery, the fetal head becomes visible at the vaginal opening with each contraction. What does this indicate?",
     "choices": [
-      "False labor",
-      "Imminent delivery",
-      "Placenta previa only",
-      "Need to delay transport for hours"
+      "The second stage of labor with birth likely soon",
+      "Early labor with delivery unlikely for several hours",
+      "Placental separation before delivery",
+      "A reason to begin transport before preparing for birth"
     ],
-    "answer": "Imminent delivery",
+    "answer": "The second stage of labor with birth likely soon",
     "reason": "Visible crowning means the baby’s head is at the vaginal opening and delivery is imminent.",
     "topic": "Obstetrics & Gynecology",
     "subtopic": "Obstetrics",
@@ -2340,10 +2348,10 @@
   {
     "question": "A newborn is breathing effectively and crying immediately after birth. What routine initial care should be provided?",
     "choices": [
-      "Immediately separate mother and baby without drying",
       "Dry, warm, and stimulate the newborn while continuing maternal care",
-      "Ignore the mother",
-      "Cut the cord before assessing the baby always without clamping"
+      "Prioritize routine suctioning before drying and temperature support",
+      "Separate the newborn from the mother despite effective breathing",
+      "Delay warming until a full newborn examination is complete"
     ],
     "answer": "Dry, warm, and stimulate the newborn while continuing maternal care",
     "reason": "Warmth and stimulation support newborn transition; continue caring for both patients.",
@@ -2382,10 +2390,10 @@
   {
     "question": "After childbirth, a mother has heavy vaginal bleeding. Which action may be appropriate while arranging rapid transport under protocol?",
     "choices": [
-      "Packing the vagina tightly with gauze always",
       "Fundal massage and supportive care while arranging rapid transport per protocol",
-      "Giving the mother nothing and waiting silently",
-      "Having the mother walk immediately"
+      "Apply external pressure to the abdomen without assessing uterine tone",
+      "Delay transport until bleeding stops after rest",
+      "Encourage the patient to stand so blood loss can be measured"
     ],
     "answer": "Fundal massage and supportive care while arranging rapid transport per protocol",
     "reason": "Uterine atony is a common cause of postpartum hemorrhage; fundal massage helps the uterus contract.",
@@ -2522,12 +2530,12 @@
   {
     "question": "An EMT follows an approved standing order without calling a physician during the encounter. What kind of medical direction is this?",
     "choices": [
-      "Real-time radio orders only",
-      "Standing orders and protocols",
-      "Only hospital discharge papers",
-      "Patient family preferences alone"
+      "On-line medical direction from a physician during the call",
+      "Off-line medical direction through standing orders and protocols",
+      "A receiving facility's discharge instructions",
+      "A treatment decision made by family members"
     ],
-    "answer": "Standing orders and protocols",
+    "answer": "Off-line medical direction through standing orders and protocols",
     "reason": "Offline direction is written protocol authority used without real-time physician contact.",
     "topic": "EMS Operations",
     "subtopic": "EMS Systems",
@@ -2592,13 +2600,13 @@
   {
     "question": "An EMS agency reviews airway-management errors and provides feedback to improve care. What program function does this represent?",
     "choices": [
-      "Punish providers only",
-      "Improve system performance and patient care through review and feedback",
-      "Replace medical direction",
-      "Eliminate documentation"
+      "Use case review and feedback to improve care processes and monitor results",
+      "Use individual discipline as the main response to every error",
+      "Replace medical direction with peer review decisions",
+      "Stop collecting data once staff have completed refresher training"
     ],
-    "answer": "Improve system performance and patient care through review and feedback",
-    "reason": "CQI uses data and case review to strengthen care quality.",
+    "answer": "Use case review and feedback to improve care processes and monitor results",
+    "reason": "Continuous quality improvement uses case review, system-level analysis, feedback, and follow-up measures to strengthen patient care.",
     "topic": "EMS Operations",
     "subtopic": "EMS Systems",
     "difficulty": "clinical-judgment-draft"
@@ -2606,12 +2614,12 @@
   {
     "question": "During transfer of care, a receiving nurse asks what happened and how the patient responded to treatment. What should the EMT include?",
     "choices": [
-      "Use slang only",
-      "Provide a clear, organized summary of findings, treatments, and response",
-      "Omit vital signs",
-      "Speak only to bystanders"
+      "Provide an organized report of findings, care provided, and patient response",
+      "Give only the chief complaint and leave out reassessment findings",
+      "Read the written report without summarizing time-sensitive changes",
+      "Transfer the patient before identifying the receiving clinician"
     ],
-    "answer": "Provide a clear, organized summary of findings, treatments, and response",
+    "answer": "Provide an organized report of findings, care provided, and patient response",
     "reason": "Effective handoff transfers critical clinical information safely.",
     "topic": "EMS Operations",
     "subtopic": "Operations",
@@ -2662,12 +2670,12 @@
   {
     "question": "A patient in cardiac arrest has a valid do-not-resuscitate order. What does the order generally limit while still allowing appropriate supportive care?",
     "choices": [
-      "Do not provide any comfort care",
-      "Do not perform resuscitative efforts if the patient is in arrest, while still providing appropriate supportive care per the order",
-      "Ignore the patient’s wishes",
-      "Always intubate"
+      "Withhold CPR and other resuscitative measures covered by the valid order while continuing permitted supportive care",
+      "Withhold all assessment, comfort measures, and communication with family",
+      "Begin resuscitation until a family member arrives to confirm the order",
+      "Disregard the order if the arrest is witnessed by EMS"
     ],
-    "answer": "Do not perform resuscitative efforts if the patient is in arrest, while still providing appropriate supportive care per the order",
+    "answer": "Withhold CPR and other resuscitative measures covered by the valid order while continuing permitted supportive care",
     "reason": "Valid DNRs limit resuscitation but do not eliminate all care. Follow local verification rules.",
     "topic": "EMS Operations",
     "subtopic": "Legal & Ethics",

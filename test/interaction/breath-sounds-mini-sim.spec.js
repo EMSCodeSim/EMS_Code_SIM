@@ -45,11 +45,28 @@ test('Chest Breath Sounds button opens the rebuilt anatomical mini sim over the 
   await expect(sim.locator('.sv-ausc-stage svg')).toBeVisible();
   await expect(sim.locator('.sv-point[data-view="front"]')).toHaveCount(4);
 
-  for (const site of ['ru', 'lu', 'rl', 'll']) {
+  await expect(sim.locator('#answerCard')).toBeHidden();
+  await expect(sim.locator('#submitBtn')).toBeDisabled();
+  for (const [index, site] of ['ru', 'lu', 'rl', 'll'].entries()) {
     await sim.locator(`.sv-point[data-view="front"][data-site="${site}"]`).click();
+    await expect(sim.locator('#listenCount')).toContainText(`${index+1} of 4`);
+    if (index < 3) {
+      await expect(sim.locator('#answerCard')).toBeHidden();
+      await expect(sim.locator('#submitBtn')).toBeDisabled();
+    }
+    if (index === 0) {
+      // Anterior and posterior views of the same field must not double-count.
+      await sim.locator('[data-ausc-view="back"]').click();
+      await sim.locator('.sv-point[data-view="back"][data-site="ru"]').click();
+      await expect(sim.locator('.sv-point[data-view="back"][data-site="ru"]')).toHaveClass(/done/);
+      await expect(sim.locator('#listenCount')).toContainText('1 of 4');
+      await expect(sim.locator('#answerCard')).toBeHidden();
+      await sim.locator('[data-ausc-view="front"]').click();
+    }
   }
   await expect(sim.locator('#listenCount')).toContainText('4 of 4');
   await expect(sim.locator('#answerCard')).toBeVisible();
+  await expect(sim.locator('#submitBtn')).toBeEnabled();
   await sim.locator('#soundInput').selectOption('normal');
   await sim.locator('#submitBtn').click();
 

@@ -25,7 +25,7 @@
   },
   "Obstetrics & Gynecology": {
     "flashcards": "/emt-flashcards.html",
-    "simulator": "/APGAR/",
+    "simulator": "/apgar/",
     "learning": "/emt-prep.html",
     "scenario": "/vitals/scenario-launcher.html?select=pediatric&open=1"
   },

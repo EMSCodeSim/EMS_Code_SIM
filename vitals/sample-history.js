@@ -12,10 +12,11 @@
   ];
   const state={current:null,revealed:false,complete:{how:false,why:false,practice:false}};
   function load(){try{Object.assign(state.complete,JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'));}catch(_){} }
-  function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state.complete));}
+  function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state.complete))}catch{ $('progressText').title='Progress is available in this tab only.' }}
   function updateProgress(){const n=Object.values(state.complete).filter(Boolean).length;$('progressText').textContent=`${n} of 3 lessons complete`;$('progressBar').style.width=`${(n/3)*100}%`;document.querySelectorAll('[data-complete]').forEach(b=>{const done=state.complete[b.dataset.complete];b.classList.toggle('is-complete',done);b.textContent=done?'Completed ✓':`Mark ${b.dataset.complete.toUpperCase()} complete`;});}
   function switchPanel(id){document.querySelectorAll('.lesson-panel').forEach(p=>{const active=p.id===id;p.hidden=!active;p.classList.toggle('is-active',active);});document.querySelectorAll('.lesson-tab').forEach(b=>b.classList.toggle('is-active',b.dataset.panel===id));}
-  function newCase(){let next = window.EMSCodeSimScenarioRuntime?.chooseCase('sample', cases, state.current) || cases[0];state.current=next;state.revealed=false;$('caseTitle').textContent=next.title;$('caseDescription').textContent=next.description;$('findingBox').hidden=true;$('resultsPanel').hidden=true;$('sampleForm').reset();}
+  function newCase(){let next=window.studentRound?cases[Math.floor(Math.random()*cases.length)]: window.EMSCodeSimScenarioRuntime?.chooseCase('sample', cases, state.current) || cases[0];window.renderExamInterview?.('sample',next.detail,()=>{state.revealed=true});
+ state.current=next;state.revealed=false;$('caseTitle').textContent=window.studentRound?'Patient encounter':next.title;$('caseDescription').textContent=next.description;$('findingBox').hidden=true;$('resultsPanel').hidden=true;$('sampleForm').reset();}
   document.querySelectorAll('.lesson-tab').forEach(b=>b.addEventListener('click',()=>switchPanel(b.dataset.panel)));
   document.querySelectorAll('[data-complete]').forEach(b=>b.addEventListener('click',()=>{state.complete[b.dataset.complete]=true;save();updateProgress();}));
   $('checkWhy').addEventListener('click',()=>{const value=document.querySelector('input[name="whyQuestion"]:checked')?.value;$('whyFeedback').textContent=value==='reaction'?'Correct. The reaction helps determine severity and clinical significance.':'Ask what reaction occurs. The allergy name alone does not describe the risk.';});
@@ -26,7 +27,13 @@
     if(normality===state.current.normality){score++;feedback.push('Correctly identified whether the history contains an important abnormal or high-risk finding.');}else feedback.push(`Review the history significance: this case ${state.current.normality==='normal'?'does not contain':'does contain'} a major high-risk finding.`);
     if(priority===state.current.priority){score++;feedback.push('Correctly identified the most important SAMPLE item.');}else feedback.push('Reconsider which answer most directly changes risk, treatment, or transport priority.');
     if(action===state.current.action){score++;feedback.push('Selected the best immediate EMT action.');}else feedback.push('Use the history to guide the next assessment or treatment while continuing ABC reassessment.');
-    if(pcr){feedback.push('Optional finding note saved. Full narrative documentation is completed later in the scenario.');}else feedback.push('No finding narrative required. Complete the full narrative near the end of the scenario.');
+    if(window.studentRound){
+  if(!normality||!priority||!action||!pcr)return alert('Answer every item and document your findings.');
+  const label=(id,val)=>Array.from($(id).options).find(o=>o.value===val)?.textContent||val;
+  studentRound.finish(score,3,['Your assessment • '+[normality,label('prioritySelect',priority),label('actionSelect',action)].join(' / '),'Expected • '+[state.current.normality,label('prioritySelect',state.current.priority),label('actionSelect',state.current.action)].join(' / '),...feedback.slice(0,3),'Example • '+state.current.example],pcr);
+  return;
+ }
+ if(pcr){feedback.push('Optional finding note saved. Full narrative documentation is completed later in the scenario.');}else feedback.push('No finding narrative required. Complete the full narrative near the end of the scenario.');
     $('scoreText').textContent=`Score: ${score} of 3`;$('feedbackList').innerHTML=feedback.map(x=>`<li>${x}</li>`).join('');$('examplePCR').textContent=state.current.example;
     window.EMSCodeSimAssessmentIntegration?.saveAssessment({
       assessment: 'sample_history',
@@ -45,4 +52,11 @@
 $('resultsPanel').hidden=false;$('resultsPanel').scrollIntoView({behavior:'smooth',block:'start'});if(score===3){state.complete.practice=true;save();updateProgress();}
   });
   load();updateProgress();newCase();
+ if(window.studentRound){
+   switchPanel('practicePanel');
+   const note=$('pcrText');
+   note.closest('label').querySelector('span').textContent='4. Brief handoff • Simulated findings only';
+   note.required=true;
+   note.maxLength=350;
+ }
 })();
