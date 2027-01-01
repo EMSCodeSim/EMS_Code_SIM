@@ -21,7 +21,7 @@ styles/emt-prep.css
 styles/site-enhancements.css
 
 REPLACE THESE FILES
-APGAR/index.html
+apgar/index.html
 _redirects
 become-an-emt.html
 calcPrivacy.html

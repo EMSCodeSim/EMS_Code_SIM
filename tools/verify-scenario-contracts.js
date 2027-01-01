@@ -84,7 +84,7 @@ includesAll(launcher, ['/vitals/visual-patient.html', '`Resume ${', 'function st
 assert(!launcher.includes('openAssessmentWorkspace'), 'The launcher must not route into a competing guided-assessment home.');
 
 const netlifyConfig = read('netlify.toml');
-includesAll(netlifyConfig, ['from = "/vitals/assessment-workspace.html"', 'to = "/vitals/visual-patient.html"', 'status = 301'], 'Retired assessment workspace redirect');
+includesAll(netlifyConfig, ['from = "/vitals/assessment-workspace.html"', 'to = "/patient-simulator-v3/"', 'status = 301'], 'Retired assessment workspace redirect');
 assert(!fs.existsSync(path.join(process.cwd(), 'vitals/assessment-workspace.html')), 'The competing assessment workspace page must remain retired.');
 
 const phaseModel = read('vitals/scenario-phase-model.js');

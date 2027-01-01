@@ -30,3 +30,10 @@ for(const file of ['quiz/emt_quiz.json','quiz/paramedic_quiz.json']){
  console.log(file+': '+bank.length+' structurally valid questions');
 }
 console.log('Training hub anchors and local resource paths verified. Structural checks do not establish clinical accuracy.');
+
+const companion=read('roadmap-companion.js');
+for(const [,href] of companion.matchAll(/'([^']+)'\s*,\s*'(\/[^']+)'\s*,/g).map(m=>[m[0],m[2]])){
+ const p=path.join(root,href.split(/[?#]/)[0]);
+ assert([p,p+'.html',path.join(p,'index.html')].some(x=>fs.existsSync(x)&&fs.statSync(x).isFile()),'Missing companion resource '+href);
+}
+console.log('Roadmap companion learning destinations exist.');
