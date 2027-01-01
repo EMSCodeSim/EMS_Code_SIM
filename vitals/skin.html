@@ -121,7 +121,17 @@
 <meta content="website" property="og:type"/><meta content="EMSCodeSim" property="og:site_name"/><meta content="Skin Signs Simulator | EMSCodeSim" property="og:title"/><meta content="Practice EMS skin sign assessment including color, temperature, moisture, and patient presentation cues." property="og:description"/><meta content="https://emscodesim.com/vitals/skin.html" property="og:url"/><meta content="https://emscodesim.com/ems-logo.png" property="og:image"/>
 <link href="/vitals/app-vitals-learning.css" rel="stylesheet"/><link rel="stylesheet" href="/vitals/scenario-status.css"><link rel="stylesheet" href="/vitals/scenario-flow.css"><link rel="stylesheet" href="/vitals/scenario-vital-capture.css"><link rel="stylesheet" href="/vitals/vitals-desktop-fit.css?v=2.218">
 <link rel="stylesheet" href="/styles/skills-session-mode.css?v=2">
-</head>
+<style>
+
+.fingerPad{position:absolute;left:7%;width:36%;top:18%;height:95%;border-radius:48% 48% 25% 25%/23% 23% 9% 9%;background:linear-gradient(90deg,#66301b44,transparent 25%,#ffffff2b 53%,transparent 78%,#49230f4d),var(--tone);box-shadow:0 5px 16px #2e170b47,inset 0 5px 5px #fff4}
+.right .fingerPad{left:57%}
+.fingerPad:after{content:"";position:absolute;top:60%;left:8%;width:84%;height:6%;border-radius:50%;border-block:2px solid #6c362428;box-shadow:0 2px 2px #ffffff35}
+.nailBed,.skin #blanch{position:absolute;inset:9% 13% auto;width:74%;height:43%;border-radius:40% 40% 48% 48%/18% 18% 23% 23%}
+.nailBed{background:radial-gradient(ellipse at 50% 111%,#fff9 0 17%,transparent 18%),linear-gradient(103deg,#a8575355,#ffeae38c 30%,#e681754d 57%,#b150464d),var(--tone-hi);box-shadow:inset 0 6px #fff9,inset 0 0 10px #7b382c6b,0 2px 3px #50271a55}
+.skin #blanch{left:61.68%;top:26.55%;width:26.64%;height:40.85%;background:radial-gradient(ellipse,#fffef0 22%,#fff7eaba 60%,transparent 79%);transition:none}
+
+</style>
+<link rel="stylesheet" href="/vitals/skill-room.css"><script defer src="/vitals/skill-room.js"></script></head>
 <body data-desktop-build="2.218" data-vital-topic="skin">
 <!-- Header -->
 <div class="topbar" role="banner">
@@ -141,8 +151,8 @@
 <!-- Stage (square + controls directly underneath) -->
 <section class="card stage">
 <div class="skin" id="skin">
-<div class="pane left" id="paneLeft"></div>
-<div class="pane right" id="paneRight">
+<div class="pane left" id="paneLeft"><div class="fingerPad"><div class="nailBed"></div></div></div>
+<div class="pane right" id="paneRight"><div class="fingerPad"><div class="nailBed"></div></div>
 <div class="ov ov-flush" id="ovFlush"></div>
 <div class="ov ov-cyan" id="ovCyan"></div>
 <div class="ov ov-jaund" id="ovJaund"></div>
@@ -173,7 +183,7 @@
 <button aria-pressed="true" data-ms="1200" id="speedFast" type="button">&lt; 2 sec</button>
 <button aria-pressed="false" data-ms="4000" id="speedSlow" type="button">&gt; 2 sec (4s)</button>
 </div>
-<button class="btn" id="crtBtn" type="button">▶️ Cap Refill</button>
+<button class="btn" id="crtBtn" type="button">Release nail bed</button>
 </div>
 <!-- Row 3: Moisture (arrow) + Temp display -->
 <div class="row" style="align-items:flex-start;">
@@ -213,7 +223,7 @@
 </div>
 <div class="modal-body" style="display:grid; gap:12px;">
 <div>
-<p>Left half is the patient’s baseline tone; right half shows the “now” appearance. Toggle color changes and run cap refill to visualize perfusion.</p>
+<p>The timer starts at release after simulated compression. Compare the right nail bed with the left in the same light. Temperature and lighting can change the appearance. Left half is the patient’s baseline tone; right half shows the “now” appearance. Toggle color changes and run cap refill to visualize perfusion.</p>
 </div>
 <div>
 <h4>Color changes</h4>
@@ -363,9 +373,11 @@
     paneRight.style.filter = `saturate(${1 - amt*0.25}) brightness(${1 + amt*0.05})`;
     blanch.style.opacity = amt;
 
+    const duration=crtDuration;
+    crtBtn.textContent='Refilling…';
     start = performance.now();
     function step(now){
-      const t = clamp((now - start)/crtDuration, 0, 1);
+      const t = clamp((now - start)/duration, 0, 1);
       const a = 1 - t;
       blanch.style.opacity = a;
       paneRight.style.filter = `saturate(${1 - a*0.25}) brightness(${1 + a*0.05})`;
@@ -374,6 +386,7 @@
         blanch.style.opacity = 0;
         paneRight.style.filter = '';
         running = false;
+        crtBtn.textContent='Repeat • '+(duration/1000).toFixed(1)+' s';
       }
     }
     requestAnimationFrame(step);

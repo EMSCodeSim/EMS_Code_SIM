@@ -34,6 +34,12 @@ test('scenario launcher shows horse and breathing problem and opens asthma in As
   // Breathing Problem launches Patient Simulator V2 with autostart (legacy remains for rollback).
   await expect(page).toHaveURL(/\/patient-simulator-v2\/?/);
   await expect(page.locator('#psv2StartOverlay')).toBeHidden({ timeout: 10000 });
+  await expect(page.locator('#psv2ArrivalBrief')).toContainText(/Riverside Park|difficulty breathing|wheezing/i);
+  await expect(page.locator('#psv2Video')).toBeHidden();
+  await page.getByRole('button', { name: 'Respond to call' }).click();
+  await page.getByRole('button', { name: 'Arrive on scene' }).click();
+  await expect(page.locator('#psv2Video')).toBeHidden();
+  await page.getByRole('button', { name: 'Make patient contact' }).click();
   await expect(page.locator('#psv2DispatchText')).toContainText(/Riverside Park|difficulty breathing|wheezing/i);
   await expect(page.locator('#psv2Video')).toBeVisible();
   await expect(page.locator('#psv2ActionBar')).toBeVisible();

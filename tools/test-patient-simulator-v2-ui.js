@@ -22,7 +22,12 @@ async function main() {
     throw new Error(`Left V2 route: ${url}`);
   }
 
+  for (const name of ['Respond to call', 'Arrive on scene', 'Make patient contact']) {
+    await page.getByRole('button', { name }).click();
+  }
+
   // Conversation
+  await page.locator('[data-action="talk"]').click();
   await page.fill('#psv2ChatInput', 'When did this start?');
   await page.click('#psv2ChatForm button[type="submit"]');
   await page.waitForFunction(() => document.querySelectorAll('#psv2ChatLog .psv2-msg').length >= 2, null, { timeout: 5000 });
@@ -32,21 +37,21 @@ async function main() {
   }
 
   // Assessment
-  await page.click('#psv2ToolTabs button[data-tab="assess"]');
+  await page.click('[data-action="assess"]');
   await page.click('#psv2AssessGrid button[data-assess="lung_sounds"]');
   await page.waitForSelector('#psv2AssessFinding:not([hidden])');
   const finding = await page.locator('#psv2AssessFinding').innerText();
   if (!/wheez/i.test(finding)) throw new Error(`Lung finding missing wheeze: ${finding}`);
 
   // Monitor
-  await page.click('#psv2MonitorActions button[data-monitor="spo2"]');
+  await page.click('[data-monitor="standard"]');
   await page.waitForFunction(() => {
     const el = [...document.querySelectorAll('#psv2Monitor .psv2-vital')].find(n => /SpO/i.test(n.innerText));
     return el && !el.innerText.includes('—');
   });
 
   // Treatment
-  await page.click('#psv2ToolTabs button[data-tab="treat"]');
+  await page.click('[data-action="treat"]');
   await page.click('#psv2TreatPanel button[data-treat="albuterol"]');
   await page.waitForSelector('#psv2TreatNote:not([hidden])');
 

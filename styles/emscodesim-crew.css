@@ -1,0 +1,9 @@
+/* EMSCodeSim Crew: scoped, static, decorative art, no motion. */
+.emsc-crew-note{box-sizing:border-box;display:flex;align-items:center;gap:14px;max-width:68rem;min-width:0;margin:14px auto;padding:10px 14px;border:1px solid #276779;border-radius:12px;background:#102b42;color:#f3f8fc;text-align:left;line-height:1.45;font-family:inherit;box-shadow:none}
+.emsc-crew-note .emsc-crew-art{display:block;flex:0 0 auto;width:72px;height:auto;max-width:40%;margin:0;border:1px solid #3c8792;border-radius:8px;object-fit:contain;box-shadow:none}
+.emsc-crew-note .emsc-crew-art--wide{width:144px;max-width:42%}
+.emsc-crew-note .emsc-crew-copy{min-width:0;overflow-wrap:anywhere}
+.emsc-crew-note .emsc-crew-label{display:block;color:#8ce1df;font-size:.7rem;font-weight:700;letter-spacing:.075em;text-transform:uppercase;margin:0 0 2px}
+.emsc-crew-note .emsc-crew-heading{display:block;color:#fff;font-size:1rem;font-weight:700;margin:0 0 3px}
+.emsc-crew-note .emsc-crew-text{display:block;color:#d6e5ef;font-size:.88rem;margin:0}
+@media(max-width:480px){.emsc-crew-note{gap:10px;padding:10px;margin:10px 0}.emsc-crew-note .emsc-crew-art{width:56px}.emsc-crew-note .emsc-crew-art--wide{width:100px}.emsc-crew-note .emsc-crew-heading{font-size:.95rem}.emsc-crew-note .emsc-crew-text{font-size:.84rem}}

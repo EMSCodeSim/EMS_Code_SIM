@@ -94,7 +94,8 @@
       findItem,
       administer,
       getAdministered,
-      reset
+      reset,
+      restore(saved) { reset(); administered.push(...saved); }
     };
   }
 

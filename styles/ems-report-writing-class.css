@@ -52,3 +52,14 @@
 .rw-progress-step.current .rw-step-status{background:#d7eef9;color:#075d93}
 @media(max-width:900px){.rw-next-action{grid-template-columns:42px minmax(0,1fr)}.rw-next-action .rw-button{grid-column:2;justify-self:start}.rw-progress-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.rw-next-action{grid-template-columns:38px minmax(0,1fr);gap:10px;padding:13px}.rw-next-number{width:36px;height:36px}.rw-next-action .rw-button{grid-column:1/-1;width:100%;white-space:normal}.rw-progress-steps{grid-template-columns:1fr}}
+
+/* Static examples remain readable without the class scripts. */
+.pcr-examples, .pcr-example { scroll-margin-top: 5rem; }
+.pcr-jumps { display: flex; flex-wrap: wrap; gap: .55rem 1rem; margin: 1rem 0; }
+.pcr-jumps a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .18em; }
+.pcr-example { margin-block: .9rem; min-width: 0; }
+.pcr-example dl { margin: .65rem 0; }
+.pcr-example dt { font-weight: 750; margin-top: .65rem; }
+.pcr-example dd { margin: .18rem 0 .6rem; }
+.pcr-example .pcr-note { border-inline-start: .2rem solid #63c3f2; padding-inline-start: .75rem; margin-block: .9rem .15rem; }
+.pcr-practice-actions { flex-wrap: wrap; margin-block: 1rem; }

@@ -21,7 +21,7 @@
     Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
-  for = "/patient-simulator-v2/index.html"
+  for = "/patient-simulator-v3/*"
   [headers.values]
     Cache-Control = "no-cache, no-store, must-revalidate"
 
@@ -120,35 +120,35 @@
 
 [[redirects]]
   from = "/vitals/assessment-workspace.html"
-  to = "/vitals/visual-patient.html"
+  to = "/patient-simulator-v3/"
   status = 301
 
 [[redirects]]
   from = "/styles/assessment-workspace.html"
-  to = "/vitals/visual-patient.html"
+  to = "/patient-simulator-v3/"
   status = 301
 
 [[redirects]]
   from = "/visual-patient.html"
-  to = "/vitals/visual-patient.html"
+  to = "/patient-simulator-v3/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/visual-patient"
-  to = "/vitals/visual-patient.html"
+  to = "/patient-simulator-v3/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/scenario-launcher.html"
-  to = "/vitals/scenario-launcher.html"
+  to = "/patient-simulator-v3/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/scenario-launcher"
-  to = "/vitals/scenario-launcher.html"
+  to = "/patient-simulator-v3/"
   status = 301
   force = true
 

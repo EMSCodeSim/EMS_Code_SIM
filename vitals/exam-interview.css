@@ -1,0 +1,9 @@
+#examInterview{margin:12px 0;text-align:left}
+#examInterview svg{display:block;margin:auto;background:#f5fafb;border-radius:12px}
+.exam-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:7px}
+.exam-strip button{display:flex;align-items:center;gap:8px;font:600 14px/1.25 system-ui;text-align:left;min-height:48px;background:#f4fafc;color:#133649;border:1px solid #99bdc9;border-radius:12px;padding:7px;cursor:pointer}
+.exam-strip b{display:grid;place-items:center;flex:none;border-radius:8px;width:28px;height:28px;background:#20485e;color:#fff}
+.exam-strip .checked b{background:#0a766a}
+.exam-strip button[aria-pressed=true]{background:#d7f6ed;border-color:#107268}
+#examInterview .exam-answer{padding:14px;border-radius:10px;line-height:1.5;background:#123244;color:#fff;min-height:66px;margin:10px 0}
+#examInterview .exam-count{font-size:.86rem;font-weight:700}

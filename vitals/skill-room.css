@@ -1,0 +1,86 @@
+@import url("/vitals/clinical-art.css");
+html:has(.sk-room),body.sk-room{height:auto!important;min-height:100%;overflow-y:auto!important;overflow-x:clip;margin-inline:auto;font-family:system-ui,-apple-system,sans-serif!important}
+body.sk-room:not([data-skill="pupil-lab"]){background:#edf4f6!important;color:#19364a}
+.sk-room>header,.sk-room>.top,.sk-room>.topbar,.sk-room .va-head,.sk-room>.wrap>header,.sk-room .sr-entry,.sk-room .avl-pre-sim-launcher,.sk-room .hero-card,.sk-room #practicePanel>.section-heading,.sk-room .sr-top>strong,.sk-room[data-skill=pupil-lab] main>h1,.sk-room:not(.sk-learning) :is(.sk-extra,.va-guide,.under-skin),.sk-room.sk-learning .sk-skin{display:none!important}
+.sk-room #skillRoom,.sk-room .sk-extra,.sk-room .sk-skin,.sk-room .sk-take{font:16px/1.45 system-ui,sans-serif;box-sizing:border-box;text-align:left}
+.sk-room #skillRoom{margin:12px auto;width:min(100% - 24px,1000px);padding:16px 20px;background:#102e43;color:#f2fafc;border-radius:18px;box-shadow:0 5px 16px #102e4317}
+#skillRoom *{box-sizing:border-box}
+#skillRoom [hidden],.sk-room .sk-take[hidden]{display:none!important}
+#skillRoom .sk-line,#skillRoom .sk-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#skillRoom .sk-line{color:#b1ceda;font-size:12px;font-weight:700;letter-spacing:.03em}
+#skillRoom a{color:#96e9dc;font:700 15px system-ui;text-decoration:none}
+#skillRoom .sk-row{margin-top:12px}
+#skillRoom h1{font:750 clamp(21px,4vw,28px)/1.15 system-ui;letter-spacing:-.035em;color:white;margin:0;text-align:left;overflow-wrap:anywhere;white-space:normal}
+#skillRoom .sk-switch{padding:4px;display:flex;border-radius:13px;background:#061d2e;gap:4px}
+#skillRoom button,.sk-room .sk-skin button,.sk-room button.sk-take{appearance:none;width:auto;min-width:0;height:auto;min-height:42px;margin:0;background:#18465e;color:#fff;box-shadow:none;border:0;border-radius:10px;font:700 15px/1.3 system-ui;padding:9px 16px;cursor:pointer;letter-spacing:0;touch-action:manipulation}
+#skillRoom #skInfo{padding:4px 10px;min-height:32px}
+#skillRoom .sk-switch button{min-width:82px;background:transparent;color:#d1e6f2}
+#skillRoom button[aria-pressed=true],#skillRoom #skNext,.sk-room .sk-take{background:#8ce6d4;color:#103147}
+#skillRoom button:disabled,.sk-skin button:disabled{opacity:.5;cursor:default}
+#skillRoom button:focus-visible,#skillRoom a:focus-visible,.sk-room .sk-focus{outline:3px solid #f8aa36!important;outline-offset:3px}
+#skillRoom #skTask,#skillRoom #skCue{font:400 15px/1.48 system-ui;margin:8px 0 0;color:#d7eaf1;max-width:80ch}
+#skillRoom .sk-meter{display:flex;gap:5px;margin:14px 0 10px}
+#skillRoom .sk-meter i{flex:1;background:#426277;border-radius:6px;height:4px}
+#skillRoom .sk-meter i.sk-lit{background:#8ce6d4}
+#skillRoom #skStep{color:#9cf3df;font:750 16px system-ui}
+#skillRoom select,.sk-room .sk-skin select{border-radius:9px;max-width:100%;padding:9px;background:#fff;color:#163449;font:16px system-ui;margin:8px 0 0}
+.sk-room .sk-extra,.sk-room .sk-skin{width:min(100% - 24px,960px);margin:10px auto;background:white;color:#153b50;border:1px solid #ccdde5;border-radius:14px;padding:14px}
+.sk-room .sk-extra summary{cursor:pointer;font-weight:650}
+.sk-skin label,.sk-skin select{display:block;margin:10px 0}
+.sk-room :is(.card,.va-card,.patient-card,.decision-card,.panel):not(.device,.modal-card){border-radius:16px;border-color:#cddfe6;box-shadow:0 3px 12px #092c4010}
+.sk-room :is(.va-btn,.primary-btn,.va-interpret-save,.btn.primary,#checkBtn,#btnGrade,#startBtn,#submitBtn,#showResults,#buildBtn):not(.done,.active,.selected,.correct,.wrong){background:#086d69;color:white;border-radius:10px;border-color:#086d69;min-height:44px}
+.sk-room .sr-top{margin:10px auto;padding:10px 16px;background:#174258!important;max-width:1000px}
+.sk-room .sr-top progress{margin-block:4px}
+.sk-room .sk-take{display:block;margin:10px auto}
+.sk-room .sk-skin button{margin:4px}
+.sk-room .app,.sk-room .wrap,.sk-room main{min-width:0}
+@media(max-width:600px){
+ .sk-room #skillRoom{margin:6px auto;width:calc(100% - 12px);padding:12px 14px;border-radius:14px}
+ #skillRoom .sk-switch{width:100%}
+ #skillRoom .sk-switch button{flex:1}
+ #skillRoom button{font-size:14px;padding:9px}
+ #skillRoom .sk-row{gap:6px;margin-top:9px}
+ #skillRoom .sk-line{letter-spacing:0;font-size:11px}
+ .sk-room :is(input,select,textarea){font-size:16px}
+}
+@media print{#skillRoom,.sk-extra,.sk-take{display:none!important}}
+body.sk-room[data-vital-topic],html:has(body.sk-room){height:auto!important;overflow-y:auto!important}
+#skillRoom .sr-top{margin:10px 0 0;padding:0;border:none;background:transparent!important;width:100%}
+#skillRoom .sr-top .sr-actions a{padding:5px 8px;font-size:13px}
+#skillRoom .sr-top .sr-actions{justify-content:space-between}
+#skillRoom .sr-top progress{height:7px}
+.sk-room #skillRoom .sr-top>strong{display:none}
+.sk-room .sk-extra .app-vitals-learning-shell{display:block!important}
+.sk-room button.sk-take{background:#086d69;color:white;width:100%;text-align:center}
+.sk-room .sk-skin{margin:auto;max-width:460px}
+.sk-room :is(.sr-panel,.sk-extra,.sk-skin){min-width:0}
+.sk-room .sk-take:disabled{opacity:.7}
+.sk-room[data-skill=temperature] #measureTemp{grid-column:1;grid-row:4/6}
+.sk-room[data-skill=temperature] #checkBtn:disabled{opacity:.45}
+@media(min-width:900px){
+ body.sk-room[data-vital-topic] :is(main.wrap,main,.wrap,.card.stage,.wrap>.grid,.wrap>.card){overflow:visible!important;height:auto!important;max-height:none!important}
+ body.sk-room[data-vital-topic=spo2] .grid>.card{overflow:visible;height:auto}
+}
+.sk-room #skReturn:not([hidden]){position:fixed;bottom:max(14px,env(safe-area-inset-bottom));right:12px;z-index:42;border:1px solid #8ce6d4;border-radius:24px;background:#103147;color:#fff;padding:11px 16px;font:650 14px system-ui;cursor:pointer;box-shadow:0 2px 10px #091b2955}
+.sk-room:not(.sk-learning)[data-skill=pupil-lab] :is(label:has(#cases),details:has(#editor)),.sk-room:not(.sk-learning)[data-skill=aao] :is(#scenarioSelect,.inner:has(#scenarioSelect)>small){display:none}
+.sk-room[data-skill=pupil-lab] main>p:first-of-type{margin-top:6px}
+.sk-room[data-skill=aao]:not(.sk-learning) #startBtn{min-width:120px}
+.sk-room .sk-skin button:disabled{opacity:.6}
+.sk-room .sk-extra .lesson-tabs{position:static}
+.sk-room .va-shell .va-card,.sk-room .va-shell .va-result,.sk-room .va-shell .va-interpret h2,.sk-room[data-skill=breath-sound-simulator] :is(.panel,.modal-card),.sk-room[data-skill=aao] .card :is(small,.secondary),.sk-room[data-skill=avpu] :is(.lead,.tip){color:#e5f4fa!important}
+.sk-room .va-shell .va-guide,.sk-room .va-shell .va-guide summary,.sk-room .va-shell .va-guide p,.sk-room[data-skill=breath-sound-simulator] .shell>.learn-link,.sk-room[data-skill=breath-sound-simulator] .learn-link span,.sk-room[data-skill=breath-sound-simulator] .shell>p{color:#17465b!important}
+.sk-room[data-skill=breath-sound-simulator] .shell>h1{display:none}
+.sk-room[data-skill=avpu] .card,.sk-room[data-skill=aao] .card{background:#152f42!important}
+.sk-room[data-skill=avpu] .stimulus button:not(.active):not(.done){background:#f1f7fa;color:#12384d}
+.sk-room[data-skill=aao] .card .btn:not(.warn){background:#076a69;color:white}
+.sk-room[data-skill=aao] .card .btn[data-asked=true]{background:#165b52}
+#skillRoom #skFlow{display:flex;gap:6px;counter-reset:step;padding:0;margin:12px 0 0;list-style:none;flex-wrap:wrap}
+#skFlow li{background:#163e50;color:#fff;border-radius:8px;padding:6px 10px;font:600 14px system-ui;counter-increment:step}
+#skFlow li:before{content:counter(step) "  ";color:#8cf0d6}
+.sk-learning #skillRoom #skFlow,.sk-learning .sk-sheet{display:none}
+.sk-room .sk-sheet{box-sizing:border-box;width:100%;max-width:760px;margin:12px auto;padding:16px;background:#102e43;color:white;border-radius:14px;display:grid;gap:10px;font:16px/1.5 system-ui;text-align:left}
+.sk-room .sk-sheet :is(label,p,strong){color:white;margin:0;display:block}
+.sk-room .sk-sheet :is(input,select,button){box-sizing:border-box;display:block;width:100%;min-width:0;padding:10px;border:1px solid #84adb7;background:white;color:#102e43;border-radius:9px;font:16px system-ui}
+.sk-room .sk-sheet button,.sk-room #choicesBox button[aria-pressed=true]{background:#08685e;color:white;border:2px solid #76ded0;cursor:pointer}
+.sk-room .sk-alert:not(:empty),.sk-room .sk-sheet [role=status]:not(:empty){background:#e1f6f2;color:#103443;padding:12px;border-radius:8px;line-height:1.5}
+.sk-ox-fields{display:flex;gap:10px;grid-column:1/-1}.sk-ox-fields label{flex:1;min-width:0}.sk-ox-fields input{box-sizing:border-box;width:100%;display:block;background:white;color:#123;padding:10px;font:16px system-ui;border-radius:8px}

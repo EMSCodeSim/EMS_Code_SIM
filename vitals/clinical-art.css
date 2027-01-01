@@ -1,0 +1,98 @@
+/* Skill illustrations stay independent from live readings and hit targets. */
+.cs-graphic{display:inline-block;flex:none;pointer-events:none;vertical-align:middle;filter:drop-shadow(0 3px 3px #051b2f26);width:64px;height:46px}
+.vital-card:has(.cs-icon) h3{display:flex;align-items:center;gap:13px;line-height:1.2}
+.vital-card .cs-icon{display:grid;place-items:center;flex:none;width:74px;height:66px;border-radius:16px;background:radial-gradient(ellipse at 30% 0,#367183,#103448 80%);border:1px solid #20455a;box-shadow:inset 0 1px #ffffff3d,0 3px 8px #0a243519}
+.vital-card .cs-icon svg{width:65px;height:51px}
+.vital-card:has(.cs-icon){border-top:3px solid #347f85}
+#skillRoom .sk-row h1{display:flex;align-items:center;gap:12px;margin:0}
+#skillRoom h1 .cs-graphic{width:68px;height:50px;filter:drop-shadow(0 2px 4px #02091466)}
+.sk-room #skillRoom{background:radial-gradient(ellipse at top right,#1c5063,transparent 66%),linear-gradient(118deg,#0b2235,#0e3548);border:1px solid #234c5c;box-shadow:0 4px 14px #071c2e18}
+.sk-room #skillRoom .sk-switch{border:1px solid #467385;box-shadow:inset 0 3px 6px #00131d9e}
+.sk-room #skillRoom .sk-switch [aria-pressed=true]{background:linear-gradient(#baf4ea,#7cddca);box-shadow:inset 0 2px #d4fff866,0 2px 5px #0004}
+.sk-room #skillRoom .sk-line{border-bottom:1px solid #a0dbe626;padding-bottom:6px}
+.sk-room:not([data-skill=pupil-lab]){background:linear-gradient(#e0eef2,#f2f7f8 420px) fixed!important}
+.sk-room :is(.va-visual,.sv-ausc-stage,#panel:has(#person)){background:radial-gradient(ellipse at 50% 38%,#355c70 0,#1c394e 42%,#0c2132 88%);border-color:#3e6477;box-shadow:inset 0 4px 24px #0716216b}
+.sk-room .va-visual svg:not(.cs-abd),.sk-room #person,.sk-room #meter,.sk-room .sv-ausc-stage svg{filter:drop-shadow(0 6px 7px #040f204a)}
+.sk-room .va-visual .sr-pin{border:2px solid #e7ffff;box-shadow:0 0 0 4px #50d5dd40,0 3px 6px #05172360}
+.sk-room .va-visual .sr-pin.visited{background:#036a62cc;box-shadow:0 0 0 3px #4ad9a259}
+.sk-room .va-body .hotspot{border:1px solid #a4d9e5;color:#f4fcff;box-shadow:0 2px 4px #00142170;background:#0e354be8}
+.sk-room .va-body .hotspot.active:not(.abnormal){background:#076d65;border-color:#97f9d9}
+.sk-room .va-body .hotspot.abnormal{border-color:#ffa896}
+.sk-room .va-visual .va-abdomen{border-radius:33% 33% 16% 16%/19% 19% 12% 12%;overflow:hidden;box-shadow:inset 24px 0 33px #4c1d0f58,inset -22px 0 29px #54211040,0 8px 12px #0003}
+.cs-abd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sk-room .va-abdomen .quad{position:relative;font-weight:800;text-shadow:0 1px 3px #240e08,0 0 8px #512418}
+.sk-room .va-csm .cap-nail,.sk-room .va-csm .foot{filter:drop-shadow(0 8px 9px #01070c66)}
+.sk-room .sv-point,.sk-room .va-chest .lung-field{box-shadow:0 0 0 3px #bfeaf336,0 3px 6px #00172670;border:2px solid #baedff;background:linear-gradient(145deg,#275775ed,#0a273ae3);color:#fff}
+.sk-room .sv-point.done,.sk-room .va-chest .lung-field.done{background:#087669;border-color:#9bfde2}
+.sk-room .sv-point.active{background:#135d7d;border-color:#fff3ab}
+.sk-room .va-visual .arms span{box-shadow:inset 0 -6px 7px #83381c59,0 3px 6px #02122099}
+.sk-room .va-visual .sound-chip,.sk-room .va-visual #speechSample{color:#e5f8ff;border-color:#6890a2}
+.sk-room .va-visual .sound-chip.active{color:#082a31;background:#94ead7}
+.sk-room .va-visual #csmObservation{margin-top:12px!important}
+.sk-room .va-interpret-option,.sk-room .va-btn{box-shadow:inset 0 1px #fff3,0 2px 3px #05192218}
+.sk-room .sv-ausc .sv-ausc-now{font-weight:700;color:#b3f1e6}
+.sk-room[data-skill=bp] #dial{border-radius:50%;box-shadow:0 0 0 3px #a0b3ba,0 0 0 7px #526774,0 0 0 10px #152839,0 9px 26px 8px #0005;filter:contrast(1.06)}
+.sk-room[data-skill=bp] #gauge-container{isolation:isolate}
+.sk-room[data-skill=bp] #gauge-container:after{content:"";position:absolute;inset:0;background:linear-gradient(123deg,#fff0 10%,#fff4 27%,transparent 30%,#fff1 35%,transparent 36%);border-radius:50%;box-shadow:inset 3px 5px 12px #03122042;pointer-events:none}
+.sk-room[data-skill=bp] .hub{background:radial-gradient(circle at 32% 23%,white,#70919e 55%,#182532);box-shadow:1px 2px 4px #06182066}
+.cs-pump{width:23px;height:25px;vertical-align:middle;pointer-events:none}
+.sk-room[data-skill=bp] #pumpBtn{background:linear-gradient(#91ecfa,#41c6dd);color:#082836;font-weight:800}
+.sk-room .bp-simulator-card,.sk-room[data-skill=bgl] .card,.sk-room .card.device{background:linear-gradient(135deg,#244459,#0a2132 70%);box-shadow:inset 0 2px #ffffff40,0 6px 15px #00122c29!important}
+.sk-room[data-skill=bgl] .stage{background:radial-gradient(ellipse at 50% 20%,#fff,#dbe9ee 80%);border-radius:13px}
+.sk-room[data-skill=bgl] #meter{filter:drop-shadow(0 7px 5px #051e356b)}
+.sk-room[data-skill=pulse-ox] .device .screen{background:linear-gradient(125deg,#0e252b,#020f19 65%);box-shadow:inset 0 4px 12px #0009,0 1px 0 #618591;border:5px solid #0b1b24;border-radius:14px}
+.sk-room[data-skill=pulse-ox] .device .value{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;text-shadow:0 0 13px #79e7df50}
+.sk-room[data-skill=pulse-ox] .device .tiny{color:#d8eaf2!important}
+.sk-room #pleth,.sk-room #strip:is(canvas){background:repeating-linear-gradient(#61b4d414 0 1px,transparent 1px 20px),repeating-linear-gradient(90deg,#61b4d414 0 1px,transparent 1px 20px)}
+.sk-room .stopwatch{position:relative;box-shadow:0 0 0 3px #b7c9cd,0 0 0 5px #456477,0 9px 15px #0e32493b}
+.cs-ticks{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
+.sk-room .stopwatch-face{background:#f8faf9}
+.sk-room .stopwatch-hub,.sk-room .watch-hub{box-shadow:0 1px 3px #0009}
+.sk-room .stopwatch-digital,.sk-room .watch-time{font-family:ui-monospace,monospace;letter-spacing:.02em;color:#113548}
+.sk-room[data-skill=respiratory-rate] .patient{background:radial-gradient(ellipse at 50% 50%,#f7fcfd,#c4dce5)}
+.sk-room[data-skill=respiratory-rate] .torso{box-shadow:inset 0 -4px 20px #08172944,0 6px 9px #03172840}
+.sk-room .thermometer{border-radius:28px!important;background:linear-gradient(135deg,#edf4f3,#a6b9c2 66%,#e5efef)!important;box-shadow:inset 1px 3px white,inset -2px -4px #687f8a,0 8px 14px #12364333;border:3px solid #334c60!important;color:#123747!important}
+.sk-room .thermometer>div{width:87%;background:linear-gradient(#c5d7c6,#e0efcf);padding:8px;border:4px solid #1b3b44;border-radius:14px;box-shadow:inset 0 3px 6px #18364759}
+.sk-room .thermometer :is(.reading,.route){font-family:ui-monospace,monospace;color:#173734!important;line-height:1.2}
+.sk-room .thermometer .reading{font-size:clamp(18px,4.8vw,25px)!important}
+.sk-room .thermometer .route{font-size:12px}
+.sk-room .fingerPad{box-shadow:inset -7px 4px 13px #713c2645,inset 9px 2px 8px #ffe8d84d,0 3px 6px #713d2730}
+.sk-room .nailBed{box-shadow:inset 1px 1px 5px #60291a54,inset -4px 0 5px #fff5,0 2px 4px #28120924}
+.sk-room .eyeBox,.sk-room #eyes figure{border-radius:14px;overflow:hidden}
+.sk-room .eyeBox .svgwrap{background:radial-gradient(ellipse,#eec4a3,#a66045);border-radius:14px}
+.sk-room .cs-depth{box-shadow:inset 0 6px 12px #5524198c,0 5px 14px #020c16a6}
+.sk-room #pad{background-color:#0b2135;background-image:linear-gradient(#69b4ce14 1px,transparent 1px),linear-gradient(90deg,#69b4ce14 1px,transparent 1px);background-size:10% 20%}
+.sk-room #target{box-shadow:0 0 0 6px #5ce2ca42,0 0 14px #76ece4}
+.sk-room .patient-card__head>.cs-graphic,.sk-room #vitalsForm h2 .cs-graphic,.sk-room .q>.cs-graphic{background:linear-gradient(135deg,#275465,#0c2c40);border-radius:13px;padding:4px;margin-right:9px;vertical-align:middle}
+.sk-room .patient-card__head{justify-content:flex-start;align-items:center}
+.sk-room .patient-card__head #newCase{margin-left:auto}
+.sk-room .q>.cs-graphic{float:left;width:52px;height:42px}
+.sk-room .q .ask{clear:both;padding-top:6px}
+.sk-room #vitalsForm h2 .cs-graphic{width:48px;height:40px}
+.sk-room :is(.stimulus,.row) button>.cs-graphic{width:35px;height:30px;margin-right:6px;vertical-align:middle}
+.sk-room .stimulus button>.cs-graphic{background:#14374a;border-radius:6px}
+.sk-room .cs-progress{display:flex;align-items:center;gap:5px;margin:8px 0 13px}
+.sk-room .cs-progress i{flex:1;height:7px;border-radius:8px;background:#d2e4ed}
+.sk-room .cs-progress i.is-filled{background:#08776a}
+.sk-room .exam-answer,.sk-room .response#response,.sk-room #log{border-left:4px solid #33c4b4!important;padding:14px;border-radius:4px 14px 14px 14px}
+.sk-room .exam-strip button{border-radius:12px;padding:12px}
+.sk-room .exam-strip button b{background:#133b51;color:white;border-radius:8px}
+.sk-room .exam-strip button.checked b{color:#fff;background:#08776a}
+.sk-room .exam-strip button[aria-pressed=true]{box-shadow:0 0 0 2px #15988a}
+.sk-room .exam-strip button:focus-visible{outline:3px solid #ee982c}
+.sk-room .question-card:has(input:checked){border-left:5px solid #0c8777}
+.sk-room .video-wrap{box-shadow:inset 0 0 0 5px #192f3c;border:4px solid #223e53;border-radius:15px;overflow:hidden}
+.sk-room #charts .tile>.cs-graphic{width:44px!important;height:36px!important;float:right;margin:0}
+.sk-room #charts .tile>svg:not(.cs-graphic){clear:both;background:repeating-linear-gradient(90deg,#95d7f009 0 1px,transparent 1px 10%)}
+.sk-room #charts .tile{background:linear-gradient(145deg,#10384e,#081f33);box-shadow:inset 0 1px #ffffff29}
+.sk-room #charts .tile[aria-pressed=true]{box-shadow:0 0 0 2px #168577}
+.sk-room #screen:has(#strip:is(canvas)){border-color:#36596b;background:radial-gradient(ellipse at top left,#152f3e,#041019 82%)}
+@media(max-width:600px){
+ #skillRoom .sk-row h1 .cs-graphic{width:45px;height:35px}
+ #skillRoom .sk-row h1{gap:8px;font-size:20px}
+ .sk-room #skillRoom .sk-line{padding-bottom:3px}
+ .sk-room #skillRoom .sk-row{margin-top:6px}
+ .sk-room #charts .tile>.cs-graphic{width:30px!important;height:25px!important}
+ .sk-room .patient-card__head>.cs-graphic{width:52px;height:44px}
+}
+@media print{.cs-graphic,.cs-progress,.cs-icon{display:none!important}}

@@ -66,12 +66,13 @@
   body[data-vital-topic="pupils"] h1{font-size:.98rem}
   body[data-vital-topic="pupils"] .iconbtn{padding:6px 9px}
   body[data-vital-topic="pupils"] .wrap{max-width:1180px;height:calc(100dvh - 50px);padding:8px 12px;display:grid;grid-template-columns:.55fr 1.45fr;gap:10px;overflow:hidden;align-items:start}
+  body[data-vital-topic="pupils"] #pupilLabLink{grid-column:1/-1;margin:0}
   body[data-vital-topic="pupils"] .card{min-height:0;overflow:hidden;border-radius:13px}
   body[data-vital-topic="pupils"] .card h2{padding:8px 10px;font-size:.9rem}
   body[data-vital-topic="pupils"] .card .body{padding:8px}
-  body[data-vital-topic="pupils"] .wrap>.card:first-child .chart{gap:5px;align-items:center}
-  body[data-vital-topic="pupils"] .wrap>.card:first-child .tick{gap:2px;font-size:.7rem}
-  body[data-vital-topic="pupils"] .wrap>.card:first-child .line{padding:6px 7px;margin:5px 0;font-size:.72rem;line-height:1.2}
+  body[data-vital-topic="pupils"] .wrap>#pupilReferenceCard .chart{gap:5px;align-items:center}
+  body[data-vital-topic="pupils"] .wrap>#pupilReferenceCard .tick{gap:2px;font-size:.7rem}
+  body[data-vital-topic="pupils"] .wrap>#pupilReferenceCard .line{padding:6px 7px;margin:5px 0;font-size:.72rem;line-height:1.2}
   body[data-vital-topic="pupils"] .panel{gap:8px}
   body[data-vital-topic="pupils"] .eyeBox{padding:6px}
   body[data-vital-topic="pupils"] .labelAbove{margin-bottom:3px;font-size:.8rem}
@@ -79,10 +80,10 @@
   body[data-vital-topic="pupils"] .btn{padding:7px 9px;font-size:.78rem}
   body[data-vital-topic="pupils"] .line{padding:6px 8px;margin:5px 0;font-size:.78rem}
   body[data-vital-topic="pupils"] select{padding:6px 7px;font-size:.78rem}
-  body[data-vital-topic="pupils"] .card:nth-child(2) .panel:last-of-type{grid-template-columns:1fr 1fr;gap:8px}
-  body[data-vital-topic="pupils"] .card:nth-child(2) .panel:last-of-type>div{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;align-items:center}
-  body[data-vital-topic="pupils"] .card:nth-child(2) .panel:last-of-type>div label{font-size:.72rem}
-  body[data-vital-topic="pupils"] .card:nth-child(2) .panel:last-of-type>div select{min-width:0}
+  body[data-vital-topic="pupils"] #pupilAssessmentCard .panel:last-of-type{grid-template-columns:1fr 1fr;gap:8px}
+  body[data-vital-topic="pupils"] #pupilAssessmentCard .panel:last-of-type>div{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;align-items:center}
+  body[data-vital-topic="pupils"] #pupilAssessmentCard .panel:last-of-type>div label{font-size:.72rem}
+  body[data-vital-topic="pupils"] #pupilAssessmentCard .panel:last-of-type>div select{min-width:0}
   body[data-vital-topic="pupils"] .btnrow{gap:6px}
 
   /* AVPU */

@@ -67,7 +67,10 @@
 <link href="/vitals/app-vitals-learning.css" rel="stylesheet"/><link rel="stylesheet" href="/vitals/scenario-status.css">  <link rel="stylesheet" href="/vitals/scenario-runtime.css">
 <link rel="stylesheet" href="/vitals/scenario-flow.css"><link rel="stylesheet" href="/vitals/scenario-vital-capture.css"><link rel="stylesheet" href="/vitals/vitals-desktop-fit.css?v=2.218">
 <link rel="stylesheet" href="/styles/skills-session-mode.css?v=2">
-</head>
+<style>
+.device{box-shadow:inset 0 2px 3px #ffffff65,0 8px 18px #06121e38}.screen{background:linear-gradient(145deg,#102734,#040d13);box-shadow:inset 0 3px 10px #000a;border:3px solid #455561}.screen .value{font-variant-numeric:tabular-nums;text-shadow:0 0 16px #63f7ff35}
+</style>
+<link rel="stylesheet" href="/vitals/skill-room.css"><script defer src="/vitals/skill-room.js"></script></head>
 <body data-desktop-build="2.218" data-vital-topic="spo2">
 <header><h1>Pulse Ox Scenario Trainer</h1></header>
 <main class="wrap">
@@ -86,7 +89,7 @@
 <div aria-label="Pulse oximeter" class="card device">
 <div class="screen">
 <div class="status-strip">
-<div class="pill">Sensor: <strong>Attached</strong></div>
+<div class="pill">Sensor: <strong id="sensorState">Attached</strong></div>
 <div class="sig-bars" id="sigBars"><span></span><span></span><span></span><span></span></div>
 </div>
 <div class="big-readings">
@@ -101,7 +104,7 @@
 <div class="units">bpm</div>
 </div>
 </div>
-<div class="pleth-wrap">
+<div class="pleth-wrap"><small style="color:#8eece2">PLETH · 4 s</small>
 <canvas aria-label="Pleth waveform" height="120" id="pleth" width="700"></canvas>
 </div>
 <div class="alert" id="alert">Searching…</div>
@@ -111,7 +114,7 @@
 <button class="next" id="nextBtn" style="display:none">🔀 Next Random Scenario</button>
 </div>
 </section>
-<div class="footer-note">For training use only. Not a medical device.</div>
+<div class="footer-note">Training simulation • Motion, poor perfusion and skin pigmentation can affect accuracy. Assess the patient and signal quality. Simulated changes are illustrative.</div>
 </main>
 <script>
   // Utilities
@@ -320,7 +323,7 @@
 
   // Pleth drawing
   function drawPleth(){
-    const w = pleth.width, h = pleth.height;
+    const w = pleth.width/devicePixelRatio, h = pleth.height/devicePixelRatio;
     ctx.clearRect(0,0,w,h);
 
     // grid
@@ -330,42 +333,36 @@
     for(let y=0;y<h;y+=30){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
     ctx.globalAlpha = 1;
 
-    // amplitude by perfusion/signal
-    const perfMap={good:1.0,fair:0.7,poor:0.45};
-    const amp = clamp(26*(perfMap[state.perf]||0.7)*(0.6+0.12*state.signal), 6, 40);
-    const bpm = clamp(state.pulse||80,30,220);
-    const hz = bpm/60; const pxPerCycle = Math.max(60, 220-bpm);
-    state.phase += (hz*2.0);
-
-    ctx.strokeStyle = state.signal<=1 ? '#ff6b6b' : '#37d1ff';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for(let x=0;x<w;x++){
-      const t = (x + state.phase) / pxPerCycle;
-      let yv = Math.sin(2*Math.PI*t);
-      const saw = ((t%1)<.15 ? 1 : Math.exp(-3*((t%1)-.15)));
-      let shape = 0.65*yv + 0.9*saw + 0.12*Math.sin(4*Math.PI*t+0.5);
-      const noise = (Math.random()-0.5)*0.3;
-      const y = h*0.58 - (shape*amp) - noise*amp*0.4;
-      if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-
-    // gentle wandering when not in transition
-    if(state.readingShown && !state.transitioning){
-      if(Math.random()<0.02) state.pulse = clamp(state.pulse + (Math.random()<.5?-1:1), 30, 220);
-      if(Math.random()<0.015) state.spo2 = clamp(state.spo2 + (Math.random()<.5?-1:1), 50, 100);
-    }
-    // approach target when transitioning (treatment applied)
-    if(state.transitioning && state.targetSpO2!=null){
-      const step = state.spo2 < state.targetSpO2 ? 0.35 : -0.25;
-      state.spo2 = Math.round((state.spo2 + step)*10)/10;
-      if( (step>0 && state.spo2 >= state.targetSpO2) || (step<0 && state.spo2 <= state.targetSpO2) ){
-        state.transitioning = false;
+    // Four seconds of simulated pleth, independent of refresh rate and display density.
+    const now=performance.now();
+    const elapsed=Math.max(0,Math.min(.25,(now-state.t)/1000));
+    state.t=now;
+    if(state.readingShown && state.pulse>0){
+      const hz=state.pulse/60;
+      state.phase=(state.phase+elapsed*hz)%1;
+      const amplitude=h*.58*({good:1,fair:.72,poor:.42}[state.perf]||.8);
+      ctx.strokeStyle=state.signal<=1?'#ffb47c':'#4ee5e1';
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      for(let x=0;x<=w;x++){
+        const cycle=state.phase+(x/w-1)*4*hz;
+        const u=cycle-Math.floor(cycle);
+        const t=u/.15;
+        const up=t*t*Math.exp(2-2*t);
+        const notch=.16*Math.exp(-(((u-.39)/.048)**2));
+        const rebound=.14*Math.exp(-(((u-.51)/.082)**2));
+        const y=h*.81-amplitude*(up-notch+rebound)*(1-u**6);
+        if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
       }
+      ctx.stroke();
     }
-
-    spo2El.textContent = state.spo2!=null ? (Number.isInteger(state.spo2)? state.spo2 : state.spo2.toFixed(1)) : '--';
+    if(state.transitioning && state.targetSpO2!=null){
+      const diff=state.targetSpO2-state.spo2;
+      const step=elapsed*2;
+      if(Math.abs(diff)<=step){state.spo2=state.targetSpO2;state.transitioning=false}
+      else state.spo2+=Math.sign(diff)*step;
+    }
+    spo2El.textContent=state.spo2==null?'--':Math.round(state.spo2);
     pulseEl.textContent = state.pulse!=null ? state.pulse : '--';
 
     requestAnimationFrame(drawPleth);
@@ -374,14 +371,42 @@
   // Build choices UI
   function renderChoices(caseDef){
     choicesBox.innerHTML = '';
+    const practice=!!document.getElementById('applyProbe');
+    let chosen,fields;
+    if(practice){
+      fields=document.createElement('div');
+      fields.className='sk-ox-fields';
+      fields.innerHTML='<label>SpO₂ (%)<input required min="0" max="100" type="number" inputmode="numeric"></label><label>Pulse (bpm)<input required min="1" max="300" type="number" inputmode="numeric"></label>';
+      choicesBox.append(fields);
+    }
     caseDef.options.forEach(opt=>{
       const btn = document.createElement('button');
       btn.className = 'choice';
       btn.textContent = opt.label;
       btn.dataset.key = opt.key;
-      btn.onclick = () => gradeChoice(caseDef, opt.key, btn);
+      btn.onclick = () => {
+        if(!practice)return gradeChoice(caseDef,opt.key,btn);
+        chosen=btn;
+        choicesBox.querySelectorAll('.choice').forEach(item=>item.setAttribute('aria-pressed',String(item===chosen)));
+      };
       choicesBox.appendChild(btn);
     });
+    if(practice){
+      const check=document.createElement('button');
+      check.className='choice';check.textContent='Check answer';
+      check.onclick=()=>{
+        const inputs=[...fields.querySelectorAll('input')];
+        if(!inputs.every(input=>input.reportValidity()))return;
+        if(!chosen){explainBox.style.display='block';explainBox.textContent='Select an intervention first.';return}
+        const reading=[state.baseSpO2,state.pulse];
+        const score=inputs.filter((input,i)=>input.valueAsNumber===reading[i]).length;
+        inputs.forEach(input=>input.disabled=true);
+        gradeChoice(caseDef,chosen.dataset.key,chosen);
+        explainBox.prepend('Readings '+score+'/2 • Initial SpO₂ '+reading[0]+'%, pulse '+reading[1]+' bpm. The percentage represents saturation and the pulse is beats per minute. ');
+        explainBox.scrollIntoView({block:'nearest'});
+      };
+      choicesBox.append(check);
+    }
   }
 
   function lockChoices(){
@@ -432,6 +457,37 @@
     alertEl.textContent = 'Searching…';
     alertEl.classList.add('show');
 
+    clearTimeout(state.acquire);
+    const rt=window.EMSCodeSimScenarioRuntime;
+    if(rt?.active?.()){
+      const sat=Number(rt.vital('spo2',NaN)),rate=Number(rt.vital('pulse',NaN));
+      state.transitioning=false; state.readingShown=false; state.pulse=state.spo2=null;
+      scenarioText.textContent='Active patient • Match the pulse and oxygen saturation to the monitor.';
+      document.getElementById('hintBadge').textContent='Monitor interpretation';
+      setSignal(3);
+      state.acquire=setTimeout(()=>{
+        alertEl.classList.remove('show');
+        if(!(sat>0 && sat<=100 && rate>0)){
+          scenarioText.textContent='No reliable paired reading available for this patient.';return;
+        }
+        state.spo2=sat; state.pulse=rate; state.perf='good';state.signal=3;state.readingShown=true;
+        const answers=[[sat,rate],[sat>94?sat-6:sat+5,rate],[sat,rate+12]];
+        const first=randInt(0,2);
+        for(let j=0;j<3;j++){
+          const i=(first+j)%3;
+          const btn=document.createElement('button');
+          btn.className='choice';btn.textContent=answers[i][0]+'% • '+answers[i][1]+' bpm';
+          btn.onclick=()=>{
+            btn.classList.add(i===0?'correct':'incorrect');
+            if(!i)lockChoices();
+            explainBox.style.display='block';
+            explainBox.textContent=i?'Check both values again.':'Correct. Compare the pulse with palpation. SpO₂ alone cannot assess ventilation.';
+          };
+          choicesBox.appendChild(btn);
+        }
+      },1800);
+      return;
+    }
     // pick a case
     const caseDef = CASES[Math.floor(Math.random()*CASES.length)];
     const baseSpO2 = randInt(caseDef.base.spo2[0], caseDef.base.spo2[1]);
@@ -450,14 +506,24 @@
     `;
     setSignal(caseDef.signal);
 
-    // simulate acquisition delay
-    setTimeout(()=>{
+    const acquire=()=>{
+      alertEl.textContent='Searching…';
+      setSignal(caseDef.signal);
+      // simulate acquisition delay
+    state.acquire=setTimeout(()=>{
       state.spo2 = baseSpO2;
       state.pulse = basePulse;
       state.readingShown = true;
       alertEl.classList.remove('show');
       renderChoices(caseDef);
     }, 1600 + Math.random()*800);
+    };
+    if(!document.getElementById('applyProbe'))return acquire();
+    const probe=document.getElementById('applyProbe');
+    setSignal(0);
+    alertEl.textContent='Probe off';document.getElementById('sensorState').textContent='Off';
+    probe.hidden=false;
+    probe.onclick=()=>{probe.hidden=true;document.getElementById('sensorState').textContent='Attached';acquire()};
   }
 
   // Prevent double-tap zoom on iOS

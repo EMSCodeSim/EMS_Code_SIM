@@ -5,6 +5,8 @@
 (function (global) {
   'use strict';
 
+  const patientAge = 28;
+
   const adultAsthma = Object.freeze({
     scenarioMetadata: {
       id: 'adult-asthma',
@@ -13,14 +15,14 @@
       level: 'EMT',
       estimatedMinutes: 25,
       educationalDisclaimer: 'Educational simulation only. Does not replace local protocols, medical direction, clinical judgment, or certification requirements. Not affiliated with NREMT exam content.',
-      patientAge: 28,
+      patientAge,
       patientSex: 'female',
       setting: 'Public park'
     },
 
     dispatch: {
       nature: 'Respiratory distress',
-      text: 'Medic 2, respond to Riverside Park near the south pavilion for a 28-year-old female with difficulty breathing and wheezing. Bystanders report she is upright and speaking in short sentences. Time out 14:02.',
+      text: `Medic 2, respond to Riverside Park near the south pavilion for a ${patientAge}-year-old female with difficulty breathing and wheezing. Bystanders report she is upright and speaking in short sentences. Time out 14:02.`,
       priority: 'emergent',
       location: 'Riverside Park — south pavilion',
       notes: ['Scene reported safe', 'Bystanders on scene', 'No hazards reported']
@@ -28,7 +30,7 @@
 
     patientProfile: {
       name: 'Jordan Hale',
-      age: 28,
+      age: patientAge,
       sex: 'female',
       chiefComplaint: 'difficulty breathing',
       onset: 'approximately 20 minutes ago',
@@ -36,6 +38,8 @@
       medications: ['albuterol inhaler'],
       allergies: 'NKDA',
       inhalerAttempts: 3,
+      inhalerUse: 'Used albuterol inhaler about 3 times today with minimal relief.',
+      recentSteroidUse: 'No systemic steroids taken for this episode; last use before this episode is unknown.',
       previousHospitalizations: 2,
       previousIntubation: false,
       anaphylaxis: false
@@ -54,6 +58,8 @@
       severityDescription: 'It\'s hard to breathe. I can only get a few words out at a time.',
       severePhrase: 'Worse... can\'t... get air...',
       improvingPhrase: 'A little better — still tight, but I can talk more.',
+      stabilizingPhrase: 'A little steadier, but my chest still feels tight and I am still short of breath.',
+      worseningPhrase: 'It feels harder to breathe now. I am getting tired.',
       chestPain: 'No chest pain — just tightness from not getting air.',
       fever: 'No fever. This came on pretty fast.',
       lastOralIntake: 'I had a sandwich about three hours ago.',
@@ -251,6 +257,21 @@
         }
       }
     },
+
+    fieldTalkCues: [
+      { id: 'friend-inhaler', at: 88, until: 180, from: 'bystander', onScene: true, kind: 'clue',
+        text: 'Before you got here, she used her inhaler a few times. It didn’t seem to help.',
+        skipIfDiscussed: /inhaler|medicine|medication/i },
+      { id: 'radio-check', at: 126, until: 260, from: 'dispatch', kind: 'update',
+        text: 'Dispatch checking in. The caller reported no hazards at the south pavilion.' },
+      { id: 'friend-phone', at: 170, until: 285, from: 'bystander', onScene: true, kind: 'distraction',
+        text: 'Is that a phone on the bench? I can’t find mine.' },
+      { id: 'patient-dust', at: 212, until: 320, from: 'patient', kind: 'clue', requiresSpeech: true,
+        text: 'So dusty… started while I was walking.',
+        skipIfDiscussed: /dust|wind|trigger|walking/i },
+      { id: 'fire-access', at: 256, until: 345, from: 'fire', onScene: true, kind: 'update',
+        text: 'Bystanders are gathering near the paved access path. We’re here if you need help clearing it.' }
+    ],
 
     initialState: {
       airway: 'patent',

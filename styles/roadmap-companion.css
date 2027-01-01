@@ -1,0 +1,21 @@
+.rr-companion[hidden],.rr-companion [hidden]{display:none!important}
+.rr-companion{box-sizing:border-box;max-width:1120px;margin:12px auto 18px;padding:clamp(14px,3vw,24px);background:#10283e;color:#fff;border:1px solid #466481;border-radius:16px;overflow-wrap:anywhere}
+.rr-companion .rr-overline{margin:0;color:#b7eff3;font-size:.75rem;letter-spacing:.08em;font-weight:750;text-transform:uppercase}
+.rr-companion h2{font-size:clamp(1.35rem,4.8vw,2rem);line-height:1.15;margin:8px 0}
+.rr-companion p{margin:6px 0;color:#e0eaf4}
+.rr-companion-context{font-size:.86rem;font-weight:700}
+.rr-companion-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.rr-companion-actions a{display:flex;gap:9px;align-items:flex-start;background:#f6fbff;color:#153349;border:1px solid #c3dbea;border-radius:11px;padding:11px;min-height:62px;text-decoration:none}
+.rr-companion-actions a:hover{background:#d9f4f4}
+.rr-companion-actions a:focus-visible,.rr-companion a:focus-visible{outline:3px solid #ffd66b;outline-offset:3px}
+.rr-step-number{border-radius:9px;display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;background:#d0eded;color:#103b48;font-weight:800}
+.rr-companion-actions strong,.rr-companion-actions small{display:block}
+.rr-companion-actions small{margin-top:3px;font-size:.84rem;line-height:1.35;color:#304b60}
+.rr-companion-footer{border-top:1px solid #597287;padding-top:10px}
+.rr-companion-footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:16px;color:#c6f7fc;text-decoration:underline;font-weight:650}
+@media(max-width:700px){.rr-companion{margin:10px 12px}.rr-companion-actions{grid-template-columns:1fr}.rr-companion-actions a{min-height:56px}}
+/* Match Roadmap's connected learning center, with readable numbered action cards. */
+.rr-companion{border:1px solid #52758a;border-radius:18px;background:linear-gradient(135deg,#0d2c43,#143e50);box-shadow:0 8px 24px #10283e17}
+.rr-companion h2{letter-spacing:-.025em}
+.rr-companion-actions{gap:10px}.rr-companion-actions a{padding:13px;border-radius:13px;box-shadow:0 3px 10px #061a2a1f}.rr-step-number{background:#075c75;color:#fff;border-radius:9px}
+.rr-companion-footer a{font-size:.87rem;text-underline-offset:4px}
