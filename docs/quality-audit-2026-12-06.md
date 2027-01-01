@@ -27,3 +27,6 @@ Training Library PR #171 merged at 94fbff1723cd924367e4b3a2765c1859428436b2. Mai
 | START Triage | Mobile guide centering correction isolated in PR #213 | Existing workflow test regressions being reconciled; hold release until tests pass |
 
 No new artwork or clinical content. No student satisfaction or practice completion metrics measured. Continue visual contrast and keyboard review, technical SEO and reporting validation.
+## 2027-01-01 follow-up — quiz learning links
+
+Reconciled PR #202 with current main, preserving the compact Roadmap training navigation and existing quiz question banks, grading, storage and analytics. The topic-specific links are learning aids, not new clinical content or an endorsement of question-bank answers. Publish only after exact-head production build and desktop/mobile interaction checks pass. The retired V2 patient simulator is not restored.
